@@ -7,7 +7,11 @@ export interface InferenceOptions {
   model?: string;
   temperature?: number;
   top_p?: number;
+  top_k?: number;
+  repeat_penalty?: number;
   maxTokens?: number;
+  contextLength?: number;
+  think?: boolean;
   signal?: AbortSignal;
 }
 
