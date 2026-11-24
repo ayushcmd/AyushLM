@@ -181,28 +181,41 @@ ${contextPayload.contextString}
         });
 
         let isFirst = true;
+        const citations = contextPayload.results.map(r => ({
+          id: r.record.id,
+          heading: r.record.heading_path,
+          title: r.record.title,
+          category: r.record.category,
+        }));
+
         for await (const chunk of streamChunks) {
           const delta: Record<string, string> = {};
           if (isFirst) {
             delta.role = 'assistant';
-            isFirst = false;
           }
           if (chunk.content) {
             delta.content = chunk.content;
           }
 
+          const chunkData: Record<string, any> = {
+            id: completionId,
+            object: 'chat.completion.chunk',
+            created: createdTimestamp,
+            model: 'ayushlm-v1',
+            choices: [{
+              index: 0,
+              delta,
+              finish_reason: chunk.done ? (chunk.finishReason || 'stop') : null,
+            }],
+          };
+
+          if (isFirst && citations.length > 0) {
+            chunkData.citations = citations;
+          }
+          isFirst = false;
+
           await sseStream.writeSSE({
-            data: JSON.stringify({
-              id: completionId,
-              object: 'chat.completion.chunk',
-              created: createdTimestamp,
-              model: 'ayushlm-v1',
-              choices: [{
-                index: 0,
-                delta,
-                finish_reason: chunk.done ? (chunk.finishReason || 'stop') : null,
-              }],
-            }),
+            data: JSON.stringify(chunkData),
           });
         }
 
@@ -269,7 +282,7 @@ ${contextPayload.contextString}
 // 3. POST /v1/public/chat (Web Chat Interface)
 chatRouter.post('/public/chat', async (c) => {
   const body = await c.req.json().catch(() => ({}));
-  const query = body.message || body.query || '';
+  const query = body.message || body.query || body.prompt || (Array.isArray(body.messages) ? body.messages[body.messages.length - 1]?.content : '') || '';
 
   if (!query) {
     return c.json({ error: 'Missing required field: "message"' }, 400);
@@ -340,7 +353,7 @@ chatRouter.post('/public/chat', async (c) => {
 // 4. POST /v1/owner/chat (Protected Owner-Only Chat)
 chatRouter.post('/owner/chat', requireOwner(), async (c) => {
   const body = await c.req.json().catch(() => ({}));
-  const query = body.message || body.query || '';
+  const query = body.message || body.query || body.prompt || (Array.isArray(body.messages) ? body.messages[body.messages.length - 1]?.content : '') || '';
 
   if (!query) {
     return c.json({ error: 'Missing required field: "message"' }, 400);
