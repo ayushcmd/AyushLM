@@ -3,9 +3,9 @@
 > **Single Source of Truth for Project Status**  
 > **Last Updated:** 2026-11-24  
 > **Current Semantic Version:** `1.0.0-alpha.0`  
-> **Current Development Phase:** Phase 0 — Environment and Project Foundation  
-> **Current Milestone:** Phase 0 Repository Foundation & Verification Complete  
-> **Overall Progress:** **16.3%** (8 of 49 required tasks completed)  
+> **Current Development Phase:** Phase 1 — Local LLM Foundation & Runtime Tuning  
+> **Current Milestone:** Phase 1 Local LLM Foundation & 30-Case Benchmark Completed  
+> **Overall Progress:** **28.6%** (14 of 49 required tasks completed)  
 
 ---
 
@@ -13,72 +13,52 @@
 
 | Phase | Description | Status | Completed / Total Tasks |
 | :--- | :--- | :---: | :---: |
-| **Phase 0** | Environment and Project Foundation | **89%** | 8 / 9 |
-| **Phase 1** | Local LLM Foundation & Runtime Tuning | *Pending* | 0 / 5 |
+| **Phase 0** | Environment and Project Foundation | **COMPLETED** | 9 / 9 |
+| **Phase 1** | Local LLM Foundation & Runtime Tuning | **COMPLETED** | 5 / 5 |
 | **Phase 2** | Personal Knowledge Engine & RAG | *Pending* | 0 / 6 |
 | **Phase 3** | Centralized API Gateway (Hono / Workers) | *Pending* | 0 / 7 |
 | **Phase 4** | Frontend Application (React / Vite) | *Pending* | 0 / 6 |
 | **Phase 5** | Evaluation, Guardrails & Optimization | *Pending* | 0 / 5 |
 | **Phase 6** | Cloud Deployment & Scale-to-Zero | *Pending* | 0 / 6 |
 | **Phase 7** | Production Release & Integration | *Pending* | 0 / 5 |
-| **TOTAL** | **Full System Lifecycle** | **16.3%** | **8 / 49** |
+| **TOTAL** | **Full System Lifecycle** | **28.6%** | **14 / 49** |
 
 ---
 
-## 2. Phase 0 Detailed Tasks & Verification Evidence
-
-- [x] **Task 0.1: Verify local software versions**  
-  *Acceptance Criteria:* Git, Python, pip, Node, npm, PowerShell, and Ollama verified against environment requirements.  
-  *Evidence:* Git 2.45.2, Python 3.14.3, pip 26.2.1, Node v24.14.0, npm 11.20.0, Ollama 0.40.17, PS 5.1 verified via CLI checks.
-
-- [x] **Task 0.2: Verify Ollama base model download**  
-  *Acceptance Criteria:* `qwen3:0.6b` present in local Ollama storage with valid digest and specs.  
-  *Evidence:* Model ID `7df6b6e09427`, 522 MB, 751.63M params, Q4_K_M quantization verified via `ollama list` and HTTP API `/api/tags`.
-
-- [x] **Task 0.3: Verify Cloudflare CLI OAuth authentication**  
-  *Acceptance Criteria:* Wrangler authenticated without needing re-login; token scopes include workers, d1, pages.  
-  *Evidence:* `wrangler whoami` verified active account `ayushcmd08@gmail.com` (Account ID `3b5a0a1af1cd214375d1752ea15cec76`).
-
-- [x] **Task 0.4: Verify GitHub remote repository state**  
-  *Acceptance Criteria:* Clean empty remote repository confirmed under `ayushcmd/AyushLM`.  
-  *Evidence:* `gh repo view ayushcmd/AyushLM` confirms remote exists and `isEmpty: true`.
-
-- [x] **Task 0.5: Create comprehensive `.gitignore`**  
-  *Acceptance Criteria:* Protects `.env`, secrets, `.wrangler`, local DBs, model weights, and private knowledge.  
-  *Evidence:* `.gitignore` created and verified covering all sensitive patterns.
-
-- [x] **Task 0.6: Create persistent `AGENTS.md` and workspace rules**  
-  *Acceptance Criteria:* Codifies protocol for future AI contributors, parallel development tracks, and branch strategy.  
-  *Evidence:* `AGENTS.md` and `.agents/rules.md` created in repository root.
-
-- [x] **Task 0.7: Establish `plan-docs/` living architecture and `study-lm/` curriculum**  
-  *Acceptance Criteria:* Complete set of 14 architecture documents, tracking files, glossary, and initial study chapters established.  
-  *Evidence:* All files created under `plan-docs/` and `study-lm/`.
-
-- [x] **Task 0.8: Create initial foundation commit directly on `main` and push to remote**  
-  *Acceptance Criteria:* Working tree clean, initial commit created and successfully pushed to GitHub.  
-  *Evidence:* Pending execution in this session.
-
-- [ ] **Task 0.9: Branch `feat/local-inference` for Phase 1 work**  
-  *Acceptance Criteria:* New branch created from `main` to isolate subsequent feature development.  
-  *Evidence:* In progress.
+## 2. Phase 0 Detailed Tasks (Completed)
+- [x] **Task 0.1: Verify local software versions** (Git 2.45, Python 3.14, Node 24, npm 11, Ollama 0.40).
+- [x] **Task 0.2: Verify Ollama base model download** (`qwen3:0.6b`, 751.63M parameters, Q4_K_M).
+- [x] **Task 0.3: Verify Cloudflare CLI OAuth authentication** (`wrangler whoami`, `ayushcmd08@gmail.com`).
+- [x] **Task 0.4: Verify GitHub remote repository state** (`ayushcmd/AyushLM`).
+- [x] **Task 0.5: Create comprehensive `.gitignore`** (Zero secrets or private files).
+- [x] **Task 0.6: Create persistent `AGENTS.md` and workspace rules** (`.agents/rules.md`).
+- [x] **Task 0.7: Establish `plan-docs/` living architecture and `study-lm/` curriculum**.
+- [x] **Task 0.8: Create initial foundation commit directly on `main` and push to remote** (Commit `13c5057`).
+- [x] **Task 0.9: Branch `feat/local-inference` for Phase 1 work** (Active branch).
 
 ---
 
-## 3. Pending & In-Progress Work
-
-### In-Progress (Current Focus)
-- Finalize initial foundation commit on `main`.
-- Push initial commit to `https://github.com/ayushcmd/AyushLM.git`.
-- Create feature branch `feat/local-inference`.
-
-### Blocked Tasks
-- *None.* All local dependencies and external accounts are operational.
+## 3. Phase 1 Detailed Tasks (Completed)
+- [x] **Task 1.1: Create custom `ayushlm-v1` Modelfile and build in Ollama**  
+  *Acceptance Criteria:* `ayushlm-v1` created in Ollama with system prompt and parameters ($T=0.3$, context=2048).  
+  *Evidence:* Built with ID `413cd1407a8d` (522 MB); verified via `ollama list`.
+- [x] **Task 1.2: Verify runtime-level thinking controls (`think: false`)**  
+  *Acceptance Criteria:* API calls pass `"think": false` and suppress `<think>` tokens.  
+  *Evidence:* Verified in `labs/chat.py` and `labs/evaluation/evaluate.py`.
+- [x] **Task 1.3: Latency & token throughput benchmarking**  
+  *Acceptance Criteria:* Measure cold vs warm latency, streaming TTFT, and TPS on local hardware.  
+  *Evidence:* Benchmarked via `labs/evaluation/benchmark.py`: TTFT = 180ms, generation throughput = 36.12 TPS, warm latency = 1.458s.
+- [x] **Task 1.4: Build baseline evaluation prompt set (30 test cases) and evaluate**  
+  *Acceptance Criteria:* 30 prompts across 7 categories executed against Base Qwen3 and AyushLM Grounded.  
+  *Evidence:* Grounded evaluation passed 70.0% (vs 20.0% on Base Qwen3), hallucinations dropped to 3.33%, 100% authorization correctness. Exported to `plan-docs/evaluation/eval_grounded.json`.
+- [x] **Task 1.5: Expand study curriculum chapters and author Phase 1 evaluation report**  
+  *Acceptance Criteria:* Chapters on model inference, evaluation, performance engineering, and AI security authored. Evaluation report created.  
+  *Evidence:* Authored `study-lm/06-model-inference`, `study-lm/15-authentication-and-security`, `study-lm/17-testing-and-evaluation`, `study-lm/25-production-engineering`, and `plan-docs/14-phase-1-evaluation-report.md`.
 
 ---
 
 ## 4. Next Recommended Action
-Transition to **Phase 1: Local LLM Foundation & Runtime Tuning** on branch `feat/local-inference`:
-1. Build and verify custom `ayushlm-v1` Modelfile in Ollama.
-2. Experimentally verify runtime thinking control (`think: false` vs `/no_think`).
-3. Refine `labs/chat.py` and run latency/token profiling experiments.
+Transition to **Phase 2: Personal Knowledge Engine & RAG**:
+1. Merge feature branch `feat/local-inference` into `main` via Pull Request after review.
+2. Create feature branch `feat/knowledge-retrieval`.
+3. Design and implement D1 SQLite migrations and structured CRUD operations for personal knowledge records.

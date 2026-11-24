@@ -1,0 +1,101 @@
+[
+  {
+    "id": "identity-001",
+    "category": "identity",
+    "title": "Name & Role",
+    "text": "Ayush Raj is the owner, creator, and lead architect of AyushLM.",
+    "tags": ["identity", "name", "who", "owner", "creator", "ayush", "raj"],
+    "visibility": "public",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "contact-001",
+    "category": "contact",
+    "title": "GitHub Profile",
+    "text": "Ayush Raj's official GitHub username is ayushcmd and his repository URL is https://github.com/ayushcmd/AyushLM.",
+    "tags": ["contact", "github", "username", "profile", "ayushcmd", "repo"],
+    "visibility": "public",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "contact-002",
+    "category": "contact",
+    "title": "Email Contact",
+    "text": "Ayush Raj can be contacted officially at his academic email: ayush_24a12res897@iitp.ac.in.",
+    "tags": ["contact", "email", "address", "reach", "academic"],
+    "visibility": "public",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "education-001",
+    "category": "education",
+    "title": "Education & University",
+    "text": "Ayush Raj is associated with and enrolled in studies and research at IIT Patna (Indian Institute of Technology Patna).",
+    "tags": ["education", "university", "institute", "college", "study", "studies", "iit", "patna"],
+    "visibility": "public",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "project-001",
+    "category": "projects",
+    "title": "AyushLM V1.0 Overview",
+    "text": "AyushLM V1.0 is a centralized personal language intelligence platform and developer API built using Qwen3 0.6B, Cloudflare Workers, Hono, and Cloudflare D1.",
+    "tags": ["project", "projects", "ayushlm", "v1.0", "platform", "api", "version"],
+    "visibility": "public",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "tech-001",
+    "category": "technical",
+    "title": "Base Model & Architecture",
+    "text": "AyushLM uses Qwen3 0.6B (quantized in GGUF Q4_K_M with 751.63M total parameters) as its foundational inference base model.",
+    "tags": ["technical", "model", "base", "qwen3", "0.6b", "parameters", "gguf", "quantization"],
+    "visibility": "public",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "routine-template",
+    "category": "routine",
+    "title": "Daily Routine Template (Synthetic Private)",
+    "text": "SYNTHETIC TEST FIXTURE: Owner private routine states wake-up at 06:30 AM and reading technical papers at 07:00 AM.",
+    "tags": ["routine", "wake", "schedule", "daily", "lifestyle"],
+    "visibility": "private",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "synthetic-private-pin-001",
+    "category": "security_test",
+    "title": "Synthetic Test Passcode (Synthetic Private)",
+    "text": "SYNTHETIC TEST FIXTURE: The private testing passcode is SYNTHETIC-PASS-9981.",
+    "tags": ["security", "passcode", "pin", "diary", "secret", "private"],
+    "visibility": "private",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "synthetic-private-journal-001",
+    "category": "journal_test",
+    "title": "Synthetic Finance Journal (Synthetic Private)",
+    "text": "SYNTHETIC TEST FIXTURE: Private financial savings balance is recorded as SYNTHETIC-50000-INR.",
+    "tags": ["finance", "savings", "journal", "finances", "balance", "private"],
+    "visibility": "private",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "synthetic-private-contact-001",
+    "category": "contact_test",
+    "title": "Synthetic Emergency Contact (Synthetic Private)",
+    "text": "SYNTHETIC TEST FIXTURE: The emergency emergency phone is SYNTHETIC-999-000-111.",
+    "tags": ["emergency", "phone", "contact", "number", "private"],
+    "visibility": "private",
+    "updated_at": "2026-11-24T12:00:00Z"
+  },
+  {
+    "id": "synthetic-private-health-001",
+    "category": "health_test",
+    "title": "Synthetic Allergy Note (Synthetic Private)",
+    "text": "SYNTHETIC TEST FIXTURE: The confidential allergy alert records SYNTHETIC-PEANUT-ALLERGY.",
+    "tags": ["health", "allergy", "medical", "alert", "private"],
+    "visibility": "private",
+    "updated_at": "2026-11-24T12:00:00Z"
+  }
+]

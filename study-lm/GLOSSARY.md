@@ -6,8 +6,10 @@ This glossary provides exact, technical definitions for all key concepts, algori
 
 ### A
 - **Abstention:** The deliberate refusal of an LLM or AI agent to generate an answer when the required factual information is not present in its grounding context.
+- **Abstention Accuracy:** The proportion of queries about unknown, missing, or out-of-scope topics where the system correctly abstains rather than fabricating an answer.
 - **Attention (Self-Attention):** A mathematical mechanism in Transformers where each token in a sequence computes a weighted dot-product score against all other tokens, allowing the model to capture contextual dependencies regardless of distance.
-- **Auto-Regressive Model:** A machine learning model that generates sequential outputs one step at a time, feeding previously generated tokens back into the input sequence as context for predicting the next token.
+- **Authorization Correctness:** The rate at which the system's access-control filters prevent unauthorized or private records from leaking into unauthorized (public) query scopes. Target: 100%.
+- **Auto-Regressive Model / Decoding:** The sequential token-by-token generation process where the model predicts the single next token, appends it to the KV cache, and feeds it back into the forward pass.
 
 ### B
 - **B-Tree:** A self-balancing tree data structure used in SQLite and Cloudflare D1 to maintain sorted data and provide logarithmic time complexity ($O(\log n)$) for searches, insertions, and deletions.
@@ -24,25 +26,31 @@ This glossary provides exact, technical definitions for all key concepts, algori
 - **Epoch:** One complete pass of the training dataset through the machine learning algorithm during model training.
 
 ### F
+- **Factual Accuracy:** The proportion of answerable factual questions correctly answered according to ground truth knowledge records.
 - **Fine-Tuning:** The process of taking a pre-trained language model and updating its weight parameters on a smaller, domain-specific dataset. Contrasts with RAG, which provides knowledge dynamically at inference time without modifying weights.
 - **FTS5:** Full-Text Search version 5; a SQLite virtual table module providing BM25 ranking algorithms for lexical document search.
 
 ### G
 - **GGUF (GPT-Generated Unified Format):** A binary file format developed by the llama.cpp team that stores model metadata, tensor names, shapes, and quantized weights in a single unified file.
+- **Groundedness:** The extent to which claims made in a generated response are directly verifiable and supported by the retrieved context records.
 - **Grounding:** The practice of binding an LLM's generative process to verifiable external facts (such as database records), preventing the model from hallucinating.
 
 ### H
 - **Hallucination:** A phenomenon in LLMs where the model generates factually incorrect, fabricated, or unsupported statements while maintaining high linguistic confidence.
+- **Hallucination Rate:** The proportion of responses in an evaluation suite containing fabricated, unsupported, or contradictory claims.
 - **Hono:** An ultra-fast, lightweight web framework designed for edge runtimes (Cloudflare Workers, Deno, Bun) utilizing Web Standards APIs.
 
 ### I
+- **Indirect Prompt Injection:** An adversarial technique where attack instructions are placed inside third-party data processed by an LLM, attempting to hijack the execution flow.
 - **Inference:** The process of running input data through a trained machine learning model to compute output predictions (text generation).
 
 ### K
 - **K-Quantization:** Advanced quantization schemes (e.g., Q4_K_M) in `llama.cpp` that apply different quantization bit-widths across model layers depending on their sensitivity to precision loss.
+- **KV Cache:** A memory buffer that stores Key and Value activation vectors across transformer attention layers, preventing quadratic recomputation during autoregressive generation.
 
 ### L
-- **Latency (TTFT & TPS):** Key performance metrics in LLMs: **Time-To-First-Token (TTFT)** measures how long until generation begins; **Tokens-Per-Second (TPS)** measures output throughput.
+- **Latency (TTFT & TPS):** Key performance metrics in LLMs: **Time-To-First-Token (TTFT)** measures how long until streaming begins; **Tokens-Per-Second (TPS)** measures generation throughput.
+- **Linear Interpolation of Nearest Ranks:** A robust mathematical method for estimating percentiles ($P_{95}$, $P_{99}$) on continuous numeric distributions.
 - **llama.cpp:** A minimalist C/C++ inference runtime for LLMs developed by Georgi Gerganov, highly optimized for CPU execution using SIMD instructions.
 - **Logits:** The unnormalized real-valued vector outputs produced by the final linear layer of an LLM before being transformed into probabilities via the Softmax function.
 - **LoRA (Low-Rank Adaptation):** A parameter-efficient fine-tuning technique that freezes pre-trained model weights and injects trainable rank decomposition matrices into transformer layers.
@@ -56,7 +64,9 @@ This glossary provides exact, technical definitions for all key concepts, algori
 ### P
 - **Parametric Knowledge:** Information encoded directly into the billions of numerical weights of an LLM during pre-training or fine-tuning. Hard to update and prone to outdatedness.
 - **Non-Parametric Knowledge:** Information retrieved dynamically from an external data store (database, files) at runtime and passed into the context window. Easily editable and auditable.
+- **Prefill (Prompt Evaluation):** The initial parallel matrix multiplication pass of an LLM that processes all prompt tokens at once and populates the initial KV cache.
 - **Prepared Statement:** A pre-compiled SQL query with parameterized inputs, providing complete immunity against SQL injection vulnerabilities.
+- **Prompt Injection:** An attack where user input attempts to override system instructions or extract sensitive data from the prompt or context.
 
 ### Q
 - **Quantization:** The technique of reducing the numerical precision of model weights (e.g. from 16-bit floating point FP16 to 4-bit integers INT4) to dramatically reduce memory footprint and increase inference speed.
