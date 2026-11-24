@@ -60,6 +60,13 @@ data/*
 !data/README.md
 data/knowledge.local.json
 data/private/
+data/personalized_eval_prompts.json
+
+# Owner-provided personal knowledge datasets
+/ayush_datasets/
+
+# Local personalized evaluation artifacts
+plan-docs/evaluation/personalized_eval_results.json
 
 # Logs and runtime diagnostics
 logs/
