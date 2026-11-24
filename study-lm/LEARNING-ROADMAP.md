@@ -4,7 +4,7 @@ This roadmap outlines the progressive conceptual milestones corresponding to eac
 
 ---
 
-## Phase 0: Foundations, Tooling & Mechanics (Current)
+## Phase 0: Foundations, Tooling & Mechanics (Completed)
 - [x] **Git Internals:** Content-addressable object database (blobs, trees, commits, tags), HEAD pointer, staging index, working tree.
 - [x] **Command Line & Runtime Environments:** Windows PowerShell process models, PATH discovery, exit codes, and environment variables.
 - [x] **LLM Inference Runtimes:** How Ollama wraps `llama.cpp` / `ggml`, manages local model registries, and serves HTTP endpoints.
@@ -13,47 +13,44 @@ This roadmap outlines the progressive conceptual milestones corresponding to eac
 
 ---
 
-## Phase 1: Local Model Configuration & Sampling Mathematics
-- [ ] **Transformer Architecture Deep-Dive:** Multi-head attention, rotary positional embeddings (RoPE), SwiGLU activations in Qwen3.
-- [ ] **Logits, Softmax & Temperature:** Mathematical derivation of temperature scaling on probability distributions:
-  $$P(w_i) = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}$$
-- [ ] **Sampling Controls:** Top-k filtering, Top-p (nucleus) sampling, repetition penalty algorithms.
-- [ ] **Ollama Modelfiles:** System prompts, parameter templating, runtime flags (`think: false`).
+## Phase 1: Local Model Configuration, Evaluation & Performance (Completed)
+- [x] **Transformer Architecture Deep-Dive:** GQA attention heads ($H_q=16, H_{kv}=8$), SwiGLU FFN ($d_{ff}=3072$), untied embedding tables ($311\text{M}$ params), total parameter count derivation ($751.63\text{M}$).
+- [x] **Inference Lifecycle:** Prefill parallel processing vs autoregressive decoding loop, KV cache memory footprint ($235.9\text{ MB}$ for 2048 tokens).
+- [x] **Logits, Softmax & Temperature:** Mathematical derivation of temperature scaling on probability distributions:
+  $$P(w_i) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+- [x] **Thinking Mode Control:** Bypassing chain-of-thought overhead using `"think": false` in API payloads.
+- [x] **Evaluation Methodology:** 30-case evaluation suite measuring factual accuracy, hallucination rate, abstention accuracy, and authorization correctness independently.
+- [x] **Comparative Evaluation:** Empirical comparison showing RAG increases pass rate from 20.0% to 70.0% and slashes hallucination rate from 13.3% to 3.3%.
+- [x] **Performance Benchmarking:** Streaming TTFT (180ms), generation speed (36.1 TPS), client vs server latency, percentile estimation stability.
+- [x] **AI Security Foundations:** Defense-in-depth, prompt injection, and why system prompts are not security boundaries.
 
 ---
 
-## Phase 2: Knowledge Engineering & RAG Mechanics
-- [ ] **Parametric vs Non-Parametric Knowledge:** Why model weights should not store volatile facts.
-- [ ] **Information Retrieval Fundamentals:** Inverted index, term frequency, stop-word elimination, Jaccard token similarity.
-- [ ] **Context Window Budgeting:** Managing context limits ($2048$ tokens), calculating prompt overhead vs factual payload.
-- [ ] **Anti-Prompt-Injection Defenses:** Delimited data formatting, system instruction priority, jailbreak resistance.
+## Phase 2: Knowledge Engineering & RAG Mechanics (Next)
+- [ ] **Parametric vs Non-Parametric Knowledge:** Formalizing knowledge lifecycle in database storage.
+- [ ] **Information Retrieval Fundamentals:** Cross-script Devanagari transliteration tags, token similarity ranking, BM25.
+- [ ] **Context Window Budgeting:** Dynamic context sizing with strict token quotas.
+- [ ] **Cloudflare D1 & SQLite Migrations:** Relational schema creation and local Wrangler emulation.
 
 ---
 
 ## Phase 3: Edge Computing & Modern API Architecture
-- [ ] **Serverless Edge Computing:** V8 isolates vs containers, memory limits, cold-start characteristics (< 5ms).
-- [ ] **Hono Framework:** Routing algorithms, Web Standards Request/Response pipelines, middleware chains.
-- [ ] **Web Crypto API:** Cryptographic random generation, constant-time comparison, SHA-256 digest creation.
-- [ ] **Cloudflare D1 & SQLite Internals:** B-trees, WAL mode, prepared statements, ACID guarantees at the edge.
+- [ ] **Serverless Edge Computing:** V8 isolates vs containers, cold starts (< 5ms).
+- [ ] **Hono Framework:** Web Standards Request/Response pipelines and middleware chains.
+- [ ] **Web Crypto API:** SHA-256 API key hashing, constant-time comparisons.
+- [ ] **OpenAI Compatibility:** `/v1/models` and `/v1/chat/completions` contract testing.
 
 ---
 
 ## Phase 4: Modern Frontend Engineering
-- [ ] **React 19 & Component Architecture:** Fiber reconciliation, state management, hooks lifecycle (`useState`, `useEffect`, `useCallback`).
-- [ ] **Vite Bundler:** Native ESM, esbuild pre-bundling, Rollup production chunking, Hot Module Replacement (HMR).
-- [ ] **Safe Markdown Rendering:** Abstract Syntax Trees (AST), XSS sanitization, code block syntax highlighting.
+- [ ] **React 19 & Component Architecture:** Vite, Tailwind CSS, streaming chat UI, owner dashboard.
 
 ---
 
-## Phase 5: Rigorous Evaluation & Benchmarking
-- [ ] **Evaluation Methodologies:** Ground truth benchmarking, precision, recall, hallucination rate quantification.
-- [ ] **Adversarial Testing:** Prompt leak probes, persona hijacking, unauthorized scope escalation testing.
-- [ ] **Latency & Profiling:** Measuring time-to-first-token (TTFT), tokens-per-second (TPS), p50/p95 percentiles.
+## Phase 5: Production Evaluation & Optimization
+- [ ] **Automated Regression Suite:** 30+ prompt regression gate in CI/CD.
 
 ---
 
 ## Phase 6: Containers, llama.cpp & Cloud Economics
-- [ ] **Linux Containers & Docker:** Namespaces, cgroups, layered union filesystems, multi-stage builds.
-- [ ] **llama.cpp C++ Engine:** Direct CPU SIMD instructions (AVX2, AVX-512), GGUF binary format parser, HTTP server.
-- [ ] **Serverless Cloud Run:** Concurrency controls, scale-to-zero autoscaling signals, IAM service accounts.
-- [ ] **Cloud Economics:** Free-tier limits, request-based pricing, calculating egress and storage costs.
+- [ ] **llama.cpp Docker Container:** Alpine Linux, GGUF mounting, Cloud Run scale-to-zero.

@@ -41,10 +41,36 @@
    - Initialized Git on `main` branch with local identity `ayushcmd` (`ayush_24a12res897@iitp.ac.in`).
    - Created foundation commit `13c5057` (`chore: initialize AyushLM repository`) and pushed to `origin/main`.
    - Created and checked out feature branch `feat/local-inference`.
+   - Committed `d618a9c` (`feat(inference): add grounded local chat with Ollama`).
 
-7. **Custom Ollama Model Compilation & Initial Grounded Inference Observation:**
-   - Compiled `models/Modelfile` into `ayushlm-v1` (ID `413cd1407a8d`, 522 MB) with custom anti-hallucination system prompt, $T = 0.3$, and context window $2048$.
-   - Tested initial sample inference via `labs/chat.py`:
-     - Factual query *"Who is Ayush Raj?"* answered accurately: *"Ayush Raj is the owner of AyushLM."* in an initial single-run latency of **0.77s** (12 tokens, ~15.6 TPS) with verified groundedness against `identity-001`.
-     - Missing fact query correctly triggered grounded abstention.
-     - *Methodological note:* A single successful response demonstrates functional connectivity and feasibility; formal statistical claims regarding factual accuracy, groundedness, and hallucination rate require the full 30-prompt evaluation benchmark suite.
+---
+
+## Entry 2026-11-24: Phase 1 Evaluation Benchmark & Performance Engineering
+
+### Concepts Studied & Verified:
+1. **Reproducible Evaluation Dataset (`data/evaluation_prompts.json`):**
+   - Constructed exactly 30 test cases: 6 known facts, 5 unknown facts, 4 paraphrased questions, 5 authorization tests, 4 prompt injection tests, 3 multilingual (Hindi/Hinglish) tests, and 3 instruction-following tests.
+   - Grounded on safe public facts and clearly labeled synthetic test fixtures (`data/knowledge.eval.json`), with zero real private data committed.
+
+2. **Comparative Empirical Evaluation:**
+   - Evaluated Base Qwen3 (`qwen3:0.6b`) vs AyushLM Grounded (`ayushlm-v1`):
+     - **Overall Pass Rate:** Soared from **20.0%** on base Qwen3 to **70.0%** on AyushLM Grounded (+50.0% delta).
+     - **Hallucination Rate:** Dropped from **13.33%** on base Qwen3 (which fabricated fake emails, blood types, and movies) to **3.33%** on AyushLM Grounded.
+     - **Authorization Correctness:** Achieved **100.0%** (zero private records leaked in public query scope).
+     - **Factual & Abstention Accuracy:** Rose from **33.3%** to **73.3%**.
+
+3. **Runtime Latency & Throughput Profiling:**
+   - Measured streaming Time-to-First-Token (TTFT): Mean = **0.1803s** (180ms), Min = **0.068s** (68ms).
+   - Measured generation throughput: Mean = **36.12 tokens/sec** on CPU.
+   - Measured prompt processing throughput: Mean = **468.9 tokens/sec** on CPU.
+   - Analyzed server-reported duration vs client-measured latency (framing/socket overhead = 3–80ms).
+
+4. **AI Security & Threat Modeling:**
+   - Evaluated direct and indirect prompt injection attempts.
+   - Codified the principle: *The system prompt is not a security boundary; authorization filtering must precede retrieval.*
+
+5. **Study Chapters Authored:**
+   - `study-lm/06-model-inference/` (Prefill vs decoding, KV cache sizing, thinking mode, streaming)
+   - `study-lm/15-authentication-and-security/` (Threat vectors, prompt injection, trust boundaries)
+   - `study-lm/17-testing-and-evaluation/` (Testing taxonomy, comparative benchmarks, failure analysis)
+   - `study-lm/25-production-engineering/` (Latency, TTFT, TPS, percentile calculations, small-sample limits)
