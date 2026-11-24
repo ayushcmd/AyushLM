@@ -19,3 +19,25 @@ This document tracks unresolved edge cases, upstream bugs, runtime discrepancies
 ### ISSUE-003: Windows PATH Reloading in Non-Interactive Shells
 - **Observed Behavior:** In freshly spawned sub-processes or certain PowerShell sessions, `ollama` is not discovered on PATH if the user environment variables were updated after the parent process launched.
 - **Mitigation:** Use the fully qualified binary path `C:\Users\ASUS\AppData\Local\Programs\Ollama\ollama.exe` or alias in local development scripts.
+
+---
+
+## 2. Phase 2 Observations & Outstanding Limitations
+
+### ISSUE-004: Phase 2 Latency Spike & Qwen3 Chain-of-Thought Generation
+- **Observed Behavior:** Mean response latency increased from 1.44s in Phase 1 (Suite A baseline) to 9.66s in Phase 2 (Suite B personalized).
+- **Controlled Diagnosis & Root Cause:**
+  1. Detailed profiling shows database retrieval and query normalization take $< 5$ ms.
+  2. Qwen3 is natively pre-trained with internal chain-of-thought ("deep thinking") behavior. When rich context (~1,200 chars) is provided, the model generates 400–700 characters of internal reasoning tokens before emitting user-facing content.
+  3. When `num_predict` was set to a small limit (128 tokens), the model hit `done_reason: length` while still in its thinking block, outputting an empty user-facing response.
+  4. Expanding `num_predict` to 512 allowed the thinking phase to complete and emit high-quality factual answers (achieving 84.0% pass rate), but required ~8–12 seconds of CPU compute on an 8 GB RAM workstation.
+- **Phase 3 Investigation Plan:** Measure TTFT, prompt token processing speed, output token throughput, evaluate whether system-prompt directives or context budgeting can prune reasoning overhead, and prepare for streaming responses where Time-to-First-Token (TTFT) masks total duration.
+
+### ISSUE-005: Personalized Evaluation Benchmark Sample Size (25 vs 60 Target)
+- **Observed Behavior:** The initial Phase 2 personalized evaluation suite executed 25 test cases rather than the proposed 60-case target.
+- **Root Cause & Rationale:** The four approved owner datasets (`identity.md`, `education.md`, `technical-profile.md`, `lifestyle.md`) provided approximately 41.3 KB of total knowledge. 25 focused cases were crafted to cover all four domains, multi-hop facts, tabular curriculum parsing, unknown personal facts, Hindi/Hinglish queries, and prompt injection without introducing synthetic or fabricated questions.
+- **Roadmap:** Expand to 60+ cases in Phase 5 optimization once real external website integration scenarios and extended multi-turn conversations are established.
+
+### ISSUE-006: Security Verification Breadth & Adversarial Boundary Limitations
+- **Observed Behavior:** While Phase 2 verified zero credentials via regex scan and demonstrated 100% resistance across 2 prompt injection cases and 100% SQL scope isolation in unit tests, this does not constitute full production security proof.
+- **Mitigation & Plan:** Phase 3 introduces structured authorization middleware, constant-time API key verification, sliding window rate limiting, and an expanded suite of automated security tests targeting cross-application escalation, token leakage, and injection bypasses.
