@@ -2,10 +2,10 @@
 
 > **Single Source of Truth for Project Status**  
 > **Last Updated:** 2026-11-24  
-> **Current Semantic Version:** `1.0.0-alpha.1`  
-> **Current Development Phase:** Phase 2 — Personal Knowledge Engine & RAG  
-> **Current Milestone:** Phase 2 Personal Knowledge Engine, D1 Database & Hybrid Sync Completed  
-> **Overall Progress:** **40.8%** (20 of 49 required tasks completed)  
+> **Current Semantic Version:** `1.0.0-alpha.2`  
+> **Current Development Phase:** Phase 3 — Centralized API Gateway, Authentication & Cryptography  
+> **Current Milestone:** Phase 3 Centralized API Gateway, Authentication, Authorization & Developer Infrastructure Completed  
+> **Overall Progress:** **55.1%** (27 of 49 required tasks completed)  
 
 ---
 
@@ -16,12 +16,12 @@
 | **Phase 0** | Environment and Project Foundation | **COMPLETED** | 9 / 9 |
 | **Phase 1** | Local LLM Foundation & Runtime Tuning | **COMPLETED** | 5 / 5 |
 | **Phase 2** | Personal Knowledge Engine, Hybrid Sync & D1 Database | **COMPLETED** | 6 / 6 |
-| **Phase 3** | Centralized API Gateway (Hono / Workers) | *Next Up* | 0 / 7 |
-| **Phase 4** | Frontend Application (React / Vite) | *Pending* | 0 / 6 |
-| **Phase 5** | Evaluation, Guardrails & Optimization | *Pending* | 0 / 5 |
-| **Phase 6** | Cloud Deployment & Scale-to-Zero | *Pending* | 0 / 6 |
-| **Phase 7** | Production Release & Integration | *Pending* | 0 / 5 |
-| **TOTAL** | **Full System Lifecycle** | **40.8%** | **20 / 49** |
+| **Phase 3** | Centralized API Gateway, Auth, Cryptography & Developer Infra | **COMPLETED** | 7 / 7 |
+| **Phase 4** | Frontend Application & Studio UI (React / Vite) | *Next Up* | 0 / 6 |
+| **Phase 5** | Evaluation, Guardrails & Production Optimization | *Pending* | 0 / 5 |
+| **Phase 6** | Cloud Deployment & Scale-to-Zero Inference | *Pending* | 0 / 6 |
+| **Phase 7** | Production Release & Multi-Site Integration | *Pending* | 0 / 5 |
+| **TOTAL** | **Full System Lifecycle** | **55.1%** | **27 / 49** |
 
 ---
 
@@ -66,7 +66,7 @@
   *Evidence:* Monorepo initialized; `15-dependency-register.md` authored; `tsc --noEmit` and Vitest test runner verified.
 - [x] **Task 2.3: Cloudflare D1 Relational Schema & Migrations**  
   *Acceptance Criteria:* D1 migration `0001_initial_knowledge_schema.sql` applied locally with 7 core tables, foreign keys, and indexes.  
-  *Evidence:* 28 SQL commands executed; verified 8 tables (`knowledge_sources`, `knowledge_records`, `knowledge_tags`, `knowledge_aliases`, `sync_conflicts`, `api_keys`, `request_logs`, `d1_migrations`) in local D1 SQLite.
+  *Evidence:* 28 SQL commands executed; verified 8 tables in local D1 SQLite.
 - [x] **Task 2.4: Heading-Aware Markdown Parser & Hybrid Synchronization Engine**  
   *Acceptance Criteria:* Parser extracting H1/H2/H3 hierarchy and intact tables; sync engine computing SHA-256 hashes, versioning, and conflict tracking.  
   *Evidence:* Parsed and ingested all 4 owner documents into local D1: 99 active public records, 699 indexed tags, 1,160 multilingual aliases. Idempotent re-run verified (0 added, 99 unchanged).
@@ -75,11 +75,36 @@
   *Evidence:* Implemented in `apps/gateway/src/retrieval/`; verified in `tests/retrieval.test.ts` (15/15 Vitest tests passed) and 15/15 Python unit tests passed.
 - [x] **Task 2.6: Dual-Suite Evaluation, Benchmarking & Curriculum Expansion**  
   *Acceptance Criteria:* Preserved Suite A (70.0% pass rate); benchmarked Suite B personalized suite (84.0% pass rate, 0.00% hallucination rate); authored curriculum chapters and ADRs.  
-  *Evidence:* `plan-docs/16-phase-2-evaluation-report.md`, `study-lm/14-databases-and-sql`, `study-lm/21-cloudflare-infrastructure`, `study-lm/11-javascript-and-typescript`, `study-lm/08-prompt-engineering`, expanded `study-lm/09-rag-and-retrieval`, updated `GLOSSARY.md`, and authored ADR-003 and ADR-004.
+  *Evidence:* `plan-docs/16-phase-2-evaluation-report.md`, `study-lm/14-databases-and-sql`, `study-lm/21-cloudflare-infrastructure`, `study-lm/11-javascript-and-typescript`, `study-lm/08-prompt-engineering`, expanded `study-lm/09-rag-and-retrieval`, and authored ADR-003 and ADR-004. Merged via PR #2 (`d1f6dcd`).
 
 ---
 
-## 5. Next Recommended Action (Phase 3: Centralized API Gateway)
-1. Complete Git workflow for `feat/knowledge-retrieval` (atomic conventional commits, push to remote, open Pull Request #2).
-2. Create feature branch `feat/api-gateway` from `main` after PR review.
-3. Implement API key lifecycle management, granular scoping (`public:read`, `private:read`, `admin:write`), rate limiting (Sliding Window in D1/KV), and CORS edge endpoints for multi-site integration.
+## 5. Phase 3 Detailed Tasks (Completed)
+- [x] **Task 3.1: Single-Owner Edge Authentication Architecture**  
+  *Acceptance Criteria:* Implement PBKDF2 (100,000 iterations) owner verification, 256-bit CSPRNG session tokens hashed with SHA-256 in D1 `owner_sessions`, secure HTTP-only cookies (`POST /auth/login`, `POST /auth/logout`, `GET /auth/session`), and zero public user registration.  
+  *Evidence:* Implemented in `apps/gateway/src/auth/owner.ts` and `apps/gateway/src/routes/auth.ts`; migration `0002_add_owner_sessions_and_rate_limits.sql` applied locally; tested in `tests/auth.test.ts` (7/7 passed); ADR-007 accepted.
+- [x] **Task 3.2: Structured API Key Lifecycle Management & Cryptographic Hashing**  
+  *Acceptance Criteria:* Structured keys (`aylm_<env>_<keyId>_<secret>`), $O(1)$ prefix B-Tree indexing, SHA-256 secret hashing at rest, one-time disclosure, `timingSafeEqual` constant-time verification, revocation, and atomic rotation.  
+  *Evidence:* Implemented in `apps/gateway/src/auth/keys.ts` and `apps/gateway/src/routes/adminKeys.ts`; tested in `tests/keys.test.ts` (6/6 passed); ADR-008 accepted.
+- [x] **Task 3.3: Granular Scope Authorization & Context Protection**  
+  *Acceptance Criteria:* Middleware enforcing `public:read`, `private:read`, and `admin:write` scopes; SQL-level query filtering; deterministic abstention on unauthorized private queries.  
+  *Evidence:* Implemented in `apps/gateway/src/middleware/scopes.ts` and `auth.ts`; tested in `tests/auth.test.ts` and `chat_api.test.ts`; ADR-009 accepted.
+- [x] **Task 3.4: Atomic Sliding-Window Rate Limiting in SQLite/D1**  
+  *Acceptance Criteria:* Sliding-window event counting in `rate_limit_events` table; RFC 6585 compliance (`HTTP 429 Too Many Requests`, `Retry-After`, `X-RateLimit-*` headers); differentiated limits for public IP (20/min), API keys (60/min), and owner (120/min).  
+  *Evidence:* Implemented in `apps/gateway/src/middleware/rateLimit.ts`; tested in `tests/ratelimit.test.ts` (5/5 passed); ADR-010 accepted.
+- [x] **Task 3.5: OpenAI-Compatible Chat Gateway & Real-Time SSE Streaming**  
+  *Acceptance Criteria:* `GET /v1/models`, `POST /v1/chat/completions` (JSON and `text/event-stream` SSE streaming), `POST /v1/public/chat`, `POST /v1/owner/chat`, `InferenceProvider` abstraction with `OllamaProvider`, and client `AbortSignal` cancellation.  
+  *Evidence:* Implemented in `apps/gateway/src/routes/chat.ts` and `src/inference/`; tested in `tests/chat_api.test.ts` (6/6 passed); verified streaming delta chunks with `data: [DONE]`.
+- [x] **Task 3.6: Administrative Knowledge, Telemetry & Developer Documentation**  
+  *Acceptance Criteria:* CRUD knowledge endpoints (`/v1/admin/knowledge`), request logging (`request_logs`), analytics overview (`/v1/admin/analytics`), and comprehensive integration guide with cURL, PowerShell, Python, JavaScript, and OpenAI SDK examples.  
+  *Evidence:* Implemented in `adminKnowledge.ts`, `adminAnalytics.ts`, `telemetry.ts`; authored `plan-docs/18-api-integration-guide.md`.
+- [x] **Task 3.7: Empirical Latency Profiling, Architectural ADRs & Curriculum Expansion**  
+  *Acceptance Criteria:* Millisecond stage-by-stage latency diagnosis (identifying Qwen3 thinking tokens as root cause); author ADRs 005-010; author study chapters 12, 13, 16, 18, 20; update GLOSSARY and QUESTIONS.  
+  *Evidence:* Authored `labs/evaluation/profile_latency.py`, `plan-docs/17-latency-profiling-report.md`, ADRs 005–010, `study-lm/12-networking-and-http`, `study-lm/13-backend-and-api-engineering`, `study-lm/16-applied-cryptography`, `study-lm/18-rate-limiting-and-distributed-systems`, `study-lm/20-browser-storage`, updated `GLOSSARY.md`, `QUESTIONS.md`, and `LEARNING-ROADMAP.md`.
+
+---
+
+## 6. Next Recommended Action (Phase 4: Modern Frontend Engineering & Studio UI)
+1. Complete Git workflow for `feat/api-gateway` (atomic conventional commits, push to remote, open Pull Request #3).
+2. Create feature branch `feat/studio-frontend` from `main` after PR review and merge.
+3. Scaffold React 19 + Vite frontend application in `apps/studio` with Tailwind CSS, Lucide icons, monochromatic Graphite Glass theme, and client-side IndexedDB conversation persistence.

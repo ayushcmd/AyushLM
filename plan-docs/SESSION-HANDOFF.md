@@ -1,83 +1,119 @@
 # Session Handoff — AyushLM V1.0
 
 > **Session Date:** 2026-11-24  
-> **Session Status:** Phase 2 (Personal Knowledge Engine, Hybrid Sync, D1 Database & RAG) Complete & Verified  
+> **Session Status:** Phase 3 (Centralized API Gateway, Authentication, Cryptography & Developer Infrastructure) Complete & Verified  
 
 ---
 
 ## 1. Project State Summary
-- **Current Git Branch:** `feat/knowledge-retrieval` (clean, ready for PR into `main`)
-- **Base Commit on Main:** `9bfe899f80a322e7d704ba4e4c360a0fb06e2cf4` (Merged PR #1)
+- **Current Git Branch:** `feat/api-gateway` (ready for commit, push, and PR #3 into `main`)
+- **Base Commit on Main:** `d1f6dcd` (Merged PR #2 `feat/knowledge-retrieval`)
+- **Repository:** `https://github.com/ayushcmd/AyushLM.git`
+- **Owner / Author:** Ayush Raj (`ayushcmd`), `ayush_24a12res897@iitp.ac.in`
 - **Local Workstation:** Windows 11 x64, 8.0 GB physical RAM, Python 3.14.3, Node v24.14.0, Ollama 0.40.17
 - **Database State:** Cloudflare D1 local emulation (`.wrangler/state/v3/d1`):
   - 4 Active Knowledge Sources
   - 99 Active Public Knowledge Records
   - 699 Indexed Semantic Tags
   - 1,160 Multilingual Aliases (English, Hindi, Hinglish)
-- **Test Suites:**
-  - TypeScript Vitest: **15 / 15 tests passed** (`apps/gateway/tests/`)
-  - Python Unit Tests: **15 / 15 tests passed** (`tests/`)
-  - Evaluation Suite A (Baseline Preservation): **21 / 30 passed** (70.0% pass rate, 3.33% hallucination rate, 100% authorization correctness)
-  - Evaluation Suite B (Personalized Ingestion): **21 / 25 passed** (84.0% pass rate, 0.00% hallucination rate, 100% unknown-fact abstention)
+  - 2 New Tables: `owner_sessions` (token_hash, expires_at) and `rate_limit_events` (identifier, timestamp)
+- **Active Test Suites:**
+  - TypeScript Vitest: **24 / 24 tests passed** across 8 test suites in `apps/gateway/tests/` (3.15s)
+  - Python Unit Tests: **15 / 15 tests passed** in `tests/` (0.058s)
+  - Total Automated Tests: **39 / 39 passed** (100% pass rate)
 
 ---
 
-## 2. Work Completed in This Session (Phase 2)
-1. **Dataset Security & Local Protection:**
-   - Excluded `ayush_datasets/`, `data/personalized_eval_prompts.json`, and `plan-docs/evaluation/personalized_eval_results.json` in `.gitignore`.
-   - Verified zero tracking via `git check-ignore` and `git ls-files`.
-   - Performed credential and safety audit on all four Markdown documents (~41.3 KB); reported 0 secrets detected.
-2. **TypeScript Monorepo Gateway Foundation (`apps/gateway`):**
-   - Configured npm workspaces (`apps/*`) with root `package.json`.
-   - Initialized `apps/gateway` with Hono, Zod, Cloudflare Workers types, Wrangler, Vitest, and tsx.
-   - Authored `plan-docs/15-dependency-register.md` recording versions, licenses, and rationale.
-3. **Relational Database Design & Cloudflare D1 Migrations:**
-   - Authored `apps/gateway/migrations/0001_initial_knowledge_schema.sql` defining 7 tables (`knowledge_sources`, `knowledge_records`, `knowledge_tags`, `knowledge_aliases`, `sync_conflicts`, `api_keys`, `request_logs`).
-   - Applied migration locally via Wrangler; verified 28 SQL statements executed cleanly.
-   - Documented full relational design in `plan-docs/06-database-design.md`.
-4. **Heading-Aware Parsing & Hybrid Synchronization Engine:**
-   - Implemented `apps/gateway/src/ingestion/parser.ts`: traverses H1/H2/H3 hierarchies, preserves Markdown tables intact, generates deterministic slugs, extracts tags, and generates multilingual aliases.
-   - Implemented `apps/gateway/src/ingestion/sync.ts`: computes SHA-256 digests, increments version numbers, archives missing records, records conflict states.
-   - Implemented CLI runner `apps/gateway/src/ingestion/cli.ts` (`npm run knowledge:ingest`).
-   - Ingested 99 active records across the 4 owner datasets; verified idempotent synchronization (0 added, 99 unchanged).
-5. **Multilingual Retrieval Engine & Deterministic Abstention:**
-   - Implemented `apps/gateway/src/retrieval/normalizer.ts` (NFKC Unicode normalization, stopword filtering, Hindi Devanagari detection, personal query classifier).
-   - Implemented `apps/gateway/src/retrieval/engine.ts` (Topical Discrimination Filtering, alias scoring, tag search, category synergy).
-   - Implemented `apps/gateway/src/retrieval/context.ts` (Context budgeting $\le 1200$ tokens, strict XML delimiter injection defense, and sub-millisecond deterministic abstention).
-   - Implemented `apps/gateway/src/index.ts` connecting Hono routes (`/health`, `/api/v1/knowledge`, `/api/v1/chat`).
-6. **Dual-Suite Verification & Benchmarking:**
-   - Preserved Phase 1 baseline evaluation suite (Suite A, 30 cases, 70.0% pass rate).
-   - Implemented and executed Suite B personalized evaluation harness (`labs/evaluation/evaluate_personalized.py`): 84.0% pass rate, 0.00% hallucination rate, 100% unknown-fact abstention.
-   - Authored `plan-docs/16-phase-2-evaluation-report.md`.
-7. **Curriculum Knowledge Expansion (`study-lm/`):**
-   - Authored `14-databases-and-sql/README.md` (RDBMS, SQLite architecture, B-Tree indexing math, prepared statements, ACID).
-   - Authored `21-cloudflare-infrastructure/README.md` (V8 Isolates vs containers, Cloudflare D1, Wrangler emulation, environment bindings).
-   - Authored `11-javascript-and-typescript/README.md` (Structural typing, runtime Zod validation, repository pattern).
-   - Authored `08-prompt-engineering/README.md` (In-context learning, context budgeting, delimiter injection defense).
-   - Expanded `09-rag-and-retrieval/README.md` (Heading-aware chunking, Global Subject Anchor problem, topical discrimination).
-   - Updated `study-lm/GLOSSARY.md` (11 new terms) and `study-lm/LEARNING-LOG.md`.
-   - Authored ADR-003 and ADR-004 in `plan-docs/decisions/`.
+## 2. Work Completed in This Session (Phase 3)
+
+1. **Relational Schema Migrations & Storage:**
+   - Authored `apps/gateway/migrations/0002_add_owner_sessions_and_rate_limits.sql` adding `owner_sessions` and `rate_limit_events` with composite B-Tree indexes.
+   - Applied migration cleanly against local Cloudflare D1 emulation (8 SQL statements executed).
+
+2. **Single-Owner Edge Authentication Architecture:**
+   - Implemented `apps/gateway/src/auth/owner.ts`: PBKDF2 (HMAC-SHA-256, 100,000 iterations, 16-byte random salt) owner password verification; 256-bit CSPRNG session tokens; SHA-256 token hashing at rest in `owner_sessions`.
+   - Implemented `apps/gateway/src/routes/auth.ts`: `POST /auth/login` (sets HTTP-only, SameSite=Lax, Secure cookie `ayushlm_owner_session`), `POST /auth/logout`, `GET /auth/session`.
+   - Verified strict single-owner model: zero public registration endpoints, eliminating SaaS multi-tenant attack surfaces ([ADR-007](decisions/007-single-owner-authentication-and-session-model.md)).
+
+3. **Structured API Key Lifecycle & Cryptographic Hashing:**
+   - Implemented `apps/gateway/src/auth/keys.ts`: Two-component structured API keys (`aylm_<env>_<keyId>_<secret>`) with 256 bits of entropy.
+   - Designed $O(1)$ prefix B-Tree indexing on `key_prefix` combined with SHA-256 secret hashing at rest.
+   - Implemented constant-time verification (`timingSafeEqual`) eliminating nanosecond timing side-channel attacks.
+   - Implemented `apps/gateway/src/routes/adminKeys.ts`: `GET /` (masked list), `POST /` (one-time secret disclosure), `POST /:id/revoke`, and `POST /:id/rotate` ([ADR-008](decisions/008-api-key-lifecycle-and-hashing-strategy.md)).
+
+4. **Middleware Security Pipeline & Scope Authorization:**
+   - Implemented `apps/gateway/src/middleware/auth.ts`: unified authentication context extractor supporting Owner session cookies, Bearer session tokens, Bearer API keys, and Anonymous public visitors.
+   - Implemented `apps/gateway/src/middleware/scopes.ts`: strict guardrails enforcing `public:read`, `private:read`, and `admin:write` scopes.
+   - Implemented SQL-level data isolation preventing private knowledge records from entering memory for public callers ([ADR-009](decisions/009-scope-based-knowledge-authorization.md)).
+
+5. **Atomic Sliding-Window Rate Limiting in SQLite/D1:**
+   - Implemented `apps/gateway/src/middleware/rateLimit.ts`: atomic sliding-window event logging in `rate_limit_events` table.
+   - Eliminates fixed-window boundary spikes without requiring eventual-consistency KV stores.
+   - Enforced RFC 6585 compliance with `HTTP 429 Too Many Requests`, `Retry-After: <seconds>`, and `X-RateLimit-*` headers ([ADR-010](decisions/010-sliding-window-rate-limiting-in-d1.md)).
+
+6. **OpenAI-Compatible Chat Gateway & Real-Time SSE Streaming:**
+   - Implemented `apps/gateway/src/inference/provider.ts`: generic `InferenceProvider` interface decoupling gateway routing from inference backends.
+   - Enhanced `apps/gateway/src/inference/ollama.ts`: AsyncIterable streaming with AbortSignal client cancellation.
+   - Implemented `apps/gateway/src/routes/chat.ts`: `GET /v1/models`, `POST /v1/chat/completions` (JSON and `text/event-stream` SSE streaming), `POST /v1/public/chat`, `POST /v1/owner/chat`.
+   - Wired non-buffering headers (`X-Accel-Buffering: no`, `Cache-Control: no-cache`) for smooth token delivery.
+
+7. **Administrative Knowledge, Telemetry & Documentation:**
+   - Implemented `apps/gateway/src/routes/adminKnowledge.ts`: full CRUD management for personal knowledge records with version incrementing and soft archiving.
+   - Implemented `apps/gateway/src/routes/adminAnalytics.ts` and `apps/gateway/src/middleware/telemetry.ts`: non-sensitive request telemetry into `request_logs`.
+   - Authored `plan-docs/18-api-integration-guide.md`: comprehensive guide featuring cURL, PowerShell, Python, JavaScript, and OpenAI SDK examples.
+
+8. **Empirical Latency Profiling:**
+   - Built and executed `labs/evaluation/profile_latency.py`.
+   - Proved that Gateway overhead + SQL knowledge retrieval takes **< 30 ms** (< 0.2% of total request time).
+   - Diagnosed root cause of the 9.66s warm latency: Qwen3 generating 600–1,100 thinking tokens on CPU at 25 tokens/sec.
+   - Demonstrated that SSE streaming (TTFT ~1.5s) and deterministic abstention (< 1 ms) effectively eliminate user-perceived delay.
+   - Authored `plan-docs/17-latency-profiling-report.md`.
+
+9. **Architectural Decisions & UI/UX Strategy:**
+   - Authored `plan-docs/09-ui-ux-design.md`: 70% Graphite Glass + 30% Minimal design tokens, Dark/Light palettes, dimensions, and IndexedDB local history architecture.
+   - Authored ADR-005 (`005-local-conversation-storage-architecture.md`).
+   - Authored ADR-006 (`006-monochromatic-graphite-glass-ui.md`).
+   - Authored ADR-007 (`007-single-owner-authentication-and-session-model.md`).
+   - Authored ADR-008 (`008-api-key-lifecycle-and-hashing-strategy.md`).
+   - Authored ADR-009 (`009-scope-based-knowledge-authorization.md`).
+   - Authored ADR-010 (`010-sliding-window-rate-limiting-in-d1.md`).
+   - Updated `plan-docs/KNOWN-ISSUES.md` with ISSUE-004, ISSUE-005, and ISSUE-006.
+
+10. **Curriculum Expansion (`study-lm/`):**
+    - Authored `study-lm/12-networking-and-http/README.md` (TCP/TLS, HTTP lifecycle, SSE vs WebSockets, streaming backpressure, AbortSignal).
+    - Authored `study-lm/13-backend-and-api-engineering/README.md` (Serverless edge, Hono internals, RegExpRouter, onion middlewares, provider abstraction).
+    - Authored `study-lm/16-applied-cryptography/README.md` (CSPRNG, Shannon entropy, SHA-256 vs PBKDF2, constant-time verification, timing attacks).
+    - Authored `study-lm/18-rate-limiting-and-distributed-systems/README.md` (CAP theorem, storage tiers, sliding-window log, RFC 6585, exponential backoff with full jitter).
+    - Authored `study-lm/20-browser-storage/README.md` (Cookies vs LocalStorage vs IndexedDB, main-thread blocking, Structured Clone Algorithm, eviction defense).
+    - Updated `study-lm/GLOSSARY.md` (12 new definitions), `study-lm/QUESTIONS.md` (5 conceptual deep-dive questions), `study-lm/LEARNING-ROADMAP.md`, and `study-lm/LEARNING-LOG.md`.
 
 ---
 
-## 3. Test & Verification Results
-- **TypeScript Vitest:** 15/15 passed (`parser.test.ts`, `sync.test.ts`, `normalizer.test.ts`, `retrieval.test.ts`).
-- **Python Unit Tests:** 15/15 passed (`test_chat.py`, `test_evaluation.py`).
-- **Suite A Baseline Evaluation:** 21/30 passed (70.0%), 100% authorization correctness, 3.33% hallucination rate.
-- **Suite B Personalized Evaluation:** 21/25 passed (84.0%), 0.00% hallucination rate, 100% unknown-fact abstention.
+## 3. Test & Verification Summary
+- **Gateway TypeScript Compilation:** Clean (`npm run typecheck --workspace=apps/gateway` exited code 0).
+- **Vitest Gateway Unit Tests:** 24 / 24 passed (`auth.test.ts`, `keys.test.ts`, `ratelimit.test.ts`, `chat_api.test.ts`, `parser.test.ts`, `sync.test.ts`, `normalizer.test.ts`, `retrieval.test.ts`).
+- **Python Unit Tests:** 15 / 15 passed (`test_chat.py`, `test_evaluation.py`).
+- **Total Test Suite:** 39 / 39 passed (100%).
+- **Privacy Audit:** Zero private keys, tokens, `ayush_datasets/`, or private evaluation dumps staged for Git.
 
 ---
 
 ## 4. Exact Next Action for Resuming Developer / Agent
-1. Review git status and commit staged files on `feat/knowledge-retrieval` using conventional commits.
-2. Push `feat/knowledge-retrieval` to GitHub remote:
+1. Review git status and commit staged files on `feat/api-gateway` using atomic Conventional Commits:
+   - `docs(design): define graphite glass UI specifications and architectural decisions`
+   - `feat(gateway): implement D1 migrations, owner auth, API keys, and rate limiting`
+   - `feat(api): implement OpenAI-compatible chat completions with SSE streaming`
+   - `perf(profile): profile end-to-end gateway and inference latency`
+   - `docs(curriculum): expand networking, cryptography, edge systems, and storage chapters`
+   - `docs(tracking): update progress tracker, session handoff, and API guides`
+2. Push `feat/api-gateway` to GitHub remote:
    ```powershell
-   git push -u origin feat/knowledge-retrieval
+   git push -u origin feat/api-gateway
    ```
-3. Open Pull Request #2 to merge `feat/knowledge-retrieval` into `main`:
+3. Open Pull Request #3 to merge `feat/api-gateway` into `main`:
    ```powershell
-   gh pr create --title "feat(knowledge): implement personal knowledge engine, hybrid sync, D1 database and RAG" --body "Implements Cloudflare D1 schema migrations, heading-aware chunking, hybrid synchronization, topical retrieval engine, Vitest suites, personalized benchmarking, and study curriculum."
+   gh pr create --title "feat(gateway): implement centralized API gateway, auth, cryptography, and SSE streaming" --body "Implements single-owner authentication (PBKDF2), structured API key lifecycle with SHA-256 hashing, atomic sliding-window rate limiting in D1, OpenAI-compatible SSE chat completions, latency profiling, curriculum chapters 12/13/16/18/20, and ADRs 005-010."
    ```
-4. Begin Phase 3: Centralized API Gateway:
-   - Branch `feat/api-gateway` from updated `main`.
-   - Implement API key lifecycle management, granular scoping (`public:read`, `private:read`, `admin:write`), rate limiting (Sliding Window), and telemetry endpoints.
+4. Begin Phase 4: Modern Frontend Engineering & Studio UI:
+   - Create feature branch `feat/studio-frontend` from updated `main` after PR #3 merge.
+   - Scaffold React 19 + Vite in `apps/studio` with Tailwind CSS, Lucide icons, Monochromatic Graphite Glass theme, client-side IndexedDB conversation persistence, and administrative Studio views.
