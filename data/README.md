@@ -1,0 +1,2 @@
+# Knowledge files
+Copy the example to knowledge.local.json. Each record should express one verifiable fact or closely related group of facts. Use a stable ID and update the date when you edit a fact. Do not label a planned project as completed. No passwords, financial credentials, identity documents or exact real-time locations. Review all public entries before sharing. Never use public repository history as a personal diary. A gitignore does not remove previously committed information.

@@ -1,0 +1,5 @@
+[
+  {"id":"identity-001","category":"identity","title":"Name","text":"Ayush Raj is the owner of AyushLM.","tags":["name","who","owner","ayush","raj"],"visibility":"public","updated_at":"2026-11-24"},
+  {"id":"project-001","category":"projects","title":"AyushLM","text":"AyushLM V1.0 is a planned personal AI platform using Qwen3, a knowledge base and a centralized API.","tags":["project","projects","ai","ayushlm","model","api"],"visibility":"public","updated_at":"2026-11-24"},
+  {"id":"routine-template","category":"routine","title":"Daily routine template","text":"No daily routine has been provided yet.","tags":["routine","wake","sleep","day","lifestyle"],"visibility":"private","updated_at":"2026-11-24"}
+]
