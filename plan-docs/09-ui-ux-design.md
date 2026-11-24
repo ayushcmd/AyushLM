@@ -1,44 +1,132 @@
-# 09 — UI/UX Design & Frontend Architecture
+# 09 — UI/UX Design, Design System & Frontend Architecture
 
-## 1. Design Philosophy
-- **Clean & Focused:** Minimalist aesthetic inspired by modern conversation interfaces (ChatGPT, Claude), prioritizing legibility, speed, and responsiveness.
-- **Accessible & High-Contrast:** Dark and light theme modes with compliant contrast ratios (WCAG AA).
-- **Fast First Paint:** Client-side Vite + React bundle with zero heavy UI library overhead; styled cleanly with Tailwind CSS.
+> **Status:** Approved Design Specification  
+> **Aesthetic Philosophy:** 70% Graphite Glass + 30% Minimal  
+> **Default Theme:** Dark Graphite  
+> **Target Framework:** React + Vite + TypeScript + Tailwind CSS (Phase 4 Implementation)  
+> **Last Updated:** 2026-11-24
 
 ---
 
-## 2. Information Architecture
+## 1. Design Language & Aesthetic Philosophy
+
+AyushLM employs a **70% Graphite Glass and 30% Minimal** design system:
+- **Graphite Glass (70%):** Subtle backdrop blur ($12\text{--}24\text{ px}$), soft translucent border strokes ($1\text{ px}$ solid rgba), deep obsidian glass layers, and quiet monochromatic depth.
+- **Minimalist Restraint (30%):** High breathing room, strict typography hierarchies, zero gratuitous colorful gradients, and clean functional interaction states.
+- **Icons:** Unified outline icons exclusively from **Lucide React**.
+- **Typography:**
+  - Primary UI & Prose: **Inter** or **Geist**.
+  - Code, Key Identifiers & Math: **JetBrains Mono**.
+
+---
+
+## 2. Color Palettes & Design Tokens
+
+### 2.1 Dark Palette (Recommended Default)
+| Token Name | Hex Code | Purpose in UI |
+| :--- | :--- | :--- |
+| `--bg-base` | `#101010` | Root application background. |
+| `--bg-surface` | `#1C1C1E` | Sidebar, cards, popovers, and elevated containers. |
+| `--bg-glass` | `#303030` | Translucent glass overlays with `backdrop-blur-md` (30% opacity). |
+| `--border-subtle` | `rgba(255, 255, 255, 0.08)` | Dividers, card strokes, and input borders. |
+| `--text-primary` | `#F5F5F5` | Headings, user chat messages, active labels. |
+| `--text-muted` | `#A1A1AA` | Timestamps, metadata, secondary instructions, placeholder text. |
+| `--accent-active` | `#FFFFFF` | Focus rings, active tab indicators, primary submit icons. |
+
+### 2.2 Light Palette
+| Token Name | Hex Code | Purpose in UI |
+| :--- | :--- | :--- |
+| `--bg-base` | `#FFFFFF` | Root canvas background. |
+| `--bg-surface` | `#F5F5F5` | Sidebar, container backgrounds. |
+| `--bg-glass` | `#E5E5E5` | Frosted container layer with `backdrop-blur-md`. |
+| `--border-subtle` | `rgba(0, 0, 0, 0.08)` | Subtle boundary borders. |
+| `--text-primary` | `#171717` | High-contrast dark text. |
+| `--text-muted` | `#71717A` | Secondary descriptions. |
+
+### 2.3 Spatial Dimensions & Motion Tokens
+- **Sidebar Width:** $260\text{--}280\text{ px}$ (collapsible on mobile screens $< 768\text{ px}$).
+- **Chat Max Width:** $760\text{--}850\text{ px}$ centered.
+- **Chat Composer Radius:** $24\text{ px}$ (pill-curved bottom bar).
+- **Card & Modal Radius:** $12\text{--}16\text{ px}$.
+- **Backdrop Blur:** $12\text{--}24\text{ px}$.
+- **Transition Durations:** $150\text{--}200\text{ ms}$ ease-in-out; respects `prefers-reduced-motion`.
+
+---
+
+## 3. Branding & Animated Splash Screen
+
+Branding assets are located under `asset/`:
+```text
+asset/
+├── public/
+│   └── branding/
+│       ├── intro.mp4        (183 KB, 3.5s 2D eased deformation morph)
+│       ├── intro.webm       (212 KB, WebM fallback)
+│       ├── logo.webp        (35 KB, AyushLM mark)
+│       └── wordmark.webp    (8 KB, Typography logotype)
+├── src/
+│   └── components/
+│       ├── SplashScreen.tsx (Playback, skip button, safety timeout, session check)
+│       └── SplashScreen.css
+└── README.md
+```
+
+### Splash Screen Behavior
+1. **Duration:** 3.5 seconds with immediate `Skip` button and 4-second safety timeout.
+2. **Session Storage Invariant:** `sessionStorage.getItem('ayushlm-intro-v1')` prevents replay on in-tab reloads.
+3. **Accessibility:** Automatically skipped if the user's OS specifies `prefers-reduced-motion: reduce`.
+4. **Zero Startup Lag:** React application mounts in the DOM behind the splash screen during video playback.
+
+---
+
+## 4. Information Architecture & Views
 
 ```mermaid
 flowchart TD
-    App["AyushLM Web Application"]
-    App --> ChatView["Personal Chat View (Default)"]
-    App --> AdminAuth{"Owner Authenticated?"}
-    
-    AdminAuth -->|No| LoginModal["Admin Login Screen"]
-    AdminAuth -->|Yes| AdminDashboard["Owner Admin Portal"]
+    Root["AyushLM Client Application"]
+    Root --> Splash["SplashScreen Component (3.5s or Skip)"]
+    Splash --> MainView["Main Workspace Layout"]
 
-    AdminDashboard --> KnowledgeTab["Knowledge Manager (CRUD, Scopes, JSON Import)"]
-    AdminDashboard --> KeysTab["API Key Manager (Create, Revoke, Telemetry)"]
-    AdminDashboard --> TelemetryTab["Telemetry & Health (Latency, Quotas, Ollama/CloudRun)"]
+    MainView --> Sidebar["Collapsible Sidebar (260px)"]
+    Sidebar --> NewChat["+ New Chat Action"]
+    Sidebar --> Search["Search Conversations (IndexedDB)"]
+    Sidebar --> HistoryList["Conversation History (Today, Yesterday, Last 7 Days, Pinned)"]
+    Sidebar --> AuthFooter["User Role Indicator (Public Visitor / Authenticated Owner)"]
+
+    MainView --> ChatArea["Chat Window (760-850px max-width)"]
+    ChatArea --> HeaderBar["Model Tag (ayushlm-v1) + System Status + Theme Toggle"]
+    ChatArea --> Welcome["Welcome Card + Suggested Starters (Initial State)"]
+    ChatArea --> MessageList["Message Stream + Markdown Syntax + Citations"]
+    ChatArea --> Composer["Bottom Pill Input (24px radius, Auto-expand, Send/Stop)"]
+
+    AuthFooter -->|Owner Authenticated| StudioLink["Enter AyushLM Studio"]
+    StudioLink --> Studio["AyushLM Studio Dashboard"]
+
+    Studio --> S_Overview["Studio: Overview & Quick Metrics"]
+    Studio --> S_Knowledge["Studio: Knowledge Manager (CRUD & Filters)"]
+    Studio --> S_Sync["Studio: Datasets & Synchronization Preview"]
+    Studio --> S_Keys["Studio: API Keys (Generate, Revoke, Rotate)"]
+    Studio --> S_Playground["Studio: RAG Retrieval Test Sandbox"]
+    Studio --> S_Analytics["Studio: Telemetry & Traffic Analytics"]
+    Studio --> S_Evals["Studio: Benchmark Evaluation Runner"]
+    Studio --> S_Status["Studio: System Health & Provider Status"]
+    Studio --> S_Settings["Studio: Owner Administration Settings"]
 ```
 
 ---
 
-## 3. Core UI Views & Features
+## 5. Local-Only Conversation Storage Architecture
 
-### 3.1 Chat Interface
-- **Sidebar:** Collapsible on mobile; displays chat session history and a "New Chat" action.
-- **Message Stream:**
-  - Assistant responses rendered via safe Markdown parser with code block syntax highlighting.
-  - Action row per assistant response: `Copy Text`, `Regenerate`, and collapsible `Source Facts` pill.
-- **Chat Input Bar:** Multi-line expanding textarea with keyboard shortcut (`Enter` to submit, `Shift+Enter` for newline), `Send` button, and `Stop Generating` indicator.
+### 5.1 Storage Segregation Matrix
+| Storage Engine | Location | Data Stored | Privacy / Persistence Guarantees |
+| :--- | :--- | :--- | :--- |
+| **IndexedDB** | Browser Client | Full conversation histories, message arrays, timestamps, pinned state, local session titles. | 100% private to device. Zero chat transcripts stored on server D1 database. |
+| **LocalStorage** | Browser Client | UI preferences: selected theme (`dark`, `light`, `system`), sidebar collapsed state. | Non-sensitive presentation state only. |
+| **SessionStorage**| Browser Client | Splash screen playback flag (`ayushlm-intro-v1`). | Cleared automatically upon closing the browser tab. |
+| **Cloudflare D1** | Server Edge | Verified knowledge records, tags, aliases, API key hashes, non-sensitive telemetry. | Relational operational data; strictly no chat history. |
 
-### 3.2 Admin Knowledge Management Dashboard
-- **Table / Card View:** Filterable by category (Identity, Education, Projects, Journal, Habits) and visibility (`public` / `private`).
-- **Editor Modal:** Form for adding/updating knowledge records with real-time tag input and JSON validation.
-- **Retrieval Test Sandbox:** Allows the owner to type a question and preview exactly which records will be matched and ranked by the RAG engine before generation.
-
-### 3.3 API Key Management Dashboard
-- **Key Table:** Displays Application Name, Prefix (`ayush_sk_live_...`), Scopes, Rate Limit, Last Used timestamp, and a prominent `Revoke` button.
-- **New Key Modal:** Generates key, displays plaintext key once in a secure copyable field with a warning: *"This secret will not be shown again."*
+### 5.2 Client History Controls
+- **Export History:** Download all conversation threads as formatted JSON or Markdown.
+- **Clear All:** Single-click wipe of client IndexedDB.
+- **Temporary Chat:** Toggle "Incognito Mode" to bypass IndexedDB persistence entirely.
+- **Privacy Warning:** Documentation informs users that clearing browser site data or browsing in private windows resets local conversation history.

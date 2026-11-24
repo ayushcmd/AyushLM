@@ -1,126 +1,196 @@
-# 07 — API Design & OpenAI Compatibility
+# 07 — API Design & Centralized Edge Gateway
 
-## 1. Overview & Authentication
-AyushLM exposes a clean REST API running on Cloudflare Workers (Hono framework).
-All protected endpoints require an HTTP Bearer token in the `Authorization` header:
+## 1. Overview & Authentication Model
 
-```http
-Authorization: Bearer ayush_sk_live_abc123...
-```
+AyushLM V1.0 exposes a centralized, edge-deployed API gateway running on Cloudflare Workers and Node.js using the **Hono** framework.
 
-The gateway extracts the key, computes `SHA-256(key)`, and matches against `api_keys.key_hash`.
+### 1.1 Caller Contexts & Authentication Tiers
+1. **Public Anonymous Visitors:**
+   - No credentials required for public read endpoints (`GET /health`, `POST /v1/public/chat`, `POST /v1/chat/completions` with public facts).
+   - Enforced rate limit: 20 requests / minute per client IP.
+   - Access scope: `public:read`.
+2. **Authenticated API Key Consumers:**
+   - Provided via standard header: `Authorization: Bearer aylm_<env>_<keyId>_<secret>`.
+   - $O(1)$ database prefix lookup on `key_prefix`, verified against SHA-256 `key_hash` using constant-time comparison.
+   - Enforced rate limit: Configurable per key (default 60 requests / minute).
+   - Access scope: `public:read`, `private:read`, or `admin:write`.
+3. **Authenticated Administrative Owner (Ayush Raj):**
+   - Provided via secure HTTP-only session cookie (`ayushlm_owner_session`) or Bearer token.
+   - Managed via `POST /auth/login` (PBKDF2 HMAC-SHA-256 with 100,000 iterations).
+   - Enforced rate limit: 120 requests / minute.
+   - Access scope: Full administrative access (`admin:write`, `private:read`, `public:read`).
 
 ---
 
-## 2. API Endpoints
+## 2. Authentication & Session Endpoints
 
-### 2.1 Health Check
-- **Path:** `GET /health`
-- **Auth:** None (Public)
-- **Response:**
-```json
-{
-  "status": "healthy",
-  "version": "1.0.0",
-  "model": "ayushlm-v1",
-  "database": "connected"
-}
-```
-
-### 2.2 Models List (OpenAI Compatible)
-- **Path:** `GET /v1/models`
-- **Auth:** Bearer Token
-- **Response:**
-```json
-{
-  "object": "list",
-  "data": [
-    {
-      "id": "ayushlm-v1",
-      "object": "model",
-      "created": 1732435200,
-      "owned_by": "ayushcmd",
-      "permission": [],
-      "root": "qwen3:0.6b"
-    }
-  ]
-}
-```
-
-### 2.3 Chat Completions (OpenAI Compatible)
-- **Path:** `POST /v1/chat/completions`
-- **Auth:** Bearer Token (requires `chat:write` or `public:read` scope)
+### 2.1 Owner Login
+- **Path:** `POST /auth/login`
+- **Auth:** Public
 - **Request Body:**
-```json
-{
-  "model": "ayushlm-v1",
-  "messages": [
-    { "role": "system", "content": "You are AyushLM..." },
-    { "role": "user", "content": "What is Ayush Raj's education background?" }
-  ],
-  "temperature": 0.3,
-  "max_tokens": 192,
-  "stream": false
-}
-```
-- **Response Body:**
-```json
-{
-  "id": "chatcmpl-8f3a9e2...",
-  "object": "chat.completion",
-  "created": 1732435250,
-  "model": "ayushlm-v1",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "Ayush Raj is an AI engineering researcher pursuing education at IIT Patna."
-      },
-      "finish_reason": "stop"
+  ```json
+  { "password": "master-owner-password" }
+  ```
+- **Response (`200 OK`):**
+  Sets `Set-Cookie: ayushlm_owner_session=<token>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400`
+  ```json
+  {
+    "success": true,
+    "session": {
+      "sessionId": "sess_abcdef123456",
+      "expiresAt": "2026-11-25T20:00:00.000Z",
+      "token": "64_char_hex_token"
     }
-  ],
-  "usage": {
-    "prompt_tokens": 85,
-    "completion_tokens": 18,
-    "total_tokens": 103
   }
-}
+  ```
+
+### 2.2 Owner Session Verification
+- **Path:** `GET /auth/session`
+- **Auth:** Owner Session Cookie or Bearer Token
+- **Response (`200 OK`):**
+  ```json
+  {
+    "authenticated": true,
+    "role": "owner",
+    "expiresAt": "2026-11-25T20:00:00.000Z"
+  }
+  ```
+
+### 2.3 Owner Logout
+- **Path:** `POST /auth/logout`
+- **Auth:** Owner Session Cookie or Bearer Token
+- **Response (`200 OK`):**
+  Clears session cookie and deletes session row from D1 database.
+
+---
+
+## 3. OpenAI-Compatible & Chat Endpoints
+
+### 3.1 Model Catalog
+- **Path:** `GET /v1/models`
+- **Auth:** Public / Optional Bearer
+- **Response (`200 OK`):**
+  ```json
+  {
+    "object": "list",
+    "data": [
+      {
+        "id": "ayushlm-v1",
+        "object": "model",
+        "created": 1732456000,
+        "owned_by": "ayushcmd",
+        "permission": [],
+        "root": "ayushlm-v1"
+      }
+    ]
+  }
+  ```
+
+### 3.2 Chat Completions (JSON & SSE Streaming)
+- **Path:** `POST /v1/chat/completions`
+- **Auth:** Public / API Key / Owner
+- **Request Body:**
+  ```json
+  {
+    "model": "ayushlm-v1",
+    "messages": [
+      { "role": "system", "content": "You are AyushLM..." },
+      { "role": "user", "content": "Where did Ayush Raj study?" }
+    ],
+    "temperature": 0.3,
+    "max_tokens": 256,
+    "stream": false
+  }
+  ```
+- **Response (`200 OK`, `stream: false`):**
+  ```json
+  {
+    "id": "chatcmpl-1732456000000",
+    "object": "chat.completion",
+    "created": 1732456000,
+    "model": "ayushlm-v1",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Ayush Raj is pursuing an Executive M.Tech in Artificial Intelligence and Data Science Engineering at IIT Patna."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 120,
+      "completion_tokens": 25,
+      "total_tokens": 145
+    }
+  }
+  ```
+- **Streaming Response (`200 OK`, `stream: true`, `text/event-stream`):**
+  Yields OpenAI-formatted delta chunks ending with `data: [DONE]\n\n`.
+
+### 3.3 Specialized Chat Routes
+- **`POST /v1/public/chat`**: Dedicated visitor endpoint with grounded public retrieval and metadata.
+- **`POST /v1/owner/chat`**: Dedicated owner endpoint (`requireOwner()`) unlocking private records and unfiltered personal intelligence queries.
+
+---
+
+## 4. Administrative Endpoints (Owner Authentication Required)
+
+All administrative endpoints require active owner session or `admin:write` API key scope.
+
+### 4.1 API Key Management
+| Method | Path | Description | Scope |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/admin/api-keys` | List all API keys (masked prefixes, metadata, rate limits) | `admin:write` |
+| `POST` | `/v1/admin/api-keys` | Generate new API key (discloses full key exactly once) | `admin:write` |
+| `POST` | `/v1/admin/api-keys/:id/revoke` | Revoke key immediately (`is_active = 0`) | `admin:write` |
+| `POST` | `/v1/admin/api-keys/:id/rotate` | Atomically revoke existing key and issue replacement | `admin:write` |
+
+### 4.2 Knowledge Management
+| Method | Path | Description | Scope |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/admin/knowledge` | List knowledge records with pagination & category filters | `admin:write` |
+| `GET` | `/v1/admin/knowledge/:id` | Fetch single record with tags and aliases | `admin:write` |
+| `POST` | `/v1/admin/knowledge` | Create new knowledge record (defaults to `private`) | `admin:write` |
+| `PUT` | `/v1/admin/knowledge/:id` | Update record, incrementing version and fingerprint | `admin:write` |
+| `DELETE` | `/v1/admin/knowledge/:id` | Soft-archive record (`access_level = 'archived'`) | `admin:write` |
+| `GET` | `/v1/admin/knowledge/sources` | List registered knowledge sources and sync status | `admin:write` |
+
+### 4.3 Analytics & Telemetry
+| Method | Path | Description | Scope |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/admin/analytics/overview`| Summary metrics (total requests, 24h requests, avg latency) | `admin:write` |
+| `GET` | `/v1/admin/analytics/logs` | Query non-sensitive `request_logs` (status, latency, scope) | `admin:write` |
+
+---
+
+## 5. Rate Limiting & Standards Compliance
+
+The gateway enforces atomic sliding-window rate limiting in Cloudflare D1.
+
+### 5.1 Standard Response Headers
+On every request:
+```http
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 59
 ```
 
----
-
-## 3. Administrative Endpoints (Admin Key Required)
-
-| Method | Endpoint | Description | Scope Required |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/admin/keys` | Generate a new cryptographically secure API key | `admin:full` |
-| `GET` | `/admin/keys` | List all active API keys (metadata only, no secrets) | `admin:full` |
-| `DELETE` | `/admin/keys/:id` | Revoke an API key immediately | `admin:full` |
-| `GET` | `/admin/knowledge` | List all personal knowledge records (public + private) | `admin:full` |
-| `POST` | `/admin/knowledge` | Create a new knowledge record | `admin:full` |
-| `PUT` | `/admin/knowledge/:id` | Update an existing knowledge record | `admin:full` |
-| `DELETE` | `/admin/knowledge/:id` | Delete a knowledge record | `admin:full` |
-
----
-
-## 4. Standard Error Format
-All errors follow standard RFC 7807 problem details / OpenAI error format:
+When rate limit is exceeded (`HTTP 429 Too Many Requests`):
+```http
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/json
+Retry-After: 45
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 0
+```
 ```json
 {
   "error": {
-    "message": "Invalid or revoked API key provided.",
-    "type": "invalid_request_error",
-    "param": null,
-    "code": "invalid_api_key"
+    "message": "Rate limit exceeded. Try again in 45 seconds.",
+    "type": "rate_limit_error",
+    "code": "rate_limit_exceeded",
+    "param": null
   }
 }
 ```
-
-| HTTP Status | Error Code | Trigger Condition |
-| :--- | :--- | :--- |
-| `400 Bad Request` | `invalid_payload` | Malformed JSON or schema validation failure. |
-| `401 Unauthorized` | `missing_api_key` | Missing `Authorization: Bearer` header. |
-| `403 Forbidden` | `permission_denied` | Key lacks required scope (e.g. public key requesting admin route). |
-| `429 Too Many Requests` | `rate_limit_exceeded` | Per-minute request threshold exceeded for API key. |
-| `502 Bad Gateway` | `inference_unavailable`| Local Ollama or Cloud Run inference service unresponsive. |

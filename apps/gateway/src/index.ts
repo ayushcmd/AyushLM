@@ -1,21 +1,43 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { authMiddleware } from './middleware/auth.js';
+import { rateLimitMiddleware } from './middleware/rateLimit.js';
+import { telemetryMiddleware } from './middleware/telemetry.js';
+import { authRouter } from './routes/auth.js';
+import { chatRouter } from './routes/chat.js';
+import { adminKeysRouter } from './routes/adminKeys.js';
+import { adminKnowledgeRouter } from './routes/adminKnowledge.js';
+import { adminAnalyticsRouter } from './routes/adminAnalytics.js';
 import { RetrievalEngine } from './retrieval/engine.js';
-import { buildRetrievalContext, CANONICAL_ABSTENTION } from './retrieval/context.js';
-import { OllamaClient } from './inference/ollama.js';
 import type { Visibility } from './types/knowledge.js';
 
 export interface Env {
   DB: D1Database;
   ENVIRONMENT?: string;
   OLLAMA_BASE_URL?: string;
+  OWNER_PASSWORD_HASH?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
 
-app.use('*', cors());
+// 1. CORS Middleware (Supports both browser public callers and credentialed studio)
+app.use('*', cors({
+  origin: (origin) => origin || '*',
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  credentials: true,
+}));
 
-// 1. Health & Status
+// 2. Telemetry Middleware (Audit trail for latency and status codes)
+app.use('*', telemetryMiddleware);
+
+// 3. Authentication Middleware (Identifies Owner, API Key, or Public Visitor)
+app.use('*', authMiddleware);
+
+// 4. Rate Limiting Middleware (Atomic sliding window enforcement)
+app.use('*', rateLimitMiddleware);
+
+// Health check endpoint
 app.get('/health', (c) => {
   return c.json({
     status: 'healthy',
@@ -24,7 +46,14 @@ app.get('/health', (c) => {
   });
 });
 
-// 2. Knowledge Retrieval Endpoint (Deterministic Data-Only)
+// Mount Routes
+app.route('/auth', authRouter);
+app.route('/v1', chatRouter);
+app.route('/v1/admin/api-keys', adminKeysRouter);
+app.route('/v1/admin/knowledge', adminKnowledgeRouter);
+app.route('/v1/admin/analytics', adminAnalyticsRouter);
+
+// Backward Compatibility Endpoint: GET /api/v1/knowledge
 app.get('/api/v1/knowledge', async (c) => {
   const query = c.req.query('query') || '';
   const category = c.req.query('category');
@@ -35,7 +64,6 @@ app.get('/api/v1/knowledge', async (c) => {
     return c.json({ error: 'Missing required "query" parameter' }, 400);
   }
 
-  // D1 Database adapter for RetrievalEngine
   const dbAdapter = {
     async query<T = any>(sql: string, params: any[] = []): Promise<T[]> {
       const stmt = c.env.DB.prepare(sql);
@@ -65,97 +93,6 @@ app.get('/api/v1/knowledge', async (c) => {
       reasons: r.match_reasons,
     })),
   });
-});
-
-// 3. Grounded Chat Endpoint
-app.post('/api/v1/chat', async (c) => {
-  const body = await c.req.json().catch(() => ({}));
-  const query = body.query || body.message || '';
-
-  if (!query) {
-    return c.json({ error: 'Missing "query" in request body' }, 400);
-  }
-
-  const startTime = Date.now();
-
-  // D1 Database adapter
-  const dbAdapter = {
-    async query<T = any>(sql: string, params: any[] = []): Promise<T[]> {
-      const stmt = c.env.DB.prepare(sql);
-      const res = await (params.length > 0 ? stmt.bind(...params).all<T>() : stmt.all<T>());
-      return res.results || [];
-    },
-  };
-
-  const engine = new RetrievalEngine(dbAdapter);
-  const retrievalResults = await engine.retrieve({
-    query,
-    visibility: ['public'] as Visibility[],
-    limit: 3,
-  });
-
-  const contextPayload = buildRetrievalContext(query, retrievalResults);
-
-  // Deterministic Abstention Fast-Path (0 latency, 0 hallucination)
-  if (contextPayload.shouldAbstain) {
-    return c.json({
-      answer: CANONICAL_ABSTENTION,
-      abstained: true,
-      reason: contextPayload.abstentionReason,
-      sources: [],
-      latency_ms: Date.now() - startTime,
-    });
-  }
-
-  // Ingest into Ollama
-  const ollama = new OllamaClient({
-    baseUrl: c.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434',
-    defaultModel: 'ayushlm-v1',
-  });
-
-  const systemPrompt = `
-You are AyushLM, the personal AI assistant and digital representative for Ayush Raj.
-Your primary mission is to provide accurate, honest, and helpful responses about Ayush Raj based exclusively on verified knowledge.
-${contextPayload.contextString}
-Answer concisely, professionally, and politely. Never contradict the verified knowledge context.
-`.trim();
-
-  try {
-    const response = await ollama.chat([
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: query },
-    ]);
-
-    const answer = response.message.content.trim();
-
-    return c.json({
-      answer,
-      abstained: false,
-      sources: contextPayload.results.map(r => ({
-        id: r.record.id,
-        heading: r.record.heading_path,
-        title: r.record.title,
-      })),
-      latency_ms: Date.now() - startTime,
-    });
-  } catch (err: any) {
-    // If Ollama is offline or unavailable, fallback gracefully
-    if (contextPayload.results.length > 0) {
-      return c.json({
-        answer: `Direct Grounded Context: ${contextPayload.results[0].record.content}`,
-        abstained: false,
-        sources: [contextPayload.results[0].record.id],
-        latency_ms: Date.now() - startTime,
-      });
-    }
-
-    return c.json({
-      answer: CANONICAL_ABSTENTION,
-      abstained: true,
-      error: err.message,
-      latency_ms: Date.now() - startTime,
-    });
-  }
 });
 
 export default app;

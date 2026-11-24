@@ -26,31 +26,43 @@ This roadmap outlines the progressive conceptual milestones corresponding to eac
 
 ---
 
-## Phase 2: Knowledge Engineering & RAG Mechanics (Next)
-- [ ] **Parametric vs Non-Parametric Knowledge:** Formalizing knowledge lifecycle in database storage.
-- [ ] **Information Retrieval Fundamentals:** Cross-script Devanagari transliteration tags, token similarity ranking, BM25.
-- [ ] **Context Window Budgeting:** Dynamic context sizing with strict token quotas.
-- [ ] **Cloudflare D1 & SQLite Migrations:** Relational schema creation and local Wrangler emulation.
+## Phase 2: Knowledge Engineering, RAG Mechanics & Database Foundation (Completed)
+- [x] **Parametric vs Non-Parametric Knowledge:** Decoupling knowledge updates from model retraining via external relational storage.
+- [x] **Heading-Aware Semantic Chunking:** AST-based document partitioning preserving tables and hierarchical ancestor breadcrumbs.
+- [x] **The Global Subject Anchor Problem:** Topical discrimination algorithms separating persona tokens (`ayush`, `raj`) from subject tokens.
+- [x] **Multilingual Alias Indexing:** Cross-script Devanagari transliteration, NFKC Unicode normalization, and phonetic synonym matching.
+- [x] **Relational Schema Design & D1 Migrations:** SQLite relational tables (`knowledge_records`, `knowledge_tags`, `knowledge_aliases`), composite B-Tree indexes, and incremental content-hash synchronization.
+- [x] **Defensive Context Isolation:** SQL-level access control enforcement (`WHERE access_level = 'public'`) preventing prompt injection leaks.
 
 ---
 
-## Phase 3: Edge Computing & Modern API Architecture
-- [ ] **Serverless Edge Computing:** V8 isolates vs containers, cold starts (< 5ms).
-- [ ] **Hono Framework:** Web Standards Request/Response pipelines and middleware chains.
-- [ ] **Web Crypto API:** SHA-256 API key hashing, constant-time comparisons.
-- [ ] **OpenAI Compatibility:** `/v1/models` and `/v1/chat/completions` contract testing.
+## Phase 3: Edge Computing, Modern API Gateway, Cryptography & Streaming (Completed)
+- [x] **Serverless Edge Runtimes:** V8 isolates vs containers, sub-5ms cold starts, and global request routing.
+- [x] **Hono Framework Architecture:** Onion middleware pipelines, typed contexts (`c.env`, `c.req`), and $O(1)$ compiled `RegExpRouter` trees.
+- [x] **Real-Time Streaming Protocols:** Server-Sent Events (SSE) `text/event-stream` wire framing, Web Streams API backpressure, and client `AbortSignal` cancellation.
+- [x] **Applied Cryptography:** CSPRNG entropy ($H(X) = 256\text{ bits}$), fast digests (SHA-256) for machine keys vs slow KDFs (PBKDF2 with 100,000 iterations) for passwords.
+- [x] **Side-Channel Defense:** Constant-time verification (`timingSafeEqual`) eliminating nanosecond timing leakage vulnerabilities.
+- [x] **Structured API Key Lifecycle:** Two-component keys (`aylm_<env>_<keyId>_<secret>`), $O(1)$ prefix index lookups, one-time disclosure, revocation, and atomic rotation.
+- [x] **Distributed Rate Limiting:** Atomic sliding-window event logging in SQLite/D1, RFC 6585 HTTP 429 semantics, and client exponential backoff with full jitter.
+- [x] **Client-Side Storage Architecture:** Browser storage comparison (Cookies, LocalStorage, IndexedDB), avoiding synchronous UI frame drops, and transactional chat persistence.
+- [x] **OpenAI API Specification Compatibility:** `/v1/models`, `/v1/chat/completions` (JSON and SSE formats), and decoupled `InferenceProvider` abstractions.
 
 ---
 
-## Phase 4: Modern Frontend Engineering
-- [ ] **React 19 & Component Architecture:** Vite, Tailwind CSS, streaming chat UI, owner dashboard.
+## Phase 4: Modern Frontend Engineering & Studio UI (Next)
+- [ ] **React 19 & Component Architecture:** Vite, Tailwind CSS, monochromatic Graphite Glass theme, Lucide icons.
+- [ ] **Real-Time Chat Interface:** ChatGPT-style streaming interface, markdown rendering, code block syntax highlighting.
+- [ ] **Local History Management:** IndexedDB integration via Dexie/idb, thread branching, client-side export (JSON/Markdown).
+- [ ] **Owner Admin Studio:** Single-owner authentication modal, knowledge explorer/editor, API key generator/rotator, telemetry analytics charts.
 
 ---
 
 ## Phase 5: Production Evaluation & Optimization
 - [ ] **Automated Regression Suite:** 30+ prompt regression gate in CI/CD.
+- [ ] **Empirical Latency Tuning:** Optimizing TTFT and prompt prefill caching.
 
 ---
 
 ## Phase 6: Containers, llama.cpp & Cloud Economics
 - [ ] **llama.cpp Docker Container:** Alpine Linux, GGUF mounting, Cloud Run scale-to-zero.
+- [ ] **Zero-Cost Production Deployment:** Cloudflare Pages + Workers + D1 + scale-to-zero backend.

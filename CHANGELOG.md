@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (Phase 3 — Centralized API Gateway, Authentication & Developer Infrastructure)
+- **Single-Owner Edge Authentication:** Implemented PBKDF2 (100,000 iterations HMAC-SHA-256) password verification, 256-bit CSPRNG session tokens, SHA-256 token hashing at rest in `owner_sessions`, and secure HTTP-only cookies (`/auth/login`, `/auth/logout`, `/auth/session`) with zero public user registration.
+- **Structured API Key Lifecycle:** Designed two-component keys (`aylm_<env>_<keyId>_<secret>`) with 256 bits of entropy, $O(1)$ prefix B-Tree indexing, SHA-256 secret hashing, one-time disclosure, constant-time verification (`timingSafeEqual`), revocation, and atomic rotation (`/v1/admin/api-keys`).
+- **Granular Scope Authorization:** Implemented middleware enforcing `public:read`, `private:read`, and `admin:write` scopes with database-level SQL query isolation preventing private knowledge records from entering memory for public callers.
+- **Atomic Sliding-Window Rate Limiting:** Authored and applied migration `0002_add_owner_sessions_and_rate_limits.sql` adding `rate_limit_events` table; implemented sliding-window counter in D1 complying with RFC 6585 (`HTTP 429 Too Many Requests`, `Retry-After`, `X-RateLimit-*` headers).
+- **OpenAI-Compatible Chat Gateway & SSE Streaming:** Implemented `GET /v1/models`, `POST /v1/chat/completions` supporting both JSON and real-time Server-Sent Events (`text/event-stream`), `POST /v1/public/chat`, `POST /v1/owner/chat`, generic `InferenceProvider` interface, and client `AbortSignal` cancellation.
+- **Administrative Knowledge & Telemetry:** Full CRUD endpoints for knowledge records (`/v1/admin/knowledge`), request logging (`request_logs`), and analytics overview (`/v1/admin/analytics`).
+- **Empirical Latency Profiling:** Built `labs/evaluation/profile_latency.py`; established that Gateway + SQL retrieval executes in < 30 ms (< 0.2% of total time) and diagnosed the 9.66s latency root cause (Qwen3 generating 600–1,100 thinking tokens on CPU).
+- **Vitest Test Suites:** Added 4 new test suites in `apps/gateway/tests/` (`auth.test.ts`, `keys.test.ts`, `ratelimit.test.ts`, `chat_api.test.ts`), bringing Vitest tests to 24/24 passed and total automated tests to 39/39 passed.
+- **Developer Integration Documentation:** Authored `plan-docs/18-api-integration-guide.md` with complete examples in cURL, PowerShell, Python, JavaScript, and OpenAI SDK.
+- **UI/UX Strategy & Decision Records:** Authored `plan-docs/09-ui-ux-design.md`, updated `plan-docs/KNOWN-ISSUES.md`, and accepted ADR-005, ADR-006, ADR-007, ADR-008, ADR-009, and ADR-010.
+- **Curriculum Knowledge Expansion (`study-lm/`):**
+  - `12-networking-and-http/` (TCP/TLS, HTTP lifecycle, SSE vs WebSockets, streaming backpressure, AbortSignal)
+  - `13-backend-and-api-engineering/` (Serverless edge, Hono internals, RegExpRouter, onion middlewares, provider abstraction)
+  - `16-applied-cryptography/` (CSPRNG, Shannon entropy, SHA-256 vs PBKDF2, constant-time verification, timing attacks)
+  - `18-rate-limiting-and-distributed-systems/` (CAP theorem, storage tiers, sliding-window log, RFC 6585, exponential backoff with full jitter)
+  - `20-browser-storage/` (Cookies vs LocalStorage vs IndexedDB, main-thread blocking, Structured Clone Algorithm, eviction defense)
+  - Updated `GLOSSARY.md` (12 new terms), `QUESTIONS.md` (5 deep-dive questions), `LEARNING-ROADMAP.md`, and `LEARNING-LOG.md`.
+
+---
+
 ### Added (Phase 2 — Personal Knowledge Engine, Hybrid Sync & D1 Database)
 - **Protected Dataset Storage:** Added `.gitignore` rules for `ayush_datasets/` and personalized evaluation outputs; verified 0 secrets in owner Markdown files.
 - **Monorepo Gateway Foundation:** Configured root npm workspaces (`apps/*`) and initialized `apps/gateway` with Hono, Zod, Cloudflare Workers types, Wrangler, and Vitest.

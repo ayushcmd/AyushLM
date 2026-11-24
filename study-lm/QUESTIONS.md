@@ -72,3 +72,38 @@ System prompts and user inputs share the same context window and token stream in
 <summary><b>Answer</b></summary>
 Percentile calculation relies on ranking observations. In a small sample (e.g., $N=5$), the 95th percentile corresponds to the single slowest run. Any transient OS interruption, garbage collection pause, or background disk write will drastically distort the P95 figure. Reliable tail-latency characterization requires large sample sizes ($N \ge 1,000$).
 </details>
+
+
+---
+
+## Category 4: API, Networking, Cryptography & Edge Systems
+
+### Q9: Why is Server-Sent Events (SSE) preferred over WebSockets for serving LLM responses?
+<details>
+<summary><b>Answer</b></summary>
+LLM inference is unidirectional: the client submits a single prompt once, and the model outputs generated tokens over several seconds. SSE operates over standard HTTP/1.1 or HTTP/2 (`text/event-stream`), natively integrates with serverless streaming responses (e.g. Cloudflare Workers `TransformStream`), easily traverses firewalls and enterprise proxies, and features built-in client reconnection. WebSockets require stateful bidirectional connection pinning, complex edge routing, and dedicated proxy infrastructure that adds unnecessary architectural complexity.
+</details>
+
+### Q10: Why is fast SHA-256 appropriate for API keys but dangerous for user passwords?
+<details>
+<summary><b>Answer</b></summary>
+API keys have 256 bits of intrinsic cryptographic entropy generated via CSPRNG. Because searching $2^{256}$ keys is computationally impossible, fast one-way SHA-256 allows edge workers to verify API keys in microseconds without risk of dictionary or brute-force attacks. In contrast, human passwords have very low entropy (< 30 bits). A modern GPU cluster can compute over 100 billion SHA-256 hashes per second, cracking passwords instantly. Passwords require slow Key Derivation Functions like PBKDF2 (with 100,000+ iterations and cryptographic salt) to artificially impose computational cost and defeat offline GPU cracking.
+</details>
+
+### Q11: Explain how naive string comparison (`===`) enables timing attacks and how constant-time comparison fixes it.
+<details>
+<summary><b>Answer</b></summary>
+Standard string comparison algorithms (`===` or `strcmp`) exit early on the first mismatched byte to optimize performance. An adversary measuring nanosecond latency differences over the network can determine which character positions matched. By testing characters sequentially, the attacker reconstructs the entire secret byte-by-byte. Constant-time comparison (`timingSafeEqual`) eliminates early returns by bitwise XORing every byte across the full length and accumulating discrepancies in a bitmask, ensuring identical execution duration regardless of match or mismatch.
+</details>
+
+### Q12: Why does an atomic sliding-window counter in SQLite/D1 outperform fixed-window counters and KV-based rate limiters?
+<details>
+<summary><b>Answer</b></summary>
+Fixed-window counters suffer from boundary bursts, where sending full quotas at the end of window 1 and the start of window 2 allows twice the permitted traffic in a brief interval. Key-Value stores (like Cloudflare KV) suffer from eventual consistency (up to 60-second replication latency) and lack atomic increments, allowing race conditions that bypass limits. Cloudflare D1 provides ACID-compliant SQLite transactions, serializing writes and evaluating precise event counts over rolling continuous windows (`timestamp >= now - window_seconds`) with zero boundary vulnerabilities.
+</details>
+
+### Q13: Why is IndexedDB mandatory instead of LocalStorage for storing client-side chat transcripts?
+<details>
+<summary><b>Answer</b></summary>
+`localStorage` is completely synchronous and runs on the browser's main UI thread. Writing large conversation transcripts during active streaming token delivery blocks the event loop, causing dropped frames (jank) and UI freezes. Furthermore, `localStorage` has a strict ~5 MB quota. `IndexedDB` is asynchronous and transactional, operates on background threads without blocking UI rendering, supports the Structured Clone Algorithm for rich objects and binary data, provides B-Tree secondary indexes, and accommodates hundreds of megabytes of local data under user control.
+</details>
