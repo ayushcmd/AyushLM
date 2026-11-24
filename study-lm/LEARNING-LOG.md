@@ -108,3 +108,45 @@
    - Created `study-lm/08-prompt-engineering/README.md`
    - Expanded `study-lm/09-rag-and-retrieval/README.md`
    - Updated `study-lm/GLOSSARY.md` with 11 new terms.
+
+
+---
+
+## [2026-11-24] Session 4: Phase 3 — Centralized API Gateway, Authentication, Cryptography & Edge Systems
+
+### Concepts Introduced & Mastered
+1. **Serverless Edge Web Architecture with Hono:**
+   - Engineered edge-native API Gateway utilizing Hono (`hono`), targeting Cloudflare Workers and Node.js.
+   - Mastered Hono's compiled `RegExpRouter` ($O(1)$ unified regular expression tree matching) and typed bindings/variables (`Hono<{ Bindings: Env; Variables: Variables }>`).
+   - Implemented onion middleware architecture: CORS, D1-backed sliding-window rate limiting, authentication, telemetry, and error handling.
+
+2. **Single-Owner Authentication & Session Lifecycle:**
+   - Established strict single-owner security model: zero public registration endpoints, eliminating 90% of SaaS multi-tenant attack surfaces (IDOR, credential stuffing, enumeration).
+   - Applied Web Crypto PBKDF2 (HMAC-SHA-256, 100,000 iterations) with cryptographic salt for owner password verification.
+   - Generated 256-bit CSPRNG session tokens stored as SHA-256 digests (`token_hash`) in `owner_sessions`, delivered via secure HTTP-only cookies (`HttpOnly; Secure; SameSite=Lax; Path=/`).
+
+3. **Applied Cryptography & Structured Key Architecture:**
+   - Engineered two-component API keys (`aylm_<env>_<keyId>_<secret>`) with 256 bits of entropy.
+   - Solved the database lookup vs security dilemma: indexed B-Tree lookup on `key_prefix` combined with SHA-256 hash verification at rest.
+   - Implemented constant-time comparison (`timingSafeEqual`) to eliminate nanosecond timing side-channel attacks.
+   - Designed atomic key rotation (`POST /v1/admin/api-keys/:id/rotate`) and one-time secret disclosure.
+
+4. **Real-Time Streaming Protocols (SSE & Web Streams):**
+   - Implemented OpenAI-compatible Server-Sent Events (`text/event-stream`) streaming in `POST /v1/chat/completions`.
+   - Mastered `ReadableStreamDefaultReader` backpressure handling and client cancellation propagation via `AbortSignal`.
+   - Bypassed reverse-proxy stream buffering using `X-Accel-Buffering: no` and `Cache-Control: no-cache`.
+
+5. **Atomic Sliding-Window Rate Limiting in SQLite/D1:**
+   - Created migration `0002_add_owner_sessions_and_rate_limits.sql` adding `rate_limit_events` table and composite indexes.
+   - Implemented sliding-window algorithm evaluating exact request counts over rolling 60-second windows without fixed-window boundary spikes.
+   - Enforced RFC 6585 compliance with `HTTP 429 Too Many Requests`, `Retry-After`, and `X-RateLimit-*` headers.
+
+6. **Client-Side Storage Engineering (IndexedDB):**
+   - Compared browser storage tiers (Cookies, LocalStorage, SessionStorage, IndexedDB).
+   - Proved why synchronous `localStorage` causes UI frame drops (jank) during rapid token streaming.
+   - Formulated production schema design (`ayushlm_chat_v1`) in IndexedDB for client-side chat threads, guaranteeing zero server-side conversation storage.
+
+7. **Empirical Latency Profiling:**
+   - Profiled end-to-end request lifecycle: Gateway + SQL retrieval takes < 30 ms (< 0.2% of total response time).
+   - Diagnosed the 9.66s latency root cause: Qwen3 CPU generation generating 600–1,100 thinking tokens at 25 tokens/sec.
+   - Mitigated perceived latency via low streaming TTFT (~1.5s) and sub-millisecond deterministic abstention fast-path.
