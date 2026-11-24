@@ -36,11 +36,13 @@ This glossary provides exact, technical definitions for all key concepts, algori
 
 ### F
 - **Factual Accuracy:** The proportion of answerable factual questions correctly answered according to ground truth knowledge records.
+- **Fiber Architecture:** React's internal reconciliation engine and virtual tree data structure that represents UI component instances as singly linked list nodes, enabling cooperative multitasking, interruptible rendering, and priority-based scheduling.
 - **Fine-Tuning:** The process of taking a pre-trained language model and updating its weight parameters on a smaller, domain-specific dataset. Contrasts with RAG, which provides knowledge dynamically at inference time without modifying weights.
 - **FTS5:** Full-Text Search version 5; a SQLite virtual table module providing BM25 ranking algorithms for lexical document search.
 
 ### G
 - **GGUF (GPT-Generated Unified Format):** A binary file format developed by the llama.cpp team that stores model metadata, tensor names, shapes, and quantized weights in a single unified file.
+- **Glassmorphism:** A user interface design aesthetic featuring translucent frosted-glass surfaces (`backdrop-filter: blur()`), subtle specular borders, ambient drop shadows, and high-contrast typography over dark graphite backgrounds.
 - **Global Subject Anchor:** A query token referring universally to the persona of a single-subject knowledge base (e.g. "Ayush", "Raj"), which matches all records indiscriminately and requires topical filtering to avoid spurious retrieval.
 - **Groundedness:** The extent to which claims made in a generated response are directly verifiable and supported by the retrieved context records.
 - **Grounding:** The practice of binding an LLM's generative process to verifiable external facts (such as database records), preventing the model from hallucinating.
@@ -50,6 +52,7 @@ This glossary provides exact, technical definitions for all key concepts, algori
 - **Hallucination Rate:** The proportion of responses in an evaluation suite containing fabricated, unsupported, or contradictory claims.
 - **Heading-Aware Chunking:** A document partitioning strategy that segments structured Markdown documents along hierarchical heading boundaries (H1, H2, H3), preserving tabular structures, heading paths, and atomic semantic units intact.
 - **Hono:** An ultra-fast, lightweight web framework designed for edge runtimes (Cloudflare Workers, Deno, Bun) utilizing Web Standards APIs and $O(1)$ compiled regular expression routing trees.
+- **Hydration:** The client-side process where React attaches event listeners and state management to server-rendered HTML DOM nodes, transforming static markup into an interactive application.
 
 ### I
 - **IndexedDB:** An asynchronous, transactional, object-oriented database embedded directly inside web browsers, supporting structured cloning, multi-megabyte capacities, and B-Tree indexing without main-thread UI blocking.
@@ -89,6 +92,7 @@ This glossary provides exact, technical definitions for all key concepts, algori
 ### R
 - **RAG (Retrieval-Augmented Generation):** An AI architectural pattern that retrieves relevant documents from an external store based on user query, injects them into the prompt, and directs the model to synthesize the final answer.
 - **Rate Limiting:** Network control mechanism that restricts the number of requests an API key or IP address can submit within a designated time window.
+- **Reconciliation:** The recursive heuristic $\mathcal{O}(N)$ diffing algorithm React uses to compare the previous Virtual DOM tree with the newly generated Virtual DOM tree, determining the minimal set of real browser DOM mutations required.
 - **Rotary Position Embedding (RoPE):** A relative positional encoding mechanism used in modern architectures like Qwen3 that rotates query and key vectors in complex space.
 
 ### S
@@ -108,6 +112,13 @@ This glossary provides exact, technical definitions for all key concepts, algori
 
 ### V
 - **V8 Isolate:** A lightweight, secure execution sandbox provided by Google's V8 JavaScript engine that instantiates in $< 5$ ms and runs within shared OS processes with minimal memory overhead ($\approx 5$ MB).
+- **Virtual DOM:** A lightweight in-memory JavaScript object representation of the real browser Document Object Model (DOM), enabling fast declarative UI updates without triggering expensive immediate browser reflows and repaints.
+
+### W
+- **Web Streams API:** A modern web standard providing asynchronous streaming data interfaces (`ReadableStream`, `WritableStream`, `TransformStream`, and `ReadableStreamDefaultReader`) for processing network payloads chunk-by-chunk without loading entire responses into memory.
+
+### X
+- **XSS (Cross-Site Scripting):** A client-side security vulnerability where an attacker injects malicious client executable code (such as JavaScript) into a trusted web application, typically mitigated by AST-based sanitization and avoiding raw HTML injection (`dangerouslySetInnerHTML`).
 
 ### Z
 - **Zod:** A TypeScript-first data modeling and runtime schema validation library that dynamically validates un-typed inputs while inferring static TypeScript types without definition duplication.
