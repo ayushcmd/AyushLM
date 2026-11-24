@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (Phase 4 — Modern Frontend Engineering, Graphite Glass UI & AyushLM Studio)
+- **Canonical React 19 Frontend (ADR-011):** Consolidated user chat and administrative studio into a single high-performance SPA in `apps/web` with Vite 6, Tailwind CSS, Lucide icons, and zero multi-app fragmentation.
+- **Graphite Glass Design System:** Engineered custom 70% glassmorphism + 30% minimal theme with semantic CSS variables, GPU layer promotion via `will-change: transform`, and WCAG 2.1 AA accessible contrast ratios ($>14:1$).
+- **Branding & Splash Screen:** Integrated official animated splash screen (`SplashScreen.tsx`, `SplashScreen.css`, `logo.webp`, `wordmark.webp`) with fallback loading progress and session flags.
+- **Local IndexedDB Persistence (`ayushlm_chat_v1`):** Engineered asynchronous, transactional client storage using typed `idb` with guest/owner namespace isolation, temporary incognito chat, and JSON/Markdown backup export/import.
+- **Web Streams SSE Ingestion:** Built streaming reader consuming Server-Sent Events via `ReadableStreamDefaultReader` and `TextDecoder({ stream: true })` with user-initiated `AbortController` cancellation and immediate JSON abstention fallback.
+- **ChatGPT-Style Chat Experience:** Built responsive chat layout with collapsible sidebar, chronological threads, XSS-safe markdown rendering, code block copy buttons, and expandable knowledge citation pills.
+- **AyushLM Studio Administration:** Built 9 dedicated administrative views:
+  - *Overview:* Metric summaries, health status, and quick action shortcuts.
+  - *Knowledge:* Full CRUD table, live search, category filtering, and modal with default-private guardrails.
+  - *Datasets:* Source file listing, SHA-256 hashes, sync status, and Markdown preview.
+  - *API Keys:* Active keys, prefixes, scopes, rate limits, and generation modal with 1-time secret disclosure.
+  - *Playground:* RAG prompt tester, temperature/top_p parameter sliders, and cURL/JS/Py snippet generator.
+  - *Analytics:* Telemetry graphs, request volumes, token usage, status code breakdown, and audit logs.
+  - *Evaluations:* Benchmark comparison runner (Suite A vs Suite B).
+  - *System:* Provider health status (`ayushlm-v1`), D1 connection, and memory usage.
+  - *Settings:* Owner profile and configuration management.
+- **Automated Visual Verification:** Created Playwright Chromium test harness (`scripts/capture_screenshots.mjs`) capturing 15 high-DPI screenshots across desktop and mobile into `plan-docs/screenshots/`.
+- **Backend Optimization & Hardening:** Enforced `think: false` on Ollama payloads (slashing generation latency by 3.6x), atomic `db.batch([insert, count])` rate limiting in D1, and `timingSafeEqual` PBKDF2 hash verification.
+- **Curriculum Expansion (`study-lm/`):**
+  - Authored `19-frontend-and-ui-engineering/` (React 19 Fiber reconciliation $\mathcal{O}(N)$, GPU glassmorphism, Web Streams SSE ingestion, XSS defenses).
+  - Updated `20-browser-storage/`, `GLOSSARY.md`, `QUESTIONS.md`, `LEARNING-ROADMAP.md`, and `LEARNING-LOG.md`.
+
+---
+
 ### Added (Phase 3 — Centralized API Gateway, Authentication & Developer Infrastructure)
 - **Single-Owner Edge Authentication:** Implemented PBKDF2 (100,000 iterations HMAC-SHA-256) password verification, 256-bit CSPRNG session tokens, SHA-256 token hashing at rest in `owner_sessions`, and secure HTTP-only cookies (`/auth/login`, `/auth/logout`, `/auth/session`) with zero public user registration.
 - **Structured API Key Lifecycle:** Designed two-component keys (`aylm_<env>_<keyId>_<secret>`) with 256 bits of entropy, $O(1)$ prefix B-Tree indexing, SHA-256 secret hashing, one-time disclosure, constant-time verification (`timingSafeEqual`), revocation, and atomic rotation (`/v1/admin/api-keys`).

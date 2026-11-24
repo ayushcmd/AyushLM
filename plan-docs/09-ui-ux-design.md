@@ -130,3 +130,28 @@ flowchart TD
 - **Clear All:** Single-click wipe of client IndexedDB.
 - **Temporary Chat:** Toggle "Incognito Mode" to bypass IndexedDB persistence entirely.
 - **Privacy Warning:** Documentation informs users that clearing browser site data or browsing in private windows resets local conversation history.
+
+---
+
+## 6. Implementation Verification & Visual Proof Gallery
+
+All frontend views and components are implemented in [`apps/web`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/web) and visually verified through the automated Playwright Chromium test runner ([`scripts/capture_screenshots.mjs`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/scripts/capture_screenshots.mjs)). High-resolution screenshots are captured in [`plan-docs/screenshots/`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/):
+
+| View | Screenshot File | Viewport | Verified Capabilities |
+| :--- | :--- | :--- | :--- |
+| **Splash Screen** | [`01_splash_screen.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/01_splash_screen.png) | 1440×900 | Branded intro video/fallback, progress indicator, session flag. |
+| **Empty Chat** | [`02_chat_empty.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/02_chat_empty.png) | 1440×900 | 4 category starter cards, glass composer pill, model badge. |
+| **Active Stream** | [`03_chat_active_stream.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/03_chat_active_stream.png) | 1440×900 | SSE token decoding, animated cursor, responsive Stop button. |
+| **Citations & Message** | [`04_chat_citations.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/04_chat_citations.png) | 1440×900 | Verifiable source pills, code copy button, regenerate action. |
+| **Mobile Navigation** | [`05_mobile_drawer.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/05_mobile_drawer.png) | 375×812 | Collapsible sliding drawer, touch targets, mobile responsiveness. |
+| **Owner Authentication** | [`06_login_modal.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/06_login_modal.png) | 1440×900 | Single-owner login modal, secure password input, error handling. |
+| **Studio Overview** | [`07_studio_overview.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/07_studio_overview.png) | 1440×900 | Quick metric summary, health checks, rapid action shortcuts. |
+| **Studio Knowledge** | [`08_studio_knowledge.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/08_studio_knowledge.png) | 1440×900 | Knowledge table, search, category filter, scope badges. |
+| **Knowledge Modal** | [`09_studio_knowledge_modal.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/09_studio_knowledge_modal.png) | 1440×900 | Default-private creation guardrail, public scope warning callout. |
+| **Studio Datasets** | [`10_studio_datasets.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/10_studio_datasets.png) | 1440×900 | 4 source datasets, SHA-256 hash sync status, Markdown preview. |
+| **Studio API Keys** | [`11_studio_api_keys.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/11_studio_api_keys.png) | 1440×900 | Key listing, prefix display, rate limit tiers, revoke/rotate actions. |
+| **API Key Creation** | [`12_studio_key_modal.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/12_studio_key_modal.png) | 1440×900 | One-time secret disclosure banner, copy button, scope assignment. |
+| **Studio Playground** | [`13_studio_playground.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/13_studio_playground.png) | 1440×900 | Grounding tester, temperature/top_p sliders, cURL/JS/Py snippets. |
+| **Studio Analytics** | [`14_studio_analytics.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/14_studio_analytics.png) | 1440×900 | Telemetry graphs, request logs, token usage, status code breakdown. |
+| **Studio System** | [`15_studio_system.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/15_studio_system.png) | 1440×900 | Inference engine status (`ayushlm-v1`), D1 health, memory metrics. |
+

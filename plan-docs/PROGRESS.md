@@ -2,10 +2,10 @@
 
 > **Single Source of Truth for Project Status**  
 > **Last Updated:** 2026-11-24  
-> **Current Semantic Version:** `1.0.0-alpha.2`  
-> **Current Development Phase:** Phase 3 — Centralized API Gateway, Authentication & Cryptography  
-> **Current Milestone:** Phase 3 Centralized API Gateway, Authentication, Authorization & Developer Infrastructure Completed  
-> **Overall Progress:** **55.1%** (27 of 49 required tasks completed)  
+> **Current Semantic Version:** `1.0.0-alpha.3`  
+> **Current Development Phase:** Phase 4 — Modern Frontend Engineering, Graphite Glass UI & AyushLM Studio  
+> **Current Milestone:** Phase 4 Frontend Application & Studio UI Completed  
+> **Overall Progress:** **67.3%** (33 of 49 required tasks completed)  
 
 ---
 
@@ -17,11 +17,11 @@
 | **Phase 1** | Local LLM Foundation & Runtime Tuning | **COMPLETED** | 5 / 5 |
 | **Phase 2** | Personal Knowledge Engine, Hybrid Sync & D1 Database | **COMPLETED** | 6 / 6 |
 | **Phase 3** | Centralized API Gateway, Auth, Cryptography & Developer Infra | **COMPLETED** | 7 / 7 |
-| **Phase 4** | Frontend Application & Studio UI (React / Vite) | *Next Up* | 0 / 6 |
-| **Phase 5** | Evaluation, Guardrails & Production Optimization | *Pending* | 0 / 5 |
+| **Phase 4** | Frontend Application & Studio UI (React / Vite) | **COMPLETED** | 6 / 6 |
+| **Phase 5** | Evaluation, Guardrails & Production Optimization | *Next Up* | 0 / 5 |
 | **Phase 6** | Cloud Deployment & Scale-to-Zero Inference | *Pending* | 0 / 6 |
 | **Phase 7** | Production Release & Multi-Site Integration | *Pending* | 0 / 5 |
-| **TOTAL** | **Full System Lifecycle** | **55.1%** | **27 / 49** |
+| **TOTAL** | **Full System Lifecycle** | **67.3%** | **33 / 49** |
 
 ---
 
@@ -104,7 +104,31 @@
 
 ---
 
-## 6. Next Recommended Action (Phase 4: Modern Frontend Engineering & Studio UI)
-1. Complete Git workflow for `feat/api-gateway` (atomic conventional commits, push to remote, open Pull Request #3).
-2. Create feature branch `feat/studio-frontend` from `main` after PR review and merge.
-3. Scaffold React 19 + Vite frontend application in `apps/studio` with Tailwind CSS, Lucide icons, monochromatic Graphite Glass theme, and client-side IndexedDB conversation persistence.
+## 6. Phase 4 Detailed Tasks (Completed)
+- [x] **Task 4.1: Canonical Frontend Scaffolding & Graphite Glass Design System (ADR-011)**  
+  *Acceptance Criteria:* Scaffold unified Vite + React 19 application in `apps/web` with Tailwind CSS, Lucide icons, monochromatic Graphite Glass theme, and dark/light/system theme provider.  
+  *Evidence:* Formulated ADR-011; created `apps/web` with full configuration; gzipped production bundle is 98 kB; verified 0 TypeScript errors.
+- [x] **Task 4.2: ChatGPT-Inspired Personal Chat UI & Markdown Rendering**  
+  *Acceptance Criteria:* Responsive chat interface with 4 verified topic starters, auto-resizing composer pill, real-time Web Streams SSE streaming, citations extraction, code block copy, and regeneration actions.  
+  *Evidence:* Implemented in `apps/web/src/components/chat/`; verified SSE streaming via `api/client.ts` with instant JSON abstention fallback and `AbortController` cancellation.
+- [x] **Task 4.3: Local IndexedDB Conversation Storage & Namespace Isolation**  
+  *Acceptance Criteria:* Asynchronous transactional storage (`ayushlm_chat_v1`) isolating guest and owner namespaces, ephemeral temporary chat mode, cascading deletion, and full JSON/Markdown backup export/import.  
+  *Evidence:* Implemented in `apps/web/src/storage/db.ts`; verified with 4/4 passing unit tests in `apps/web/tests/storage.test.ts`.
+- [x] **Task 4.4: Single-Owner Authentication & Session Lifecycle**  
+  *Acceptance Criteria:* Single-owner branded login modal with secure PBKDF2 password authentication, session cookie management, and protected `/studio` route hierarchy.  
+  *Evidence:* Implemented in `apps/web/src/context/AuthContext.tsx` and `components/auth/LoginPage.tsx`; verified timing-safe verification on gateway.
+- [x] **Task 4.5: AyushLM Studio Administration & Management Views**  
+  *Acceptance Criteria:* Complete suite of 9 administrative views: Overview, Knowledge CRUD (with default-private guardrails), Datasets & Content-Hash Sync, API Keys (with 1-time secret disclosure), Playground tester, Analytics telemetry, Evaluations, System status, and Settings.  
+  *Evidence:* Implemented in `apps/web/src/components/studio/`; all tabs operational and connected to gateway endpoints.
+- [x] **Task 4.6: Automated Visual Verification with Playwright (15 High-DPI Screenshots)**  
+  *Acceptance Criteria:* Playwright Chromium visual test harness capturing 15 high-DPI screenshots across desktop (1440×900) and mobile (375×812) viewports.  
+  *Evidence:* Authored and executed `scripts/capture_screenshots.mjs`; captured 15 verified PNGs in `plan-docs/screenshots/` (`01_splash_screen.png` through `15_studio_system.png`).
+
+---
+
+## 7. Next Recommended Action (Phase 5: Production Evaluation, Guardrails & Optimization)
+1. Complete Git workflow for `feat/studio-frontend` (atomic conventional commits, push to remote, open Pull Request #4).
+2. Execute comprehensive 30+ prompt automated evaluation suite against live `ayushlm-v1` model in `labs/evaluation/`.
+3. Test adversarial prompt injection attacks, system prompt extraction, and jailbreak vectors.
+4. Benchmark cold vs warm inference latency, TTFT, and tokens-per-second on 8 GB RAM environment.
+5. Formulate Phase 5 Evaluation and Hardening Report.

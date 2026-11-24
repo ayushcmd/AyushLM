@@ -116,3 +116,42 @@ export interface InferenceProvider {
 - **Local Provider:** Maps requests to Ollama's native `/api/chat` format running on `http://127.0.0.1:11434`.
 - **Production Provider:** Maps requests to the standard `/v1/chat/completions` endpoint of `llama.cpp` server hosted on Cloud Run.
 - Application business logic remains identical regardless of deployment target.
+
+---
+
+## 4. Frontend Architecture & Client Storage Topology (ADR-011)
+
+In accordance with [ADR-011](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/decisions/011-canonical-single-frontend-application-architecture.md), the entire presentation and administration tier is implemented as a single, canonical Vite + React 19 Single Page Application in [`apps/web`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/web):
+
+```mermaid
+flowchart TD
+    subgraph BrowserClient["Browser Client Architecture (apps/web)"]
+        Router["Lightweight Typed Router (/ and /studio/*)"]
+        ChatInterface["ChatGPT-Style Chat UI (Graphite Glass)"]
+        StudioUI["Protected AyushLM Studio Administration"]
+        AuthContext["Auth Context (Single-Owner PBKDF2 Session)"]
+        ChatContext["Chat Context (Streaming SSE & AbortController)"]
+        IDBStore[("Client IndexedDB: ayushlm_chat_v1\n(Stores: conversations, messages)\nNamespaces: 'guest' vs 'owner'")]
+    end
+
+    subgraph EdgeGateway["Edge API Gateway (apps/gateway)"]
+        PublicEndpoints["/v1/chat/completions\n/health\n/auth/login"]
+        AdminEndpoints["/v1/admin/knowledge\n/v1/admin/api-keys\n/v1/admin/telemetry"]
+    end
+
+    Router --> ChatInterface
+    Router --> StudioUI
+
+    ChatInterface --> ChatContext
+    StudioUI --> AuthContext
+
+    ChatContext <--> IDBStore
+    AuthContext -->|Authenticated Cookie / Bearer| AdminEndpoints
+    ChatContext -->|POST SSE Streams| PublicEndpoints
+```
+
+### 4.1 Client-Side Privacy Boundary
+- **Zero Server-Side Chat Persistence:** No chat prompts, completions, or transcripts are stored in Cloudflare D1 or edge memory. All conversations reside exclusively on the user's local device in IndexedDB (`ayushlm_chat_v1`).
+- **Namespace Isolation:** The database explicitly isolates `'guest'` threads from authenticated `'owner'` threads, with support for an ephemeral temporary chat mode that bypasses disk writes entirely.
+- **Web Streams Streaming:** Incoming SSE chunks are consumed via `ReadableStreamDefaultReader` and decoded with `TextDecoder({ stream: true })`. User-initiated stops immediately trigger an `AbortController` cancellation signal to terminate upstream generation.
+
