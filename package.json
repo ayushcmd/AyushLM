@@ -1,0 +1,16 @@
+{
+  "name": "ayushlm-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspace=apps/gateway",
+    "test:python": "python -m unittest discover -s tests -v",
+    "gateway:dev": "npm run dev --workspace=apps/gateway",
+    "d1:migrate:local": "npm run d1:migrate:local --workspace=apps/gateway",
+    "knowledge:analyze": "python scripts/analyze_datasets.py",
+    "knowledge:ingest": "npm run knowledge:ingest --workspace=apps/gateway"
+  }
+}
