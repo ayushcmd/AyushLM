@@ -74,3 +74,37 @@
    - `study-lm/15-authentication-and-security/` (Threat vectors, prompt injection, trust boundaries)
    - `study-lm/17-testing-and-evaluation/` (Testing taxonomy, comparative benchmarks, failure analysis)
    - `study-lm/25-production-engineering/` (Latency, TTFT, TPS, percentile calculations, small-sample limits)
+
+---
+
+## [2026-11-24] Session 3: Phase 2 — Personal Knowledge Engine, Hybrid Sync, D1 & RAG
+
+### Concepts Introduced & Mastered
+1. **Serverless Relational Architecture with Cloudflare D1:**
+   - Evaluated SQLite internal architecture, B-Tree indexing, page caching, and WAL modes.
+   - Designed 7-table normalized schema with foreign key enforcement (`PRAGMA foreign_keys = ON;`).
+   - Implemented and verified D1 migration `0001_initial_knowledge_schema.sql` via Wrangler local emulation.
+2. **Heading-Aware Semantic Chunking:**
+   - Built deterministic Markdown chunker in TypeScript (`src/ingestion/parser.ts`) navigating H1/H2/H3 trees.
+   - Preserved Markdown tables intact with headers, capturing 99 granular records from 4 owner Markdown datasets (~41.3 KB).
+3. **Hybrid Synchronization & Content Hashing:**
+   - Implemented SHA-256 fingerprinting for whole sources and individual chunks (`src/ingestion/sync.ts`).
+   - Implemented conflict detection, incremental version increments, and automated archiving.
+   - Verified idempotent synchronization: second ingestion run reported 0 added, 99 unchanged, 0 statements.
+4. **The Global Subject Anchor Problem in Single-Subject RAG:**
+   - Discovered that searching for subject names ("Ayush Raj") in a 100% single-subject knowledge base matches all records indiscriminately.
+   - Engineered **Topical Discrimination Filter** in `RetrievalEngine`: requires topical tokens (`blood`, `college`, `internship`) to match record attributes before alias points are awarded.
+   - Drove unknown-fact abstention to 100% (5/5) with zero fabricated biometric or financial facts.
+5. **Deterministic Abstention Fast-Path:**
+   - Implemented zero-latency programmatic abstention returning `"I do not have that information about Ayush Raj yet."` when personal queries yield 0 verified records.
+6. **Dual-Suite Verification & Benchmarking:**
+   - Preserved Phase 1 Baseline (Suite A): 70.0% pass rate, 73.33% accuracy, 3.33% hallucination rate, 1.44s latency.
+   - Benchmarked Personalized Suite B: 84.0% pass rate, 80.0% accuracy, 0.00% hallucination rate across 25 cases.
+   - Wrote comprehensive evaluation report in `plan-docs/16-phase-2-evaluation-report.md`.
+7. **Curriculum Chapters Written & Expanded:**
+   - Created `study-lm/14-databases-and-sql/README.md`
+   - Created `study-lm/21-cloudflare-infrastructure/README.md`
+   - Created `study-lm/11-javascript-and-typescript/README.md`
+   - Created `study-lm/08-prompt-engineering/README.md`
+   - Expanded `study-lm/09-rag-and-retrieval/README.md`
+   - Updated `study-lm/GLOSSARY.md` with 11 new terms.
