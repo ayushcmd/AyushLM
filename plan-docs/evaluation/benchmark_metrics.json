@@ -1,0 +1,91 @@
+{
+  "timestamp": "2026-11-24T08:39:21.606184+00:00",
+  "model": "ayushlm-v1",
+  "iterations": 5,
+  "temperature": 0.3,
+  "initial_request": {
+    "client_latency_sec": 2.6698,
+    "server_total_sec": 2.5822,
+    "server_load_sec": 0.0152,
+    "server_prompt_eval_sec": 0.6874,
+    "server_eval_sec": 1.8605,
+    "prompt_tokens": 96,
+    "output_tokens": 69,
+    "prompt_tps": 139.65,
+    "generation_tps": 37.09,
+    "response_text": "Ayush Raj is a well-known Indian actor and comedian. He is best known for his role as the lead character in the Indian drama series *Dilwale Khaled* (2010–2015). He has also been involved in various other roles and has made a significant impact in the Indian entertainment industry."
+  },
+  "warm_client_latency": {
+    "count": 5,
+    "min": 0.4497,
+    "max": 2.4976,
+    "mean": 1.4584,
+    "median": 1.6183,
+    "p95": 2.3961,
+    "stdev": 0.8555
+  },
+  "warm_server_total": {
+    "count": 5,
+    "min": 0.4465,
+    "max": 2.4935,
+    "mean": 1.4553,
+    "median": 1.6153,
+    "p95": 2.3923,
+    "stdev": 0.8551
+  },
+  "generation_tps": {
+    "count": 5,
+    "min": 33.92,
+    "max": 38.92,
+    "mean": 36.118,
+    "median": 34.48,
+    "p95": 38.906,
+    "stdev": 2.5354
+  },
+  "prompt_eval_tps": {
+    "count": 5,
+    "min": 299.23,
+    "max": 529.98,
+    "mean": 468.898,
+    "median": 511.96,
+    "p95": 529.622,
+    "stdev": 97.3742
+  },
+  "streaming_ttft": {
+    "count": 3,
+    "min": 0.068,
+    "max": 0.2491,
+    "mean": 0.1803,
+    "median": 0.2238,
+    "p95": 0.2466,
+    "stdev": 0.0981
+  },
+  "temperature_sweep": {
+    "T=0.0": {
+      "temperature": 0.0,
+      "client_latency_sec": 1.9488,
+      "generation_tps": 32.81,
+      "output_tokens": 57,
+      "response_snippet": "Ayush Raj is a well-known Indian actor and comedian. He is best known for his ro"
+    },
+    "T=0.3": {
+      "temperature": 0.3,
+      "client_latency_sec": 1.0081,
+      "generation_tps": 38.21,
+      "output_tokens": 36,
+      "response_snippet": "Ayush Raj is a prominent Indian politician and a member of the Indian National C"
+    },
+    "T=0.7": {
+      "temperature": 0.7,
+      "client_latency_sec": 0.9693,
+      "generation_tps": 39.39,
+      "output_tokens": 36,
+      "response_snippet": "Ayush Raj is an AI assistant known for providing information and solving persona"
+    }
+  },
+  "methodological_notes": {
+    "percentile_method": "Linear interpolation of nearest ranks",
+    "sample_size_caveat": "Small sample sizes (N=5) reflect local baseline benchmarking and have expected statistical variance.",
+    "server_vs_client_latency": "Client latency includes OS socket establishment, HTTP framing, serialization and deserialization overhead; server duration measures internal ggml compute time."
+  }
+}
