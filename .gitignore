@@ -55,6 +55,8 @@ pnpm-debug.log*
 # Local and private personal knowledge files
 data/*
 !data/knowledge.example.json
+!data/knowledge.eval.json
+!data/evaluation_prompts.json
 !data/README.md
 data/knowledge.local.json
 data/private/
