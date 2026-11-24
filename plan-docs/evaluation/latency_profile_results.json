@@ -1,0 +1,32 @@
+[
+  {
+    "query": "Which degree and college is Ayush Raj pursuing, and what is his expected graduation year?",
+    "retrieval_overhead_ms": 120.41919999865058,
+    "prompt_tokens": 293,
+    "eval_tokens": 315,
+    "thinking_len": 1138,
+    "prompt_eval_ms": 2528.801,
+    "eval_dur_ms": 17418.3,
+    "total_latency_ms": 28266.35510000051
+  },
+  {
+    "query": "Who are Ayush Raj's favourite singers and ghazal artists?",
+    "retrieval_overhead_ms": 29.09689999978582,
+    "prompt_tokens": 247,
+    "eval_tokens": 261,
+    "thinking_len": 879,
+    "prompt_eval_ms": 1535.835,
+    "eval_dur_ms": 10419.478,
+    "total_latency_ms": 12047.576900000422
+  },
+  {
+    "query": "What is Ayush Raj's blood group?",
+    "retrieval_overhead_ms": 8.583000000726315,
+    "prompt_tokens": 146,
+    "eval_tokens": 170,
+    "thinking_len": 642,
+    "prompt_eval_ms": 869.087,
+    "eval_dur_ms": 6174.2,
+    "total_latency_ms": 7110.330299999987
+  }
+]
