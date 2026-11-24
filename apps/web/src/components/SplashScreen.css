@@ -1,0 +1,5 @@
+.ayush-splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #080809; opacity: 1; transition: opacity 250ms ease; }
+.ayush-splash--out { opacity: 0; pointer-events: none; }
+.ayush-splash video, .ayush-splash img { display: block; width: min(78vw, 65vh, 480px); height: auto; aspect-ratio: 1; object-fit: contain; }
+.ayush-splash button { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); right: 24px; background: transparent; color: #b9b9bf; border: 1px solid #555; border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .ayush-splash { transition: none; } }
