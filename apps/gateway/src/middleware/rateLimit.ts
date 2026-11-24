@@ -32,17 +32,26 @@ export const rateLimitMiddleware = createMiddleware<{ Bindings: Env }>(async (c,
     rpmLimit = auth?.rateLimitRpm || 20;
   }
 
-  // Count requests in the current sliding window
-  const stats = await c.env.DB.prepare(`
-    SELECT count(*) as count, min(timestamp) as oldest
-    FROM rate_limit_events
-    WHERE client_key = ? AND timestamp > ?;
-  `).bind(clientKey, windowStart).first<{ count: number; oldest: number | null }>();
+  const eventId = randomUUID();
 
-  const currentCount = stats?.count || 0;
+  // Atomically record event and query active count in the sliding window using a single D1 batch
+  const [, statsResult] = await c.env.DB.batch([
+    c.env.DB.prepare(`
+      INSERT INTO rate_limit_events (id, client_key, timestamp)
+      VALUES (?, ?, ?);
+    `).bind(eventId, clientKey, now),
+    c.env.DB.prepare(`
+      SELECT count(*) as count, min(timestamp) as oldest
+      FROM rate_limit_events
+      WHERE client_key = ? AND timestamp > ?;
+    `).bind(clientKey, windowStart),
+  ]);
 
-  if (currentCount >= rpmLimit) {
-    const oldest = stats?.oldest || windowStart;
+  const stats = (statsResult.results?.[0] as { count: number; oldest: number | null }) || { count: 1, oldest: now };
+  const currentCount = stats.count;
+
+  if (currentCount > rpmLimit) {
+    const oldest = stats.oldest || windowStart;
     const retryAfter = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
 
     c.header('Retry-After', String(retryAfter));
@@ -56,16 +65,9 @@ export const rateLimitMiddleware = createMiddleware<{ Bindings: Env }>(async (c,
     }, 429);
   }
 
-  // Record this request event
-  const eventId = randomUUID();
-  await c.env.DB.prepare(`
-    INSERT INTO rate_limit_events (id, client_key, timestamp)
-    VALUES (?, ?, ?);
-  `).bind(eventId, clientKey, now).run();
-
   // Set rate limit headers
   c.header('X-RateLimit-Limit', String(rpmLimit));
-  c.header('X-RateLimit-Remaining', String(Math.max(0, rpmLimit - currentCount - 1)));
+  c.header('X-RateLimit-Remaining', String(Math.max(0, rpmLimit - currentCount)));
 
   // Prune stale rate limit records asynchronously
   c.executionCtx?.waitUntil?.(

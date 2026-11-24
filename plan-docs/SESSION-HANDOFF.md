@@ -1,13 +1,13 @@
 # Session Handoff — AyushLM V1.0
 
 > **Session Date:** 2026-11-24  
-> **Session Status:** Phase 3 (Centralized API Gateway, Authentication, Cryptography & Developer Infrastructure) Complete & Verified  
+> **Session Status:** Phase 4 (Modern Frontend Engineering, Graphite Glass UI & AyushLM Studio) Complete & Verified  
 
 ---
 
 ## 1. Project State Summary
-- **Current Git Branch:** `feat/api-gateway` (ready for commit, push, and PR #3 into `main`)
-- **Base Commit on Main:** `d1f6dcd` (Merged PR #2 `feat/knowledge-retrieval`)
+- **Current Git Branch:** `feat/studio-frontend` (ready for atomic commits, push, and PR #4 into `main`)
+- **Base Commit on Main:** `e4086ce` (Merged PR #3 `feat/api-gateway`)
 - **Repository:** `https://github.com/ayushcmd/AyushLM.git`
 - **Owner / Author:** Ayush Raj (`ayushcmd`), `ayush_24a12res897@iitp.ac.in`
 - **Local Workstation:** Windows 11 x64, 8.0 GB physical RAM, Python 3.14.3, Node v24.14.0, Ollama 0.40.17
@@ -16,104 +16,101 @@
   - 99 Active Public Knowledge Records
   - 699 Indexed Semantic Tags
   - 1,160 Multilingual Aliases (English, Hindi, Hinglish)
-  - 2 New Tables: `owner_sessions` (token_hash, expires_at) and `rate_limit_events` (identifier, timestamp)
+  - Tables: `knowledge_records`, `knowledge_tags`, `knowledge_aliases`, `api_keys`, `request_logs`, `owner_sessions`, `rate_limit_events`
 - **Active Test Suites:**
-  - TypeScript Vitest: **24 / 24 tests passed** across 8 test suites in `apps/gateway/tests/` (3.15s)
-  - Python Unit Tests: **15 / 15 tests passed** in `tests/` (0.058s)
-  - Total Automated Tests: **39 / 39 passed** (100% pass rate)
+  - Gateway TypeScript Vitest: **25 / 25 passed** across 9 test suites in `apps/gateway/tests/`
+  - Web TypeScript Vitest: **8 / 8 passed** in `apps/web/tests/` (`storage.test.ts`, `api_client.test.ts`)
+  - Python Unit Tests: **15 / 15 passed** in `tests/`
+  - Total Automated Tests: **48 / 48 passed** (100% pass rate)
+- **Visual Verification:** **15 High-DPI Screenshots** captured via Playwright Chromium in `plan-docs/screenshots/`
 
 ---
 
-## 2. Work Completed in This Session (Phase 3)
+## 2. Work Completed in This Session (Phase 4)
 
-1. **Relational Schema Migrations & Storage:**
-   - Authored `apps/gateway/migrations/0002_add_owner_sessions_and_rate_limits.sql` adding `owner_sessions` and `rate_limit_events` with composite B-Tree indexes.
-   - Applied migration cleanly against local Cloudflare D1 emulation (8 SQL statements executed).
+1. **Backend Optimizations & Hardening:**
+   - Identified and solved the Qwen3 thinking-mode latency bottleneck: configured `think: false` at top level in Ollama payloads, dropping token count from 173 to 44 and generation latency from 6.88s to 1.87s (3.6x speedup).
+   - Hardened `apps/gateway/src/middleware/rateLimit.ts` with atomic `db.batch([insert, count])` in Cloudflare D1 to eliminate race conditions under concurrent requests.
+   - Enforced constant-time string comparison (`timingSafeEqual`) on PBKDF2 hashes in `apps/gateway/src/auth/owner.ts`.
+   - Corrected SQLite B-Tree documentation claims from $O(1)$ to logarithmic $O(\log N)$.
 
-2. **Single-Owner Edge Authentication Architecture:**
-   - Implemented `apps/gateway/src/auth/owner.ts`: PBKDF2 (HMAC-SHA-256, 100,000 iterations, 16-byte random salt) owner password verification; 256-bit CSPRNG session tokens; SHA-256 token hashing at rest in `owner_sessions`.
-   - Implemented `apps/gateway/src/routes/auth.ts`: `POST /auth/login` (sets HTTP-only, SameSite=Lax, Secure cookie `ayushlm_owner_session`), `POST /auth/logout`, `GET /auth/session`.
-   - Verified strict single-owner model: zero public registration endpoints, eliminating SaaS multi-tenant attack surfaces ([ADR-007](decisions/007-single-owner-authentication-and-session-model.md)).
+2. **Canonical Frontend Scaffolding (ADR-011):**
+   - Formalized ADR-011 consolidating both public chat and protected `/studio` management inside a single Vite + React 19 application in `apps/web`.
+   - Integrated full branding assets: `SplashScreen.tsx`, `SplashScreen.css`, `logo.webp`, `wordmark.webp`, and video intro assets.
+   - Configured Tailwind CSS with custom semantic Graphite Glass tokens (`bg-primary`, `surface-base`, `surface-overlay`, `border-glass`).
+   - Production bundle compiles in 12.35s to an ultra-compact 98 kB gzipped.
 
-3. **Structured API Key Lifecycle & Cryptographic Hashing:**
-   - Implemented `apps/gateway/src/auth/keys.ts`: Two-component structured API keys (`aylm_<env>_<keyId>_<secret>`) with 256 bits of entropy.
-   - Designed $O(1)$ prefix B-Tree indexing on `key_prefix` combined with SHA-256 secret hashing at rest.
-   - Implemented constant-time verification (`timingSafeEqual`) eliminating nanosecond timing side-channel attacks.
-   - Implemented `apps/gateway/src/routes/adminKeys.ts`: `GET /` (masked list), `POST /` (one-time secret disclosure), `POST /:id/revoke`, and `POST /:id/rotate` ([ADR-008](decisions/008-api-key-lifecycle-and-hashing-strategy.md)).
+3. **Local IndexedDB Persistence (`ayushlm_chat_v1`):**
+   - Engineered transactional asynchronous storage in `apps/web/src/storage/db.ts` using the typed `idb` wrapper.
+   - Implemented strict client-side namespace isolation (`'guest'` vs `'owner'`), protecting owner conversations on shared machines.
+   - Supported temporary chat mode (zero disk persistence), cascading thread deletions, and JSON/Markdown export/import.
 
-4. **Middleware Security Pipeline & Scope Authorization:**
-   - Implemented `apps/gateway/src/middleware/auth.ts`: unified authentication context extractor supporting Owner session cookies, Bearer session tokens, Bearer API keys, and Anonymous public visitors.
-   - Implemented `apps/gateway/src/middleware/scopes.ts`: strict guardrails enforcing `public:read`, `private:read`, and `admin:write` scopes.
-   - Implemented SQL-level data isolation preventing private knowledge records from entering memory for public callers ([ADR-009](decisions/009-scope-based-knowledge-authorization.md)).
+4. **ChatGPT-Inspired Personal Chat UI:**
+   - Implemented responsive chat layout with collapsible sidebar, chronological groupings (Pinned, Today, Yesterday, Previous 7 Days), and actions menu.
+   - Engineered real-time SSE streaming reader with `ReadableStreamDefaultReader` and `TextDecoder({ stream: true })`.
+   - Supported immediate JSON abstention fallback when zero facts match.
+   - Added user stream cancellation via `AbortController` and `AbortSignal`.
+   - Built markdown rendering with AST-safe token parsing, code copy buttons, and expandable knowledge citation pills.
 
-5. **Atomic Sliding-Window Rate Limiting in SQLite/D1:**
-   - Implemented `apps/gateway/src/middleware/rateLimit.ts`: atomic sliding-window event logging in `rate_limit_events` table.
-   - Eliminates fixed-window boundary spikes without requiring eventual-consistency KV stores.
-   - Enforced RFC 6585 compliance with `HTTP 429 Too Many Requests`, `Retry-After: <seconds>`, and `X-RateLimit-*` headers ([ADR-010](decisions/010-sliding-window-rate-limiting-in-d1.md)).
+5. **Protected AyushLM Studio Administration:**
+   - Single-owner authentication modal with PBKDF2 password verification.
+   - Implemented 9 administrative studio views:
+     - **Overview:** Metric summaries, health checks, and rapid actions.
+     - **Knowledge:** Full CRUD table, live search, category filters, and modal with default-private guardrails.
+     - **Datasets:** Source file viewer, SHA-256 content hashes, sync status, and Markdown preview.
+     - **API Keys:** Key management table, scopes, rate limits, and generation modal with 1-time secret disclosure.
+     - **Playground:** Grounding test sandbox, temperature/top_p parameter sliders, and cURL/JS/Py snippet generator.
+     - **Analytics:** Telemetry request volume, token consumption, status code breakdowns, and audit logs.
+     - **Evaluations:** Evaluation runner comparison table (Suite A vs Suite B).
+     - **System:** Health indicators for Ollama/llama.cpp inference engine, D1 database, and memory footprint.
+     - **Settings:** Owner profile and preference management.
 
-6. **OpenAI-Compatible Chat Gateway & Real-Time SSE Streaming:**
-   - Implemented `apps/gateway/src/inference/provider.ts`: generic `InferenceProvider` interface decoupling gateway routing from inference backends.
-   - Enhanced `apps/gateway/src/inference/ollama.ts`: AsyncIterable streaming with AbortSignal client cancellation.
-   - Implemented `apps/gateway/src/routes/chat.ts`: `GET /v1/models`, `POST /v1/chat/completions` (JSON and `text/event-stream` SSE streaming), `POST /v1/public/chat`, `POST /v1/owner/chat`.
-   - Wired non-buffering headers (`X-Accel-Buffering: no`, `Cache-Control: no-cache`) for smooth token delivery.
+6. **Automated Visual Verification:**
+   - Created headless Playwright Chromium test runner in `scripts/capture_screenshots.mjs`.
+   - Captured 15 high-DPI screenshots across desktop (1440×900) and mobile (375×812) viewports into `plan-docs/screenshots/`.
 
-7. **Administrative Knowledge, Telemetry & Documentation:**
-   - Implemented `apps/gateway/src/routes/adminKnowledge.ts`: full CRUD management for personal knowledge records with version incrementing and soft archiving.
-   - Implemented `apps/gateway/src/routes/adminAnalytics.ts` and `apps/gateway/src/middleware/telemetry.ts`: non-sensitive request telemetry into `request_logs`.
-   - Authored `plan-docs/18-api-integration-guide.md`: comprehensive guide featuring cURL, PowerShell, Python, JavaScript, and OpenAI SDK examples.
-
-8. **Empirical Latency Profiling:**
-   - Built and executed `labs/evaluation/profile_latency.py`.
-   - Proved that Gateway overhead + SQL knowledge retrieval takes **< 30 ms** (< 0.2% of total request time).
-   - Diagnosed root cause of the 9.66s warm latency: Qwen3 generating 600–1,100 thinking tokens on CPU at 25 tokens/sec.
-   - Demonstrated that SSE streaming (TTFT ~1.5s) and deterministic abstention (< 1 ms) effectively eliminate user-perceived delay.
-   - Authored `plan-docs/17-latency-profiling-report.md`.
-
-9. **Architectural Decisions & UI/UX Strategy:**
-   - Authored `plan-docs/09-ui-ux-design.md`: 70% Graphite Glass + 30% Minimal design tokens, Dark/Light palettes, dimensions, and IndexedDB local history architecture.
-   - Authored ADR-005 (`005-local-conversation-storage-architecture.md`).
-   - Authored ADR-006 (`006-monochromatic-graphite-glass-ui.md`).
-   - Authored ADR-007 (`007-single-owner-authentication-and-session-model.md`).
-   - Authored ADR-008 (`008-api-key-lifecycle-and-hashing-strategy.md`).
-   - Authored ADR-009 (`009-scope-based-knowledge-authorization.md`).
-   - Authored ADR-010 (`010-sliding-window-rate-limiting-in-d1.md`).
-   - Updated `plan-docs/KNOWN-ISSUES.md` with ISSUE-004, ISSUE-005, and ISSUE-006.
-
-10. **Curriculum Expansion (`study-lm/`):**
-    - Authored `study-lm/12-networking-and-http/README.md` (TCP/TLS, HTTP lifecycle, SSE vs WebSockets, streaming backpressure, AbortSignal).
-    - Authored `study-lm/13-backend-and-api-engineering/README.md` (Serverless edge, Hono internals, RegExpRouter, onion middlewares, provider abstraction).
-    - Authored `study-lm/16-applied-cryptography/README.md` (CSPRNG, Shannon entropy, SHA-256 vs PBKDF2, constant-time verification, timing attacks).
-    - Authored `study-lm/18-rate-limiting-and-distributed-systems/README.md` (CAP theorem, storage tiers, sliding-window log, RFC 6585, exponential backoff with full jitter).
-    - Authored `study-lm/20-browser-storage/README.md` (Cookies vs LocalStorage vs IndexedDB, main-thread blocking, Structured Clone Algorithm, eviction defense).
-    - Updated `study-lm/GLOSSARY.md` (12 new definitions), `study-lm/QUESTIONS.md` (5 conceptual deep-dive questions), `study-lm/LEARNING-ROADMAP.md`, and `study-lm/LEARNING-LOG.md`.
+7. **Curriculum & Documentation Expansion:**
+   - Authored `study-lm/19-frontend-and-ui-engineering/README.md` (React 19 Fiber reconciliation $\mathcal{O}(N)$, GPU glassmorphism, Web Streams SSE ingestion, XSS defenses).
+   - Updated `study-lm/20-browser-storage/README.md` with verified `ayushlm_chat_v1` schema and test references.
+   - Updated `study-lm/GLOSSARY.md` (Fiber Architecture, Glassmorphism, Hydration, Reconciliation, Virtual DOM, Web Streams API, XSS).
+   - Updated `study-lm/QUESTIONS.md` (Q14, Q15, Q16).
+   - Updated `study-lm/LEARNING-ROADMAP.md` and `study-lm/LEARNING-LOG.md`.
+   - Updated `plan-docs/04-system-architecture.md`, `09-ui-ux-design.md`, `10-testing-strategy.md`, `05-development-roadmap.md`, `PROGRESS.md`, and `CHANGELOG.md`.
 
 ---
 
 ## 3. Test & Verification Summary
-- **Gateway TypeScript Compilation:** Clean (`npm run typecheck --workspace=apps/gateway` exited code 0).
-- **Vitest Gateway Unit Tests:** 24 / 24 passed (`auth.test.ts`, `keys.test.ts`, `ratelimit.test.ts`, `chat_api.test.ts`, `parser.test.ts`, `sync.test.ts`, `normalizer.test.ts`, `retrieval.test.ts`).
+- **Gateway TypeScript Compilation:** Clean (0 errors).
+- **Web TypeScript Compilation:** Clean (0 errors).
+- **Web Production Build:** Built in 12.35s (`dist/index.html` 1.16 kB, `dist/assets/index.js` 354 kB / 98 kB gzip).
+- **Vitest Gateway Unit Tests:** 25 / 25 passed.
+- **Vitest Web Unit Tests:** 8 / 8 passed (`storage.test.ts`, `api_client.test.ts`).
 - **Python Unit Tests:** 15 / 15 passed (`test_chat.py`, `test_evaluation.py`).
-- **Total Test Suite:** 39 / 39 passed (100%).
-- **Privacy Audit:** Zero private keys, tokens, `ayush_datasets/`, or private evaluation dumps staged for Git.
+- **Total Automated Test Suite:** 48 / 48 passed (100% pass rate).
+- **Visual Screenshots:** 15 / 15 PNGs verified in `plan-docs/screenshots/`.
+- **Privacy Audit:** Zero private keys, passwords, `ayush_datasets/`, or private evaluation dumps staged for Git.
 
 ---
 
 ## 4. Exact Next Action for Resuming Developer / Agent
-1. Review git status and commit staged files on `feat/api-gateway` using atomic Conventional Commits:
-   - `docs(design): define graphite glass UI specifications and architectural decisions`
-   - `feat(gateway): implement D1 migrations, owner auth, API keys, and rate limiting`
-   - `feat(api): implement OpenAI-compatible chat completions with SSE streaming`
-   - `perf(profile): profile end-to-end gateway and inference latency`
-   - `docs(curriculum): expand networking, cryptography, edge systems, and storage chapters`
-   - `docs(tracking): update progress tracker, session handoff, and API guides`
-2. Push `feat/api-gateway` to GitHub remote:
+1. Review git status and commit staged files on `feat/studio-frontend` using atomic Conventional Commits:
+   - `feat(gateway): enforce think false and atomic rate limit batching`
+   - `feat(frontend): scaffold canonical react 19 app with graphite glass design system`
+   - `feat(storage): implement indexeddb conversation persistence and isolation`
+   - `feat(chat): implement responsive streaming chat interface`
+   - `feat(studio): implement protected administration dashboard`
+   - `test(visual): add browser automated screenshots and verification tests`
+   - `docs(curriculum): expand frontend engineering and browser study chapters`
+   - `docs(tracking): update progress tracker, session handoff, and changelog`
+2. Push `feat/studio-frontend` to GitHub remote:
    ```powershell
-   git push -u origin feat/api-gateway
+   git push -u origin feat/studio-frontend
    ```
-3. Open Pull Request #3 to merge `feat/api-gateway` into `main`:
+3. Open Pull Request #4 to merge `feat/studio-frontend` into `main`:
    ```powershell
-   gh pr create --title "feat(gateway): implement centralized API gateway, auth, cryptography, and SSE streaming" --body "Implements single-owner authentication (PBKDF2), structured API key lifecycle with SHA-256 hashing, atomic sliding-window rate limiting in D1, OpenAI-compatible SSE chat completions, latency profiling, curriculum chapters 12/13/16/18/20, and ADRs 005-010."
+   gh pr create --title "feat(frontend): implement Graphite Glass UI, streaming chat, and AyushLM Studio" --body "Implements canonical React 19 SPA (apps/web), Graphite Glass design system, client-side IndexedDB persistence (ayushlm_chat_v1) with namespace isolation, Web Streams SSE streaming with cancellation, single-owner PBKDF2 authentication, complete 9-tab AyushLM Studio administration dashboard, 15 Playwright visual screenshots, and study chapter 19."
    ```
-4. Begin Phase 4: Modern Frontend Engineering & Studio UI:
-   - Create feature branch `feat/studio-frontend` from updated `main` after PR #3 merge.
-   - Scaffold React 19 + Vite in `apps/studio` with Tailwind CSS, Lucide icons, Monochromatic Graphite Glass theme, client-side IndexedDB conversation persistence, and administrative Studio views.
+4. Begin Phase 5: Production Evaluation, Guardrails & Optimization:
+   - Run 30+ prompt automated evaluation suite against live `ayushlm-v1`.
+   - Test adversarial prompt injection attacks, jailbreaks, and bilingual query performance.
+   - Profile memory consumption and token generation rates on 8 GB RAM.

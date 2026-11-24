@@ -49,15 +49,18 @@ This roadmap outlines the progressive conceptual milestones corresponding to eac
 
 ---
 
-## Phase 4: Modern Frontend Engineering & Studio UI (Next)
-- [ ] **React 19 & Component Architecture:** Vite, Tailwind CSS, monochromatic Graphite Glass theme, Lucide icons.
-- [ ] **Real-Time Chat Interface:** ChatGPT-style streaming interface, markdown rendering, code block syntax highlighting.
-- [ ] **Local History Management:** IndexedDB integration via Dexie/idb, thread branching, client-side export (JSON/Markdown).
-- [ ] **Owner Admin Studio:** Single-owner authentication modal, knowledge explorer/editor, API key generator/rotator, telemetry analytics charts.
+## Phase 4: Modern Frontend Engineering, Graphite Glass UI & Studio (Completed)
+- [x] **Canonical SPA Architecture (ADR-011):** Single Vite + React 19 web application in `apps/web` consolidating public chat and protected `/studio` management without package fragmentation.
+- [x] **React 19 & Component Architecture:** Fiber reconciliation ($\mathcal{O}(N)$), hook-based state management, Tailwind CSS custom semantic design tokens, and Lucide React icons.
+- [x] **Graphite Glass Design System:** 70% Graphite Glass + 30% Minimal aesthetic, GPU layer promotion via `will-change: transform`, and WCAG 2.1 AA accessible contrast ratios ($>14:1$).
+- [x] **Real-Time Web Streams SSE Ingestion:** `ReadableStreamDefaultReader` chunk ingestion, `TextDecoder` multi-byte boundary handling, instant JSON abstention fallback, and user cancellation via `AbortController`.
+- [x] **Local History & IndexedDB Persistence:** Asynchronous transactional storage in `ayushlm_chat_v1`, guest vs owner namespace isolation, temporary chat mode, cascading deletion, and JSON/Markdown export/import.
+- [x] **AyushLM Studio Administration:** Single-owner authentication, knowledge record CRUD with default-private guardrails, dataset content-hash synchronizer, API key generator with 1-time secret disclosure, playground tester, and telemetry analytics.
+- [x] **Visual Verification & Automated Screenshots:** Playwright Chromium automation capturing 15 high-DPI screenshots across desktop and mobile viewports into `plan-docs/screenshots/`.
 
 ---
 
-## Phase 5: Production Evaluation & Optimization
+## Phase 5: Production Evaluation, Guardrails & Optimization (Next)
 - [ ] **Automated Regression Suite:** 30+ prompt regression gate in CI/CD.
 - [ ] **Empirical Latency Tuning:** Optimizing TTFT and prompt prefill caching.
 

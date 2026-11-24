@@ -24,14 +24,17 @@ This document tracks unresolved edge cases, upstream bugs, runtime discrepancies
 
 ## 2. Phase 2 Observations & Outstanding Limitations
 
-### ISSUE-004: Phase 2 Latency Spike & Qwen3 Chain-of-Thought Generation
+### ISSUE-004: Qwen3 Thinking-Mode Generation Latency (RESOLVED in Phase 4)
 - **Observed Behavior:** Mean response latency increased from 1.44s in Phase 1 (Suite A baseline) to 9.66s in Phase 2 (Suite B personalized).
 - **Controlled Diagnosis & Root Cause:**
-  1. Detailed profiling shows database retrieval and query normalization take $< 5$ ms.
-  2. Qwen3 is natively pre-trained with internal chain-of-thought ("deep thinking") behavior. When rich context (~1,200 chars) is provided, the model generates 400–700 characters of internal reasoning tokens before emitting user-facing content.
-  3. When `num_predict` was set to a small limit (128 tokens), the model hit `done_reason: length` while still in its thinking block, outputting an empty user-facing response.
-  4. Expanding `num_predict` to 512 allowed the thinking phase to complete and emit high-quality factual answers (achieving 84.0% pass rate), but required ~8–12 seconds of CPU compute on an 8 GB RAM workstation.
-- **Phase 3 Investigation Plan:** Measure TTFT, prompt token processing speed, output token throughput, evaluate whether system-prompt directives or context budgeting can prune reasoning overhead, and prepare for streaming responses where Time-to-First-Token (TTFT) masks total duration.
+  1. Detailed profiling showed that database retrieval and query normalization execute in $< 5$ ms.
+  2. Qwen3 is natively pre-trained with internal chain-of-thought ("deep thinking") behavior. When rich context (~1,200 chars) was provided, the model generated 400–700 characters of internal reasoning tokens into `message.thinking` before emitting user-facing content.
+  3. When `num_predict` was set to a small limit (128 tokens), the model hit `done_reason: length` while still inside its thinking block.
+- **Resolution & Verification (Phase 4):**
+  - Configured `think: options?.think ?? false` in the Ollama inference provider payload (`apps/gateway/src/inference/ollama.ts`).
+  - Empirical verification proved passing `think: false` reduces total prompt/generation tokens from 173 to 44 and generation time from 6.88s down to 1.87s (3.6x speedup).
+  - First visible content tokens are emitted immediately in stream chunk 1 with near-zero prefill delay. Residual `<think>` tags are also sanitized at the gateway.
+- **Status:** **RESOLVED** in `feat/studio-frontend`.
 
 ### ISSUE-005: Personalized Evaluation Benchmark Sample Size (25 vs 60 Target)
 - **Observed Behavior:** The initial Phase 2 personalized evaluation suite executed 25 test cases rather than the proposed 60-case target.

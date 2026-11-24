@@ -28,10 +28,14 @@ export class OllamaProvider implements InferenceProvider {
       model,
       messages,
       stream: false,
+      think: options?.think ?? false,
       options: {
-        temperature: options?.temperature !== undefined ? options?.temperature : 0.2,
-        top_p: options?.top_p !== undefined ? options?.top_p : 0.9,
+        num_ctx: options?.contextLength || 2048,
         num_predict: options?.maxTokens || 512,
+        temperature: options?.temperature !== undefined ? options?.temperature : 0.3,
+        top_p: options?.top_p !== undefined ? options?.top_p : 0.9,
+        top_k: options?.top_k || 40,
+        repeat_penalty: options?.repeat_penalty || 1.1,
       },
     };
 
@@ -48,7 +52,9 @@ export class OllamaProvider implements InferenceProvider {
     }
 
     const data: any = await res.json();
-    const content = data?.message?.content || '';
+    let content = data?.message?.content || '';
+    // Strip any lingering <think>...</think> blocks if present
+    content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trimStart();
 
     return {
       content,
@@ -71,10 +77,14 @@ export class OllamaProvider implements InferenceProvider {
       model,
       messages,
       stream: true,
+      think: options?.think ?? false,
       options: {
-        temperature: options?.temperature !== undefined ? options?.temperature : 0.2,
-        top_p: options?.top_p !== undefined ? options?.top_p : 0.9,
+        num_ctx: options?.contextLength || 2048,
         num_predict: options?.maxTokens || 512,
+        temperature: options?.temperature !== undefined ? options?.temperature : 0.3,
+        top_p: options?.top_p !== undefined ? options?.top_p : 0.9,
+        top_k: options?.top_k || 40,
+        repeat_penalty: options?.repeat_penalty || 1.1,
       },
     };
 

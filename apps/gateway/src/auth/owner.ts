@@ -1,4 +1,4 @@
-import { createHash, randomBytes, pbkdf2Sync } from 'node:crypto';
+import { createHash, randomBytes, pbkdf2Sync, timingSafeEqual } from 'node:crypto';
 
 export interface OwnerSession {
   id: string;
@@ -57,10 +57,16 @@ export class OwnerAuthService {
       return false;
     }
 
-    // In production, require strict PBKDF2 hash match
+    // In production, require strict PBKDF2 hash match with constant-time comparison
     if (this.config.ownerPasswordHash) {
       const attemptHash = hashPassword(passwordAttempt, this.config.ownerPasswordSalt!);
-      return attemptHash === this.config.ownerPasswordHash;
+      try {
+        const attemptBuf = Buffer.from(attemptHash, 'hex');
+        const targetBuf = Buffer.from(this.config.ownerPasswordHash, 'hex');
+        return attemptBuf.length === targetBuf.length && timingSafeEqual(attemptBuf, targetBuf);
+      } catch {
+        return false;
+      }
     }
 
     // In local development, permit development key only if not in production

@@ -83,12 +83,14 @@ In accordance with [ADR-005](../plan-docs/decisions/005-local-conversation-stora
 - **Fields:**
   - `id`: Unique thread identifier.
   - `title`: Auto-generated or user-assigned thread summary.
-  - `createdAt`: ISO 8601 creation timestamp.
-  - `updatedAt`: Timestamp of the latest message (for sorting sidebar threads).
-  - `isPinned`: Boolean flag for pinned conversations.
+  - `namespace`: Client session partition (`'guest' | 'owner'`).
+  - `createdAt`: Unix epoch timestamp in milliseconds.
+  - `updatedAt`: Unix epoch timestamp of the latest message (for sorting sidebar threads).
+  - `isPinned`: Numeric flag (0 or 1) for pinned conversations.
   - `model`: Target inference model ID (`ayushlm-v1`).
 - **Indexes:**
   - `idx_updatedAt`: Keypath `updatedAt` (Descending order for sidebar list).
+  - `idx_namespace`: Keypath `namespace` (For strict tenant isolation).
   - `idx_isPinned`: Keypath `isPinned`.
 
 #### Object Store 2: `messages`
@@ -99,12 +101,15 @@ In accordance with [ADR-005](../plan-docs/decisions/005-local-conversation-stora
   - `role`: `'user' | 'assistant' | 'system'`.
   - `content`: Plaintext or Markdown content.
   - `citations`: Array of retrieved knowledge record IDs and titles.
-  - `timestamp`: Unix timestamp in milliseconds.
+  - `createdAt`: Unix epoch timestamp in milliseconds.
   - `latencyMs`: Measured end-to-end response latency.
   - `tokenCount`: Prompt and completion token statistics.
 - **Indexes:**
   - `idx_conversationId`: Keypath `conversationId` (For fast thread loading).
-  - `idx_timestamp`: Keypath `timestamp`.
+  - `idx_createdAt`: Keypath `createdAt`.
+
+> [!NOTE]
+> The verified production implementation is located in [`apps/web/src/storage/db.ts`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/web/src/storage/db.ts) using the typed `idb` wrapper. Comprehensive unit tests covering namespace isolation, cascading deletion, and export/import are validated in [`apps/web/tests/storage.test.ts`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/web/tests/storage.test.ts).
 
 ### 4.2 Implementation Pattern (Promise-Wrapped IDB)
 ```typescript

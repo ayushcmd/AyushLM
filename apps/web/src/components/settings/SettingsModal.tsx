@@ -1,0 +1,206 @@
+import React, { useState, useRef } from 'react';
+import { Sun, Moon, Monitor, Download, Upload, Trash2, Shield, Info, HardDrive } from 'lucide-react';
+import { Modal } from '../ui/Modal';
+import { Button } from '../ui/Button';
+import { useTheme } from '../../context/ThemeContext';
+import { useChat } from '../../context/ChatContext';
+import { useAuth } from '../../context/AuthContext';
+import * as db from '../../storage/db';
+
+interface SettingsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
+  const { theme, setTheme } = useTheme();
+  const { isTemporary, setTemporary, clearCurrentNamespaceHistory, refreshConversations } = useChat();
+  const { authenticated } = useAuth();
+  const namespace = authenticated ? 'owner' : 'guest';
+
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+  const [isPersisted, setIsPersisted] = useState<boolean | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExportAll = async () => {
+    try {
+      const jsonStr = await db.exportAllConversations(namespace);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ayushlm_${namespace}_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      alert(`Export failed: ${err.message}`);
+    }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const count = await db.importConversationsBackup(text, namespace);
+      setImportStatus(`Successfully restored ${count} conversation(s).`);
+      await refreshConversations();
+      setTimeout(() => setImportStatus(null), 4000);
+    } catch (err: any) {
+      setImportStatus(`Import failed: ${err.message}`);
+    }
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const checkPersistence = async () => {
+    const persisted = await db.ensureDurableStorage();
+    setIsPersisted(persisted);
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Settings & Local Preferences" maxWidth="md">
+      <div className="space-y-6 text-sm">
+        {/* 1. Theme Configuration */}
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
+            Appearance
+          </label>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
+                theme === 'dark'
+                  ? 'border-neutral-400 bg-[var(--bg-surface-hover)] text-white'
+                  : 'border-[var(--border-glass)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
+              }`}
+            >
+              <Moon size={14} /> Dark
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
+                theme === 'light'
+                  ? 'border-neutral-400 bg-[var(--bg-surface-hover)] text-white'
+                  : 'border-[var(--border-glass)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
+              }`}
+            >
+              <Sun size={14} /> Light
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('system')}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
+                theme === 'system'
+                  ? 'border-neutral-400 bg-[var(--bg-surface-hover)] text-white'
+                  : 'border-[var(--border-glass)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
+              }`}
+            >
+              <Monitor size={14} /> System
+            </button>
+          </div>
+        </div>
+
+        {/* 2. Chat Privacy & Local Storage */}
+        <div className="space-y-3 pt-3 border-t border-[var(--border-glass)]">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="font-medium text-sm text-[var(--text-primary)]">Temporary Chat</span>
+              <p className="text-xs text-[var(--text-muted)]">Do not save messages to local IndexedDB</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={isTemporary}
+              onChange={(e) => setTemporary(e.target.checked)}
+              className="w-4 h-4 rounded accent-neutral-400 cursor-pointer"
+            />
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
+              Local Chat History ({namespace} namespace)
+            </label>
+            <p className="text-xs text-[var(--text-muted)]">
+              All conversations are stored strictly inside your browser's IndexedDB and never written to server disks.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button size="sm" variant="secondary" onClick={handleExportAll}>
+                <Download size={13} /> Export JSON
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => fileInputRef.current?.click()}>
+                <Upload size={13} /> Import Backup
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json"
+                className="hidden"
+                onChange={handleImportFile}
+              />
+            </div>
+            {importStatus && <p className="text-xs text-neutral-300 font-mono mt-1">{importStatus}</p>}
+          </div>
+
+          {/* Clear history */}
+          <div className="pt-2">
+            {confirmClear ? (
+              <div className="p-3 rounded-xl bg-red-950/40 border border-red-800/50 space-y-2">
+                <p className="text-xs text-red-200">
+                  Are you sure you want to delete all {namespace} chat history? This cannot be undone.
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    onClick={async () => {
+                      await clearCurrentNamespaceHistory();
+                      setConfirmClear(false);
+                      onClose();
+                    }}
+                  >
+                    Yes, Delete Everything
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setConfirmClear(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button size="sm" variant="danger" onClick={() => setConfirmClear(true)}>
+                <Trash2 size={13} /> Clear {namespace} History
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* 3. Eviction Defense */}
+        <div className="space-y-2 pt-3 border-t border-[var(--border-glass)]">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="font-medium text-sm text-[var(--text-primary)] flex items-center gap-1.5">
+                <HardDrive size={14} /> Persistent Storage
+              </span>
+              <p className="text-xs text-[var(--text-muted)]">Protect local IndexedDB from mobile browser eviction</p>
+            </div>
+            <Button size="sm" variant="secondary" onClick={checkPersistence}>
+              {isPersisted === true ? 'Persisted' : isPersisted === false ? 'Denied' : 'Request'}
+            </Button>
+          </div>
+        </div>
+
+        {/* 4. About AyushLM */}
+        <div className="pt-4 border-t border-[var(--border-glass)] text-xs text-[var(--text-muted)] space-y-1">
+          <div className="flex items-center gap-1 text-[var(--text-secondary)] font-medium">
+            <Info size={13} /> AyushLM Platform v1.0.0
+          </div>
+          <p>Model: ayushlm-v1 (Qwen3 0.6B Q4_K_M GGUF)</p>
+          <p>Database: Cloudflare D1 Serverless Relational Engine</p>
+          <p>Author & Operator: Ayush Raj (ayushcmd)</p>
+        </div>
+      </div>
+    </Modal>
+  );
+};

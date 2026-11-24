@@ -1,0 +1,281 @@
+import type { KnowledgeRecord, ApiKeyItem, TelemetryOverview, Citation } from '../types';
+
+export interface ChatStreamOptions {
+  messages: { role: string; content: string }[];
+  model?: string;
+  isOwner?: boolean;
+  signal?: AbortSignal;
+  onToken: (token: string) => void;
+  onCitations?: (citations: Citation[]) => void;
+  onError?: (error: Error) => void;
+  onDone?: () => void;
+}
+
+export class AyushLMApiClient {
+  private baseUrl: string;
+
+  constructor(baseUrl = '') {
+    this.baseUrl = baseUrl;
+  }
+
+  /**
+   * Real-time streaming chat completion via Server-Sent Events (SSE).
+   */
+  async streamChat(options: ChatStreamOptions): Promise<void> {
+    const { messages, model = 'ayushlm-v1', isOwner = false, signal, onToken, onCitations, onError, onDone } = options;
+
+    const endpoint = isOwner ? `${this.baseUrl}/v1/owner/chat` : `${this.baseUrl}/v1/public/chat`;
+
+    try {
+      const lastMessage = messages[messages.length - 1];
+      const prompt = lastMessage?.content || '';
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          prompt,
+          stream: true,
+          model,
+          messages, // pass recent context for bounded turns
+        }),
+        signal,
+      });
+
+      if (!res.ok) {
+        let errMessage = `Request failed with status ${res.status}`;
+        try {
+          const errData = await res.json();
+          errMessage = errData.message || errData.error?.message || errMessage;
+        } catch {
+          // ignore json parse error
+        }
+        throw new Error(errMessage);
+      }
+
+      // Check if response returned immediate non-streaming JSON (e.g. deterministic abstention fast-path)
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const json = await res.json();
+        const content = json.response || json.message?.content || json.choices?.[0]?.message?.content || '';
+        if (json.citations && onCitations) {
+          onCitations(json.citations);
+        }
+        onToken(content);
+        onDone?.();
+        return;
+      }
+
+      // Read SSE stream
+      const reader = res.body?.getReader();
+      if (!reader) throw new Error('Response body is null');
+
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || ''; // Retain trailing incomplete line
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+
+          const dataStr = trimmed.replace(/^data:\s*/, '');
+          if (dataStr === '[DONE]') {
+            onDone?.();
+            return;
+          }
+
+          try {
+            const data = JSON.parse(dataStr);
+            // Handle citations payload event
+            if (data.citations && onCitations) {
+              onCitations(data.citations);
+            }
+            // Extract token from standard delta or custom stream
+            const token = data.choices?.[0]?.delta?.content ?? data.content ?? data.token ?? '';
+            if (token) {
+              onToken(token);
+            }
+          } catch {
+            // Incomplete JSON chunk, ignore and wait for next
+          }
+        }
+      }
+
+      onDone?.();
+    } catch (err: any) {
+      if (err.name === 'AbortError') {
+        // Stream aborted by user
+        onDone?.();
+        return;
+      }
+      onError?.(err instanceof Error ? err : new Error(String(err)));
+    }
+  }
+
+  // --- Authentication Endpoints ---
+
+  async login(password: string): Promise<any> {
+    const res = await fetch(`${this.baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username: 'ayushcmd', password }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Authentication failed. Please verify credentials.');
+    }
+    return res.json();
+  }
+
+  async logout(): Promise<void> {
+    await fetch(`${this.baseUrl}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+  }
+
+  async getSession(): Promise<{ authenticated: boolean; user: any; scopes: string[] }> {
+    try {
+      const res = await fetch(`${this.baseUrl}/auth/session`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      if (res.ok) return res.json();
+    } catch {
+      // offline or network error
+    }
+    return { authenticated: false, user: null, scopes: ['public:read'] };
+  }
+
+  // --- Studio Administrative Knowledge Endpoints ---
+
+  async getKnowledge(params?: { category?: string; visibility?: string; search?: string }): Promise<KnowledgeRecord[]> {
+    const query = new URLSearchParams();
+    if (params?.category) query.set('category', params.category);
+    if (params?.visibility) query.set('visibility', params.visibility);
+    if (params?.search) query.set('search', params.search);
+
+    const res = await fetch(`${this.baseUrl}/v1/admin/knowledge?${query.toString()}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`Failed to load knowledge records (${res.status})`);
+    const data = await res.json();
+    return data.records || [];
+  }
+
+  async createKnowledge(record: Partial<KnowledgeRecord>): Promise<KnowledgeRecord> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/knowledge`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(record),
+    });
+    if (!res.ok) throw new Error('Failed to create knowledge record');
+    return res.json();
+  }
+
+  async updateKnowledge(id: string, record: Partial<KnowledgeRecord>): Promise<KnowledgeRecord> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/knowledge/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(record),
+    });
+    if (!res.ok) throw new Error('Failed to update knowledge record');
+    return res.json();
+  }
+
+  async deleteKnowledge(id: string): Promise<void> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/knowledge/${id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to archive knowledge record');
+  }
+
+  async getKnowledgeSources(): Promise<any[]> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/knowledge/sources`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to load knowledge sources');
+    const data = await res.json();
+    return data.sources || [];
+  }
+
+  // --- Studio API Key Endpoints ---
+
+  async getApiKeys(): Promise<ApiKeyItem[]> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/api-keys`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to load API keys');
+    const data = await res.json();
+    return data.api_keys || [];
+  }
+
+  async createApiKey(payload: { client_name: string; scopes: string[]; rate_limit?: number }): Promise<any> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/api-keys`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('Failed to generate API key');
+    return res.json();
+  }
+
+  async revokeApiKey(id: string): Promise<void> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/api-keys/${id}/revoke`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to revoke API key');
+  }
+
+  async rotateApiKey(id: string): Promise<any> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/api-keys/${id}/rotate`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to rotate API key');
+    return res.json();
+  }
+
+  // --- Studio Analytics & System ---
+
+  async getAnalyticsOverview(): Promise<TelemetryOverview> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/analytics/overview`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to load analytics overview');
+    return res.json();
+  }
+
+  async getRequestLogs(limit = 50): Promise<any[]> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/analytics/logs?limit=${limit}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to load telemetry logs');
+    const data = await res.json();
+    return data.logs || [];
+  }
+
+  async getHealth(): Promise<any> {
+    const res = await fetch(`${this.baseUrl}/health`);
+    if (!res.ok) throw new Error('Service unhealthy');
+    return res.json();
+  }
+}
+
+export const api = new AyushLMApiClient();

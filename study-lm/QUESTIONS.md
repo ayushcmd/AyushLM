@@ -107,3 +107,26 @@ Fixed-window counters suffer from boundary bursts, where sending full quotas at 
 <summary><b>Answer</b></summary>
 `localStorage` is completely synchronous and runs on the browser's main UI thread. Writing large conversation transcripts during active streaming token delivery blocks the event loop, causing dropped frames (jank) and UI freezes. Furthermore, `localStorage` has a strict ~5 MB quota. `IndexedDB` is asynchronous and transactional, operates on background threads without blocking UI rendering, supports the Structured Clone Algorithm for rich objects and binary data, provides B-Tree secondary indexes, and accommodates hundreds of megabytes of local data under user control.
 </details>
+
+---
+
+## Category 5: Frontend Engineering, React 19 & Client Security
+
+### Q14: How does React 19's Fiber reconciliation algorithm achieve $\mathcal{O}(N)$ complexity, and how does it prevent blocking the browser during high-frequency token streaming?
+<details>
+<summary><b>Answer</b></summary>
+The general tree edit distance problem is $\mathcal{O}(N^3)$, which is computationally prohibitive for interactive applications. React achieves linear $\mathcal{O}(N)$ reconciliation via heuristic assumptions: elements of differing types produce completely new subtrees, and stable `key` props identify elements across re-renders. Furthermore, React's Fiber architecture divides rendering into an asynchronous, interruptible **Render Phase** (building the work-in-progress fiber tree) and a synchronous **Commit Phase** (applying DOM mutations). During high-frequency SSE token arrivals (30–60 tokens/sec), React can batch state transitions and yield control back to the browser's event loop between frames, preventing dropped frames and preserving UI responsiveness.
+</details>
+
+### Q15: Why is client-side namespace isolation essential when implementing local IndexedDB persistence for personal AI applications?
+<details>
+<summary><b>Answer</b></summary>
+In a personal intelligence platform serving both guest visitors and the authenticated owner, storing all chat transcripts in a flat IndexedDB table creates a severe local data leakage hazard if multiple users access the application from the same browser. Client-side namespace isolation partitions conversations and messages by an explicit `namespace` field (`'guest'` vs `'owner'`). Guest sessions can only query and mutate the `'guest'` namespace, while logging in as owner unlocks access to the `'owner'` partition. Furthermore, temporary chat modes bypass IndexedDB writes entirely, ensuring sensitive queries leave zero trace on local disk.
+</details>
+
+### Q16: What security risks arise from rendering LLM markdown responses on the client, and how does AST-based sanitization prevent Stored Cross-Site Scripting (XSS)?
+<details>
+<summary><b>Answer</b></summary>
+LLMs can generate arbitrary text, including adversarial HTML tags, malicious `<script>` payloads, or event handlers (`<img src=x onerror="stealCredentials()">`) injected via prompt injection attacks. If the client renders this output using `dangerouslySetInnerHTML`, the malicious script executes directly in the user's browser origin, enabling session hijacking, credential theft, and API key extraction. AST-based sanitization parses markdown into an Abstract Syntax Tree of structural tokens, rigorously strips dangerous tags, and emits only whitelisted visual elements (`<p>`, `<code>`, `<pre>`, `<ul>`, `<blockquote>`). Additionally, external links must enforce `rel="noopener noreferrer"` to prevent opened pages from tampering with `window.opener`.
+</details>
+

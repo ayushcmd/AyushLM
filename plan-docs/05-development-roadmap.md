@@ -47,14 +47,14 @@
 
 ---
 
-## Phase 4: Frontend Application (React, Vite & Tailwind)
+## Phase 4: Frontend Application (React, Vite & Tailwind) (Completed)
 **Goal:** Build clean personal chat interface, private knowledge dashboard, and API key management UI.
-- [ ] Task 4.1: Scaffold React 19 + TypeScript + Vite + Tailwind in `apps/web`.
-- [ ] Task 4.2: Build ChatGPT-inspired personal chat UI with Markdown and code rendering.
-- [ ] Task 4.3: Implement admin authentication for owner dashboard access.
-- [ ] Task 4.4: Build knowledge management interface (add, edit, delete, search, visibility toggle).
-- [ ] Task 4.5: Build API key management UI (generate, copy secret once, revoke, inspect usage).
-- [ ] Task 4.6: Verify end-to-end integration between web UI and local gateway.
+- [x] Task 4.1: Scaffold React 19 + TypeScript + Vite + Tailwind in `apps/web`.
+- [x] Task 4.2: Build ChatGPT-inspired personal chat UI with Markdown and code rendering.
+- [x] Task 4.3: Implement admin authentication for owner dashboard access.
+- [x] Task 4.4: Build knowledge management interface (add, edit, delete, search, visibility toggle).
+- [x] Task 4.5: Build API key management UI (generate, copy secret once, revoke, inspect usage).
+- [x] Task 4.6: Verify end-to-end integration between web UI and local gateway.
 
 ---
 
