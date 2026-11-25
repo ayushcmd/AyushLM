@@ -4,6 +4,8 @@ export interface ChatStreamOptions {
   messages: { role: string; content: string }[];
   model?: string;
   isOwner?: boolean;
+  temperature?: number;
+  maxTokens?: number;
   signal?: AbortSignal;
   onToken: (token: string) => void;
   onCitations?: (citations: Citation[]) => void;
@@ -22,26 +24,25 @@ export class AyushLMApiClient {
    * Real-time streaming chat completion via Server-Sent Events (SSE).
    */
   async streamChat(options: ChatStreamOptions): Promise<void> {
-    const { messages, model = 'ayushlm-v1', isOwner = false, signal, onToken, onCitations, onError, onDone } = options;
+    const { messages, model = 'ayushlm-v1', temperature, maxTokens, signal, onToken, onCitations, onError, onDone } = options;
 
-    const endpoint = isOwner ? `${this.baseUrl}/v1/owner/chat` : `${this.baseUrl}/v1/public/chat`;
+    const endpoint = `${this.baseUrl}/v1/chat/completions`;
+    const requestPayload: Record<string, any> = {
+      model,
+      messages,
+      stream: true,
+    };
+    if (temperature !== undefined) requestPayload.temperature = temperature;
+    if (maxTokens !== undefined) requestPayload.max_tokens = maxTokens;
 
     try {
-      const lastMessage = messages[messages.length - 1];
-      const prompt = lastMessage?.content || '';
-
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify({
-          prompt,
-          stream: true,
-          model,
-          messages, // pass recent context for bounded turns
-        }),
+        body: JSON.stringify(requestPayload),
         signal,
       });
 
@@ -49,7 +50,7 @@ export class AyushLMApiClient {
         let errMessage = `Request failed with status ${res.status}`;
         try {
           const errData = await res.json();
-          errMessage = errData.message || errData.error?.message || errMessage;
+          errMessage = errData.error?.message || errData.error || errData.message || errMessage;
         } catch {
           // ignore json parse error
         }
@@ -60,9 +61,11 @@ export class AyushLMApiClient {
       const contentType = res.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
         const json = await res.json();
-        const content = json.response || json.message?.content || json.choices?.[0]?.message?.content || '';
+        const content = json.response || json.message?.content || json.choices?.[0]?.message?.content || json.answer || '';
         if (json.citations && onCitations) {
           onCitations(json.citations);
+        } else if (json.ayushlm_metadata?.sources && onCitations) {
+          onCitations(json.ayushlm_metadata.sources);
         }
         onToken(content);
         onDone?.();

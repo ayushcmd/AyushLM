@@ -60,9 +60,11 @@ This roadmap outlines the progressive conceptual milestones corresponding to eac
 
 ---
 
-## Phase 5: Production Evaluation, Guardrails & Optimization (Next)
-- [ ] **Automated Regression Suite:** 30+ prompt regression gate in CI/CD.
-- [ ] **Empirical Latency Tuning:** Optimizing TTFT and prompt prefill caching.
+## Phase 5: Hybrid Intelligence, Guardrails & Production Evaluation (Completed)
+- [x] **Conversational State & Identity Separation (ADR-013, ADR-014):** Separated `AyushLM V1.0` assistant identity from `Ayush Raj`, built bounded stateless conversation repair (`buildConversationState`), and handled follow-ups (`more`, `those skills`, `summarize`).
+- [x] **Hybrid Intelligence Engine (ADR-012, ADR-015):** Built Routes A–F (`intent.ts`, `directAnswer.ts`, `router.ts`), preserved Roman numeral semesters (`semester i..viii`, `elective i`), fixed Devanagari JS `\b`, and eliminated negative contact-stub / unknown leaks (`60/60` Suite B, `24/24` Suite D).
+- [x] **Safety Guardrails & Security Hardening (ADR-017):** Implemented bounded prefix/tail `StreamingResponseSanitizer`, `timingSafeEqual` SHA-256 auth, salted PBKDF2, login `429` throttling, CSRF origin checks, atomic `DB.batch` key rotation, and `7/7` injection immunity.
+- [x] **Multi-Suite Empirical Profiling & Live E2E (ADR-016):** Preserved Suite A (`21/30`), verified Suite C (`16/16` scenarios / `62/62` turns), live D1 burst (`200=10 / 429=5`), `T=0.2` temperature sweet spot, `1.34–1.62s` warm TTFT, and live Chromium + IndexedDB persistence fix.
 
 ---
 

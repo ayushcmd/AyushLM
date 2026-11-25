@@ -27,6 +27,8 @@ export const StudioPlayground: React.FC = () => {
       await api.streamChat({
         messages: [{ role: 'user', content: prompt }],
         isOwner: true,
+        temperature,
+        maxTokens,
         onToken: (chunk) => {
           setResponseOutput((prev) => prev + chunk);
         },

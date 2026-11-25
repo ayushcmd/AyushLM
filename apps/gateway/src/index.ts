@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { authMiddleware } from './middleware/auth.js';
 import { rateLimitMiddleware } from './middleware/rateLimit.js';
 import { telemetryMiddleware } from './middleware/telemetry.js';
+import { csrfProtectionMiddleware } from './middleware/csrf.js';
 import { authRouter } from './routes/auth.js';
 import { chatRouter } from './routes/chat.js';
 import { adminKeysRouter } from './routes/adminKeys.js';
@@ -16,6 +17,7 @@ export interface Env {
   ENVIRONMENT?: string;
   OLLAMA_BASE_URL?: string;
   OWNER_PASSWORD_HASH?: string;
+  OWNER_PASSWORD_SALT?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -34,7 +36,11 @@ app.use('*', telemetryMiddleware);
 // 3. Authentication Middleware (Identifies Owner, API Key, or Public Visitor)
 app.use('*', authMiddleware);
 
-// 4. Rate Limiting Middleware (Atomic sliding window enforcement)
+// 4. CSRF Middleware on Cookie-Authenticated Mutations
+app.use('/v1/admin/*', csrfProtectionMiddleware);
+app.use('/auth/logout', csrfProtectionMiddleware);
+
+// 5. Rate Limiting Middleware (Atomic sliding window enforcement)
 app.use('*', rateLimitMiddleware);
 
 // Health check endpoint

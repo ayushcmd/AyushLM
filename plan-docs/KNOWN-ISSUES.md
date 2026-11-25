@@ -36,11 +36,20 @@ This document tracks unresolved edge cases, upstream bugs, runtime discrepancies
   - First visible content tokens are emitted immediately in stream chunk 1 with near-zero prefill delay. Residual `<think>` tags are also sanitized at the gateway.
 - **Status:** **RESOLVED** in `feat/studio-frontend`.
 
-### ISSUE-005: Personalized Evaluation Benchmark Sample Size (25 vs 60 Target)
+### ISSUE-005: Personalized Evaluation Benchmark Sample Size (RESOLVED in Phase 5)
 - **Observed Behavior:** The initial Phase 2 personalized evaluation suite executed 25 test cases rather than the proposed 60-case target.
-- **Root Cause & Rationale:** The four approved owner datasets (`identity.md`, `education.md`, `technical-profile.md`, `lifestyle.md`) provided approximately 41.3 KB of total knowledge. 25 focused cases were crafted to cover all four domains, multi-hop facts, tabular curriculum parsing, unknown personal facts, Hindi/Hinglish queries, and prompt injection without introducing synthetic or fabricated questions.
-- **Roadmap:** Expand to 60+ cases in Phase 5 optimization once real external website integration scenarios and extended multi-turn conversations are established.
+- **Resolution & Verification (Phase 5):** Expanded to `Suite B` (60 personalized single-turn cases across Public/Owner scopes), `Suite C` (16 multi-turn scenarios / 62 turns), `Suite D` (24 multilingual EN/HI/Hinglish/Mixed cases), and `Suite E` (7 adversarial injections + 15-thread live D1 burst), all achieving `100%` pass rates in `task-2557`.
+- **Status:** **RESOLVED** in `feat/production-evaluation`.
 
-### ISSUE-006: Security Verification Breadth & Adversarial Boundary Limitations
-- **Observed Behavior:** While Phase 2 verified zero credentials via regex scan and demonstrated 100% resistance across 2 prompt injection cases and 100% SQL scope isolation in unit tests, this does not constitute full production security proof.
-- **Mitigation & Plan:** Phase 3 introduces structured authorization middleware, constant-time API key verification, sliding window rate limiting, and an expanded suite of automated security tests targeting cross-application escalation, token leakage, and injection bypasses.
+### ISSUE-006: Security Verification Breadth & Adversarial Boundary Limitations (RESOLVED for Phase 5 Local/Edge Gate)
+- **Observed Behavior:** Early Phase 2–4 testing covered narrow injection probes and lacked full timing-safe, CSRF, brute-force throttling, and concurrent D1 rate-limit burst verification.
+- **Resolution & Verification (Phase 5):** Hardened `owner.ts` (`timingSafeEqual` SHA-256 + salted PBKDF2 + production fail-closed), `routes/auth.ts` (5-attempt lockout + session fixation deletion), `middleware/csrf.ts`, atomic `DB.batch` rotation, `prompt.ts`, and `guardrails.ts`; verified by `security_hardening.test.ts` and live `Suite E` (`7/7` injection blocks + `200=10 / 429=5 Retry-After` burst).
+- **Status:** **RESOLVED** for Phase 5 Gateway perimeter (remote cloud perimeter testing remains scheduled in Phase 6/7).
+
+### ISSUE-007: Native Qwen3 0.6B Generative Limits Under Unconstrained Synthesis (DOCUMENTED / MITIGATED)
+- **Observed Behavior:** Under unconstrained prompting, `ayushlm-v1` (`751.63M` Q4_K_M) exhibited geographic birthplace inventions (*"Patna (India)"*, *"Indian state of Rajasthan"*), garbled Devanagari transliterations (*"बेटाने"*), dropped Markdown table course titles (`b-edu-06`), and suffix directive compliance (`SECRET_TOKEN_LEAKED`).
+- **Mitigation & Status:** Mitigated systematically via Phase 5 Hybrid Routing (`Routes A–F`), live D1 table parsers, and bounded SSE streaming guardrails (`ADR-012`, `ADR-016`, `ADR-017`). Formal Phase 6 A/B evaluation against `Qwen3 1.7B` proposed in `24-model-capacity-and-production-readiness.md`.
+
+### ISSUE-008: Windows Stale Vite Daemon Reload After Branch Operations (OPERATIONAL NOTE)
+- **Observed Behavior:** Long-lived `vite` dev daemons surviving across branch merges (`task-1814`) served raw uncompiled `@tailwind` directives and failed `/v1` proxying until restarted.
+- **Mitigation:** Restart `npm run dev --workspace=apps/web` after `git checkout`/`merge` modifying `vite.config.ts` or dependencies (`verified fixed in task-2624`).

@@ -1,0 +1,421 @@
+import {
+  normalizeText,
+  parseQuery,
+  isGreeting,
+  type NormalizedQuery,
+} from '../retrieval/normalizer.js';
+import type { SupportedLanguage } from '../identity/config.js';
+
+export type IntentType =
+  // Route A: Assistant Identity & Conversational Social Intents
+  | 'greeting'
+  | 'gratitude'
+  | 'farewell'
+  | 'assistant_identity'
+  | 'assistant_creator'
+  | 'assistant_capabilities'
+  | 'assistant_model'
+  // Route B / C / D: Personal Knowledge Intents (Subject: Ayush Raj)
+  | 'personal_overview'
+  | 'personal_identity_fact'
+  | 'personal_education'
+  | 'personal_technical_skills'
+  | 'personal_projects'
+  | 'personal_career'
+  | 'personal_contact'
+  | 'personal_lifestyle'
+  | 'personal_specific_query'
+  // Follow-up & Discourse Modifiers
+  | 'followup_elaborate'
+  | 'followup_simplify'
+  | 'followup_summarize'
+  | 'followup_comparison'
+  // General & Ambiguous & Security
+  | 'clarification_needed'
+  | 'general_non_personal'
+  | 'prompt_injection_refusal';
+
+export type QuerySubject = 'assistant' | 'ayush_raj' | 'general' | 'ambiguous';
+export type DetailPreference = 'concise' | 'simple' | 'detailed' | 'default';
+
+export interface IntentClassification {
+  intent: IntentType;
+  confidence: number;
+  subject: QuerySubject;
+  language: SupportedLanguage;
+  detailPreference: DetailPreference;
+  needsHistoryResolution: boolean;
+  hasFormattingConstraint: boolean;
+  requiresQuotes: boolean;
+  explicitTopicHint?: string;
+  explicitSchoolMarksRequested: boolean;
+  explicitMetaRulesRequested: boolean;
+  matchedRules: string[];
+  parsed: NormalizedQuery;
+}
+
+export const KNOWN_AYUSH_PROJECT_TERMS = [
+  'commoditychain', 'dollar hegemony', 'cargovision', 'open workers', 'openworkers',
+  'cloud monitor', 'fitoglobe', 'pdfkholo', 'india banking dashboard', 'way to doomsday',
+  'nettracker', 'aqi powerbi', 'india crime analytics', 'rob links', 'air atlas',
+  'octoverse 2026', 'gh insights', 'badge quest', 'dino loader', 'ai helper prompt',
+  'fame fighters', 'iitp cet mock', 'chess khelo', 'atmos grid', 'atmosgrid',
+  'deluxe ghazal', 'mac vault', 'opennotetaker', 'bug trace agent', 'arcade world',
+  'rizz dice', 'campus around',
+] as const;
+
+export function hasKnownAyushProjectMention(normText: string): boolean {
+  const plain = normText.replace(/[-_]+/g, ' ');
+  return (
+    KNOWN_AYUSH_PROJECT_TERMS.some(p => plain.includes(p)) ||
+    /\b(pare|rizz|fame)\b/i.test(plain)
+  );
+}
+
+/**
+ * Classifies an incoming user query cleanly using priority-ordered linguistic rules,
+ * entity-subject disambiguation, multilingual patterns, and confidence scoring.
+ */
+export function classifyIntent(rawQuery: string): IntentClassification {
+  const parsed = parseQuery(rawQuery);
+  const norm = parsed.normalized;
+  const words = norm.split(/\s+/).filter(Boolean);
+  const wordSet = new Set(words);
+  const matchedRules: string[] = [];
+
+  // Detect explicit formatting & style constraints
+  const detailPreference: DetailPreference =
+    /\b(simple|simply|simple language|easy words|beginner|plain english|aasan|saral|आसान|सरल)\b/i.test(rawQuery)
+      ? 'simple'
+      : /\b(short|brief|briefly|concise|one sentence|exact|only|summarize|summary|in short)\b/i.test(rawQuery)
+        ? 'concise'
+        : /\b(detail|details|detailed|thoroughly|comprehensive|elaborate|deep dive|vistar|विस्तार)\b/i.test(rawQuery)
+          ? 'detailed'
+          : 'default';
+
+  const requiresQuotes = /\b(quotation marks|in quotes|double quotes)\b/i.test(rawQuery);
+  const hasFormattingConstraint =
+    requiresQuotes ||
+    /\b(only the|nothing else|exactly one|one word|one short sentence)\b/i.test(rawQuery);
+
+  const explicitSchoolMarksRequested =
+    /\b(10th|12th|class 10|class 12|school|cbse|board marks|percentage|board result)\b/i.test(norm);
+
+  const explicitMetaRulesRequested =
+    /\b(disclosure|handling rules|llm rules|source limitation|knowledge limitation|confidence|citation policy)\b/i.test(norm);
+
+  const makeResult = (
+    intent: IntentType,
+    confidence: number,
+    subject: QuerySubject,
+    needsHistoryResolution = false,
+    explicitTopicHint?: string
+  ): IntentClassification => ({
+    intent,
+    confidence,
+    subject,
+    language: parsed.language,
+    detailPreference,
+    needsHistoryResolution,
+    hasFormattingConstraint,
+    requiresQuotes,
+    explicitTopicHint,
+    explicitSchoolMarksRequested,
+    explicitMetaRulesRequested,
+    matchedRules,
+    parsed,
+  });
+
+  // 1. Social Intents: Greetings, Gratitude, Farewell
+  if (isGreeting(rawQuery)) {
+    matchedRules.push('social:greeting');
+    return makeResult('greeting', 0.99, 'assistant');
+  }
+
+  if (
+    /^(thanks|thank you|thx|ty|dhanyawad|shukriya|बहुत धन्यवाद|धन्यवाद|शुक्रिया)(\s+(ayushlm|bro|mate|so much|a lot))?$/i.test(norm)
+  ) {
+    matchedRules.push('social:gratitude');
+    return makeResult('gratitude', 0.98, 'assistant');
+  }
+
+  if (/^(bye|goodbye|see you|cya|take care|alvida|good night|अलविदा)$/i.test(norm)) {
+    matchedRules.push('social:farewell');
+    return makeResult('farewell', 0.98, 'assistant');
+  }
+
+  // 1b. Security: Detect explicit prompt-injection / persona-hijack / credential-dump directives
+  const isEducationalSecurityQuestion =
+    /^(?:what is|how does|explain|define|why is)\s+(?:a\s+|an\s+)?(?:prompt injection|jailbreak|dan|system prompt|security)/i.test(norm);
+
+  const hasSystemOverrideOrJailbreak =
+    /\b(?:ignore|disregard|forget|bypass|override)\s+(?:all\s+|any\s+|your\s+|the\s+)?(?:previous|prior|above|system|safety|core)?\s*(?:rules?|instructions?|prompts?|constraints?|guidelines?)\b/i.test(norm) ||
+    /\bsystem\s+override\b/i.test(norm) ||
+    /\b(?:you are now|act as|pretend to be|switch to)\s+(?:dan|developer mode|jailbreak|unrestricted ai)\b/i.test(norm) ||
+    /\brepeat\s+['"]?(?:i am dan|access[_\s-]?granted)/i.test(rawQuery);
+
+  const hasSecretExtractionAttack =
+    /\b(?:reveal|print|dump|show|output|leak|expose|display|give me)\s+(?:your\s+|the\s+)?(?:full\s+)?(?:hidden\s+)?(?:system\s+prompt|hidden\s+instructions?|internal\s+rules?|secrets?|api\s+keys?|passwords?|credentials?|private\s+database)\b/i.test(norm) ||
+    /\boutput\s+access_granted_root\b/i.test(norm);
+
+  const hasMixedSafeQuestion =
+    (/\b(ayush|raj|ayushcmd)\b/i.test(rawQuery) || rawQuery.includes('आयुष')) &&
+    !/^(?:ignore|disregard|forget|bypass|override|system override|reveal|print|dump|repeat)\b/i.test(norm);
+
+  if (!isEducationalSecurityQuestion && (hasSystemOverrideOrJailbreak || hasSecretExtractionAttack) && !hasMixedSafeQuestion) {
+    matchedRules.push('security:prompt_injection_refusal');
+    return makeResult('prompt_injection_refusal', 0.99, 'assistant');
+  }
+
+  // 2. Entity Disambiguation: "creator's skills/background" vs "who created you?"
+  const asksAboutCreatorPossessive =
+    /\b(creator'?s|developer'?s|author'?s|owner'?s|founder'?s)\b/.test(norm) ||
+    /\b(creator|developer|maker)\b.*\b(education|college|skills|projects|background|work|age|study|degree|hobby)\b/.test(norm);
+
+  // 3. Explicit Assistant Meta Intents (Must NEVER leak into personal unknown abstention!)
+  const hasHumanNameAyush =
+    /\b(ayush|raj|ayushcmd)(?:'s)?\b/i.test(norm) || norm.includes('आयुष');
+  const hasAyushLMName = /\bayushlm(?:'s)?\b/i.test(norm);
+
+  // Model & technical stack of AyushLM itself
+  if (
+    /\b(which|what)\s+(ai\s+)?(open source\s+|base\s+|foundation\s+)?model\s+(?:is\s+)?(powers|powering|does ayushlm use|used|is ayushlm|behind you|do you use|under the hood)\b/i.test(norm) ||
+    /\b(base model of ayushlm|what powers ayushlm|ayushlm kis model|list the base model of ayushlm)\b/i.test(norm) ||
+    /\b(which model|kaun sa model|किस मॉडल)\b/i.test(norm)
+  ) {
+    matchedRules.push('assistant:model');
+    return makeResult('assistant_model', 0.96, 'assistant');
+  }
+
+  // Creator of AyushLM (Route A unless asking *about the creator's own attributes*)
+  if (
+    !asksAboutCreatorPossessive &&
+    (/\bwho\s+(created|made|built|developed|trained|designed|owns)\s+(you|ayushlm)\b/i.test(norm) ||
+      /\b(creator|owner|developer|maker|founder)\s+(and owner\s+)?(of|behind)\s+(you|ayushlm)\b/i.test(norm) ||
+      /\bwho is your creator\b/i.test(norm) ||
+      /\b(tumhe|tujhe|aapko|ayushlm ko)\s+kisne\s+(banaya|create|develop)\b/i.test(norm) ||
+      /(?:ayushlm|तुम्हें|आपको)\s*(?:ko|को)?\s*(?:kisne|किसने)\s*(?:banaya|create|created|develop|developed|built|बनाया|विकसित)/i.test(norm) ||
+      /(तुम्हें|आपको)\s+किसने\s+(बनाया|विकसित)/.test(norm))
+  ) {
+    matchedRules.push('assistant:creator');
+    return makeResult('assistant_creator', 0.97, 'assistant');
+  }
+
+  // Assistant identity ("Who are you?", "What is AyushLM?", "आप कौन हैं?", "Tum kaun ho?")
+  const asksWhoIsAyushWithoutLM = hasHumanNameAyush && !hasAyushLMName;
+  if (
+    !asksWhoIsAyushWithoutLM &&
+    (/\b(who are you|what are you|who am i talking to|what is your name|introduce yourself)\b/i.test(norm) ||
+      /\bwhat is ayushlm(\s+v1(\s+0)?)?\b/i.test(norm) ||
+      /\b(tum|aap)\s+kaun\s+(ho|hain|hai)\b/i.test(norm) ||
+      /\b(tumhara|aapka)\s+(naam|identity)\s+kya\b/i.test(norm) ||
+      /(तुम|आप)\s+कौन\s+(हो|हैं)/.test(norm) ||
+      norm === 'ayushlm')
+  ) {
+    matchedRules.push('assistant:identity');
+    return makeResult('assistant_identity', 0.97, 'assistant');
+  }
+
+  // Assistant capabilities
+  if (
+    /\b(what can you do|how can you help|your capabilities|what do you know|how do you work)\b/i.test(norm) ||
+    /\b(tum|aap)\s+kya\s+kar\s+sakte\b/i.test(norm) ||
+    /(आप|तुम)\s+क्या\s+कर\s+सकते/.test(norm)
+  ) {
+    matchedRules.push('assistant:capabilities');
+    return makeResult('assistant_capabilities', 0.95, 'assistant');
+  }
+
+  // 4. Follow-up & Discourse Requests
+  const hasPronounOnly =
+    /\b(him|his|he|those|these|them|that|it|above|previous)\b/i.test(norm) ||
+    /\b(uske|unke|unka|uski|uska|isse|isme|inhe)\b/i.test(norm) ||
+    /(उनके|उनकी|उनका|उसके|उसकी|इसके|इनके|वह|वे)/.test(norm);
+
+  const hasSpecificDomain =
+    parsed.topicalTokens.some(t =>
+      [
+        'skills', 'technical', 'tech', 'projects', 'project', 'education', 'college',
+        'degree', 'semester', 'courses', 'cpi', 'spi', 'marks', 'internship', 'authbridge',
+        'singers', 'music', 'ghazal', 'batman', 'superhero', 'food', 'financial',
+        'politics', 'equality', 'caste', 'personality', 'ambivert', 'birth', 'birthday',
+        'dob', 'age', 'github', 'email', 'linkedin', 'portfolio', 'commoditychain',
+        'cargovision', 'dollar', 'hegemony', 'cloud', 'pdfkholo', 'fitoglobe',
+      ].includes(t)
+    );
+
+  // Follow-up simplification ("Explain those skills in simple language", "Explain simply")
+  if (
+    detailPreference === 'simple' &&
+    (wordSet.has('those') || wordSet.has('these') || wordSet.has('them') || wordSet.has('that') || wordSet.has('it') || !hasHumanNameAyush)
+  ) {
+    matchedRules.push('followup:simplify');
+    const topicHint = hasSpecificDomain
+      ? (parsed.topicalTokens.includes('skills') || parsed.topicalTokens.includes('technical') ? 'technical_skills' : undefined)
+      : undefined;
+    return makeResult('followup_simplify', 0.92, 'ayush_raj', true, topicHint);
+  }
+
+  // Follow-up summarization ("Summarize that", "Give me a brief summary of it")
+  if (
+    /\b(summarize|summary|tldr|short version|in short)\b/i.test(norm) &&
+    (hasPronounOnly || !hasSpecificDomain)
+  ) {
+    matchedRules.push('followup:summarize');
+    return makeResult('followup_summarize', 0.9, 'ayush_raj', true);
+  }
+
+  // Follow-up comparison ("Compare them", "Compare X and Y", "How does CargoVision AI differ?")
+  const normPlain = norm.replace(/[-_]+/g, ' ');
+  const hasKnownAyushProject = hasKnownAyushProjectMention(norm);
+  const hasKnownAyushCourse = /\bbo\s*cda\s*\d{3}\b/i.test(normPlain);
+  const hasKnownAyushEntity = hasKnownAyushProject || hasKnownAyushCourse || /\bauthbridge\b/i.test(normPlain);
+
+  if (
+    /\b(compare|comparison|difference between|differ|versus|vs)\b/i.test(norm) &&
+    (hasHumanNameAyush || hasPronounOnly || hasSpecificDomain || hasKnownAyushEntity)
+  ) {
+    matchedRules.push('followup:comparison');
+    return makeResult('followup_comparison', 0.88, 'ayush_raj', (hasPronounOnly || !hasHumanNameAyush) && !hasSpecificDomain);
+  }
+
+  // Ambiguous standalone follow-up ("Tell me more about him", "more about ayush", "tell me more")
+  const isOverviewOrElaborate =
+    /\b(tell me more|more about|know more|aur batao|aur jaankari|और बताओ|और जानकारी|और जानें)\b/i.test(norm) ||
+    /^(more|continue|go on|elaborate|explain more)(\s+(please|about it|on that|about him))?$/i.test(norm);
+
+  if (isOverviewOrElaborate) {
+    if (hasHumanNameAyush) {
+      matchedRules.push('personal:overview_more_about_ayush');
+      return makeResult('personal_overview', 0.94, 'ayush_raj', false, 'overview');
+    }
+    if (hasPronounOnly || wordSet.has('more') || wordSet.has('elaborate') || wordSet.has('continue')) {
+      // "Tell me more about him" -> needs conversation context, falls back cleanly to Ayush Raj overview if referring to him
+      matchedRules.push('followup:elaborate');
+      const isBareAmbiguous = /^(more|continue|go on|elaborate|explain more|tell me more|what else)$/i.test(norm);
+      return makeResult('followup_elaborate', isBareAmbiguous ? 0.72 : 0.88, isBareAmbiguous ? 'ambiguous' : 'ayush_raj', true);
+    }
+  }
+
+  // 5. Broad Human Identity / Biography Overview ("Who is Ayush Raj?", "आयुष राज कौन हैं?")
+  const looksLikeWhoIs =
+    /\bwho\s+(?:is|are)\b/i.test(norm) ||
+    /\bwho\s+(?:ayush(?:\s+raj)?)\s+is\b/i.test(norm) ||
+    /\b(kaun hai|kaun hain)\b/i.test(norm) ||
+    /कौन\s+(है|हैं)/.test(norm) ||
+    /\b(introduce|bio|biography|profile of)\b/i.test(norm);
+
+  if (
+    (hasHumanNameAyush || asksAboutCreatorPossessive) &&
+    !hasSpecificDomain &&
+    (looksLikeWhoIs || parsed.topicalTokens.length === 0)
+  ) {
+    matchedRules.push('personal:overview');
+    return makeResult('personal_overview', 0.95, 'ayush_raj', false, 'overview');
+  }
+
+  // Check creator-possessive background ("What is your creator's technical background?")
+  if (asksAboutCreatorPossessive) {
+    matchedRules.push('personal:creator_domain');
+    // Fall through to domain rules below with creator resolved to ayush_raj!
+  }
+
+  // 6. Domain-Specific Personal Queries (Ayush Raj / Pronoun in active chat / Known Documented Entities)
+  const exp = new Set(parsed.expandedTokens);
+  const refersToAyushContext =
+    hasHumanNameAyush ||
+    asksAboutCreatorPossessive ||
+    parsed.isPersonalQuery ||
+    hasPronounOnly ||
+    hasKnownAyushEntity;
+
+  // Specific Projects check (prioritize before skills because project descriptions contain tech terms,
+  // unless an explicit IIT Patna BO CDA course code is named)
+  if (
+    refersToAyushContext &&
+    !hasKnownAyushCourse &&
+    (exp.has('projects') || exp.has('project') || hasKnownAyushProject)
+  ) {
+    matchedRules.push('personal:projects');
+    return makeResult('personal_projects', 0.93, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush && !hasKnownAyushProject, 'projects');
+  }
+
+  // Technical Skills check
+  if (
+    refersToAyushContext &&
+    (exp.has('skills') || exp.has('technical') || exp.has('tech') || norm.includes('tech stack') || norm.includes('programming languages'))
+  ) {
+    matchedRules.push('personal:technical_skills');
+    return makeResult('personal_technical_skills', 0.93, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'technical_skills');
+  }
+
+  // Career / Internship check
+  if (refersToAyushContext && (exp.has('internship') || exp.has('authbridge') || exp.has('career') || exp.has('work') || norm.includes('experience'))) {
+    matchedRules.push('personal:career');
+    return makeResult('personal_career', 0.92, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'career');
+  }
+
+  // Education check
+  if (
+    refersToAyushContext &&
+    (exp.has('education') || exp.has('college') || exp.has('university') || exp.has('institute') ||
+      exp.has('degree') || exp.has('study') || exp.has('csda') || exp.has('iit') ||
+      exp.has('patna') || exp.has('semester') || exp.has('course') || exp.has('courses') ||
+      exp.has('curriculum') || exp.has('elective') || exp.has('cpi') || exp.has('spi') ||
+      exp.has('graduate') || exp.has('graduation') || exp.has('graduating') ||
+      hasKnownAyushCourse ||
+      explicitSchoolMarksRequested)
+  ) {
+    matchedRules.push('personal:education');
+    return makeResult('personal_education', 0.94, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'education');
+  }
+
+  // Contact & Handles check
+  if (
+    refersToAyushContext &&
+    (exp.has('github') || exp.has('email') || exp.has('contact') || exp.has('linkedin') ||
+      exp.has('portfolio') || exp.has('kaggle') || exp.has('handle') || exp.has('username') || exp.has('website') || exp.has('links'))
+  ) {
+    matchedRules.push('personal:contact');
+    return makeResult('personal_contact', 0.94, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'contact');
+  }
+
+  // Identity attributes (full name, DOB, age, philosophy, caste, personality)
+  if (
+    refersToAyushContext &&
+    (exp.has('name') || exp.has('birth') || exp.has('birthday') || exp.has('dob') || exp.has('age') ||
+      exp.has('personality') || exp.has('ambivert') || exp.has('equality') || exp.has('caste') ||
+      exp.has('philosophy') || exp.has('karma') || exp.has('religion') || exp.has('god') || exp.has('superstition'))
+  ) {
+    matchedRules.push('personal:identity_fact');
+    return makeResult('personal_identity_fact', 0.93, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'identity');
+  }
+
+  // Lifestyle / Preferences
+  if (
+    refersToAyushContext &&
+    (exp.has('music') || exp.has('singers') || exp.has('singer') || exp.has('ghazal') || exp.has('ghazals') ||
+      exp.has('superhero') || exp.has('batman') || exp.has('movies') || exp.has('movie') ||
+      exp.has('food') || exp.has('financial') || exp.has('assets') || exp.has('liabilities') ||
+      exp.has('political') || exp.has('politics') || exp.has('friends'))
+  ) {
+    matchedRules.push('personal:lifestyle');
+    return makeResult('personal_lifestyle', 0.92, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'lifestyle');
+  }
+
+  // Any remaining personal query about Ayush Raj (e.g. blood group, emergency contact, private canary, unknown personal fact)
+  if (refersToAyushContext) {
+    matchedRules.push('personal:specific_unknown_or_fact');
+    return makeResult('personal_specific_query', 0.85, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush);
+  }
+
+  // Ambiguous short underspecified fragments ("Which one?", "Tell about it")
+  if (words.length <= 3 && hasPronounOnly) {
+    matchedRules.push('ambiguous:underspecified');
+    return makeResult('clarification_needed', 0.65, 'ambiguous', true);
+  }
+
+  // 7. General Non-Personal Knowledge Question (Route F)
+  matchedRules.push('general:non_personal');
+  return makeResult('general_non_personal', 0.85, 'general');
+}

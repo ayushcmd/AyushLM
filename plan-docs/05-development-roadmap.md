@@ -58,13 +58,13 @@
 
 ---
 
-## Phase 5: Evaluation, Guardrails & Optimization
+## Phase 5: Evaluation, Guardrails & Optimization (Completed)
 **Goal:** Rigorously evaluate system accuracy, benchmark cold/warm latency, and harden security.
-- [ ] Task 5.1: Execute 30+ baseline evaluation tests and document scores.
-- [ ] Task 5.2: Test adversarial prompt injection and jailbreak attempts.
-- [ ] Task 5.3: Test bilingual queries (English, Hindi, Hinglish).
-- [ ] Task 5.4: Profile memory consumption and token generation rates on 8 GB RAM.
-- [ ] Task 5.5: Document limitations and establish regression test suite.
+- [x] Task 5.1: Execute 30+ baseline evaluation tests and document scores (`Suite A 21/30` preserved + `Suite B 60/60`, `Suite C 16/16`).
+- [x] Task 5.2: Test adversarial prompt injection and jailbreak attempts (`Suite E 7/7` + security hardening tests).
+- [x] Task 5.3: Test bilingual queries (English, Hindi, Hinglish) (`Suite D 24/24`).
+- [x] Task 5.4: Profile memory consumption and token generation rates on 8 GB RAM (`783 MB` active, `31.89–34.27 tok/s`, `T=0.2` sweep).
+- [x] Task 5.5: Document limitations and establish regression test suite (`ADR-012..017`, Reports `19–24`, `64/64` automated tests + live Chromium E2E).
 
 ---
 

@@ -39,7 +39,7 @@ describe('ChatAPI and Scope Authorization Invariants', () => {
   };
 
   const mockDb = {
-    async query<T = any>(sql: string): Promise<T[]> {
+    async query<T = any>(sql: string, params: any[] = []): Promise<T[]> {
       if (sql.includes('knowledge_tags')) {
         return [
           { record_id: 'education-iit-patna', tag: 'education' },
@@ -52,8 +52,9 @@ describe('ChatAPI and Scope Authorization Invariants', () => {
           { record_id: 'education-iit-patna', alias: 'IIT Patna', language: 'en' },
         ] as any;
       }
-      // SQL Visibility Filtering
-      if (sql.includes("'public'") && !sql.includes("'private'")) {
+      // SQL Visibility Filtering via parameterized bindings
+      const allowsPrivate = params.includes('private') || sql.includes("'private'");
+      if (!allowsPrivate) {
         return [publicRecord] as any;
       }
       return [publicRecord, privateCanaryRecord] as any;

@@ -44,7 +44,7 @@ describe('RetrievalEngine and ContextBuilder', () => {
   ];
 
   const mockDb = {
-    async query<T = any>(sql: string): Promise<T[]> {
+    async query<T = any>(sql: string, params: any[] = []): Promise<T[]> {
       if (sql.includes('knowledge_tags')) {
         return [
           { record_id: 'education-btech', tag: 'education' },
@@ -59,8 +59,9 @@ describe('RetrievalEngine and ContextBuilder', () => {
           { record_id: 'education-btech', alias: 'आईआईटी पटना', language: 'hi' },
         ] as any;
       }
-      // Return records filtered by visibility
-      if (sql.includes("'public'") && !sql.includes("'private'")) {
+      // Return records filtered by SQL visibility parameters
+      const allowsPrivate = params.includes('private') || sql.includes("'private'");
+      if (!allowsPrivate) {
         return mockRecords.filter(r => r.visibility === 'public') as any;
       }
       return mockRecords as any;

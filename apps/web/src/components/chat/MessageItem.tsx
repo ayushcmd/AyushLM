@@ -196,9 +196,18 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
                   </button>
                 )}
 
-                {message.latencyMs && (
-                  <span className="text-[10px] text-[var(--text-muted)] ml-auto font-mono">
-                    {(message.latencyMs / 1000).toFixed(2)}s
+                {message.latencyMs !== undefined && (
+                  <span
+                    className="text-[10px] text-[var(--text-muted)] ml-auto font-mono"
+                    title={
+                      message.firstTokenMs !== undefined
+                        ? `First visible token: ${(message.firstTokenMs / 1000).toFixed(2)}s | Total completion: ${(message.latencyMs / 1000).toFixed(2)}s`
+                        : `Total completion duration: ${(message.latencyMs / 1000).toFixed(2)}s`
+                    }
+                  >
+                    {message.firstTokenMs !== undefined && message.latencyMs > 800
+                      ? `TTFT ${(message.firstTokenMs / 1000).toFixed(2)}s • ${(message.latencyMs / 1000).toFixed(2)}s`
+                      : `${(message.latencyMs / 1000).toFixed(2)}s`}
                   </span>
                 )}
               </div>

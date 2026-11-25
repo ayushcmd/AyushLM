@@ -22,4 +22,5 @@ AyushLM is engineered to achieve **$0.00 / month** baseline operating costs unde
 2. **Maximum Instance Hard Limit (`max_instances = 1`):** Cloud Run cannot auto-scale beyond 1 instance, eliminating massive traffic spike billing risk.
 3. **Budget Alerts:** GCP billing alert configured at $1.00 and $5.00 thresholds with immediate email notification.
 4. **Per-Key Rate Limits:** Default limit of 60 requests/minute per key prevents runaway client scripts.
-5. **Context & Token Caps:** Maximum output capped at 192 tokens by default, preventing looping generations.
+5. **Context & Token Caps:** Maximum output capped at `144–216` tokens by route in `prompt.ts`, preventing looping generations.
+6. **Hybrid LLM Bypass (Phase 5):** Route A identity/security refusals, Route B live D1 extractors, and Route D abstentions resolve `55.0%` of Suite B (`91.67%` of Suite D) queries at edge SQL latency (`~68–181 ms` mean) without touching billable LLM container CPU seconds.

@@ -109,6 +109,12 @@ export async function saveMessage(message: Message, isTemporary = false): Promis
   await tx.done;
 }
 
+export async function deleteMessage(id: string, isTemporary = false): Promise<void> {
+  if (isTemporary) return;
+  const db = await getDB();
+  await db.delete('messages', id);
+}
+
 export async function clearHistory(namespace: 'guest' | 'owner'): Promise<void> {
   const db = await getDB();
   const tx = db.transaction(['conversations', 'messages'], 'readwrite');

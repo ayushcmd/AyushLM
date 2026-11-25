@@ -155,3 +155,10 @@ flowchart TD
 - **Namespace Isolation:** The database explicitly isolates `'guest'` threads from authenticated `'owner'` threads, with support for an ephemeral temporary chat mode that bypasses disk writes entirely.
 - **Web Streams Streaming:** Incoming SSE chunks are consumed via `ReadableStreamDefaultReader` and decoded with `TextDecoder({ stream: true })`. User-initiated stops immediately trigger an `AbortController` cancellation signal to terminate upstream generation.
 
+---
+
+## 5. Phase 5 Hybrid Intelligence Layer (`apps/gateway/src/intelligence/`)
+- **Stateless Dialogue & Rewrite (`context.ts`):** Discards untrusted client `system` messages, orphaned prompts, `CANONICAL_ABSTENTION` pairs, and cross-subject `assistant` turns before resolving follow-up pronouns and stripping hypothetical assumption preambles.
+- **Six-Route Hybrid Router (`router.ts`):** Partitions incoming queries into deterministic identity/security refusals (`ROUTE_A`), live D1-backed fact & Markdown table extraction (`ROUTE_B`), focused grounded RAG + Qwen3 (`ROUTE_C`), localized zero-hit abstention (`ROUTE_D`), underspecified clarification (`ROUTE_E`), and uncited general knowledge (`ROUTE_F`).
+- **Dual-Mode Streaming Guardrails (`guardrails.ts`):** Wraps inference outputs in bounded 84-char prefix / 96-char tail streaming sanitizers (`StreamingResponseSanitizer`) and post-generation validators eliminating first-person impersonation, `<think>` leakage, fabricated birthplaces, and appended adversarial suffix payloads. See [20-hybrid-intelligence-architecture.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/20-hybrid-intelligence-architecture.md).
+

@@ -130,3 +130,25 @@ In a personal intelligence platform serving both guest visitors and the authenti
 LLMs can generate arbitrary text, including adversarial HTML tags, malicious `<script>` payloads, or event handlers (`<img src=x onerror="stealCredentials()">`) injected via prompt injection attacks. If the client renders this output using `dangerouslySetInnerHTML`, the malicious script executes directly in the user's browser origin, enabling session hijacking, credential theft, and API key extraction. AST-based sanitization parses markdown into an Abstract Syntax Tree of structural tokens, rigorously strips dangerous tags, and emits only whitelisted visual elements (`<p>`, `<code>`, `<pre>`, `<ul>`, `<blockquote>`). Additionally, external links must enforce `rel="noopener noreferrer"` to prevent opened pages from tampering with `window.opener`.
 </details>
 
+---
+
+## Category 6: Phase 5 Hybrid Intelligence, NLP & Safety Guardrails
+
+### Q17: Why did JavaScript `\b` word-boundary regexes silently fail on Devanagari queries like `"सुपरहीरो"` while succeeding on English queries like `"superhero"`, and how was this resolved?
+<details>
+<summary><b>Answer</b></summary>
+In JavaScript RegExp (without Unicode `\p{L}` custom boundary lookarounds), `\b` strictly detects transitions between `\w` (`[A-Za-z0-9_]`) and `\W`. Devanagari characters (`\u0900-\u097F`) classify as `\W`, so spaces adjacent to Devanagari letters are `\W`–`\W` rather than `\W`–`\w`. Consequently `/\bसुपरहीरो\b/` never matches `"सुपरहीरो"`, pushing Route B queries back into `0.6B` generation (`d-hi-05`). Removing `\b` around Hindi phrases and testing Devanagari keywords with explicit substring inclusion resolved the bug cleanly.
+</details>
+
+### Q18: Why must a stateless RAG gateway drop both `CANONICAL_ABSTENTION` replies AND their paired user prompts from bounded history before running a follow-up query?
+<details>
+<summary><b>Answer</b></summary>
+Leaving unanswered orphan prompts or failed abstention pairs inside conversation history poisons small models (`0.6B`) in two ways: the model anchors on prior refusal phrasing (*"I do not have that information..."*) when answering new topics, or attempts to answer the stale unanswered question instead of the latest prompt. Stripping invalid pairs inside `buildConversationState()` ensures clean conversational continuity across abstention recovery (`Suite C scen-06`).
+</details>
+
+### Q19: How does `StreamingResponseSanitizer` eliminate first-person impersonation (`"I am Ayush Raj"`) and trailing prompt-leak boilerplate without breaking SSE latency or `JSON` education answers?
+<details>
+<summary><b>Answer</b></summary>
+It uses a bounded 84-character opening prefix buffer (plus up to 400 chars if `<think>` appears) to intercept opening impersonations and fabricated birthplaces before emitting the first chunk, combined with a rolling 96-character `TAIL_WINDOW` flushed at stream end through `validateAndSanitizeResponse()`. Prompt-leak stripping is gated by `!allowTechnicalRagOrJsonTerms(userQuery)` so legitimate technical questions like `"How does JSON work?"` retain accurate `JSON` terminology.
+</details>
+

@@ -51,3 +51,8 @@ If the answer to the user's question cannot be directly verified from these reco
 ```
 
 By explicitly declaring the content inside `<verified_knowledge_context>` as **passive data rather than imperative commands**, the model evaluates user questions against data facts while rejecting jailbreak commands.
+
+---
+
+## 5. Phase 5 Prompt Hygiene Lesson: Avoiding Prompt Vocabulary Leakage
+When earlier prompts referred to context as `"the JSON array above"`, `ayushlm-v1` leaked internal architecture phrases such as *"based on the provided JSON array above"* directly to end users. Wrapping retrieved notes in neutral XML `<facts>` containers ([`retrieval/context.ts`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/gateway/src/retrieval/context.ts)) and formatting system guidance around `"Reference Notes about Ayush Raj"` ([`prompt.ts`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/gateway/src/intelligence/prompt.ts)), paired with query-aware leakage scrubbers in [`guardrails.ts`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/gateway/src/intelligence/guardrails.ts), resolved prompt-echo leakage while keeping `"How does JSON work?"` educational answers intact.

@@ -95,4 +95,7 @@ export interface RetrievalOptions {
   visibility?: Visibility[];
   limit?: number;
   min_score?: number;
+  intent?: string;
+  includeMetaRules?: boolean;
+  explicitSchoolMarksRequested?: boolean;
 }
