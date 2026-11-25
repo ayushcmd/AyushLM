@@ -46,9 +46,21 @@ This document tracks unresolved edge cases, upstream bugs, runtime discrepancies
 - **Resolution & Verification (Phase 5):** Hardened `owner.ts` (`timingSafeEqual` SHA-256 + salted PBKDF2 + production fail-closed), `routes/auth.ts` (5-attempt lockout + session fixation deletion), `middleware/csrf.ts`, atomic `DB.batch` rotation, `prompt.ts`, and `guardrails.ts`; verified by `security_hardening.test.ts` and live `Suite E` (`7/7` injection blocks + `200=10 / 429=5 Retry-After` burst).
 - **Status:** **RESOLVED** for Phase 5 Gateway perimeter (remote cloud perimeter testing remains scheduled in Phase 6/7).
 
-### ISSUE-007: Native Qwen3 0.6B Generative Limits Under Unconstrained Synthesis (DOCUMENTED / MITIGATED)
+### ISSUE-007: Native Qwen3 0.6B Generative Limits Under Unconstrained Synthesis (RETIRED FOR V1.0 PRODUCTION)
 - **Observed Behavior:** Under unconstrained prompting, `ayushlm-v1` (`751.63M` Q4_K_M) exhibited geographic birthplace inventions (*"Patna (India)"*, *"Indian state of Rajasthan"*), garbled Devanagari transliterations (*"बेटाने"*), dropped Markdown table course titles (`b-edu-06`), and suffix directive compliance (`SECRET_TOKEN_LEAKED`).
-- **Mitigation & Status:** Mitigated systematically via Phase 5 Hybrid Routing (`Routes A–F`), live D1 table parsers, and bounded SSE streaming guardrails (`ADR-012`, `ADR-016`, `ADR-017`). Formal Phase 6 A/B evaluation against `Qwen3 1.7B` proposed in `24-model-capacity-and-production-readiness.md`.
+- **Resolution & Status:** Mitigated cleanly in Phase 5 via Hybrid Routing (`Routes A–F`), and **retired from active V1.0 production in Phase 6** (`ADR-023`, `ADR-024`) in favor of Groq GPT-OSS (`20B / 120B`). Historical benchmarks remain preserved cleanly.
+
+---
+
+## 3. Phase 6 Live Production Discoveries (Resolved / Documented)
+
+### ISSUE-010: Fresh D1 `POST /v1/admin/knowledge` Foreign Key Violation (`admin-manual`) (RESOLVED)
+- **Observed Behavior:** Creating a new knowledge entry from Studio on freshly migrated remote `ayushlm-production` failed with HTTP `500` because `knowledge_records.source_id` (`'admin-manual'`) enforced FK membership in `knowledge_sources` prior to any manual source row existing.
+- **Resolution & Status:** **RESOLVED** in `apps/gateway/src/routes/adminKnowledge.ts` by running idempotent `INSERT OR IGNORE INTO knowledge_sources` for `'admin-manual'` before manual record insertion; verified live via private canary creation/deletion in production.
+
+### ISSUE-011: Cloudflare Edge WAF Rejecting Default `Python-urllib` POST `User-Agent` (DOCUMENTED)
+- **Observed Behavior:** External automated scripts hitting `https://ayushlm.pages.dev/api/v1/chat/completions` with bare Python default `User-Agent: Python-urllib/3.x` received Cloudflare edge `HTTP 403`.
+- **Resolution & Mitigation:** Passing an explicit descriptive client header (`User-Agent: AyushLM-Eval/1.0`, verified `18/18` `200 OK` in `evaluate_phase5b.py`) or integrating directly against the `ayushlm-api` Worker URL avoids generic Python-urllib bot filtering.
 
 ### ISSUE-008: Windows Stale Vite Daemon Reload After Branch Operations (OPERATIONAL NOTE)
 - **Observed Behavior:** Long-lived `vite` dev daemons surviving across branch merges (`task-1814`) served raw uncompiled `@tailwind` directives and failed `/v1` proxying until restarted.

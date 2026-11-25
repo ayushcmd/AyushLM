@@ -230,3 +230,17 @@
    - Caught and resolved live UI `modelIds` / `privacyClassification` crash and flex sidebar collapse (`StudioLayout.tsx`, `StudioSystem.tsx`); verified **76/76** unit tests, **18/18 (100.0%)** live `evaluate_phase5b.py` (`615.7 ms` median latency), and zero console/HTTP errors in Chrome (`1280x800` & `390x844`).
    - Authored Chapters `22`, `24`, `26`, `27`, `28` and updated `GLOSSARY.md`, `QUESTIONS.md`, `LEARNING-ROADMAP.md`, and `study-lm/README.md`.
 
+---
+
+## 2026-11-25 — Phase 6: Groq-Only Intelligence, Cloudflare Free-Tier Deployment & Edge Security
+
+1. **Groq-Only V1.0 Production & Privacy-Safe Private Fallback (ADR-023..025):**
+   - Retired active Ollama/Qwen3/Cloud Run dependencies (`OLLAMA_ENABLED=false`, migration `0004` setting `ollama_enabled=0`, `routing_mode='prefer_groq'`, `allow_public_knowledge_external=1`) while preserving historical Phase 1–5 reports and extensible `InferenceProvider` abstractions.
+   - Separated private vs. public owner tainting in `conversationState.ts` and `router.ts`: enabled approved public RAG via Groq (`openai/gpt-oss-20b` / `120b`), restricted same-provider fallback away from shared `auth_error` / `rate_limit` / `network_error`, and served deterministic D1 summaries + Privacy Boundary Notices for private synthesis queries (`0` external Groq calls).
+
+2. **Cloudflare Free-Tier Production Stack & Service Binding Proxy (ADR-026, ADR-027):**
+   - Created `ayushlm-production` D1 (`APAC`/`SIN`), applied migrations `0001`–`0004`, updated `ingestion/cli.ts` (`--remote`, transaction-free batching), and synced `4` datasets (`99` public records, `699` tags, `1,160` aliases; idempotency `0 added / 0 updated / 99 unchanged`).
+   - Deployed `ayushlm-api` Worker and `ayushlm` Cloudflare Pages (`https://ayushlm.pages.dev`) linked via `apps/web/functions/api/[[path]].ts` Service Binding (`AYUSHLM_API`), resolving FK integrity in `adminKnowledge.ts` (`admin-manual` source bootstrap) and Cloudflare edge WAF default `Python-urllib` filtering (`403` -> `200` with explicit client `User-Agent`).
+   - Verified `83/83` automated unit tests, live canary isolation, Developer API streaming, `PBKDF2` within Workers Free CPU limits (`789–832 ms` RTT), and `18/18` (`100.0%`) live `evaluate_phase5b.py` on `https://ayushlm.pages.dev/api`.
+   - Expanded Chapter `21`, authored Chapters `29` and `30`, ADRs `023`–`027` (superseding active use of ADR-016), and Reports `34`–`42`.
+

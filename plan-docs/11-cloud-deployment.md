@@ -1,48 +1,42 @@
-# 11 — Cloud Deployment & Container Architecture
+# 11 — Cloud Deployment & Edge Infrastructure Architecture
 
-## 1. Cloud Architecture Overview
+## 1. Live Free-Tier Production Topology (Phase 6 Revised)
 
-AyushLM achieves a zero-maintenance, scale-to-zero serverless deployment split between Cloudflare and Google Cloud Platform (GCP):
+AyushLM V1.0 deploys 100% on **Cloudflare Free Tier** + **Groq Cloud Free Tier** (`$0.00/month` target, zero GCP billing required — see [ADR-024](./decisions/024-deferred-self-hosted-inference-and-qwen-discontinuation.md) and [35-cloudflare-pages-workers-d1-deployment.md](./35-cloudflare-pages-workers-d1-deployment.md)):
 
 ```mermaid
 flowchart TD
-    User["Public Internet / Browser"]
-    
-    subgraph Cloudflare["Cloudflare Edge Network"]
-        Pages["Cloudflare Pages (React Web App)"]
-        Worker["Cloudflare Worker (Hono API Gateway)"]
-        D1[("Cloudflare D1 Database (Global SQLite)")]
+    User["Public Internet / Browser / Mobile"]
+
+    subgraph Cloudflare["Cloudflare Global Edge (Free Tier)"]
+        Pages["Cloudflare Pages: ayushlm.pages.dev\nReact SPA + functions/api/[[path]].ts"]
+        Worker["Cloudflare Worker: ayushlm-api\nHono API Gateway (Service Binding: AYUSHLM_API)"]
+        D1[("Cloudflare D1: ayushlm-production\nAPAC SQLite")]
     end
 
-    subgraph GCP["Google Cloud Platform (GCP)"]
-        Artifacts["Artifact Registry (Docker Image)"]
-        CloudRun["Google Cloud Run (llama.cpp C++ Server)\nQuantized Qwen3 0.6B GGUF\nScale: 0 to 1 Instance"]
+    subgraph ExternalAI["External Generative AI (Free Tier)"]
+        Groq["Groq Cloud API\nopenai/gpt-oss-20b / 120b\n(General + Approved Public Excerpts Only)"]
     end
 
     User -->|HTTPS| Pages
-    User -->|API Requests| Worker
-    Pages -->|API Calls| Worker
+    User -->|Bearer API Calls| Worker
+    Pages -->|Same-Origin /api/* -> Service Binding| Worker
     Worker <-->|Prepared SQL| D1
-    Worker -->|Authenticated HTTPS| CloudRun
-    Artifacts -->|Deploy Image| CloudRun
+    Worker -->|Filtered HTTPS SSE| Groq
 ```
 
 ---
 
-## 2. Google Cloud Run Inference Configuration
-- **Model Format:** Quantized GGUF (`qwen3-0.6b-q4_k_m.gguf`) bundled into a lightweight Alpine Linux Docker container running `llama.cpp` server.
-- **CPU Allocation:** 1 vCPU (CPU only, no expensive GPU required).
-- **Memory Allocation:** 2.0 GiB RAM.
-- **Minimum Instances:** `0` (Mandatory scale-to-zero when idle).
-- **Maximum Instances:** `1` (Prevents runaway concurrency and unexpected billing).
-- **Concurrency:** `1` (Single active request per CPU instance for deterministic latency).
-- **Authentication:** Service-to-service IAM authentication or secret shared bearer token between Cloudflare Worker and Cloud Run.
+## 2. Discontinued V1.0 Self-Hosted Container Option
+- Earlier Phase 0–4 designs contemplated `llama.cpp` + `qwen3:0.6b` GGUF inside Google Cloud Run (`min_instances = 0`). Because GCP required upfront payment verification, Cloud Run and Docker container deployment were formally discontinued for V1.0 (`ADR-024`) while preserving historical documentation and code safely.
 
 ---
 
-## 3. Cloudflare Deployment
-- **API Gateway:** Deployed via `wrangler deploy` in `apps/gateway`.
-- **Database:** Migrations applied via `wrangler d1 migrations apply ayushlm-db --remote`.
+## 3. Active Production Deployment Commands
+- **Worker API Gateway:** `npx wrangler deploy --env production --config apps/gateway/wrangler.toml` (`https://ayushlm-api.ayushcmd08.workers.dev`)
+- **Database Migrations:** `npx wrangler d1 migrations apply ayushlm-production --remote --env production --config apps/gateway/wrangler.toml`
+- **Knowledge Sync:** `npm run knowledge:ingest --workspace=apps/gateway -- --remote`
+- **Frontend & Pages Proxy:** `npm run build --workspace=apps/web` followed by `npx wrangler pages deploy apps/web/dist --project-name ayushlm --branch main` (`https://ayushlm.pages.dev`)
 - **Frontend App:** Built via `npm run build` in `apps/web` and deployed to Cloudflare Pages.
 - **Custom Domains & SSL:** Handled automatically by Cloudflare with zero certificate renewal overhead.
 

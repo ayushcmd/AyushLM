@@ -51,6 +51,8 @@ AyushLM is not just a software application—it is a comprehensive, production-g
 | [26-external-inference-apis-and-groq-integration/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/26-external-inference-apis-and-groq-integration/README.md) | Zero-SDK hosted Groq GPT-OSS APIs, fail-closed privacy, ZDR awareness | `[Verified]` | Phase 5B `groq.ts` & `privacyPolicy.ts` |
 | [27-conversation-state-and-entity-tracking/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/27-conversation-state-and-entity-tracking/README.md) | Untruncated entity tracking, D1 project catalog, dialogue disambiguation | `[Verified]` | Phase 5B `projectInventory.ts` & `conversationState.ts` |
 | [28-cost-and-quota-aware-ai-systems/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/28-cost-and-quota-aware-ai-systems/README.md) | Atomic D1 quota reservation, headroom margins, token reconciliation | `[Verified]` | Phase 5B `usage.ts` & `0003` D1 tables |
+| [29-production-cloudflare-deployment-and-edge-networking/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/29-production-cloudflare-deployment-and-edge-networking/README.md) | Pages Functions, Service Bindings, first-party cookies, CORS & WAF | `[Verified]` | Phase 6 `functions/api/[[path]].ts` |
+| [30-cloud-vs-self-hosted-inference-tradeoffs/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/30-cloud-vs-self-hosted-inference-tradeoffs/README.md) | Groq-only vs Qwen3/Cloud Run trade-offs, private D1 boundary & V2.0 | `[Verified]` | Phase 6 Groq-only architecture & ADRs |
 
 ---
 

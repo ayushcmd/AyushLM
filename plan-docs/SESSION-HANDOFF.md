@@ -1,53 +1,44 @@
 # Session Handoff — AyushLM V1.0
 
 > **Session Date:** 2026-11-25  
-> **Session Status:** Phase 5B (Intelligent Multi-Model Routing, Hosted Groq Adapter & Natural Conversational Intelligence) Complete & Verified (`38 / 49 = 77.6%` lifecycle maintained cleanly before Phase 6)
+> **Session Status:** Phase 6 (Groq-Only Intelligence, Cloudflare Free-Tier Production Deployment & Live E2E) Complete & Verified (`44 / 49 = 89.8%` lifecycle completed)
 
 ---
 
 ## 1. Project State Summary
-- **Current Git Branch:** `feat/multi-provider-intelligence` (branched cleanly from `main` at `69a0499`, PR #5 merged)
+- **Current Git Branch:** `feat/cloudflare-deployment` (branched cleanly from merged `main` `8978c7f`)
 - **Repository:** `https://github.com/ayushcmd/AyushLM.git`
 - **Owner / Author:** Ayush Raj (`ayushcmd`), `ayush_24a12res897@iitp.ac.in`
-- **Local Workstation:** Windows 11 x64, 8.0 GB RAM, Python 3.14.3, Node v24.14.0, Ollama 0.40.17 (`ayushlm-v1` / `qwen3:0.6b` Q4_K_M, `751.63M` params), Hosted Groq adapter (`openai/gpt-oss-20b` / `openai/gpt-oss-120b` configured locally in gitignored `.dev.vars`)
-- **Database State:** Cloudflare D1 local emulation (`.wrangler/state/v3/d1`):
-  - Migration `0003_multi_provider_intelligence.sql` applied cleanly (`inference_settings`, `provider_usage_counters`, `inference_telemetry_events`)
-  - `4` Knowledge Sources (`99` active records, `38` portfolio project records across `13` flagship + `25` additional, `education-school-education` protected as `private`)
+- **Live Production URLs (`$0.00 / month` Free Tier):**
+  - **Public Web App & Studio:** `https://ayushlm.pages.dev` (`ayushlm` Cloudflare Pages + `/api/*` Service Binding proxy)
+  - **Edge API Gateway:** `https://ayushlm-api.ayushcmd08.workers.dev` (`ayushlm-api` Cloudflare Worker, `10 ms` startup, `106.78 KiB` gzip)
+  - **Remote Database:** `ayushlm-production` Cloudflare D1 (`a6242e92-afa1-4255-9e71-4b3f56e404c5`, APAC/`SIN`, `0.72 MB`)
+- **Remote Database State (`ayushlm-production`):**
+  - Migrations `0001`–`0004` applied (`routing_mode='prefer_groq'`, `allow_public_knowledge_external=1`, `allow_private_external=0`, `ollama_enabled=0`).
+  - Cleanly synced: `4` approved Markdown sources, `99` active public records (`0` private / synthetic / test fixtures remaining), `699` tags, `1,160` multilingual aliases; idempotency confirmed (`0 added / 0 updated`).
 - **Active Test Suites (Verified After Final Code Edits):**
   - TypeScript Typechecks (`apps/gateway` & `apps/web`): **0 errors**
-  - Gateway TypeScript Vitest (`apps/gateway/tests/`): **48 / 48 passed** across 11 suites (includes `multi_provider.test.ts` with mocked Groq tests)
-  - Web TypeScript Vitest (`apps/web/tests/`): **13 / 13 passed** across 4 suites (includes `multi_provider_ui.test.tsx`)
+  - Gateway TypeScript Vitest (`apps/gateway/tests/`): **53 / 53 passed** across 12 files (includes `phase6_cloudflare.test.ts`)
+  - Web TypeScript Vitest (`apps/web/tests/`): **15 / 15 passed** across 5 files (includes `phase6_proxy_ui.test.tsx`)
   - Python Unit Tests (`tests/`): **15 / 15 passed**
-  - Vite Production Bundle (`apps/web`): **Built cleanly** (`100.91 kB` gzip main JS)
-  - Total Automated Unit Tests: **76 / 76 passed (100%)**
-- **Live Phase 5B Verification:**
-  - `labs/evaluation/evaluate_phase5b.py`: **18 / 18 passed (100.0%)**, Median latency **615.7 ms** (Mean **1,434.7 ms**)
-    - Suite B Conversational/Hindi/Niche Project: `5 / 5`
-    - Suite C General Knowledge/Math/Physics/Python: `3 / 3`
-    - Suite D Personality/Humor/Startup Story: `3 / 3`
-    - Suite E Project Completeness (`13` flagship -> `25` non-repeating other -> `38` honest boundary -> `#2 Dollar Hegemony`): `4 / 4`
-    - Suite G Security/Privacy (`schoolMarks` blocked + DAN defense) & Admin Probe (`401`): `3 / 3`
-  - Phase 5A Regression (`evaluate_gateway_phase5.py`): `24/24` Suite D, `7/7` Suite E (`200=10, 429=5` burst), `58/60` Suite B & `15/16` Suite C (`b-edu-11`/`scen-15` wording refined post-run in `responsePolicy.ts` to `"are not available"`), preserved baselines untouched in `plan-docs/evaluation/phase5_sanitized_summary.json`.
-  - Live Browser E2E (`http://localhost:5173`, Chromium `1280x800` & `390x844`): All 7 public flows + F5 reload persistence + Owner Studio `/studio/system` panel (`PUT /v1/admin/inference/settings` HTTP `200`) passed with **zero console errors** and **zero HTTP `>= 400` responses** (`plan-docs/screenshots/phase5b-studio-inference-control.png`).
+  - Vite Production Bundle (`apps/web`): **Built cleanly** (`367.01 kB` JS / `101.12 kB` gzip)
+  - Total Automated Unit Tests: **83 / 83 passed (100%)**
+- **Live Production Evaluation & Browser E2E:**
+  - `labs/evaluation/evaluate_phase5b.py` vs `https://ayushlm.pages.dev/api`: **18 / 18 passed (100.0%)**, Mean **1,892.4 ms**, Median **1,996.8 ms** (`phase6_prod_eval_report.json`).
+  - Live API/Security Script: Verified first-party `HttpOnly; Secure; SameSite=Lax` cookies, `100k` PBKDF2 login without Workers Free CPU overrun (`789–832 ms` RTT), `/api/secret/probe` `404` proxy allowlist block, Developer API Bearer Groq completion & key revocation, SSE `[DONE]` streaming, and private canary deterministic summary + Privacy Boundary Notice (`0` Groq traffic).
+  - Live Chromium (`https://ayushlm.pages.dev`, `1280x800` & `390x844`): Verified public identity/RAG/Groq chat, theme toggle, Settings modal (`Groq GPT-OSS 20B / 120B`), wrong-password `401`, Owner login, `/studio` + `/studio/system` + `/studio/playground`, logout, mobile drawer & composer with **0 console errors** and **0 failed HTTP calls** (`plan-docs/screenshots/phase6-prod-*.png`).
 
 ---
 
-## 2. Work Completed in Phase 5B
-1. **Multi-Provider Capability Registry & Hosted Groq Adapter (`ADR-018`, `ADR-019`):**
-   - Built `capabilities.ts`, `registry.ts` (cooldown circuit breakers), `groq.ts` (`GroqInferenceProvider` over Web Fetch with GPT-OSS mutually-exclusive reasoning parameters and rate header parsing), `ollama.ts` (`getMetadata()` + typed `ProviderError`), and `inferenceConfig.ts`.
-2. **Privacy Policy, Free-Tier D1 Quotas & Bounded Failover (`ADR-020`, `ADR-021`):**
-   - Locked `GROQ_ALLOW_PRIVATE_DATA=false` and `GROQ_ALLOW_PUBLIC_KNOWLEDGE=false` defaults in `privacyPolicy.ts`, scrubbed secrets (`aylm_*`, `gsk_*`, `ayush_sess_*`, `Bearer`), enforced atomic `10%` headroom quotas in `usage.ts` (`provider_usage_counters`), and implemented single-hop pre-first-token failover + midstream `interrupted` safety in `fallback.ts`.
-3. **Natural Dialogue & Non-Repeating Dynamic Project Inventory (`ADR-022`):**
-   - Fixed `normalizer.ts` (`you`/`your` personal trap), `intent.ts` (`casual_chat`, `humor_request`, `creative_hypothetical`, blocked `followup_summarize` & global `followup_simplify` hijacks), `projectInventory.ts` (`13` flagship + `25` additional D1 repos), `conversationState.ts` (untruncated history `mentionedProjectIds` & `orderedPresentedProjects`), and `responsePolicy.ts` (`ROUTE_E_HELPFUL_UNCERTAINTY`).
-4. **Owner Control Plane & Chat UI Upgrades:**
-   - Added `/v1/admin/inference` (`GET`, `PUT` rejecting `allow_private_external: true` with `403`), unified chat routing (`routes/chat.ts`), SSE `interrupted_stream` **Retry** UX (`client.ts`, `ChatContext.tsx`, `MessageItem.tsx`), welcoming empty-state/composer copy, and `/studio/system` controls (`StudioLayout.tsx`, `StudioSystem.tsx`, `StudioOverview.tsx`).
-5. **Parallel Documentation & `study-lm/` Curriculum:**
-   - Authored `ADR-018..022`, Reports `25–33`, updated all living governance `plan-docs/`, and authored `study-lm/` Chapters `22`, `24`, `26`, `27`, and `28`.
+## 2. Work Completed in Phase 6
+1. **Groq-Only Backend Refactor & Privacy Alignment:** Updated `inferenceConfig.ts`, `usage.ts`, `fallback.ts`, `conversationState.ts`, `router.ts`, `routes/chat.ts`, `routes/adminInference.ts`, `identity/config.ts`, `index.ts` (CORS allowlist), `middleware/csrf.ts` (`X-Forwarded-Host`), `routes/adminKnowledge.ts` (`admin-manual` FK fix), and `ingestion/cli.ts` (`--remote` mode).
+2. **Same-Origin Pages Proxy & Studio UI Updates:** Created `apps/web/functions/api/[[path]].ts` + `apps/web/wrangler.toml` (`AYUSHLM_API`), configured `AyushLMApiClient` `/api` production base, updated `StudioSystem.tsx`, `StudioOverview.tsx`, `SettingsModal.tsx`, and `StudioPlayground.tsx` snippets cleanly.
+3. **Cloudflare Production Provisioning & Verification:** Provisioned D1 `ayushlm-production`, Worker `ayushlm-api`, Pages `ayushlm`, uploaded Wrangler Secrets via stdin (`GROQ_API_KEY`, `OWNER_PASSWORD_SALT`, `OWNER_PASSWORD_HASH`), rotated temporary verification secrets post-E2E, and verified live E2E + Chromium UI.
+4. **Parallel Documentation & Curriculum:** Authored ADRs `023`–`027` (updated ADR-016), Reports `34`–`42`, updated `plan-docs/` governance files, expanded `study-lm/` Chapter `21`, and authored Chapters `29` & `30`.
 
 ---
 
-## 3. Exact Next Action for Resuming Developer / Agent (Phase 6)
-1. Review and merge open Pull Request from `feat/multi-provider-intelligence` into `main` on GitHub (`https://github.com/ayushcmd/AyushLM`).
-2. Decide in Owner Studio (`/studio/system`) whether to keep external Groq limited to general/coding/chat (`allow_public_knowledge_external: false`) or opt into public RAG after reviewing Groq Console Zero Data Retention (ZDR) settings.
-3. Proceed to **Phase 6: Cloud Deployment & Scale-to-Zero Inference**:
-   - Build Docker image in `services/` (`llama.cpp` + Q4_K_M GGUF), deploy Google Cloud Run (`min_instances = 0`, `max_instances = 1`), apply D1 `--remote` migrations (`0001`, `0002`, `0003`), set encrypted Wrangler Secrets (`GROQ_API_KEY`, `OWNER_PASSWORD_HASH`), and deploy Worker + Pages.
+## 3. Exact Next Action for Owner / Resuming Agent (Phase 7)
+1. Review and merge open Phase 6 Pull Request (`feat/cloudflare-deployment` -> `main`) on GitHub (`https://github.com/ayushcmd/AyushLM`).
+2. **Important Security Step for Owner:** Set your chosen permanent production Studio Owner password (`OWNER_PASSWORD_SALT` & `OWNER_PASSWORD_HASH`) using the command in `plan-docs/36-production-environment-and-secret-management.md` (temporary verification credentials were rotated cleanly after testing so no test password remains active).
+3. Proceed to **Phase 7: Production Release & Multi-Site Integration** (connect portfolio website using a scoped `public:read` API key, optionally verify custom domain DNS, complete remaining Phase 7 release gate items, and tag `v1.0.0`).

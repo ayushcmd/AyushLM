@@ -5,44 +5,42 @@
 ```mermaid
 flowchart TD
     subgraph Clients["Client Applications"]
-        UI["Web Chat UI (React / Pages)"]
-        Portfolio["Ayush Portfolio Website"]
-        Apps["External Scripts & Apps"]
+        UI["Web Chat & Studio SPA\n(https://ayushlm.pages.dev)"]
+        ProxyFn["Pages Function Proxy\n(/api/* -> Service Binding AYUSHLM_API)"]
+        Apps["External Developer APIs\n(Bearer aylm_... -> ayushlm-api.workers.dev)"]
     end
 
     subgraph Gateway["Edge API Gateway (Cloudflare Workers / Hono)"]
-        Auth["Authentication & Scopes Middleware\n(SHA-256 Key Verification)"]
-        RateLimit["Rate Limiter & Quota Counter"]
-        RAG["RAG Engine & Context Builder"]
-        Provider["Inference Provider Abstraction"]
+        Auth["Authentication & Scopes Middleware\n(PBKDF2 Cookies + SHA-256 Keys)"]
+        RateLimit["Sliding-Window Rate Limiter & Quotas"]
+        RAG["Hybrid Router (Routes A–F) & Privacy Gate"]
+        Provider["Inference Provider Registry"]
     end
 
-    subgraph Persistence["Storage Layer (Cloudflare D1)"]
-        KeysDB[("API Keys & Usage Logs")]
+    subgraph Persistence["Storage Layer (Cloudflare D1: ayushlm-production)"]
+        KeysDB[("API Keys, Sessions & Quotas")]
         KnowledgeDB[("Personal Knowledge Records")]
     end
 
-    subgraph Inference["Inference Infrastructure"]
-        LocalOllama["Local Dev: Ollama\n(http://127.0.0.1:11434)\nQwen3 0.6B"]
-        CloudRun["Cloud Prod: llama.cpp\nGoogle Cloud Run (Scale-to-Zero)\nQuantized GGUF"]
+    subgraph Inference["Active V1.0 Cloud Inference (Qwen3/Cloud Run Retired V1.0)"]
+        Deterministic["Routes A / B / E & Private Summaries\n(D1 Deterministic Engine, $0 Tokens)"]
+        GroqCloud["Groq Cloud Free API\n(openai/gpt-oss-20b / 120b)\nGeneral & Approved Public RAG Only"]
     end
 
-    UI -->|HTTPS + Bearer Key| Auth
-    Portfolio -->|HTTPS + Public Scoped Key| Auth
-    Apps -->|HTTPS + Scoped Key| Auth
+    UI -->|Same-Origin /api/*| ProxyFn
+    ProxyFn -->|Service Binding| Auth
+    Apps -->|HTTPS Bearer| Auth
 
     Auth --> RateLimit
     RateLimit --> RAG
-    
+
     Auth -.->|Verify Hash| KeysDB
-    RAG <-->|SQL Filtered by Scope| KnowledgeDB
+    RAG <-->|SQL Filtered by Visibility| KnowledgeDB
 
-    RAG -->|Constructed Prompt| Provider
-
-    Provider -->|Local Provider| LocalOllama
-    Provider -->|Cloud Provider| CloudRun
-
-    LocalOllama -->|Stream / JSON Response| Provider
+    RAG -->|Identity, Facts, Private Boundary| Deterministic
+    RAG -->|Sanitized Public/General Prompt| Provider
+    Provider -->|HTTPS SSE / JSON| GroqCloud
+    GroqCloud -->|Stream / JSON Response| Provider
     CloudRun -->|Stream / JSON Response| Provider
     Provider -->|Standardized OpenAI Response| UI
 ```

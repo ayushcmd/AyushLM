@@ -74,3 +74,23 @@ app.get('/api/v1/knowledge', async (c) => {
 ```
 
 This ensures isolation: each request isolate accesses strictly authorized platform capabilities without leaking sockets or credentials across requests.
+
+---
+
+## 4. Phase 6 Production Architecture: Service Bindings, CPU Limits & Remote D1
+
+### 4.1 Worker Service Bindings (`AYUSHLM_API`)
+Instead of making a slow public HTTP round-trip from Cloudflare Pages Functions to `https://ayushlm-api.ayushcmd08.workers.dev`, `apps/web/wrangler.toml` wires a **Service Binding**:
+- Internal zero-egress IPC between `ayushlm` Pages Functions (`apps/web/functions/api/[[path]].ts`) and the `ayushlm-api` Worker isolate.
+- Preserves first-party origin (`https://ayushlm.pages.dev`) for `HttpOnly; Secure; SameSite=Lax` authentication cookies while keeping `X-Forwarded-Host` intact for CSRF verification.
+
+### 4.2 Workers Free `10 ms` CPU Time vs. Wall-Clock Time
+Cloudflare Workers Free enforces a strict **`10 ms` CPU computation ceiling** per request, **excluding async I/O wait time** (Cloudflare D1 round-trips, remote `fetch()` to Groq, SSE stream waits):
+- JSON routing, Hono middleware, and SQLite retrieval consume `< 1–2 ms` of CPU time.
+- Live Phase 6 verification confirmed `POST /auth/login` (`100,000`-iteration `PBKDF2-HMAC-SHA512`) completed without triggering Cloudflare Error `1102` (CPU exceeded), running at `789–832 ms` total wall-clock latency over HTTPS.
+
+### 4.3 Remote D1 HTTP Execution vs. Local SQLite Transactions
+Local `wrangler d1 execute --local` opens Miniflare SQLite directly and permits explicit `BEGIN TRANSACTION; ... COMMIT;` statements. Remote `wrangler d1 execute --remote --file` sends SQL batches across Cloudflare's transactional HTTP D1 API, which rejects explicit `BEGIN TRANSACTION` syntax—requiring CLI support (`--remote`) to stream clean non-wrapped batches (`1,962` statements executed in `61.51 ms` on APAC/SIN).
+
+### 4.4 Encrypted Secrets vs. Public `[vars]`
+Non-secret defaults live in `[env.production.vars]` (`ENVIRONMENT`, `OLLAMA_ENABLED`, `ALLOWED_ORIGINS`), while `GROQ_API_KEY`, `OWNER_PASSWORD_SALT`, and `OWNER_PASSWORD_HASH` are uploaded via `wrangler secret put --env production` and injected strictly into backend Worker memory at runtime.

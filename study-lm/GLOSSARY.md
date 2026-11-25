@@ -119,6 +119,10 @@ This glossary provides exact, technical definitions for all key concepts, algori
 ### W
 - **Web Streams API:** A modern web standard providing asynchronous streaming data interfaces (`ReadableStream`, `WritableStream`, `TransformStream`, and `ReadableStreamDefaultReader`) for processing network payloads chunk-by-chunk without loading entire responses into memory.
 - **Word-Boundary Unicode Trap (`\b`):** In ECMAScript RegExp, `\b` transitions solely between ASCII `\w` (`[A-Za-z0-9_]`) and `\W`, causing `\bWord\b` expressions to silently fail around Unicode Devanagari or non-ASCII scripts unless `.includes()` or explicit lookarounds are used.
+- **Worker Service Binding:** A zero-egress Cloudflare internal RPC/fetch bridge allowing a Cloudflare Pages Function or Worker to invoke another Worker directly within the same edge runtime without traversing the public DNS/internet stack or creating cross-origin cookie friction.
+
+### P
+- **Pages Function (`functions/api/[[path]].ts`):** File-system routed edge middleware running on Cloudflare Pages that intercepts API requests before static CDN asset serving, enabling allowlisted same-origin proxies and security header injection.
 
 ### X
 - **XSS (Cross-Site Scripting):** A client-side security vulnerability where an attacker injects malicious client executable code (such as JavaScript) into a trusted web application, typically mitigated by AST-based sanitization and avoiding raw HTML injection (`dangerouslySetInnerHTML`).

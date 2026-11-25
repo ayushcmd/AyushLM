@@ -2,10 +2,10 @@
 
 > **Single Source of Truth for Project Status**  
 > **Last Updated:** 2026-11-25  
-> **Current Semantic Version:** `1.0.0-alpha.5`  
-> **Current Development Phase:** Phase 5B — Multi-Model Routing, Groq Integration & Natural Conversational Intelligence  
-> **Current Milestone:** Phase 5B Completed (`76/76` unit tests, `18/18` Phase 5B evals, & Studio Inference UI Verified)  
-> **Overall Progress:** **77.6%** (38 of 49 lifecycle tasks completed; Phase 5 refined via 5B milestone cleanly before Phase 6 cloud deployment)  
+> **Current Semantic Version:** `1.0.0-beta.1`  
+> **Current Development Phase:** Phase 6 — Groq-Only Intelligence, Cloudflare Production Deployment & Free-Tier Infrastructure  
+> **Current Milestone:** Phase 6 Completed (`83/83` unit tests, `18/18` live HTTPS evals, deployed to `https://ayushlm.pages.dev`)  
+> **Overall Progress:** **89.8%** (44 of 49 lifecycle tasks completed; ready for Phase 7 final integration & `v1.0.0` release)  
 
 ---
 
@@ -19,9 +19,9 @@
 | **Phase 3** | Centralized API Gateway, Auth, Cryptography & Developer Infra | **COMPLETED** | 7 / 7 |
 | **Phase 4** | Frontend Application & Studio UI (React / Vite) | **COMPLETED** | 6 / 6 |
 | **Phase 5** | Hybrid Intelligence, Guardrails & Production Evaluation | **COMPLETED** | 5 / 5 |
-| **Phase 6** | Cloud Deployment & Scale-to-Zero Inference | *Next Up* | 0 / 6 |
-| **Phase 7** | Production Release & Multi-Site Integration | *Pending* | 0 / 5 |
-| **TOTAL** | **Full System Lifecycle** | **77.6%** | **38 / 49** |
+| **Phase 6** | Groq-Only Cloud Production & Free-Tier Cloudflare Infrastructure | **COMPLETED** | 6 / 6 |
+| **Phase 7** | Production Release & Multi-Site Integration | *Next Up* | 0 / 5 |
+| **TOTAL** | **Full System Lifecycle** | **89.8%** | **44 / 49** |
 
 ---
 
@@ -142,7 +142,23 @@
 
 ---
 
-## 8. Next Recommended Action (Phase 6: Cloud Deployment & Scale-to-Zero Inference)
-1. Merge PR for `feat/production-evaluation` into `main` upon owner review.
-2. Containerize `llama.cpp` + GGUF model (`services/`) and verify locally once Docker engine is running.
-3. Provision Google Cloud Run (`min_instances = 0`, `max_instances = 1`) and remote Cloudflare D1 / Workers / Pages deployment with explicit owner approval.
+## 8. Phase 6 Detailed Tasks (Completed)
+- [x] **Task 6.1: Transition V1.0 Active Runtime to Groq-Only & Retire Qwen/Cloud Run (ADR-023, ADR-024)**  
+  *Evidence:* Set `OLLAMA_ENABLED=false`, migration `0004_groq_only_production_policy.sql` (`ollama_enabled=0`), updated `inferenceConfig.ts`, `fallback.ts` (no alternate retry on shared auth/429/network errors), `router.ts`, `chat.ts` (zero `OllamaProvider` registration), `identity/config.ts`, `StudioSystem.tsx`, and `SettingsModal.tsx`. Preserved Phase 1–5 historical baselines cleanly.
+- [x] **Task 6.2: Provision Remote D1 Database, Migrations & Clean Idempotent Sync**  
+  *Evidence:* Provisioned `ayushlm-production` (`a6242e92-afa1-4255-9e71-4b3f56e404c5`, APAC/`SIN`), applied migrations `0001`–`0004`, updated `ingestion/cli.ts` (`--remote`, transaction-free batching), synced `4` approved datasets (`99` public records, `699` tags, `1,160` aliases; `1,962` queries in `61.51 ms`; idempotency check `0 added / 0 updated / 99 unchanged`). Fixed FK bootstrap in `adminKnowledge.ts`.
+- [x] **Task 6.3: Deploy Edge API Gateway Worker & Configure Production Secrets**  
+  *Evidence:* Deployed `ayushlm-api` (`https://ayushlm-api.ayushcmd08.workers.dev`, `10 ms` startup, `106.78 KiB` gzip), uploaded encrypted Wrangler Secrets (`GROQ_API_KEY`, `OWNER_PASSWORD_SALT`, `OWNER_PASSWORD_HASH`), enforced `ALLOWED_ORIGINS` CORS allowlist, and verified live `PBKDF2` login (`100k` iterations SHA-512) cleanly within Workers Free `10 ms` CPU bounds.
+- [x] **Task 6.4: Deploy Cloudflare Pages SPA & Same-Origin Service Binding Proxy (ADR-026)**  
+  *Evidence:* Implemented `apps/web/functions/api/[[path]].ts` + `apps/web/wrangler.toml` (`AYUSHLM_API -> ayushlm-api`, `/health`, `/auth/*`, `/v1/*` allowlist, `X-Forwarded-Host` CSRF continuity, `Cache-Control: no-store` on `/auth/` & SSE), deployed `https://ayushlm.pages.dev` cleanly at `$0.00/month`.
+- [x] **Task 6.5: Live Production E2E, Canary Privacy Audit & Automated Test Verification**  
+  *Evidence:* Passed **83 / 83** automated tests (`53` Gateway Vitest incl. `phase6_cloudflare.test.ts`, `15` Web Vitest incl. `phase6_proxy_ui.test.tsx`, `15` Python `unittest`), **18 / 18 (100.0%)** live `evaluate_phase5b.py` on `https://ayushlm.pages.dev/api` (`1,996.8 ms` median), canary private isolation (`0` Groq traffic + Privacy Boundary Notice), Developer API streaming, and clean live Chromium desktop (`1280x800`) + mobile (`390x844`) E2E (`0` console/HTTP errors, `phase6-prod-*.png`).
+- [x] **Task 6.6: Phase 6 Architecture Reports, ADRs & Curriculum Expansion**  
+  *Evidence:* Authored ADRs `023`–`027` (updating ADR-016 status), Reports `34`–`42`, updated living governance `plan-docs/`, and expanded `study-lm/` Chapter `21` + authored Chapters `29` and `30` with updated Glossary, Questions, Roadmap, and Learning Log.
+
+---
+
+## 9. Next Recommended Action (Phase 7: Production Release & Multi-Site Integration)
+1. Merge Phase 6 Pull Request (`feat/cloudflare-deployment` -> `main`) after owner review.
+2. Owner sets his chosen permanent production password using the Wrangler Secret command in `plan-docs/36-production-environment-and-secret-management.md`.
+3. Proceed with Phase 7: external portfolio website integration with a scoped `public:read` API key, custom domain setup (if desired), final `v1.0.0` release tagging, and public launch announcement.

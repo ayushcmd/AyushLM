@@ -2,12 +2,12 @@
 
 > **Centralized Personal Language Intelligence Platform**  
 > *Owner & Author:* **Ayush Raj** (`ayushcmd`) &bull; *Contact:* `ayush_24a12res897@iitp.ac.in`  
-> *Base Model:* Qwen3 0.6B (GGUF Q4_K_M) &bull; *Model Identifier:* `ayushlm-v1`  
+> *Live Web App:* **https://ayushlm.pages.dev** &bull; *Model Identifier:* `ayushlm-v1` (`Groq GPT-OSS 20B / 120B`)  
 > *License:* Apache License 2.0  
 
 [![Repository](https://img.shields.io/badge/GitHub-ayushcmd%2FAyushLM-blue?logo=github)](https://github.com/ayushcmd/AyushLM.git)
-[![Status](https://img.shields.io/badge/Phase_0-Foundation_Ready-success)]()
-[![Model](https://img.shields.io/badge/Base_Model-Qwen3_0.6B-purple)]()
+[![Status](https://img.shields.io/badge/Phase_6-Production_Live-success)]()
+[![Model](https://img.shields.io/badge/Inference-Groq_GPT--OSS_20B%2F120B-purple)]()
 [![Backend](https://img.shields.io/badge/Gateway-Hono_%2F_Cloudflare_Workers-orange)]()
 [![Storage](https://img.shields.io/badge/Database-Cloudflare_D1-yellow)]()
 
@@ -15,13 +15,13 @@
 
 ## 1. What is AyushLM?
 
-AyushLM is a centralized personal language intelligence platform designed to serve as an authoritative, conversational AI interface about Ayush Raj. It powers personal chat interfaces, portfolio websites, and external applications via an OpenAI-compatible developer API with cryptographically secure, per-application scoped API keys.
+AyushLM is a centralized, free-tier personal language intelligence platform designed to serve as a conversational AI interface about Ayush Raj (`https://ayushlm.pages.dev`). It powers public personal chat, Studio administration, portfolio integrations, and external applications via an OpenAI-compatible developer API (`https://ayushlm-api.ayushcmd08.workers.dev`) with cryptographically hashed, scoped API keys.
 
 AyushLM is **not** a foundation model trained from scratch. It is a customized, production-oriented personal intelligence system combining:
-1. **Pretrained Base Model:** Qwen3 0.6B (installed artifact: 751.63M parameters, quantized to Q4_K_M).
-2. **Retrieval-Augmented Generation (RAG):** Context-grounded personal facts retrieved from structured database storage without permanent model weight modification.
-3. **Strict Privacy Isolation:** Scoped authorization ensuring private personal details (journals, routines, habits) are never exposed via public portfolio API keys.
-4. **Centralized Edge Gateway:** Cloudflare Workers running Hono.js with Cloudflare D1 persistent storage and Google Cloud Run for scale-to-zero serverless inference.
+1. **Active V1.0 Inference Engine:** Groq Cloud (`openai/gpt-oss-20b` default; `openai/gpt-oss-120b` selective reasoning) paired with deterministic fast-paths (*with historical Phase 1–5 Qwen3 0.6B research/benchmarks preserved*).
+2. **Retrieval-Augmented Generation (RAG):** Grounded facts retrieved from Cloudflare D1 (`ayushlm-production`: `4` sources, `99` public records, `699` tags, `1,160` multilingual aliases).
+3. **Strict Privacy Isolation:** Scoped SQL authorization guarantees private knowledge records never leak to public callers or external providers (when private synthesis is queried without a local runtime, AyushLM returns direct D1 summaries with a Privacy Boundary Notice).
+4. **Cloudflare Edge Stack:** Cloudflare Pages SPA + same-origin `/api/*` Service Binding (`AYUSHLM_API`) -> Hono Worker (`ayushlm-api`) + Cloudflare D1 Free Tier.
 
 ---
 

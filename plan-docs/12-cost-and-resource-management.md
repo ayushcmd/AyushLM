@@ -7,13 +7,13 @@ AyushLM is engineered to achieve **$0.00 / month** baseline operating costs unde
 
 ## 2. Free-Tier Allowance Matrix
 
-| Provider & Service | Free Tier Allowance | AyushLM Projected Monthly Usage | Projected Cost |
+| Provider & Service | Free Tier Allowance | AyushLM Production Measured / Projected Usage | Cost |
 | :--- | :--- | :--- | :--- |
-| **Cloudflare Workers** | 100,000 requests / day | ~500 to 2,000 requests / month | **$0.00** |
-| **Cloudflare D1** | 5M read units, 100k write units / month | ~10k reads, ~100 writes / month | **$0.00** |
-| **Cloudflare Pages** | Unlimited static hosting & bandwidth | ~1 to 5 GB bandwidth / month | **$0.00** |
-| **Google Cloud Run** | 2M requests/mo, 360,000 vCPU-sec, 180,000 GiB-sec | ~500 requests @ 3 sec = 1,500 vCPU-sec | **$0.00** |
-| **Google Artifact Registry** | 0.5 GB-month free storage | ~600 MB container image | < **$0.05 / mo** |
+| **Cloudflare Workers** | 100,000 req/day, 10 ms CPU/req | Gateway + `/api/*` API traffic | **$0.00** |
+| **Cloudflare D1** | 5M rows read/day, 100k written/day, 5 GB | `0.72 MB` synced (`99` records, `699` tags, `1,160` aliases) | **$0.00** |
+| **Cloudflare Pages** | Unlimited static bandwidth, 500 builds/mo | `ayushlm.pages.dev` (`367 kB` JS / `101 kB` gzip) | **$0.00** |
+| **Groq Cloud Free** | 30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD | Protected at `90%` safety caps (`900` RPD, `180k` TPD) | **$0.00** |
+| **Google Cloud Run** | *Discontinued for V1.0 (ADR-024)* | No GCP billing account required | **$0.00** |
 
 ---
 
