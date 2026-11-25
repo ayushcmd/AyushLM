@@ -144,6 +144,12 @@ describe('IndexedDB Local Storage (ayushlm_chat_v1)', () => {
     let msgs = await db.getMessages(conv.id);
     expect(msgs.length).toBe(2);
 
+    // Delete individual regenerated assistant message without removing conversation
+    await db.deleteMessage('msg-2');
+    msgs = await db.getMessages(conv.id);
+    expect(msgs.length).toBe(1);
+    expect(msgs[0].id).toBe('msg-1');
+
     // Delete conversation
     await db.deleteConversation(conv.id);
 

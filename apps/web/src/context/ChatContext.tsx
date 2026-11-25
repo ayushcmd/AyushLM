@@ -222,15 +222,19 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const regenerateMessage = async () => {
     if (messages.length === 0 || isStreaming || !activeConversation) return;
 
-    // Find last user message and remove trailing assistant turn without duplicating user message
+    // Find last user message and remove trailing assistant turn from both memory and IndexedDB
+    const lastMessage = messages[messages.length - 1];
     const baseMessages =
-      messages[messages.length - 1].role === 'assistant'
+      lastMessage.role === 'assistant'
         ? messages.slice(0, -1)
         : [...messages];
 
     if (!baseMessages.some((m) => m.role === 'user')) return;
 
     setMessages(baseMessages);
+    if (lastMessage.role === 'assistant') {
+      await db.deleteMessage(lastMessage.id, isTemporary);
+    }
     await dispatchStreamForConversation(activeConversation, baseMessages);
   };
 
