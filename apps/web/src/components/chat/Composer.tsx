@@ -43,7 +43,7 @@ export const Composer: React.FC = () => {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask anything about Ayush Raj..."
+          placeholder="Ask AyushLM anything..."
           className="w-full bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none resize-none max-h-44 min-h-[44px]"
         />
 

@@ -188,11 +188,15 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
                   <button
                     type="button"
                     onClick={onRegenerate}
-                    className="flex items-center gap-1 p-1 hover:text-[var(--text-secondary)] transition-colors"
-                    title="Regenerate response"
+                    className={`flex items-center gap-1 p-1 transition-colors ${
+                      message.status === 'error'
+                        ? 'text-amber-400 hover:text-amber-300 font-medium'
+                        : 'hover:text-[var(--text-secondary)]'
+                    }`}
+                    title={message.status === 'error' ? 'Retry generation' : 'Regenerate response'}
                   >
                     <RefreshCw size={13} />
-                    <span>Regenerate</span>
+                    <span>{message.status === 'error' ? 'Retry' : 'Regenerate'}</span>
                   </button>
                 )}
 

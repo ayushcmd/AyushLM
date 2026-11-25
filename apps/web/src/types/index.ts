@@ -18,6 +18,11 @@ export interface Message {
   citations?: Citation[];
   latencyMs?: number;
   firstTokenMs?: number;
+  provider?: string;
+  foundationModel?: string;
+  policyRoute?: string;
+  fallbackOccurred?: boolean;
+  interrupted?: boolean;
   tokenCount?: {
     prompt?: number;
     completion?: number;
@@ -81,4 +86,82 @@ export interface TelemetryOverview {
   requests_24h: number;
   avg_latency_ms: number;
   success_rate: number;
+}
+
+export type RoutingMode = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only';
+
+export interface ProviderMetadataView {
+  providerId: string;
+  displayName: string;
+  isExternal?: boolean;
+  executionMode?: 'local' | 'remote';
+  privacyClassification?: string;
+  privacyClass?: string;
+  capabilities?: string[];
+  implementedCapabilities?: string[];
+  defaultModel: string;
+  modelIds?: string[];
+  availableModels?: string[];
+  enabled: boolean;
+  healthStatus: 'healthy' | 'degraded' | 'unavailable' | 'unconfigured' | 'disabled';
+  lastError?: string;
+  rateLimits?: {
+    rpm: number;
+    rpd: number;
+    tpm: number;
+    tpd: number;
+  };
+}
+
+export interface InferenceDashboardData {
+  settings: {
+    routing_mode: RoutingMode;
+    fallback_enabled: boolean;
+    allow_public_knowledge_external: boolean;
+    allow_private_data_external: boolean;
+    groq_enabled: boolean;
+    groq_configured: boolean;
+    groq_key_status: 'configured' | 'not_configured';
+    groq_model: string;
+    groq_advanced_model: string;
+    groq_limits: { rpm: number; rpd: number; tpm: number; tpd: number };
+    ollama_model: string;
+    local_dev_vars_hint: string;
+  };
+  providers: ProviderMetadataView[];
+  usage: {
+    dayKey: string;
+    groqDayUsage: {
+      requests: number;
+      inputTokens: number;
+      outputTokens: number;
+      totalTokens: number;
+      remainingDailyRequests: number;
+      remainingDailyTokens: number;
+      rateLimitHits: number;
+    };
+    ollamaDayUsage: {
+      requests: number;
+      totalTokens: number;
+    };
+    telemetrySummary: {
+      totalRequests: number;
+      fallbackCount: number;
+      deterministicBypassPct: number;
+      meanLatencyMs: number;
+    };
+    byProvider: Array<{
+      provider_id: string;
+      foundation_model: string;
+      requests: number;
+      avg_latency_ms: number;
+      fallbacks: number;
+      total_tokens: number;
+    }>;
+  };
+  privacy_policy: {
+    private_knowledge_external_allowed: boolean;
+    public_knowledge_external_approved: boolean;
+    external_data_retention_note: string;
+  };
 }
