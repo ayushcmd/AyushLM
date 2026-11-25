@@ -4,6 +4,8 @@ export interface ChatStreamOptions {
   messages: { role: string; content: string }[];
   model?: string;
   isOwner?: boolean;
+  temperature?: number;
+  maxTokens?: number;
   signal?: AbortSignal;
   onToken: (token: string) => void;
   onCitations?: (citations: Citation[]) => void;
@@ -22,9 +24,16 @@ export class AyushLMApiClient {
    * Real-time streaming chat completion via Server-Sent Events (SSE).
    */
   async streamChat(options: ChatStreamOptions): Promise<void> {
-    const { messages, model = 'ayushlm-v1', signal, onToken, onCitations, onError, onDone } = options;
+    const { messages, model = 'ayushlm-v1', temperature, maxTokens, signal, onToken, onCitations, onError, onDone } = options;
 
     const endpoint = `${this.baseUrl}/v1/chat/completions`;
+    const requestPayload: Record<string, any> = {
+      model,
+      messages,
+      stream: true,
+    };
+    if (temperature !== undefined) requestPayload.temperature = temperature;
+    if (maxTokens !== undefined) requestPayload.max_tokens = maxTokens;
 
     try {
       const res = await fetch(endpoint, {
@@ -33,11 +42,7 @@ export class AyushLMApiClient {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify({
-          model,
-          messages,
-          stream: true,
-        }),
+        body: JSON.stringify(requestPayload),
         signal,
       });
 

@@ -17,6 +17,7 @@ export interface Message {
   status: 'sent' | 'streaming' | 'complete' | 'error';
   citations?: Citation[];
   latencyMs?: number;
+  firstTokenMs?: number;
   tokenCount?: {
     prompt?: number;
     completion?: number;

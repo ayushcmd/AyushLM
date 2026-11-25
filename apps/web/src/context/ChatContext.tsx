@@ -89,6 +89,89 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsStreaming(false);
   };
 
+  const dispatchStreamForConversation = async (conv: Conversation, conversationMessages: Message[]) => {
+    setIsStreaming(true);
+    setCurrentStreamingContent('');
+    setStreamingCitations([]);
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    let streamedAnswer = '';
+    let citationsCollected: Citation[] = [];
+    const startTime = Date.now();
+    let firstTokenMs: number | undefined = undefined;
+
+    // Prepare bounded context (excluding failed/error messages, up to last 4 turns)
+    const contextMessages = conversationMessages
+      .filter((m) => m.status !== 'error' && m.content.trim().length > 0)
+      .slice(-8)
+      .map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+
+    await api.streamChat({
+      messages: contextMessages,
+      model: 'ayushlm-v1',
+      isOwner: authenticated,
+      signal: controller.signal,
+      onToken: (chunk) => {
+        if (firstTokenMs === undefined && chunk) {
+          firstTokenMs = Date.now() - startTime;
+        }
+        streamedAnswer += chunk;
+        setCurrentStreamingContent((prev) => prev + chunk);
+      },
+      onCitations: (citations) => {
+        citationsCollected = citations;
+        setStreamingCitations(citations);
+      },
+      onError: (err) => {
+        const errorMessage: Message = {
+          id: crypto.randomUUID(),
+          conversationId: conv.id,
+          role: 'assistant',
+          content: `Error: ${err.message || 'Failed to generate response.'}`,
+          createdAt: Date.now(),
+          sequence: conversationMessages.length + 1,
+          status: 'error',
+        };
+        setMessages((prev) => [...prev, errorMessage]);
+        setIsStreaming(false);
+        abortControllerRef.current = null;
+      },
+      onDone: async () => {
+        setIsStreaming(false);
+        abortControllerRef.current = null;
+
+        if (!streamedAnswer.trim()) return;
+
+        const assistantMessage: Message = {
+          id: crypto.randomUUID(),
+          conversationId: conv.id,
+          role: 'assistant',
+          content: streamedAnswer,
+          createdAt: Date.now(),
+          sequence: conversationMessages.length + 1,
+          status: 'complete',
+          citations: citationsCollected.length > 0 ? citationsCollected : undefined,
+          latencyMs: Date.now() - startTime,
+          firstTokenMs: firstTokenMs ?? Date.now() - startTime,
+        };
+
+        setMessages((prev) => [...prev, assistantMessage]);
+        setCurrentStreamingContent('');
+        setStreamingCitations([]);
+
+        if (!isTemporary) {
+          await db.saveMessage(assistantMessage, isTemporary);
+          refreshConversations();
+        }
+      },
+    });
+  };
+
   const sendMessage = async (promptText: string) => {
     const trimmed = promptText.trim();
     if (!trimmed || isStreaming) return;
@@ -98,7 +181,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Create conversation if starting fresh
     if (!conv) {
-      // Auto-title strategy from first 40 characters
       const autoTitle = trimmed.length > 36 ? trimmed.slice(0, 36) + '...' : trimmed;
       conv = {
         id: crypto.randomUUID(),
@@ -116,7 +198,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setActiveConversation(conv);
     }
 
-    // Create User Message
     const userMessage: Message = {
       id: crypto.randomUUID(),
       conversationId: conv.id,
@@ -135,92 +216,22 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       refreshConversations();
     }
 
-    // Prepare Assistant Stream Placeholder
-    setIsStreaming(true);
-    setCurrentStreamingContent('');
-    setStreamingCitations([]);
-
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    let streamedAnswer = '';
-    let citationsCollected: Citation[] = [];
-    const startTime = Date.now();
-
-    // Prepare bounded context (last 4 turns)
-    const contextMessages = updatedMessages.slice(-8).map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
-
-    await api.streamChat({
-      messages: contextMessages,
-      model: 'ayushlm-v1',
-      isOwner: authenticated,
-      signal: controller.signal,
-      onToken: (chunk) => {
-        streamedAnswer += chunk;
-        setCurrentStreamingContent((prev) => prev + chunk);
-      },
-      onCitations: (citations) => {
-        citationsCollected = citations;
-        setStreamingCitations(citations);
-      },
-      onError: (err) => {
-        const errorMessage: Message = {
-          id: crypto.randomUUID(),
-          conversationId: conv!.id,
-          role: 'assistant',
-          content: `Error: ${err.message || 'Failed to generate response.'}`,
-          createdAt: Date.now(),
-          sequence: updatedMessages.length + 1,
-          status: 'error',
-        };
-        setMessages((prev) => [...prev, errorMessage]);
-        setIsStreaming(false);
-        abortControllerRef.current = null;
-      },
-      onDone: async () => {
-        setIsStreaming(false);
-        abortControllerRef.current = null;
-
-        if (!streamedAnswer.trim()) return;
-
-        const assistantMessage: Message = {
-          id: crypto.randomUUID(),
-          conversationId: conv!.id,
-          role: 'assistant',
-          content: streamedAnswer,
-          createdAt: Date.now(),
-          sequence: updatedMessages.length + 1,
-          status: 'complete',
-          citations: citationsCollected.length > 0 ? citationsCollected : undefined,
-          latencyMs: Date.now() - startTime,
-        };
-
-        setMessages((prev) => [...prev, assistantMessage]);
-        setCurrentStreamingContent('');
-        setStreamingCitations([]);
-
-        if (!isTemporary) {
-          await db.saveMessage(assistantMessage, isTemporary);
-          refreshConversations();
-        }
-      },
-    });
+    await dispatchStreamForConversation(conv, updatedMessages);
   };
 
   const regenerateMessage = async () => {
-    if (messages.length === 0 || isStreaming) return;
-    const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
-    if (!lastUserMsg) return;
+    if (messages.length === 0 || isStreaming || !activeConversation) return;
 
-    // Remove trailing assistant message if present
-    if (messages[messages.length - 1].role === 'assistant') {
-      setMessages((prev) => prev.slice(0, -1));
-    }
+    // Find last user message and remove trailing assistant turn without duplicating user message
+    const baseMessages =
+      messages[messages.length - 1].role === 'assistant'
+        ? messages.slice(0, -1)
+        : [...messages];
 
-    await sendMessage(lastUserMsg.content);
+    if (!baseMessages.some((m) => m.role === 'user')) return;
+
+    setMessages(baseMessages);
+    await dispatchStreamForConversation(activeConversation, baseMessages);
   };
 
   const deleteConversation = async (id: string) => {
