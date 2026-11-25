@@ -9,6 +9,7 @@ export interface ConversationState {
   activeTopic: string | null;
   lastValidUserQuestion: string | null;
   droppedTurnsCount: number;
+  hasPersonalHistory: boolean;
 }
 
 export interface RewrittenQueryPlan {
@@ -25,10 +26,15 @@ export interface RewrittenQueryPlan {
 const ABSTENTION_SIGNATURES = [
   CANONICAL_ABSTENTION.toLowerCase(),
   'i do not have that information',
+  "i don't have verified information about that particular detail",
+  'not available in public scope',
   'explicitly stated in the provided facts',
   'does not include any other details',
   'नहीं है',
+  'सत्यापित ज्ञान संग्रह में दर्ज नहीं है',
   'uplabdh nahi hai',
+  'verified jaankari abhi ayush raj ke documented profile mein nahi hai',
+  'response interrupted mid-stream',
   'error:',
 ];
 
@@ -155,6 +161,8 @@ export function buildConversationState(clientMessages: ChatMessage[]): Conversat
     break;
   }
 
+  const hasPersonalHistory = validPairs.some((p) => p.subject === 'ayush_raj');
+
   return {
     latestUserMessage,
     boundedHistory,
@@ -162,6 +170,7 @@ export function buildConversationState(clientMessages: ChatMessage[]): Conversat
     activeTopic,
     lastValidUserQuestion,
     droppedTurnsCount,
+    hasPersonalHistory,
   };
 }
 
@@ -211,9 +220,11 @@ export function resolveConversationAndRewrite(clientMessages: ChatMessage[]): Re
   // Handle Follow-ups ("Tell me more about him", "Explain those skills simply", "Summarize that")
   if (classification.needsHistoryResolution) {
     // Preserve general non-personal topic continuity when follow-up omits Ayush-specific terms
+    // Note: if user explicitly asks about Ayush's projects or "other projects" when activeTopic === 'projects', resolve to personal_projects!
     if (
       state.activeSubject === 'general' &&
-      !classification.explicitTopicHint &&
+      (!classification.explicitTopicHint ||
+        (classification.wantsOtherProjects && state.activeTopic !== 'projects' && !state.hasPersonalHistory)) &&
       !/\b(him|his|he|ayush|raj)\b/i.test(norm)
     ) {
       return {

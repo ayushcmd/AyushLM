@@ -64,9 +64,9 @@ export function getDeterministicAssistantResponse(
       hinglish: `Mujhe ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}) ne create aur develop kiya hai. ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} unka personal language intelligence platform hai.`,
     },
     assistant_capabilities: {
-      en: `I am ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version}, built to answer questions about ${APPLICATION_IDENTITY.creator}'s identity, education at IIT Patna, technical skills, projects, and documented outlook using verified retrieval without fabricating missing facts.`,
-      hi: `मैं ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} हूँ। मैं आयुष राज की पहचान, IIT पटना में शिक्षा, तकनीकी कौशल और प्रोजेक्ट्स से जुड़े सत्यापित सवालों का जवाब दे सकता हूँ और बिना प्रमाण के कोई बात नहीं गढ़ता।`,
-      hinglish: `Main ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} hoon. Main ${APPLICATION_IDENTITY.creator} ki identity, IIT Patna ki education, technical skills aur projects ke baare mein verified facts ke basis par jawab de sakta hoon.`,
+      en: `I am ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version}, built to answer verified questions about ${APPLICATION_IDENTITY.creator}'s identity, education at IIT Patna, technical skills, internship, and portfolio projects—and I can also chat naturally, explain technical concepts, write code, brainstorm ideas, or joke around!`,
+      hi: `मैं ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} हूँ। मैं आयुष राज की पहचान, IIT पटना में शिक्षा, तकनीकी कौशल और प्रोजेक्ट्स से जुड़े सत्यापित सवालों का जवाब दे सकता हूँ—साथ ही सामान्य तकनीकी विषय, कोडिंग, बातचीत और रचनात्मक चर्चा में भी आपकी मदद कर सकता हूँ!`,
+      hinglish: `Main ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} hoon. Main ${APPLICATION_IDENTITY.creator} ki identity, IIT Patna ki education, technical skills aur portfolio projects ke baare mein verified facts bata sakta hoon—aur saath hi normal chat, coding, technical concepts aur creative ideas par bhi help kar sakta hoon!`,
     },
     assistant_model: {
       en: `${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} runs the custom application model identifier \`${APPLICATION_IDENTITY.modelIdentifier}\`, built on top of the \`${APPLICATION_IDENTITY.foundationModel}\` foundation model paired with Cloudflare D1 retrieval and strict privacy scoping.`,
