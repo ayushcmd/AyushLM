@@ -78,6 +78,16 @@ export function isPersonalQuestion(text: string): boolean {
   return personalIndicators.some(indicator => norm.includes(indicator));
 }
 
+export function isGreeting(text: string): boolean {
+  const norm = normalizeText(text);
+  const greetings = new Set([
+    'hi', 'hello', 'hey', 'greetings', 'namaste', 'hola', 'bonjour',
+    'good morning', 'good afternoon', 'good evening', 'hi there', 'hello there',
+    'hey there', 'how are you', 'howdy', 'sup', 'yo'
+  ]);
+  return greetings.has(norm);
+}
+
 export function parseQuery(query: string): NormalizedQuery {
   const normalized = normalizeText(query);
   const tokens = tokenize(query);
