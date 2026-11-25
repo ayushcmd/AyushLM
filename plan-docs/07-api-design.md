@@ -163,6 +163,12 @@ All administrative endpoints require active owner session or `admin:write` API k
 | `GET` | `/v1/admin/analytics/overview`| Summary metrics (total requests, 24h requests, avg latency) | `admin:write` |
 | `GET` | `/v1/admin/analytics/logs` | Query non-sensitive `request_logs` (status, latency, scope) | `admin:write` |
 
+### 4.4 Multi-Provider Inference Management (Owner-Only, Phase 5B)
+| Method | Path | Description | Scope |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/v1/admin/inference` | Inspect masked Groq key status, routing settings, provider capabilities/health, free-tier budgets & telemetry | Owner Session Only (`requireOwner`) |
+| `PUT` | `/v1/admin/inference/settings` | Update `routing_mode`, `fallback_enabled`, `groq_enabled`, `allow_public_knowledge_external` (rejects `allow_private_external: true` with `403`) | Owner Session Only (`requireOwner`) |
+
 ---
 
 ## 5. Rate Limiting & Standards Compliance

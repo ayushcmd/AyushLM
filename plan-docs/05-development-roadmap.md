@@ -65,6 +65,7 @@
 - [x] Task 5.3: Test bilingual queries (English, Hindi, Hinglish) (`Suite D 24/24`).
 - [x] Task 5.4: Profile memory consumption and token generation rates on 8 GB RAM (`783 MB` active, `31.89–34.27 tok/s`, `T=0.2` sweep).
 - [x] Task 5.5: Document limitations and establish regression test suite (`ADR-012..017`, Reports `19–24`, `64/64` automated tests + live Chromium E2E).
+- [x] Task 5B (Refinement): Intelligent Multi-Model Routing (`auto`/`prefer_qwen`/`prefer_groq`/`local_only`), Groq `gpt-oss-20b/120b` adapter, fail-closed external privacy gate, atomic D1 quota counters, dynamic D1 project inventory (`13` flagship + `25` additional), natural dialogue/humor/uncertainty, and Owner Studio inference controls (`ADR-018..022`, Reports `25–33`, `76/76` unit tests + `18/18` Phase 5B live evals).
 
 ---
 

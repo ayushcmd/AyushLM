@@ -103,7 +103,16 @@ ollama run ayushlm-v1
 python -m unittest discover -s tests -v
 ```
 
-### 5. Run the Local Terminal Chat / RAG Lab
+### 5. Configure Optional Remote Multi-Provider Inference (Phase 5B)
+Add non-committed local secrets inside `apps/gateway/.dev.vars` (never committed to Git):
+```env
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_ALLOW_PRIVATE_DATA=false
+GROQ_ALLOW_PUBLIC_KNOWLEDGE=false
+```
+Run `npm run dev --workspace=apps/gateway` and `npm run dev --workspace=apps/web`, or test Vitest / Python suites cleanly via `npm test`.
+
+### 6. Run the Local Terminal Chat / RAG Lab
 ```powershell
 # Public query using example knowledge
 python -m labs.chat --question "What projects is AyushLM about?"
@@ -163,7 +172,8 @@ AyushLM/
 | **Phase 2** | Knowledge Engine & RAG | **COMPLETED** | D1 database migrations, scoped retrieval, hybrid sync (`99` records) |
 | **Phase 3** | Central API Gateway | **COMPLETED** | Hono Worker, OpenAI-compatible completions, API keys, rate limiting |
 | **Phase 4** | Web Application | **COMPLETED** | React 19 Graphite Glass chat UI, IndexedDB, AyushLM Studio |
-| **Phase 5** | Hybrid Engine, Guardrails & Evaluation | **COMPLETED** | Routes A–F, streaming guardrails, CSRF/PBKDF2 hardening, Suites A–F (`100%` B/C/D/E) |
+| **Phase 5** | Hybrid Engine, Guardrails & Evaluation | **COMPLETED** | Routes A–F, streaming guardrails, CSRF/PBKDF2 hardening, Suites A–F |
+| **Phase 5B** | Multi-Provider Routing & Groq GPT-OSS | **COMPLETED** | `ProviderRegistry`, Groq adapter, fail-closed privacy, 38-repo D1 inventory, Studio inference controls |
 | **Phase 6** | Cloud Deployment | *Next Up* | llama.cpp Docker container on Cloud Run, remote D1 & Pages deploy |
 | **Phase 7** | Production Release | *Pending* | Portfolio integration, final security audit, `v1.0.0` release |
 

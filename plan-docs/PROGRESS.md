@@ -2,10 +2,10 @@
 
 > **Single Source of Truth for Project Status**  
 > **Last Updated:** 2026-11-25  
-> **Current Semantic Version:** `1.0.0-alpha.4`  
-> **Current Development Phase:** Phase 5 — Hybrid Intelligence Engine, Conversational Optimization, Guardrails & Production Evaluation  
-> **Current Milestone:** Phase 5 Hybrid Engine, Live Multi-Suite Evaluation (`60/60`, `16/16`, `24/24`, `7/7`), & Browser E2E Completed  
-> **Overall Progress:** **77.6%** (38 of 49 required tasks completed)  
+> **Current Semantic Version:** `1.0.0-alpha.5`  
+> **Current Development Phase:** Phase 5B — Multi-Model Routing, Groq Integration & Natural Conversational Intelligence  
+> **Current Milestone:** Phase 5B Completed (`76/76` unit tests, `18/18` Phase 5B evals, & Studio Inference UI Verified)  
+> **Overall Progress:** **77.6%** (38 of 49 lifecycle tasks completed; Phase 5 refined via 5B milestone cleanly before Phase 6 cloud deployment)  
 
 ---
 
@@ -137,6 +137,8 @@
   *Evidence:* Measured `783 MB` active RAM at `num_ctx: 2048`, `31.89–34.27 tok/s` warm decode, `22.9–73.7ms` deterministic TTFT vs `1.34–1.62s` warm RAG TTFT (`phase5_temp_benchmark.json`), and fixed `db.deleteMessage()` IndexedDB orphan leakage caught during live browser E2E (`plan-docs/screenshots/phase5-desktop-persisted-chat.png`).
 - [x] **Task 5.5: Author ADRs 012–017, Phase 5 Reports 19–24, Study Chapters 02/04/05, and pass full regression suites**  
   *Evidence:* Verified `tsc --noEmit`, Vitest (`39/39` gateway, `10/10` web), and Python `unittest` (`15/15`) = `64/64` automated tests passing alongside `study-lm/` curriculum updates.
+- [x] **Phase 5B Milestone (Refinement): Intelligent Multi-Model Routing, Hosted Groq GPT-OSS Adapter & Natural Conversational Intelligence**  
+  *Evidence:* Implemented `ProviderRegistry`, `GroqInferenceProvider`, fail-closed `privacyPolicy.ts`, atomic D1 `usage.ts` (Migration `0003`), single-hop `fallback.ts`, dynamic 38-record D1 `projectInventory.ts` + `conversationState.ts`, `responsePolicy.ts` Helpful Uncertainty, Owner `/v1/admin/inference`, and Studio UI controls. Verified `76/76` automated unit tests (`48/48` gateway + `13/13` web + `15/15` Python), `18/18` (`100.0%`) live `evaluate_phase5b.py`, `24/24` Suite D + `7/7` Suite E (`58/60` Suite B / `15/16` Suite C under Phase 5B uncertainty wording), `0` console/HTTP errors in live Chrome (`1280x800` & `390x844`), `ADR-018..022`, Reports `25–33`, and `study-lm/` Chapters `22`, `24`, `26–28`.
 
 ---
 

@@ -48,6 +48,7 @@
 - **NFR-2.3 Scale-to-Zero:** Production container on Cloud Run scales to zero instances during inactivity, incurring $0.00 compute idle charges.
 
 ### 2.3 Reliability & Truthfulness
-- **NFR-3.1 Grounded Abstention:** Model must output a polite fallback message when asked questions absent from the knowledge base, rather than fabricating answers.
-- **NFR-3.2 Deterministic Safety:** Deterministic responses for high-confidence identity queries where generative variability is unnecessary.
-- **NFR-3.3 Provider Resiliency:** Standardized error handling for inference timeouts, downstream connection resets, and quota limits.
+- **NFR-3.1 Grounded Abstention:** Model outputs helpful uncertainty messages when asked personal facts absent from the knowledge base, rather than fabricating details.
+- **NFR-3.2 Deterministic Safety:** Deterministic responses for high-confidence identity and project-inventory queries where generative variability is unnecessary.
+- **NFR-3.3 Provider Resiliency:** Capability-aware multi-provider fallback (`ollama` <-> `groq`), atomic D1 free-tier quota reservation, and clean mid-stream interruption Retry handling without splicing partial answers.
+- **NFR-3.4 External Privacy Boundaries:** Fail-closed external controls ensuring `private` records and owner personal history never transmit to remote providers.

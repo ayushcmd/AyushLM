@@ -71,3 +71,9 @@ flowchart TD
 - **Live Multi-Suite Phase 5 Evaluation (`labs/evaluation/evaluate_gateway_phase5.py`) & Browser E2E:**
   - Executes live Suites B (`60/60`), C (`16/16` scenarios / `62/62` turns), D (`24/24` multilingual), E (`7/7` adversarial + `10/5` live D1 rate-limit burst), and F (`TTFT` & temperature sweep) alongside Playwright live browser verification (`plan-docs/screenshots/phase5-desktop-persisted-chat.png`). See [23-phase-5-evaluation-report.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/23-phase-5-evaluation-report.md).
 
+### 3.5 Phase 5B Multi-Provider & Conversational Intelligence Suites
+- **`apps/gateway/tests/multi_provider.test.ts` (`9` tests) & `apps/web/tests/multi_provider_ui.test.tsx` (`3` tests):**
+  - Brings automated unit coverage to **76 / 76** (`48` gateway Vitest + `13` web Vitest + `15` Python unittest) using mocked `fetch` responses cleanly so unit runs never spend live Groq free-tier quota. Covers GPT-OSS reasoning flags, circuit breakers, external privacy locks, atomic D1 concurrency ceilings, single-hop failover, midstream `interrupted` invariants, Failures A/B/C, and Studio UI panels.
+- **Held-Out Live Evaluation (`labs/evaluation/evaluate_phase5b.py`):**
+  - Verifies **18 / 18 (100.0%)** across casual chat, coding/math/physics (`"Explain simply"`), playful creative hypotheticals, dynamic 38-record D1 portfolio coverage without repetition, secret isolation, and live Chrome verification ([32-phase-5b-evaluation-report.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/32-phase-5b-evaluation-report.md)).
+
