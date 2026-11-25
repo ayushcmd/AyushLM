@@ -37,11 +37,44 @@ const CATEGORY_SYNONYMS: Record<string, string[]> = {
   ],
 };
 
+const WEAK_TOPICAL_TOKENS = new Set([
+  'personal', 'current', 'own', 'brand', 'type', 'home', 'group', 'number',
+  'handle', 'account', 'address', 'id', 'play', 'plays', 'playing', 'played',
+  'take', 'took', 'select', 'selected', 'use', 'uses', 'used', 'using',
+  'live', 'lives', 'living', 'real', 'best', 'good', 'main', 'major',
+  'full', 'high', '2024', '2025', '2026', 'other',
+]);
+
+const STRICT_BOUNDARY_TOKENS = new Set(['bank', 'gaming', 'account']);
+
+const UNGROUNDED_MARKER_TOKENS = new Set([
+  'mother', 'maiden', 'father', 'brother', 'sister', 'spouse', 'wife', 'husband',
+  'vacation', 'holiday', 'travel', 'hotel', 'passport', 'aadhaar', 'salary',
+  'blood', 'tennis', 'laptop', 'gaming', 'whatsapp', 'instagram', 'twitter', 'facebook',
+]);
+
 function matchesWordOrSubstring(text: string, token: string): boolean {
   if (!token) return false;
-  if (token.length <= 3 && /^[a-z0-9]+$/i.test(token)) {
+  if (/^[a-z0-9][a-z0-9 -]*$/i.test(token)) {
     const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
+    // Multi-word tokens ("semester i", "elective i") and ambiguous short roots keep strict plural boundaries
+    if (token.includes(' ') || STRICT_BOUNDARY_TOKENS.has(token) || token.length <= 4) {
+      return new RegExp(`\\b${escaped}(?:s|es)?\\b`, 'i').test(text);
+    }
+    // Morphological inflection matching for longer English words (e.g. expect->expected, graduate->graduation, study->studied)
+    const stem = token.endsWith('y')
+      ? `${token.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:y|ies|ied|ying)`
+      : token.endsWith('e')
+        ? `${token.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:e|es|ed|ing|ion|ation|en)?`
+        : `${escaped}(?:s|es|ed|ing|er|ers|ion|ation|al|ly)?`;
+    if (new RegExp(`\\b${stem}\\b`, 'i').test(text)) {
+      return true;
+    }
+    if (token.endsWith('s') && !/(?:ss|us|is)$/i.test(token)) {
+      const singular = token.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`\\b${singular}(?:s|es|ed|ing)?\\b`, 'i').test(text);
+    }
+    return false;
   }
   return text.includes(token);
 }
@@ -199,16 +232,40 @@ export class RetrievalEngine {
         return rawNorm.includes(la) || (a.language === 'hi' && options.query.includes(a.alias));
       });
 
+      const blockedPublicSchoolQuery = Boolean(
+        options.explicitSchoolMarksRequested && !visSet.has('private')
+      );
+
+      // Ignore negative contact stub lines ("Phone and other contact details: not established.") when only phone/mobile is sought
+      const asksPhoneOnly =
+        topicalTokens.some(t => t === 'phone' || t === 'mobile' || t === 'whatsapp') &&
+        !topicalTokens.some(t => ['email', 'github', 'linkedin', 'portfolio', 'kaggle', 'links', 'website'].includes(t));
+      const sanitizedContentForPhone = asksPhoneOnly
+        ? lc.content.replace(/phone\s+and\s+other\s+contact\s+details:\s*not\s+established\.?/gi, '')
+        : lc.content;
+
+      const matchesTopicalToken = (t: string): boolean =>
+        recordTags.has(t) ||
+        matchesWordOrSubstring(lc.title, t) ||
+        matchesWordOrSubstring(lc.heading, t) ||
+        matchesWordOrSubstring(sanitizedContentForPhone, t) ||
+        syns.includes(t);
+
+      const strongTopicalTokens = topicalTokens.filter(t => !WEAK_TOPICAL_TOKENS.has(t));
+      const matchedStrongCount = strongTopicalTokens.filter(matchesTopicalToken).length;
+      const matchedAnyTopicalCount = topicalTokens.filter(matchesTopicalToken).length;
+
+      // Guard against compound unknown queries ("mother's maiden name" matching "name", "summer vacation" matching "Summer Project")
+      const ungroundedMarkers = strongTopicalTokens.filter(t => UNGROUNDED_MARKER_TOKENS.has(t));
+      const missingAllUngroundedMarkers =
+        ungroundedMarkers.length > 0 && !ungroundedMarkers.some(matchesTopicalToken);
+
       const hasTopicalMatch =
-        topicalTokens.length === 0 ||
-        hasAliasTopicalMatch ||
-        topicalTokens.some(t =>
-          recordTags.has(t) ||
-          matchesWordOrSubstring(lc.title, t) ||
-          matchesWordOrSubstring(lc.heading, t) ||
-          matchesWordOrSubstring(lc.content, t) ||
-          syns.includes(t)
-        );
+        !blockedPublicSchoolQuery &&
+        !missingAllUngroundedMarkers &&
+        (topicalTokens.length === 0 ||
+          hasAliasTopicalMatch ||
+          (strongTopicalTokens.length > 0 ? matchedStrongCount >= 1 : matchedAnyTopicalCount >= 1));
 
       // Topical Discrimination Filter: if specific topic requested and zero match, discard
       if (topicalTokens.length > 0 && !hasTopicalMatch) {

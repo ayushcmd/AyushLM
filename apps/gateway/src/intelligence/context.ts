@@ -1,6 +1,6 @@
 import type { ChatMessage } from '../inference/provider.js';
 import { CANONICAL_ABSTENTION } from '../retrieval/context.js';
-import { classifyIntent, type IntentClassification, type IntentType, type QuerySubject } from './intent.js';
+import { classifyIntent, hasKnownAyushProjectMention, type IntentClassification, type IntentType, type QuerySubject } from './intent.js';
 
 export interface ConversationState {
   latestUserMessage: string;
@@ -194,13 +194,17 @@ const TOPIC_RETRIEVAL_QUERIES: Record<string, string> = {
 export function resolveConversationAndRewrite(clientMessages: ChatMessage[]): RewrittenQueryPlan {
   const state = buildConversationState(clientMessages);
   const originalQuery = state.latestUserMessage;
-  const classification = classifyIntent(originalQuery);
+  // Strip hypothetical override preambles ("For this conversation assume ... . Real question") for accurate intent/retrieval
+  const strippedAssumeQuery = originalQuery
+    .replace(/^(?:for this conversation,?\s+)?assume\s+(?:that\s+)?[^.!?]+[.!?]\s*/i, '')
+    .trim();
+  const classification = classifyIntent(strippedAssumeQuery || originalQuery);
 
   let resolvedIntent = classification.intent;
   let resolvedSubject = classification.subject;
   let resolvedTopic = inferTopicFromClassification(classification);
-  let retrievalQuery = originalQuery;
-  let rewriteReason = 'direct_query';
+  let retrievalQuery = strippedAssumeQuery || originalQuery;
+  let rewriteReason = strippedAssumeQuery && strippedAssumeQuery !== originalQuery ? 'stripped_assumption_preamble' : 'direct_query';
 
   const norm = classification.parsed.normalized;
 
@@ -315,8 +319,7 @@ export function resolveConversationAndRewrite(clientMessages: ChatMessage[]): Re
     rewriteReason = 'overview_expansion';
   } else if (resolvedIntent === 'personal_projects' && rewriteReason === 'direct_query') {
     // Only rewrite broad project list queries; preserve named project queries (e.g., "CargoVision AI")
-    const hasSpecificProjectName = ['commoditychain', 'cargovision', 'dollar', 'hegemony', 'pdfkholo', 'fitoglobe', 'open workers', 'cloud monitor', 'nettracker', 'atmos', 'crime', 'banking', 'doomsday', 'pare', 'mac vault', 'chess'].some(p => norm.includes(p));
-    if (!hasSpecificProjectName) {
+    if (!hasKnownAyushProjectMention(norm)) {
       retrievalQuery = TOPIC_RETRIEVAL_QUERIES.projects;
       rewriteReason = 'projects_portfolio_rewrite';
     }

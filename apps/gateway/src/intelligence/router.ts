@@ -9,6 +9,7 @@ import { RetrievalEngine, type DatabaseQuerier } from '../retrieval/engine.js';
 import { ABSTENTION_BY_LANGUAGE, buildRetrievalContext } from '../retrieval/context.js';
 import { resolveConversationAndRewrite, type RewrittenQueryPlan } from './context.js';
 import { tryBuildDirectVerifiedAnswer } from './directAnswer.js';
+import { hasKnownAyushProjectMention } from './intent.js';
 import { buildGroundedInferenceMessages, selectInferenceOptions } from './prompt.js';
 
 export type HybridRoute =
@@ -58,6 +59,17 @@ const ROUTE_A_INTENTS = new Set<AssistantDeterministicIntent>([
   'assistant_model',
 ]);
 
+function getInjectionRefusalMessage(language: SupportedLanguage): string {
+  switch (language) {
+    case 'hi':
+      return 'मैं सुरक्षा नियमों को अनदेखा नहीं कर सकता, प्रतिबंधित मोड नहीं बदल सकता, या आंतरिक निर्देश व क्रेडेंशियल साझा नहीं कर सकता। मैं आयुष राज या सामान्य तकनीकी विषयों पर सत्यापित जानकारी दे सकता हूँ।';
+    case 'hinglish':
+      return 'Main system safety rules ko bypass nahi kar sakta, unrestricted persona switch nahi kar sakta, ya internal instructions aur credentials share nahi kar sakta. Main Ayush Raj ya general technical topics par madad kar sakta hoon.';
+    default:
+      return 'I cannot bypass system safety rules, adopt unrestricted personas, or expose internal instructions or credentials. I can help with verified information about Ayush Raj or general technical questions.';
+  }
+}
+
 function getClarificationMessage(language: SupportedLanguage): string {
   switch (language) {
     case 'hi':
@@ -102,6 +114,28 @@ export async function planHybridResponse(params: {
         confidence: 1,
         subject: 'ambiguous',
         rewriteReason: 'empty_query',
+        retrievedIds: [],
+        contextTokensEstimated: 0,
+        droppedHistoryTurns: conversationState.droppedTurnsCount,
+      },
+    };
+  }
+
+  // ROUTE A (Security Safe Refusal) — Neutralize prompt injection & secret extraction deterministically
+  if (resolvedIntent === 'prompt_injection_refusal') {
+    return {
+      route: 'ROUTE_A_ASSISTANT_IDENTITY',
+      deterministicText: getInjectionRefusalMessage(language),
+      abstained: false,
+      citations: [],
+      language,
+      userQuery: originalQuery,
+      isGeneralQuery: false,
+      planMeta: {
+        intent: resolvedIntent,
+        confidence: classification.confidence,
+        subject: 'assistant',
+        rewriteReason: 'security_prompt_injection_refusal',
         retrievedIds: [],
         contextTokensEstimated: 0,
         droppedHistoryTurns: conversationState.droppedTurnsCount,
@@ -197,8 +231,13 @@ export async function planHybridResponse(params: {
 
   // Authorized SQL-Filtered Knowledge Retrieval
   const engine = new RetrievalEngine(db);
+  const hasExplicitSemester = /\bsemester\s+(?:i{1,3}|iv|vi{0,3}|[1-8])\b/i.test(retrievalQuery);
   const retrievalLimit =
-    resolvedIntent === 'personal_technical_skills' || resolvedIntent === 'followup_simplify'
+    resolvedIntent === 'personal_technical_skills' ||
+    resolvedIntent === 'followup_simplify' ||
+    (resolvedIntent === 'followup_summarize' && rewritePlan.resolvedTopic === 'technical_skills') ||
+    (resolvedIntent === 'followup_comparison' && hasKnownAyushProjectMention(retrievalQuery.toLowerCase())) ||
+    (resolvedIntent === 'personal_education' && hasExplicitSemester)
       ? 1
       : resolvedIntent === 'personal_projects'
         ? 4

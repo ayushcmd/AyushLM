@@ -1,6 +1,6 @@
 import type { RetrievalResult } from '../types/knowledge.js';
 import type { SupportedLanguage } from '../identity/config.js';
-import type { IntentClassification } from './intent.js';
+import { hasKnownAyushProjectMention, type IntentClassification } from './intent.js';
 
 export interface DirectAnswerResult {
   matched: boolean;
@@ -27,8 +27,8 @@ function extractBulletValue(content: string, labelPattern: RegExp): string | nul
   return null;
 }
 
-function parseMarkdownTableRows(content: string): Array<{ col1: string; col2: string }> {
-  const rows: Array<{ col1: string; col2: string }> = [];
+function parseAllMarkdownTableRows(content: string): string[][] {
+  const rows: string[][] = [];
   for (const line of content.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed.startsWith('|')) continue;
@@ -36,11 +36,17 @@ function parseMarkdownTableRows(content: string): Array<{ col1: string; col2: st
       .split('|')
       .map(c => c.trim())
       .filter(Boolean);
-    if (cols.length >= 2 && !/^[-:]+$/.test(cols[0]) && !/^domain$/i.test(cols[0])) {
-      rows.push({ col1: cols[0], col2: cols[1] });
+    if (cols.length >= 2 && !cols.every(c => /^[-:]+$/.test(c))) {
+      rows.push(cols);
     }
   }
   return rows;
+}
+
+function parseMarkdownTableRows(content: string): Array<{ col1: string; col2: string }> {
+  return parseAllMarkdownTableRows(content)
+    .filter(cols => !/^domain$/i.test(cols[0]))
+    .map(cols => ({ col1: cols[0], col2: cols[1] }));
 }
 
 /**
@@ -64,7 +70,7 @@ export function tryBuildDirectVerifiedAnswer(
   const allowHindiOverviewDirect = intent === 'personal_overview' && language === 'hi';
   const isSpecificProjectDetail =
     intent === 'personal_projects' &&
-    ['commoditychain', 'cargovision', 'dollar', 'hegemony', 'pdfkholo', 'fitoglobe', 'open workers', 'cloud monitor', 'nettracker', 'atmos', 'crime', 'banking', 'doomsday', 'pare', 'mac vault', 'chess'].some(p => norm.includes(p));
+    (hasKnownAyushProjectMention(norm) || ['dollar', 'hegemony', 'atmos', 'crime', 'banking', 'doomsday', 'chess'].some(p => norm.includes(p)));
   const allowProjectsListDirect = intent === 'personal_projects' && !isSpecificProjectDetail && !/\b(compare|difference|why|architecture)\b/i.test(norm);
 
   if (
@@ -153,7 +159,7 @@ export function tryBuildDirectVerifiedAnswer(
     if (!contactRec) return noMatch;
     const text = contactRec.record.content;
 
-    if (/\bemail|mail|ईमेल\b/i.test(norm)) {
+    if (/\b(?:email|e-mail|mail)\b|ईमेल/i.test(norm)) {
       const email = extractBulletValue(text, /institutional email[^:]*:\s*(.+)$/i);
       if (email) {
         const answer = classification.hasFormattingConstraint
@@ -167,7 +173,7 @@ export function tryBuildDirectVerifiedAnswer(
       }
     }
 
-    if (/\b(github|username|handle|user name|गिटहब)\b/i.test(norm) && !/\blinkedin|portfolio|kaggle\b/i.test(norm)) {
+    if ((/\b(github|username|handle|user name)\b/i.test(norm) || norm.includes('गिटहब')) && !/\blinkedin|portfolio|kaggle\b/i.test(norm)) {
       const handle = extractBulletValue(text, /developer handle:\s*(.+)$/i);
       const githubUrl = extractBulletValue(text, /github:\s*(.+)$/i);
       if (handle) {
@@ -188,7 +194,7 @@ export function tryBuildDirectVerifiedAnswer(
     if (!basicRec) return noMatch;
     const text = basicRec.record.content;
 
-    if (/\b(full name|name of address|naam|नाम)\b/i.test(norm) && !/\bcaste|philosophy|history\b/i.test(norm)) {
+    if ((/\b(full name|name of address|naam)\b/i.test(norm) || norm.includes('नाम')) && !/\b(caste|philosophy|history|mother|maiden)\b/i.test(norm)) {
       const fullName = extractBulletValue(text, /full name:\s*(.+)$/i);
       const familyName = extractBulletValue(text, /family name of address:\s*(.+)$/i);
       if (fullName) {
@@ -202,7 +208,7 @@ export function tryBuildDirectVerifiedAnswer(
       }
     }
 
-    if (/\b(date of birth|dob|birthday|born|जन्म|जन्मदिन|janam)\b/i.test(norm) && !/\bage\b/i.test(norm)) {
+    if ((/\b(date of birth|dob|birthday|born|janam)\b/i.test(norm) || /जन्म(?:दिन|तिथि)?/.test(norm)) && !/\bage\b/i.test(norm)) {
       const dob = extractBulletValue(text, /date of birth:\s*(.+)$/i);
       const dobStatus = extractBulletValue(text, /date of birth status:\s*(.+)$/i);
       if (dob) {
@@ -217,7 +223,7 @@ export function tryBuildDirectVerifiedAnswer(
       }
     }
 
-    if (/\b(personality|ambivert|introvert|extrovert|व्यक्तित्व)\b/i.test(norm) && !/\bcaste|equality\b/i.test(norm)) {
+    if ((/\b(personality|ambivert|introvert|extrovert)\b/i.test(norm) || norm.includes('व्यक्तित्व')) && !/\bcaste|equality\b/i.test(norm)) {
       const pType = extractBulletValue(text, /personality type:\s*(.+)$/i);
       if (pType && classification.detailPreference === 'concise') {
         const answer = `Ayush Raj identifies as an **${pType.toLowerCase()}**.`;
@@ -226,7 +232,80 @@ export function tryBuildDirectVerifiedAnswer(
     }
   }
 
-  // 3. Direct Education Facts (College, University, Degree, Graduation Year — excludes Semester tables / CPI rules)
+  // 3. Direct Education Facts (School marks ONLY when authorized private record returned; College summary excludes Semester tables / CPI rules)
+  if (intent === 'personal_education' && classification.explicitSchoolMarksRequested) {
+    const schoolRec = findRecord(results, 'education-school-education');
+    if (schoolRec) {
+      const tableRows = parseAllMarkdownTableRows(schoolRec.record.content).filter(
+        cols => !/^(?:level|class|exam|qualification|grade|board)$/i.test(cols[0])
+      );
+      if (tableRows.length > 0) {
+        const lines = tableRows.map(cols => {
+          const rest = cols.slice(1).join(' — ');
+          return `- **${cols[0]}:** ${rest}`;
+        });
+        const intro =
+          language === 'hi'
+            ? 'आयुष राज के अधिकृत स्कूली शिक्षा (Class 10 व Class 12) के परिणाम इस प्रकार हैं:'
+            : language === 'hinglish'
+              ? 'Authorized owner scope ke tahat Ayush Raj ke Class 10 aur Class 12 board marks yeh hain:'
+              : 'Based on the authorized school education record for Ayush Raj:';
+        return {
+          matched: true,
+          answer: `${intro}\n\n${lines.join('\n')}`,
+          usedRecordIds: [schoolRec.record.id],
+          reason: 'direct_d1_school_marks_authorized',
+        };
+      }
+    }
+  }
+
+  // 3b. D1-Backed Dynamic Semester Course & Elective Table Extraction (prevents 0.6B code-only omissions & elective row swaps)
+  const semesterNumMap: Record<string, string> = {
+    '1': 'i', '2': 'ii', '3': 'iii', '4': 'iv', '5': 'v', '6': 'vi', '7': 'vii', '8': 'viii',
+  };
+  const semMatch = norm.match(/\bsemester\s+(i{1,3}|iv|vi{0,3}|[1-8])\b/i);
+  if (
+    intent === 'personal_education' &&
+    semMatch &&
+    !/\b(compare|difference|why|hardest|easiest|summarize|summary|explain)\b/i.test(norm)
+  ) {
+    const semRoman = semesterNumMap[semMatch[1].toLowerCase()] || semMatch[1].toLowerCase();
+    const semRec = results.find(r => r.record.id === `education-semester-${semRoman}`);
+    if (semRec) {
+      const rows = parseAllMarkdownTableRows(semRec.record.content).filter(
+        cols => !/^(?:code|course|subject|l-t-p-c)$/i.test(cols[0])
+      );
+      if (rows.length > 0) {
+        const elecMatch = norm.match(/\belective\s+(i{1,3}|iv|v|[1-5])\b/i);
+        if (elecMatch) {
+          const elecRoman = semesterNumMap[elecMatch[1].toLowerCase()] || elecMatch[1].toLowerCase();
+          const elecRe = new RegExp(`\\belective\\s+${elecRoman}\\b`, 'i');
+          const matchedElec = rows.filter(cols => cols.some(c => elecRe.test(c)));
+          if (matchedElec.length > 0) {
+            const list = matchedElec.map(c => `**${c[0]} — ${c[1]}**`).join(', ');
+            return {
+              matched: true,
+              answer: `In Semester ${semRoman.toUpperCase()} at IIT Patna, Ayush Raj's documented Elective ${elecRoman.toUpperCase()} selection is ${list}.`,
+              usedRecordIds: [semRec.record.id],
+              reason: `direct_d1_semester_${semRoman}_elective`,
+            };
+          }
+        }
+
+        const formattedCourses = rows
+          .map(cols => `- **${cols[0]}:** ${cols[1]}${cols[2] ? ` (${cols[2]})` : ''}`)
+          .join('\n');
+        return {
+          matched: true,
+          answer: `Here are Ayush Raj's documented courses for **${semRec.record.title}** at IIT Patna:\n\n${formattedCourses}`,
+          usedRecordIds: [semRec.record.id],
+          reason: `direct_d1_semester_${semRoman}`,
+        };
+      }
+    }
+  }
+
   if (intent === 'personal_education' && !/\b(semester|course|courses|elective|curriculum|cpi|spi|marks|10th|12th|school)\b/i.test(norm)) {
     const eduRec = findRecord(results, 'education-education');
     if (eduRec) {
@@ -276,7 +355,7 @@ export function tryBuildDirectVerifiedAnswer(
 
   // 5. Lifestyle Direct Facts (Favourite Superhero / Singers)
   if (intent === 'personal_lifestyle') {
-    if (/\b(superhero|batman|सुपरहीरो)\b/i.test(norm)) {
+    if (/\b(superhero|batman)\b/i.test(norm) || norm.includes('सुपरहीरो')) {
       const heroRec = findRecord(results, 'lifestyle-favourite-superhero-batman');
       if (heroRec && /batman is ayush's favourite superhero/i.test(heroRec.record.content)) {
         const answer =
@@ -289,7 +368,7 @@ export function tryBuildDirectVerifiedAnswer(
       }
     }
 
-    if (/\b(singer|singers|vocalist|gaayak|गायक)\b/i.test(norm)) {
+    if (/\b(singer|singers|vocalist|gaayak)\b/i.test(norm) || norm.includes('गायक')) {
       const singersRec = findRecord(results, 'lifestyle-favourite-singers');
       const ghazalRec = findRecord(results, 'lifestyle-ghazals');
       if (singersRec) {

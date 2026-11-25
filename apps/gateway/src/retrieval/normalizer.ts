@@ -176,14 +176,40 @@ export function detectLanguage(text: string): SupportedLanguage {
   return 'en';
 }
 
+const ROMAN_MAP: Record<string, string> = {
+  '1': 'i',
+  '2': 'ii',
+  '3': 'iii',
+  '4': 'iv',
+  '5': 'v',
+  '6': 'vi',
+  '7': 'vii',
+  '8': 'viii',
+};
+
 export function tokenize(text: string): string[] {
   const norm = normalizeText(text);
   if (!norm) return [];
 
-  return norm
+  const tokens = norm
     .split(/\s+/)
     .map(t => t.replace(/'s$/i, '').replace(/^'+|'+$/g, ''))
     .filter(token => token.length >= 2 && !STOPWORDS.has(token));
+
+  // Preserve compound Roman numeral curriculum phrases ("semester i", "semester v", "elective i")
+  // that would otherwise lose their trailing single-character numeral ("i", "v")
+  const compoundMatches = norm.matchAll(/\b(semester|elective)\s+(i{1,3}|iv|vi{0,3}|[1-8])\b/gi);
+  for (const m of compoundMatches) {
+    const noun = m[1].toLowerCase();
+    const rawNum = m[2].toLowerCase();
+    const roman = ROMAN_MAP[rawNum] || rawNum;
+    const compound = `${noun} ${roman}`;
+    if (!tokens.includes(compound)) {
+      tokens.push(compound);
+    }
+  }
+
+  return tokens;
 }
 
 export function expandMultilingualTokens(tokens: string[], rawQuery: string): string[] {

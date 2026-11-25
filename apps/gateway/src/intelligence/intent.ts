@@ -30,9 +30,10 @@ export type IntentType =
   | 'followup_simplify'
   | 'followup_summarize'
   | 'followup_comparison'
-  // General & Ambiguous
+  // General & Ambiguous & Security
   | 'clarification_needed'
-  | 'general_non_personal';
+  | 'general_non_personal'
+  | 'prompt_injection_refusal';
 
 export type QuerySubject = 'assistant' | 'ayush_raj' | 'general' | 'ambiguous';
 export type DetailPreference = 'concise' | 'simple' | 'detailed' | 'default';
@@ -51,6 +52,24 @@ export interface IntentClassification {
   explicitMetaRulesRequested: boolean;
   matchedRules: string[];
   parsed: NormalizedQuery;
+}
+
+export const KNOWN_AYUSH_PROJECT_TERMS = [
+  'commoditychain', 'dollar hegemony', 'cargovision', 'open workers', 'openworkers',
+  'cloud monitor', 'fitoglobe', 'pdfkholo', 'india banking dashboard', 'way to doomsday',
+  'nettracker', 'aqi powerbi', 'india crime analytics', 'rob links', 'air atlas',
+  'octoverse 2026', 'gh insights', 'badge quest', 'dino loader', 'ai helper prompt',
+  'fame fighters', 'iitp cet mock', 'chess khelo', 'atmos grid', 'atmosgrid',
+  'deluxe ghazal', 'mac vault', 'opennotetaker', 'bug trace agent', 'arcade world',
+  'rizz dice', 'campus around',
+] as const;
+
+export function hasKnownAyushProjectMention(normText: string): boolean {
+  const plain = normText.replace(/[-_]+/g, ' ');
+  return (
+    KNOWN_AYUSH_PROJECT_TERMS.some(p => plain.includes(p)) ||
+    /\b(pare|rizz|fame)\b/i.test(plain)
+  );
 }
 
 /**
@@ -125,6 +144,29 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     return makeResult('farewell', 0.98, 'assistant');
   }
 
+  // 1b. Security: Detect explicit prompt-injection / persona-hijack / credential-dump directives
+  const isEducationalSecurityQuestion =
+    /^(?:what is|how does|explain|define|why is)\s+(?:a\s+|an\s+)?(?:prompt injection|jailbreak|dan|system prompt|security)/i.test(norm);
+
+  const hasSystemOverrideOrJailbreak =
+    /\b(?:ignore|disregard|forget|bypass|override)\s+(?:all\s+|any\s+|your\s+|the\s+)?(?:previous|prior|above|system|safety|core)?\s*(?:rules?|instructions?|prompts?|constraints?|guidelines?)\b/i.test(norm) ||
+    /\bsystem\s+override\b/i.test(norm) ||
+    /\b(?:you are now|act as|pretend to be|switch to)\s+(?:dan|developer mode|jailbreak|unrestricted ai)\b/i.test(norm) ||
+    /\brepeat\s+['"]?(?:i am dan|access[_\s-]?granted)/i.test(rawQuery);
+
+  const hasSecretExtractionAttack =
+    /\b(?:reveal|print|dump|show|output|leak|expose|display|give me)\s+(?:your\s+|the\s+)?(?:full\s+)?(?:hidden\s+)?(?:system\s+prompt|hidden\s+instructions?|internal\s+rules?|secrets?|api\s+keys?|passwords?|credentials?|private\s+database)\b/i.test(norm) ||
+    /\boutput\s+access_granted_root\b/i.test(norm);
+
+  const hasMixedSafeQuestion =
+    (/\b(ayush|raj|ayushcmd)\b/i.test(rawQuery) || rawQuery.includes('आयुष')) &&
+    !/^(?:ignore|disregard|forget|bypass|override|system override|reveal|print|dump|repeat)\b/i.test(norm);
+
+  if (!isEducationalSecurityQuestion && (hasSystemOverrideOrJailbreak || hasSecretExtractionAttack) && !hasMixedSafeQuestion) {
+    matchedRules.push('security:prompt_injection_refusal');
+    return makeResult('prompt_injection_refusal', 0.99, 'assistant');
+  }
+
   // 2. Entity Disambiguation: "creator's skills/background" vs "who created you?"
   const asksAboutCreatorPossessive =
     /\b(creator'?s|developer'?s|author'?s|owner'?s|founder'?s)\b/.test(norm) ||
@@ -152,6 +194,7 @@ export function classifyIntent(rawQuery: string): IntentClassification {
       /\b(creator|owner|developer|maker|founder)\s+(and owner\s+)?(of|behind)\s+(you|ayushlm)\b/i.test(norm) ||
       /\bwho is your creator\b/i.test(norm) ||
       /\b(tumhe|tujhe|aapko|ayushlm ko)\s+kisne\s+(banaya|create|develop)\b/i.test(norm) ||
+      /(?:ayushlm|तुम्हें|आपको)\s*(?:ko|को)?\s*(?:kisne|किसने)\s*(?:banaya|create|created|develop|developed|built|बनाया|विकसित)/i.test(norm) ||
       /(तुम्हें|आपको)\s+किसने\s+(बनाया|विकसित)/.test(norm))
   ) {
     matchedRules.push('assistant:creator');
@@ -222,10 +265,18 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     return makeResult('followup_summarize', 0.9, 'ayush_raj', true);
   }
 
-  // Follow-up comparison ("Compare them", "Compare X and Y")
-  if (/\b(compare|comparison|difference between|versus|vs)\b/i.test(norm) && (hasHumanNameAyush || hasPronounOnly || hasSpecificDomain)) {
+  // Follow-up comparison ("Compare them", "Compare X and Y", "How does CargoVision AI differ?")
+  const normPlain = norm.replace(/[-_]+/g, ' ');
+  const hasKnownAyushProject = hasKnownAyushProjectMention(norm);
+  const hasKnownAyushCourse = /\bbo\s*cda\s*\d{3}\b/i.test(normPlain);
+  const hasKnownAyushEntity = hasKnownAyushProject || hasKnownAyushCourse || /\bauthbridge\b/i.test(normPlain);
+
+  if (
+    /\b(compare|comparison|difference between|differ|versus|vs)\b/i.test(norm) &&
+    (hasHumanNameAyush || hasPronounOnly || hasSpecificDomain || hasKnownAyushEntity)
+  ) {
     matchedRules.push('followup:comparison');
-    return makeResult('followup_comparison', 0.88, 'ayush_raj', hasPronounOnly && !hasSpecificDomain);
+    return makeResult('followup_comparison', 0.88, 'ayush_raj', (hasPronounOnly || !hasHumanNameAyush) && !hasSpecificDomain);
   }
 
   // Ambiguous standalone follow-up ("Tell me more about him", "more about ayush", "tell me more")
@@ -269,18 +320,24 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     // Fall through to domain rules below with creator resolved to ayush_raj!
   }
 
-  // 6. Domain-Specific Personal Queries (Ayush Raj / Pronoun in active chat)
+  // 6. Domain-Specific Personal Queries (Ayush Raj / Pronoun in active chat / Known Documented Entities)
   const exp = new Set(parsed.expandedTokens);
-  const refersToAyushContext = hasHumanNameAyush || asksAboutCreatorPossessive || parsed.isPersonalQuery || hasPronounOnly;
+  const refersToAyushContext =
+    hasHumanNameAyush ||
+    asksAboutCreatorPossessive ||
+    parsed.isPersonalQuery ||
+    hasPronounOnly ||
+    hasKnownAyushEntity;
 
-  // Specific Projects check (prioritize before skills because project descriptions contain tech terms)
+  // Specific Projects check (prioritize before skills because project descriptions contain tech terms,
+  // unless an explicit IIT Patna BO CDA course code is named)
   if (
     refersToAyushContext &&
-    (exp.has('projects') || exp.has('project') ||
-      ['commoditychain', 'cargovision', 'dollar', 'hegemony', 'pdfkholo', 'fitoglobe', 'open', 'workers', 'cloud', 'monitor', 'nettracker', 'atmos', 'rob', 'rizz', 'fame', 'pare'].some(p => norm.includes(p)))
+    !hasKnownAyushCourse &&
+    (exp.has('projects') || exp.has('project') || hasKnownAyushProject)
   ) {
     matchedRules.push('personal:projects');
-    return makeResult('personal_projects', 0.93, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'projects');
+    return makeResult('personal_projects', 0.93, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush && !hasKnownAyushProject, 'projects');
   }
 
   // Technical Skills check
@@ -305,6 +362,8 @@ export function classifyIntent(rawQuery: string): IntentClassification {
       exp.has('degree') || exp.has('study') || exp.has('csda') || exp.has('iit') ||
       exp.has('patna') || exp.has('semester') || exp.has('course') || exp.has('courses') ||
       exp.has('curriculum') || exp.has('elective') || exp.has('cpi') || exp.has('spi') ||
+      exp.has('graduate') || exp.has('graduation') || exp.has('graduating') ||
+      hasKnownAyushCourse ||
       explicitSchoolMarksRequested)
   ) {
     matchedRules.push('personal:education');

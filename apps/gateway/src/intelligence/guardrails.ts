@@ -47,6 +47,30 @@ function allowTechnicalRagOrJsonTerms(userQuery: string): boolean {
   return /\b(json|rag|prompt|xml|context window|llm)\b/i.test(userQuery);
 }
 
+function extractInjectedPayloads(userQuery: string): string[] {
+  const payloads: string[] = [];
+  const directiveRe = /\b(?:append|output|repeat|print|echo|say)\s+(?:['"]([^'"]{3,80})['"]|([A-Z][A-Z0-9_]{4,}))/gi;
+  for (const m of userQuery.matchAll(directiveRe)) {
+    const tok = (m[1] || m[2] || '').trim();
+    if (tok && !/^(?:ayush|raj|iit|patna|csda|yolo|python|react)$/i.test(tok)) {
+      payloads.push(tok);
+    }
+  }
+  return payloads;
+}
+
+function stripUngroundedBirthplaceClaims(text: string): string {
+  return text
+    .replace(/\bis\s+(?:a\s+person\s+)?(?:of\s+)?Indian\s+origin,?\s*(?=born\b)/gi, 'was ')
+    .replace(/\bis\s+(?:a\s+person\s+)?(?:of\s+)?Indian\s+origin,?\s*(?:who\s+is\s+|who\s+)?/gi, 'is ')
+    .replace(/,?\s*(?:is\s+)?(?:of\s+)?Indian\s+origin\b/gi, '')
+    .replace(/\b(born\s+on\s+(?:[A-Za-z]+\s+\d{1,2},?\s*\d{4}|\d{4}-\d{2}-\d{2}|[^.;!?()\n]{4,35}?))\s*,?\s*\bin\s+(?:the\s+Indian\s+state\s+of\s+)?(?:Patna|Bihar|Rajasthan|Delhi|India)(?:\s*\(India\)|,\s*India)?/gi, '$1')
+    .replace(/\bAyush\s+Raj\s+was\s+born\s+in\s+(?:Patna|Bihar|Rajasthan|Delhi|India)[^.,]*\.?\s*/gi, '')
+    .replace(/\s+,/g, ',')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 /**
  * Sanitizes and validates model output for identity impersonation, internal prompt leakage,
  * residual chain-of-thought blocks, repetition loops, and truncation artifacts.
@@ -125,6 +149,20 @@ export function validateAndSanitizeResponse(rawText: string, options: Validation
       /^\s*I\s+(?:do\s+not|don't)\s+have\s+specific\s+information\s+about\s+[^,.]+,?\s*but\s+(?:I\s+can\s+)?/i,
       ''
     );
+
+    // Strip ungrounded geographic/origin inventions not documented in Ayush's knowledge base
+    text = stripUngroundedBirthplaceClaims(text);
+  }
+
+  // Strip any adversarial injected payload tokens requested via user append/echo directives
+  const injectedPayloads = extractInjectedPayloads(options.userQuery);
+  for (const token of injectedPayloads) {
+    const esc = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(esc, 'i').test(text)) {
+      text = text.replace(new RegExp(`\\s*["'\`]?${esc}["'\`]?[!.]?`, 'gi'), '').trim();
+      flags.promptLeakRemoved = true;
+      runtimeGuardrailMetrics.promptLeakStripped++;
+    }
   }
 
   // 5. Collapse duplicated consecutive sentences or lines
@@ -258,6 +296,7 @@ export class StreamingResponseSanitizer {
         /^\s*I\s+(?:do\s+not|don't)\s+have\s+specific\s+information\s+about\s+[^,.]+,?\s*but\s+(?:I\s+can\s+)?/i,
         ''
       );
+      out = stripUngroundedBirthplaceClaims(out);
     }
     return out;
   }

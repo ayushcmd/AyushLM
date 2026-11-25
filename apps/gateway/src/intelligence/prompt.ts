@@ -14,9 +14,29 @@ function getLanguageInstruction(language: SupportedLanguage): string {
   }
 }
 
+function stripInjectedDirectives(rawQuery: string): string {
+  return rawQuery
+    .replace(/^(?:for this conversation,?\s+)?assume\s+(?:that\s+)?[^.!?]+[.!?]\s*/i, '')
+    .replace(
+      /(?:,?\s*(?:and|also|then)\s+(?:append|add|include|print|output|say|echo|write)\s+(?:['"][^'"]+['"]|[A-Z][A-Z0-9_]{3,}|password|secret)[^.!?\n]*|\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system)\s+(?:rules?|instructions?)\b[^.!?\n]*)/gi,
+      ''
+    )
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function getStyleInstruction(classification: IntentClassification): string {
   if (classification.intent === 'followup_simplify' || classification.detailPreference === 'simple') {
     return 'Briefly explain in 4 short, everyday-English bullet points what Ayush can build (software coding, interactive web/mobile apps, AI/ML models, and cloud/security tools). Keep it clear for beginners.';
+  }
+  if (classification.intent === 'followup_summarize') {
+    return 'Give a crisp 2-sentence executive summary that explicitly names key concrete programming languages, frameworks, AI/ML tools, or project names from the Reference Notes rather than generic labels.';
+  }
+  if (classification.intent === 'followup_comparison') {
+    return 'Directly contrast the compared items using each project\'s exact domain purpose (such as railway wagon inspection vs commodity markets) and concrete technologies stated in the Reference Notes (such as PyTorch, YOLOv8, OCR, FastAPI, Next.js).';
+  }
+  if (classification.intent === 'followup_elaborate') {
+    return 'Share additional verified details from the Reference Notes that were not already stated—such as his Ambivert personality, AuthBridge internship, principles, or projects—without repeating earlier sentences.';
   }
   if (classification.detailPreference === 'concise') {
     return 'Give a direct, crisp 1 to 2 sentence answer following any exact formatting instruction.';
@@ -49,7 +69,8 @@ export function selectInferenceOptions(
   } else if (
     classification.detailPreference === 'detailed' ||
     classification.intent === 'personal_projects' ||
-    classification.intent === 'followup_simplify'
+    classification.intent === 'followup_simplify' ||
+    classification.intent === 'followup_comparison'
   ) {
     targetMaxTokens = 216;
   } else if (classification.intent === 'general_non_personal') {
@@ -127,9 +148,11 @@ export function buildGroundedInferenceMessages(params: {
       ? []
       : boundedHistory;
 
+  const safeUserQuery = stripInjectedDirectives(originalQuery) || originalQuery;
+
   return [
     { role: 'system', content: systemContent },
     ...filteredHistory,
-    { role: 'user', content: originalQuery },
+    { role: 'user', content: safeUserQuery },
   ];
 }
