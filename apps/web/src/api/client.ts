@@ -201,11 +201,59 @@ export class AyushLMApiClient {
 
   // --- Studio Administrative Knowledge Endpoints ---
 
-  async getKnowledge(params?: { category?: string; visibility?: string; search?: string }): Promise<KnowledgeRecord[]> {
+  async getKnowledgePage(params?: {
+    category?: string;
+    visibility?: string;
+    search?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{
+    total: number;
+    public_total: number;
+    private_total: number;
+    limit: number;
+    offset: number;
+    records: KnowledgeRecord[];
+  }> {
     const query = new URLSearchParams();
     if (params?.category) query.set('category', params.category);
     if (params?.visibility) query.set('visibility', params.visibility);
     if (params?.search) query.set('search', params.search);
+    if (params?.limit !== undefined) query.set('limit', String(params.limit));
+    if (params?.offset !== undefined) query.set('offset', String(params.offset));
+
+    const res = await fetch(`${this.baseUrl}/v1/admin/knowledge?${query.toString()}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`Failed to load knowledge records (${res.status})`);
+    const data = await res.json();
+    return {
+      total: data.total ?? (data.records?.length || 0),
+      public_total:
+        data.public_total ??
+        (data.records ? data.records.filter((r: any) => r.access_level === 'public').length : 0),
+      private_total:
+        data.private_total ??
+        (data.records ? data.records.filter((r: any) => r.access_level === 'private').length : 0),
+      limit: data.limit ?? 25,
+      offset: data.offset ?? 0,
+      records: data.records || [],
+    };
+  }
+
+  async getKnowledge(params?: {
+    category?: string;
+    visibility?: string;
+    search?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<KnowledgeRecord[]> {
+    const query = new URLSearchParams();
+    if (params?.category) query.set('category', params.category);
+    if (params?.visibility) query.set('visibility', params.visibility);
+    if (params?.search) query.set('search', params.search);
+    query.set('limit', String(params?.limit ?? 200));
+    if (params?.offset !== undefined) query.set('offset', String(params.offset));
 
     const res = await fetch(`${this.baseUrl}/v1/admin/knowledge?${query.toString()}`, {
       credentials: 'include',

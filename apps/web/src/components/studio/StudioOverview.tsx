@@ -21,26 +21,24 @@ export const StudioOverview: React.FC = () => {
   useEffect(() => {
     async function loadOverview() {
       try {
-        const [records, keys, telemetry, health] = await Promise.allSettled([
-          api.getKnowledge(),
+        const [knowledgeRes, keys, telemetry, health] = await Promise.allSettled([
+          api.getKnowledgePage({ limit: 1 }),
           api.getApiKeys(),
           api.getAnalyticsOverview(),
           api.getHealth(),
         ]);
 
-        const recList = records.status === 'fulfilled' ? records.value : [];
+        const kData = knowledgeRes.status === 'fulfilled' ? knowledgeRes.value : null;
         const keyList = keys.status === 'fulfilled' ? keys.value : [];
         const telem = telemetry.status === 'fulfilled' ? telemetry.value : null;
         const hlth = health.status === 'fulfilled' ? health.value : null;
 
-        const pubCount = recList.filter((r) => r.access_level === 'public').length;
-        const privCount = recList.filter((r) => r.access_level === 'private').length;
         const activeKeyCount = keyList.filter((k) => k.is_active).length;
 
         setStats({
-          totalRecords: recList.length,
-          publicRecords: pubCount,
-          privateRecords: privCount,
+          totalRecords: kData ? kData.total : 0,
+          publicRecords: kData ? kData.public_total : 0,
+          privateRecords: kData ? kData.private_total : 0,
           activeKeys: activeKeyCount,
           totalRequests: telem?.total_requests || 0,
           avgLatency: telem?.avg_latency_ms || 0,
