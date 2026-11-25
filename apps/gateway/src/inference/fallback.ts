@@ -122,7 +122,12 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
   const startTime = Date.now();
   const deadlineAt = startTime + (params.requestDeadlineMs || 55000);
   const candidates: ExecutionTarget[] = [params.primary];
-  if (params.config.fallbackEnabled && params.fallback && params.fallback.providerId !== params.primary.providerId) {
+  if (
+    params.config.fallbackEnabled &&
+    params.fallback &&
+    (params.fallback.providerId !== params.primary.providerId ||
+      params.fallback.modelId !== params.primary.modelId)
+  ) {
     candidates.push(params.fallback);
   }
 
@@ -263,6 +268,12 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
       });
 
       if (!isFallbackAttempt && candidates.length > 1) {
+        const nextCandidate = candidates[idx + 1];
+        const sameProvider = nextCandidate.providerId === target.providerId;
+        // Alternate model within same provider only helps for model-specific/transient errors, NOT auth or shared rate limit
+        if (sameProvider && ['auth_error', 'rate_limit', 'network_error'].includes(pErr.category)) {
+          break;
+        }
         fallbackOccurred = true;
         fallbackReason = `${target.providerId}_${pErr.category}`;
       }
@@ -303,7 +314,12 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
   const startTime = Date.now();
   const deadlineAt = startTime + (params.requestDeadlineMs || 60000);
   const candidates: ExecutionTarget[] = [params.primary];
-  if (params.config.fallbackEnabled && params.fallback && params.fallback.providerId !== params.primary.providerId) {
+  if (
+    params.config.fallbackEnabled &&
+    params.fallback &&
+    (params.fallback.providerId !== params.primary.providerId ||
+      params.fallback.modelId !== params.primary.modelId)
+  ) {
     candidates.push(params.fallback);
   }
 
@@ -493,6 +509,12 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
       }
 
       if (!isFallbackAttempt && candidates.length > 1) {
+        const nextCandidate = candidates[idx + 1];
+        const sameProvider = nextCandidate.providerId === target.providerId;
+        // Alternate model within same provider only helps for model-specific/transient errors, NOT auth or shared rate limit
+        if (sameProvider && ['auth_error', 'rate_limit', 'network_error'].includes(pErr.category)) {
+          break;
+        }
         fallbackOccurred = true;
         fallbackReason = `${target.providerId}_${pErr.category}`;
       }

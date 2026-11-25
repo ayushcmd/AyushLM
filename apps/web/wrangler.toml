@@ -1,0 +1,7 @@
+name = "ayushlm"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-11-01"
+
+[[services]]
+binding = "AYUSHLM_API"
+service = "ayushlm-api"

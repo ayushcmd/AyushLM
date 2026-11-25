@@ -1,7 +1,9 @@
-export type RoutingStrategy = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only';
+export type RoutingStrategy = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only' | 'groq_only';
 
 export interface InferenceEnvBindings {
   ENVIRONMENT?: string;
+  ALLOWED_ORIGINS?: string;
+  OLLAMA_ENABLED?: string;
   OLLAMA_BASE_URL?: string;
   OLLAMA_MODEL?: string;
   GROQ_API_KEY?: string;
@@ -24,6 +26,7 @@ export interface InferenceSettingsRow {
   allow_public_knowledge_external: number;
   allow_private_external: number;
   groq_enabled: number;
+  ollama_enabled?: number;
   groq_model: string;
   groq_advanced_model: string;
   groq_rpm_limit: number;
@@ -34,8 +37,10 @@ export interface InferenceSettingsRow {
 }
 
 export interface ResolvedInferenceConfig {
+  isProduction: boolean;
   routingMode: RoutingStrategy;
   fallbackEnabled: boolean;
+  ollamaEnabled: boolean;
   ollamaBaseUrl: string;
   ollamaModel: string;
   groqConfigured: boolean;
@@ -43,9 +48,9 @@ export interface ResolvedInferenceConfig {
   groqEnabled: boolean;
   groqModel: string;
   groqAdvancedModel: string;
-  /** Strictly false unless explicitly enabled in BOTH environment and runtime policy (remains forbidden by default for private data). */
+  /** Strictly false unless explicitly enabled in BOTH environment and runtime policy (forbidden for V1.0 external providers). */
   allowPrivateDataExternal: boolean;
-  /** Requires BOTH env permission (when set) or owner opt-in in D1 runtime settings; defaults to false. */
+  /** Requires explicit owner approval (env binding / D1 settings). */
   allowPublicKnowledgeExternal: boolean;
   groqLimits: {
     rpm: number;
@@ -69,36 +74,45 @@ function parsePositiveInt(val: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-function parseRoutingStrategy(val: string | undefined): RoutingStrategy {
-  if (val === 'auto' || val === 'prefer_qwen' || val === 'prefer_groq' || val === 'local_only') {
+function parseRoutingStrategy(val: string | undefined, fallback: RoutingStrategy = 'auto'): RoutingStrategy {
+  if (val === 'auto' || val === 'prefer_qwen' || val === 'prefer_groq' || val === 'local_only' || val === 'groq_only') {
     return val;
   }
-  return 'auto';
+  return fallback;
 }
 
 /**
- * Resolves effective multi-provider inference configuration from Worker env bindings
- * and D1 owner runtime settings while enforcing strict fail-closed privacy defaults.
- * Never exposes secrets cleanly outside internal provider calls.
+ * Resolves effective inference configuration from Worker env bindings
+ * and D1 owner runtime settings while enforcing strict fail-closed privacy defaults
+ * and disabling active Ollama/Qwen dependency when OLLAMA_ENABLED=false or in production.
  */
 export function resolveInferenceConfig(
   env: InferenceEnvBindings,
   dbSettings?: Partial<InferenceSettingsRow> | null
 ): ResolvedInferenceConfig {
-  const groqKey = typeof env.GROQ_API_KEY === 'string' && env.GROQ_API_KEY.trim().length > 10 && !env.GROQ_API_KEY.includes('placeholder')
-    ? env.GROQ_API_KEY.trim()
-    : undefined;
+  const isProduction = env.ENVIRONMENT === 'production';
+
+  const groqKey =
+    typeof env.GROQ_API_KEY === 'string' &&
+    env.GROQ_API_KEY.trim().length > 10 &&
+    !env.GROQ_API_KEY.includes('placeholder')
+      ? env.GROQ_API_KEY.trim()
+      : undefined;
 
   const envGroqEnabled = parseBoolEnv(env.GROQ_ENABLED, Boolean(groqKey));
   const dbGroqEnabled = dbSettings?.groq_enabled !== undefined ? dbSettings.groq_enabled === 1 : true;
 
-  // Fail closed: private knowledge external processing requires explicit env override (defaults false)
-  // AND cannot be enabled silently via public APIs.
+  // Ollama/Qwen is strictly disabled in production unless explicitly overridden, and honors OLLAMA_ENABLED=false locally.
+  const envOllamaEnabled = parseBoolEnv(env.OLLAMA_ENABLED, !isProduction);
+  const dbOllamaEnabled = dbSettings?.ollama_enabled !== undefined ? dbSettings.ollama_enabled === 1 : true;
+  const ollamaEnabled = !isProduction && envOllamaEnabled && dbOllamaEnabled;
+
+  // Fail closed: private knowledge external processing remains disabled by default.
   const envAllowPrivate = parseBoolEnv(env.GROQ_ALLOW_PRIVATE_DATA, false);
   const dbAllowPrivate = dbSettings?.allow_private_external === 1;
   const allowPrivateDataExternal = envAllowPrivate && dbAllowPrivate;
 
-  // Public knowledge external processing defaults to FALSE until owner explicitly enables it in D1 Studio (or env)
+  // Public knowledge external processing can be explicitly approved via env or D1 settings.
   const envPublicSet = env.GROQ_ALLOW_PUBLIC_KNOWLEDGE !== undefined;
   const envAllowPublic = parseBoolEnv(env.GROQ_ALLOW_PUBLIC_KNOWLEDGE, false);
   const allowPublicKnowledgeExternal =
@@ -106,12 +120,20 @@ export function resolveInferenceConfig(
       ? dbSettings.allow_public_knowledge_external === 1 && (!envPublicSet || envAllowPublic)
       : envAllowPublic;
 
+  const rawRouting = dbSettings?.routing_mode || env.INFERENCE_ROUTING;
+  let routingMode = parseRoutingStrategy(rawRouting, ollamaEnabled ? 'auto' : 'groq_only');
+  if (!ollamaEnabled && (routingMode === 'prefer_qwen' || routingMode === 'local_only')) {
+    routingMode = 'groq_only';
+  }
+
   return {
-    routingMode: parseRoutingStrategy(dbSettings?.routing_mode || env.INFERENCE_ROUTING),
+    isProduction,
+    routingMode,
     fallbackEnabled:
       dbSettings?.fallback_enabled !== undefined
         ? dbSettings.fallback_enabled === 1
         : parseBoolEnv(env.INFERENCE_FALLBACK, true),
+    ollamaEnabled,
     ollamaBaseUrl: env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434',
     ollamaModel: env.OLLAMA_MODEL || 'ayushlm-v1',
     groqConfigured: Boolean(groqKey),

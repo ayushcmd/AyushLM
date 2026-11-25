@@ -192,7 +192,7 @@ describe('Phase 5B Frontend Multi-Provider UI, Interrupted Stream & Studio Infer
 
     expect(container.textContent).toContain('Inference Routing & External Privacy Policy');
     expect(container.textContent).toContain('Groq Key: Not Configured');
-    expect(container.textContent).toContain('Private Data: Local Only');
+    expect(container.textContent).toContain('Private Data: Never External');
     expect(container.textContent).toContain('66.7%');
     expect(container.textContent).toContain('Save Inference Settings');
 

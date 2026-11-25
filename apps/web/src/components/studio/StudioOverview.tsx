@@ -119,7 +119,7 @@ export const StudioOverview: React.FC = () => {
             {loading ? 'Checking...' : stats?.inferenceStatus}
           </div>
           <div className="text-[11px] text-[var(--text-muted)]">
-            Cloudflare D1 & Ollama connected
+            Cloudflare D1 &amp; Groq Cloud connected
           </div>
         </div>
       </div>

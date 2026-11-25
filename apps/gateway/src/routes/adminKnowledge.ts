@@ -124,6 +124,13 @@ adminKnowledgeRouter.post('/', async (c) => {
   const id = body.id?.trim() || `${category}-${slugify(title)}-${randomUUID().slice(0, 6)}`;
   const contentHash = sha256(content);
 
+  // Ensure parent manual knowledge_source exists for FK integrity on clean D1 databases
+  await c.env.DB.prepare(`
+    INSERT OR IGNORE INTO knowledge_sources (
+      id, file_path, source_type, content_hash, version, record_count, last_synced_at, created_at, updated_at
+    ) VALUES ('admin-manual', 'manual://studio', 'manual', 'manual', 1, 0, datetime('now'), datetime('now'), datetime('now'));
+  `).run();
+
   // Insert record
   await c.env.DB.prepare(`
     INSERT INTO knowledge_records (

@@ -3,7 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Cloudflare D1 Database Binding
+# Cloudflare D1 Database Binding (Local Development Default)
 [[d1_databases]]
 binding = "DB"
 database_name = "ayushlm-db"
@@ -13,3 +13,31 @@ migrations_dir = "migrations"
 [vars]
 ENVIRONMENT = "development"
 DEFAULT_VISIBILITY = "private"
+
+# Cloudflare Workers Free Production Environment (ayushlm-api)
+[env.production]
+name = "ayushlm-api"
+workers_dev = true
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "ayushlm-production"
+database_id = "a6242e92-afa1-4255-9e71-4b3f56e404c5"
+migrations_dir = "migrations"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+DEFAULT_VISIBILITY = "private"
+OLLAMA_ENABLED = "false"
+GROQ_ENABLED = "true"
+GROQ_MODEL = "openai/gpt-oss-20b"
+GROQ_ADVANCED_MODEL = "openai/gpt-oss-120b"
+GROQ_ALLOW_PUBLIC_KNOWLEDGE = "true"
+GROQ_ALLOW_PRIVATE_DATA = "false"
+INFERENCE_ROUTING = "groq_only"
+INFERENCE_FALLBACK = "true"
+GROQ_RPM_LIMIT = "30"
+GROQ_RPD_LIMIT = "1000"
+GROQ_TPM_LIMIT = "8000"
+GROQ_TPD_LIMIT = "200000"
+ALLOWED_ORIGINS = "https://ayushlm.pages.dev"

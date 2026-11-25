@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, unlinkSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { execSync } from 'node:child_process';
 import { parseMarkdownDocument } from './parser.js';
@@ -9,6 +9,9 @@ interface CliArgs {
   dir: string;
   dryRun: boolean;
   verbose: boolean;
+  remote: boolean;
+  dbName: string;
+  envName: string;
 }
 
 function parseArgs(): CliArgs {
@@ -16,15 +19,31 @@ function parseArgs(): CliArgs {
   let dir = '';
   let dryRun = false;
   let verbose = false;
+  let remote = false;
+  let dbName = '';
+  let envName = '';
 
   for (const arg of args) {
     if (arg === '--dry-run') {
       dryRun = true;
     } else if (arg === '--verbose' || arg === '-v') {
       verbose = true;
+    } else if (arg === '--remote') {
+      remote = true;
+    } else if (arg.startsWith('--db=')) {
+      dbName = arg.split('=')[1];
+    } else if (arg.startsWith('--env=')) {
+      envName = arg.split('=')[1];
     } else if (arg.startsWith('--dir=')) {
       dir = arg.split('=')[1];
     }
+  }
+
+  if (!dbName) {
+    dbName = remote ? 'ayushlm-production' : 'ayushlm-db';
+  }
+  if (!envName && remote) {
+    envName = 'production';
   }
 
   // Detect default directory relative to gateway or root
@@ -40,38 +59,45 @@ function parseArgs(): CliArgs {
     dir = resolve(process.cwd(), dir);
   }
 
-  return { dir, dryRun, verbose };
+  return { dir, dryRun, verbose, remote, dbName, envName };
 }
 
-function queryLocalD1(sql: string): any[] {
+function buildD1Flags(args: CliArgs): string {
+  const scopeFlag = args.remote ? '--remote' : '--local';
+  const envFlag = args.envName ? ` --env ${args.envName}` : '';
+  return `${args.dbName} ${scopeFlag}${envFlag}`;
+}
+
+function queryD1(sql: string, args: CliArgs): any[] {
   try {
     const cwd = existsSync(resolve(process.cwd(), 'wrangler.toml'))
       ? process.cwd()
       : resolve(process.cwd(), 'apps/gateway');
 
-    const cmd = `npx wrangler d1 execute ayushlm-db --local --json --command="${sql.replace(/"/g, '\\"')}"`;
+    const cmd = `npx wrangler d1 execute ${buildD1Flags(args)} --json --command="${sql.replace(/"/g, '\\"')}"`;
     const stdout = execSync(cmd, { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] });
     const parsed = JSON.parse(stdout);
     if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].results) {
       return parsed[0].results;
     }
     return [];
-  } catch (err) {
+  } catch {
     return [];
   }
 }
 
-function executeSqlFile(filePath: string): boolean {
+function executeSqlFile(filePath: string, args: CliArgs): boolean {
   try {
     const cwd = existsSync(resolve(process.cwd(), 'wrangler.toml'))
       ? process.cwd()
       : resolve(process.cwd(), 'apps/gateway');
 
-    const cmd = `npx wrangler d1 execute ayushlm-db --local --file="${filePath}"`;
+    const yesFlag = args.remote ? ' --yes' : '';
+    const cmd = `npx wrangler d1 execute ${buildD1Flags(args)}${yesFlag} --file="${filePath}"`;
     execSync(cmd, { cwd, encoding: 'utf8', stdio: ['pipe', 'inherit', 'inherit'] });
     return true;
   } catch (err: any) {
-    console.error('Failed to execute SQL batch on local D1:', err.message);
+    console.error(`Failed to execute SQL batch on ${args.remote ? 'remote' : 'local'} D1:`, err.message);
     return false;
   }
 }
@@ -82,7 +108,8 @@ async function main() {
   console.log('AyushLM V1.0 — Personal Knowledge Hybrid Synchronization Engine');
   console.log('='.repeat(70));
   console.log(`Datasets Directory: ${args.dir}`);
-  console.log(`Execution Mode:     ${args.dryRun ? 'DRY-RUN (Preview Only)' : 'LIVE SYNC (Local D1 Database)'}`);
+  console.log(`Target Database:    ${args.dbName} (${args.remote ? 'REMOTE CLOUDFLARE D1' : 'Local D1'})`);
+  console.log(`Execution Mode:     ${args.dryRun ? 'DRY-RUN (Preview Only)' : 'LIVE SYNC'}`);
   console.log('-'.repeat(70));
 
   if (!existsSync(args.dir)) {
@@ -100,9 +127,9 @@ async function main() {
   }
 
   // Load existing DB state
-  console.log('Querying current local D1 database state...');
-  const existingSourcesRaw = queryLocalD1('SELECT id, file_path, content_hash, version, record_count FROM knowledge_sources;');
-  const existingRecordsRaw = queryLocalD1('SELECT id, source_id, content_hash, version, status FROM knowledge_records;');
+  console.log(`Querying current ${args.remote ? 'remote' : 'local'} D1 database state (${args.dbName})...`);
+  const existingSourcesRaw = queryD1('SELECT id, file_path, content_hash, version, record_count FROM knowledge_sources;', args);
+  const existingRecordsRaw = queryD1('SELECT id, source_id, content_hash, version, status FROM knowledge_records;', args);
 
   const sourcesMap = new Map<string, KnowledgeSource>();
   for (const s of existingSourcesRaw) {
@@ -190,13 +217,16 @@ async function main() {
     return;
   }
 
-  console.log('\nApplying SQL statements to local Cloudflare D1 database...');
+  console.log(`\nApplying SQL statements to ${args.remote ? 'remote' : 'local'} Cloudflare D1 database (${args.dbName})...`);
   const tempDir = existsSync(resolve(process.cwd(), 'apps/gateway'))
     ? resolve(process.cwd(), 'apps/gateway/.wrangler')
     : resolve(process.cwd(), '.wrangler');
+  mkdirSync(tempDir, { recursive: true });
 
   const tempSqlFile = join(tempDir, 'sync_batch.sql');
-  const fullSqlScript = `
+  const fullSqlScript = args.remote
+    ? allSqlStatements.join('\n')
+    : `
     PRAGMA foreign_keys = ON;
     BEGIN TRANSACTION;
     ${allSqlStatements.join('\n')}
@@ -206,23 +236,23 @@ async function main() {
   writeFileSync(tempSqlFile, fullSqlScript, 'utf8');
 
   try {
-    const success = executeSqlFile(tempSqlFile);
+    const success = executeSqlFile(tempSqlFile, args);
     if (success) {
       console.log('\nDatabase synchronization successfully completed!');
 
       // Post-sync metrics check
-      const postCounts = queryLocalD1(`
+      const postCounts = queryD1(`
         SELECT
           (SELECT count(*) FROM knowledge_sources) as sources,
           (SELECT count(*) FROM knowledge_records WHERE status = 'active') as active_records,
           (SELECT count(*) FROM knowledge_records WHERE visibility = 'public') as public_records,
           (SELECT count(*) FROM knowledge_tags) as tags,
           (SELECT count(*) FROM knowledge_aliases) as aliases;
-      `);
+      `, args);
 
       if (postCounts.length > 0) {
         const stats = postCounts[0];
-        console.log('\nVerified Local D1 Database State:');
+        console.log(`\nVerified ${args.remote ? 'Remote' : 'Local'} D1 Database State:`);
         console.log(`  Active Sources:        ${stats.sources}`);
         console.log(`  Active Records:        ${stats.active_records}`);
         console.log(`  Public Records:        ${stats.public_records}`);

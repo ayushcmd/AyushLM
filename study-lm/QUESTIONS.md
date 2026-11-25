@@ -174,3 +174,25 @@ A naive check-then-act pattern fails under concurrent requests because parallel 
 Because Turn 1 returned 13 flagship projects (`~2,200` chars) while LLM chat history truncated prior assistant messages to `420` characters (`truncateHistoryMessage`), scanning truncated history missed items #5–#13. `analyzeProjectConversationProgress()` scans full untruncated assistant turns cleanly to track `mentionedProjectIds` and `orderedPresentedProjects`, while omitting unseen repo titles from Turn 1 invitation trailers so Turn 2 renders all remaining `25` repositories without duplication.
 </details>
 
+---
+
+## Category 8: Phase 6 Cloudflare Production, Service Bindings & Groq-Only Architecture
+
+### Q23: Why did Phase 6 proxy `/api/*` through a Cloudflare Pages Function (`functions/api/[[path]].ts`) with a Worker Service Binding instead of calling `ayushlm-api.workers.dev` directly from the browser?
+<details>
+<summary><b>Answer</b></summary>
+Calling `*.workers.dev` from a `*.pages.dev` page introduces cross-origin cookie friction under `SameSite=Lax` and modern third-party cookie restrictions, breaking cookie-backed Owner Studio logins. Routing browser traffic to `https://ayushlm.pages.dev/api/*` keeps authentication first-party over HTTPS while forwarding requests across Cloudflare's zero-egress internal Worker Service Binding (`AYUSHLM_API`) with `X-Forwarded-Host` preserved for CSRF validation.
+</details>
+
+### Q24: Why does remote `wrangler d1 execute --remote --file` fail on `BEGIN TRANSACTION; ... COMMIT;` wrappers whereas `--local` accepts them, and how can `PBKDF2` pass Cloudflare Workers Free's 10 ms CPU ceiling?
+<details>
+<summary><b>Answer</b></summary>
+Cloudflare's remote D1 HTTP API already executes file imports atomically without allowing explicit `BEGIN TRANSACTION` SQL syntax inside uploaded batch scripts, unlike local Miniflare SQLite (`--local`). Meanwhile, Workers Free's `10 ms` cap counts active JavaScript/V8 CPU ticks, not asynchronous D1 queries or upstream network I/O wait; native `nodejs_compat` PBKDF2 hashing on `/auth/login` remained well within limits during live deployment verification (`HTTP 200`, `789–832 ms` RTT).
+</details>
+
+### Q25: In V1.0 Groq-only production (`OLLAMA_ENABLED=false`), how does AyushLM guarantee zero private knowledge exposure without silently breaking Owner queries?
+<details>
+<summary><b>Answer</b></summary>
+Queries are split strictly by record visibility and history content rather than unconditionally tainting all Owner turns: when an authenticated Owner queries general knowledge or explicitly approved public records (`visibility = 'public'`), Groq responds normally (`ROUTE_D_EXTERNAL_GROQ_RAG`). Whenever a query matches `visibility = 'private'` records or private topics (`CBSE marks`, `DOB`, credentials), `router.ts` intercepts execution prior to provider dispatch and returns a deterministic Cloudflare D1 summary with citations and an explicit Privacy Boundary Notice—making zero outbound Groq HTTP calls.
+</details>
+

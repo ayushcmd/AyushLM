@@ -34,8 +34,10 @@ export interface ChatStreamOptions {
 export class AyushLMApiClient {
   private baseUrl: string;
 
-  constructor(baseUrl = '') {
-    this.baseUrl = baseUrl;
+  constructor(baseUrl?: string) {
+    const envBase = (import.meta as any).env?.VITE_API_BASE_URL;
+    const isProdBuild = Boolean((import.meta as any).env?.PROD);
+    this.baseUrl = baseUrl ?? (envBase !== undefined ? envBase : isProdBuild ? '/api' : '');
   }
 
   /**

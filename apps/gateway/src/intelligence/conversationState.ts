@@ -8,6 +8,7 @@ export interface ProjectConversationProgress {
   mentionedProjectIds: string[];
   orderedPresentedProjects: ProjectInventoryItem[];
   hasPersonalOrPrivateHistory: boolean;
+  hasPrivateHistory: boolean;
   validAssistantTurnCount: number;
 }
 
@@ -33,7 +34,7 @@ function isFailureMessage(content: string): boolean {
 export function analyzeProjectConversationProgress(
   clientMessages: ChatMessage[],
   projectCatalog: ProjectInventoryItem[],
-  isOwnerMode = false
+  _isOwnerMode = false
 ): ProjectConversationProgress {
   const dialog = clientMessages.filter((m) => m.role === 'user' || m.role === 'assistant');
   let lastUserIdx = -1;
@@ -48,6 +49,7 @@ export function analyzeProjectConversationProgress(
   const mentionedSet = new Set<string>();
   let orderedPresentedProjects: ProjectInventoryItem[] = [];
   let hasPersonalOrPrivateHistory = false;
+  let hasPrivateHistory = false;
   let validAssistantTurnCount = 0;
 
   let i = 0;
@@ -67,10 +69,16 @@ export function analyzeProjectConversationProgress(
     const combinedLower = `${userMsg.content} ${asstMsg.content}`.toLowerCase();
 
     if (
-      /\b(ayush|ayushcmd|iit patna|csda|authbridge|class 10|class 12|school marks|cbse|dob|birth|ambivert|commoditychain|cargovision)\b/i.test(
+      /\b(class 10|class 12|school marks|cbse|dob|date of birth|birth\s*date|private\s+record|confidential|secret|password|aylm_|gsk_|ayush_sess_)\b/i.test(
         combinedLower
-      ) ||
-      isOwnerMode
+      )
+    ) {
+      hasPrivateHistory = true;
+      hasPersonalOrPrivateHistory = true;
+    } else if (
+      /\b(ayush|ayushcmd|iit patna|csda|authbridge|ambivert|commoditychain|cargovision)\b/i.test(
+        combinedLower
+      )
     ) {
       hasPersonalOrPrivateHistory = true;
     }
@@ -98,6 +106,7 @@ export function analyzeProjectConversationProgress(
     mentionedProjectIds: Array.from(mentionedSet),
     orderedPresentedProjects,
     hasPersonalOrPrivateHistory,
+    hasPrivateHistory,
     validAssistantTurnCount,
   };
 }

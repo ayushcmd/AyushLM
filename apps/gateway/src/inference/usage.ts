@@ -46,12 +46,19 @@ export async function getInferenceSettings(db?: DatabaseQuerier | null): Promise
   if (!db) return null;
   try {
     const rows = await db.query<InferenceSettingsRow>(
-      `SELECT routing_mode, fallback_enabled, allow_public_knowledge_external, allow_private_external, groq_enabled, groq_model, groq_advanced_model, groq_rpm_limit, groq_rpd_limit, groq_tpm_limit, groq_tpd_limit, updated_at FROM inference_settings WHERE id = 'default' LIMIT 1;`
+      `SELECT routing_mode, fallback_enabled, allow_public_knowledge_external, allow_private_external, groq_enabled, ollama_enabled, groq_model, groq_advanced_model, groq_rpm_limit, groq_rpd_limit, groq_tpm_limit, groq_tpd_limit, updated_at FROM inference_settings WHERE id = 'default' LIMIT 1;`
     );
     return rows[0] || null;
   } catch {
-    // Graceful compatibility for mock DBs without migration 0003
-    return null;
+    try {
+      const rows = await db.query<InferenceSettingsRow>(
+        `SELECT routing_mode, fallback_enabled, allow_public_knowledge_external, allow_private_external, groq_enabled, groq_model, groq_advanced_model, groq_rpm_limit, groq_rpd_limit, groq_tpm_limit, groq_tpd_limit, updated_at FROM inference_settings WHERE id = 'default' LIMIT 1;`
+      );
+      return rows[0] || null;
+    } catch {
+      // Graceful compatibility for mock DBs without migration 0003
+      return null;
+    }
   }
 }
 
@@ -62,6 +69,7 @@ export async function updateInferenceSettings(
     fallback_enabled: boolean;
     allow_public_knowledge_external: boolean;
     groq_enabled: boolean;
+    ollama_enabled: boolean;
     groq_model: string;
     groq_advanced_model: string;
     groq_rpm_limit: number;
@@ -105,6 +113,16 @@ export async function updateInferenceSettings(
       nextTpd,
     ]
   );
+
+  if (patch.ollama_enabled !== undefined) {
+    try {
+      await db.query(`UPDATE inference_settings SET ollama_enabled = ? WHERE id = 'default';`, [
+        patch.ollama_enabled ? 1 : 0,
+      ]);
+    } catch {
+      // Ignore if running against a test schema prior to migration 0004
+    }
+  }
 
   return getInferenceSettings(db);
 }

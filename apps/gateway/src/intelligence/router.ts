@@ -184,9 +184,27 @@ function selectMultiProviderExecutionTargets(params: {
     config.groqConfigured &&
     privacyDecision.allowed;
 
-  const ollamaAvailable = registry ? registry.isProviderEligible('ollama', 'text_generation') : true;
+  const ollamaAvailable =
+    config.ollamaEnabled && (registry ? registry.isProviderEligible('ollama', 'text_generation') : true);
 
-  if (config.routingMode === 'local_only') {
+  const alternateGroqModel =
+    groqModel === config.groqAdvancedModel ? config.groqModel : config.groqAdvancedModel;
+  const groqAlternateFallback: ExecutionTarget | undefined =
+    config.fallbackEnabled && groqAllowed && alternateGroqModel !== groqModel
+      ? {
+          providerId: 'groq',
+          modelId: alternateGroqModel,
+          options: selectAdaptiveInferenceOptions({
+            providerId: 'groq',
+            modelId: alternateGroqModel,
+            classification,
+            overrides,
+          }),
+          routingReason: `fallback_from_${groqModel}_to_${alternateGroqModel}`,
+        }
+      : undefined;
+
+  if (config.ollamaEnabled && config.routingMode === 'local_only') {
     const reason = 'routing_mode_local_only';
     return {
       primaryTarget: ollamaTarget(reason),
@@ -194,7 +212,7 @@ function selectMultiProviderExecutionTargets(params: {
     };
   }
 
-  if (config.routingMode === 'prefer_qwen') {
+  if (config.ollamaEnabled && config.routingMode === 'prefer_qwen') {
     const reason = 'routing_mode_prefer_qwen';
     return {
       primaryTarget: ollamaTarget(reason),
@@ -203,10 +221,31 @@ function selectMultiProviderExecutionTargets(params: {
     };
   }
 
-  // 'auto' or 'prefer_groq'
+  // Production Groq-only mode (no Ollama runtime registered or enabled)
+  if (!config.ollamaEnabled) {
+    if (groqAllowed) {
+      const reason = privacyContext.isGeneralConversation
+        ? `general_conversation_groq_${groqModel}`
+        : `approved_public_rag_groq_${groqModel}`;
+      return {
+        primaryTarget: groqTarget(reason),
+        fallbackTarget: groqAlternateFallback,
+        routingReason: reason,
+      };
+    }
+
+    // Should be intercepted cleanly by deterministic policy handler before provider dispatch
+    return {
+      primaryTarget: groqTarget('groq_only_policy_blocked'),
+      routingReason: !privacyDecision.allowed ? `blocked_${privacyDecision.reason}` : 'groq_unavailable',
+    };
+  }
+
+  // 'auto' or 'prefer_groq' when Ollama is also enabled in development
   const shouldUseGroqPrimary =
     groqAllowed &&
     (config.routingMode === 'prefer_groq' ||
+      config.routingMode === 'groq_only' ||
       privacyContext.isGeneralConversation ||
       Boolean(preferGroqForComplexity));
 
@@ -216,7 +255,8 @@ function selectMultiProviderExecutionTargets(params: {
       : `approved_public_rag_groq_${groqModel}`;
     return {
       primaryTarget: groqTarget(reason),
-      fallbackTarget: config.fallbackEnabled && ollamaAvailable ? ollamaTarget('fallback_from_groq_to_ollama') : undefined,
+      fallbackTarget:
+        config.fallbackEnabled && ollamaAvailable ? ollamaTarget('fallback_from_groq_to_ollama') : groqAlternateFallback,
       routingReason: reason,
     };
   }
@@ -430,6 +470,9 @@ export async function planHybridResponse(params: {
 
   // ROUTE F — General Knowledge, Casual Chat, Humor & Creative Hypotheticals
   if (GENERAL_CONVERSATIONAL_INTENTS.has(resolvedIntent) && resolvedSubject === 'general') {
+    const dropPersonalHistory = projectProgress.hasPrivateHistory || projectProgress.hasPersonalOrPrivateHistory;
+    const boundedGeneralHistory = dropPersonalHistory ? [] : conversationState.boundedHistory;
+
     const inferenceMessages = buildGroundedInferenceMessages({
       originalQuery,
       classification: effectiveClassification,
@@ -440,7 +483,7 @@ export async function planHybridResponse(params: {
         tokensEstimated: 0,
         results: [],
       },
-      boundedHistory: projectProgress.hasPersonalOrPrivateHistory ? [] : conversationState.boundedHistory,
+      boundedHistory: boundedGeneralHistory,
       isOwnerMode,
     });
 
@@ -448,9 +491,42 @@ export async function planHybridResponse(params: {
       containsPrivateKnowledge: false,
       containsApprovedPublicKnowledge: false,
       isOwnerConversation: Boolean(isOwnerMode),
-      hasPrivateOrPersonalHistory: projectProgress.hasPersonalOrPrivateHistory || conversationState.hasPersonalHistory,
+      hasPrivateOrPersonalHistory: false,
       isGeneralConversation: true,
     };
+
+    if (!effectiveConfig.ollamaEnabled && (!effectiveConfig.groqEnabled || !effectiveConfig.groqConfigured)) {
+      const offlineMsg =
+        language === 'hi'
+          ? 'क्लाउड AI सेवा अभी अस्थायी रूप से कॉन्फ़िगर नहीं है। कृपया थोड़ी देर बाद पुनः प्रयास करें।'
+          : language === 'hinglish'
+            ? 'Cloud AI inference abhi temporarily unavailable ya unconfigured hai. Kripya thodi der baad dubara try karein.'
+            : 'Cloud inference is currently unavailable or not configured. Please retry shortly.';
+      return {
+        route: 'ROUTE_F_GENERAL_LLM',
+        policyRoute: 'ROUTE_E_HELPFUL_UNCERTAINTY',
+        routingReason: 'groq_only_offline_no_local_fallback',
+        deterministicText: offlineMsg,
+        abstained: true,
+        abstentionReason: 'groq_unavailable_without_local_runtime',
+        citations: [],
+        language,
+        userQuery: originalQuery,
+        isGeneralQuery: true,
+        planMeta: {
+          intent: resolvedIntent,
+          confidence: classification.confidence,
+          subject: 'general',
+          rewriteReason,
+          retrievedIds: [],
+          contextTokensEstimated: 0,
+          droppedHistoryTurns: conversationState.droppedTurnsCount,
+          provider: 'deterministic',
+          foundationModel: 'rule-engine',
+          deterministicBypass: true,
+        },
+      };
+    }
 
     const targetPlan = selectMultiProviderExecutionTargets({
       classification: effectiveClassification,
@@ -667,18 +743,70 @@ export async function planHybridResponse(params: {
 
   const containsPrivateRecord = contextPayload.results.some((r) => r.record.visibility === 'private');
   const containsPrivateContext =
-    Boolean(isOwnerMode) ||
-    containsPrivateRecord ||
-    classification.explicitSchoolMarksRequested;
+    containsPrivateRecord || classification.explicitSchoolMarksRequested;
+
+  const hasSensitiveHistory =
+    containsPrivateContext ||
+    projectProgress.hasPrivateHistory ||
+    (!isOwnerMode && conversationState.hasPersonalHistory);
 
   const privacyContext: ExternalPrivacyContext = {
     containsPrivateKnowledge: containsPrivateContext,
     containsApprovedPublicKnowledge: !containsPrivateContext && contextPayload.results.length > 0,
     isOwnerConversation: Boolean(isOwnerMode),
-    hasPrivateOrPersonalHistory:
-      Boolean(isOwnerMode) || projectProgress.hasPersonalOrPrivateHistory || conversationState.hasPersonalHistory,
+    hasPrivateOrPersonalHistory: hasSensitiveHistory,
     isGeneralConversation: false,
   };
+
+  // Phase 6 Privacy Boundary Safeguard:
+  // If Ollama is disabled and external Groq synthesis is blocked (private records or unapproved external policy) or unavailable,
+  // NEVER call localhost Ollama or leak private knowledge to Groq—serve direct D1 verified summary + transparent notice instead.
+  const groqPolicyCheck = evaluateProviderPrivacyPolicy('groq', privacyContext, effectiveConfig);
+  const canUseGroqNow =
+    effectiveConfig.groqEnabled &&
+    effectiveConfig.groqConfigured &&
+    effectiveConfig.routingMode !== 'local_only' &&
+    groqPolicyCheck.allowed;
+
+  if (!effectiveConfig.ollamaEnabled && !canUseGroqNow) {
+    const bulletLines = contextPayload.results
+      .slice(0, 3)
+      .map((r) => `- **${r.record.title}** (${r.record.heading_path}): ${r.record.content.trim().slice(0, 420)}`);
+
+    const limitationNotice = containsPrivateContext
+      ? '*Privacy Boundary Notice: Generative AI synthesis for private records is disabled in cloud-only mode because AyushLM enforces zero third-party external processing of private data without a local runtime.*'
+      : !groqPolicyCheck.allowed
+        ? `*Policy Notice: External AI synthesis is currently disabled (${groqPolicyCheck.reason}). Showing direct verified Cloudflare D1 knowledge records.*`
+        : '*Runtime Notice: Cloud AI generation is currently unavailable; showing direct verified Cloudflare D1 knowledge records.*';
+
+    const deterministicSummary = `${bulletLines.join('\n\n')}\n\n${limitationNotice}`;
+
+    return {
+      route: 'ROUTE_B_DIRECT_FACT',
+      policyRoute: containsPrivateContext ? 'ROUTE_B_VERIFIED_FACT' : 'ROUTE_E_HELPFUL_UNCERTAINTY',
+      routingReason: containsPrivateContext
+        ? 'deterministic_private_summary_no_local_runtime'
+        : `deterministic_d1_fallback_${groqPolicyCheck.reason}`,
+      deterministicText: deterministicSummary,
+      abstained: false,
+      citations,
+      language,
+      userQuery: originalQuery,
+      isGeneralQuery: false,
+      planMeta: {
+        intent: resolvedIntent,
+        confidence: classification.confidence,
+        subject: resolvedSubject,
+        rewriteReason,
+        retrievedIds: citations.map((c) => c.id),
+        contextTokensEstimated: 0,
+        droppedHistoryTurns: conversationState.droppedTurnsCount,
+        provider: 'deterministic',
+        foundationModel: 'd1-privacy-summary',
+        deterministicBypass: true,
+      },
+    };
+  }
 
   const isComplexRagSynthesis =
     classification.detailPreference === 'detailed' ||
@@ -705,7 +833,7 @@ export async function planHybridResponse(params: {
     originalQuery,
     classification: effectiveClassification,
     contextPayload,
-    boundedHistory: conversationState.boundedHistory,
+    boundedHistory: containsPrivateContext || projectProgress.hasPrivateHistory ? [] : conversationState.boundedHistory,
     isOwnerMode,
   });
 

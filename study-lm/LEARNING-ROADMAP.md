@@ -69,6 +69,7 @@ This roadmap outlines the progressive conceptual milestones corresponding to eac
 
 ---
 
-## Phase 6: Containers, llama.cpp & Cloud Economics
-- [ ] **llama.cpp Docker Container:** Alpine Linux, GGUF mounting, Cloud Run scale-to-zero.
-- [ ] **Zero-Cost Production Deployment:** Cloudflare Pages + Workers + D1 + scale-to-zero backend.
+## Phase 6: Groq-Only Cloud Production & Free-Tier Cloudflare Infrastructure (Completed)
+- [x] **Same-Origin Edge Networking & Service Bindings (ADR-026):** Deployed Cloudflare Pages `ayushlm` + Pages Function `/api/[[path]].ts` proxy + Service Binding `AYUSHLM_API` -> Worker `ayushlm-api`, enabling `HttpOnly; Secure; SameSite=Lax` cookies, CSRF `X-Forwarded-Host` validation, and unbuffered SSE streaming.
+- [x] **100% Free-Tier Cloud Deployment & Remote D1 (ADR-027):** Provisioned `ayushlm-production` D1 (APAC), applied migrations `0001–0004`, verified remote idempotent sync (`4` sources, `99` public records), verified `PBKDF2` within Workers Free `10ms` CPU bounds, and secured secrets via Wrangler Secrets (`$0.00/mo`).
+- [x] **Groq-Only V1.0 Architecture & Trade-Offs (ADR-023..025):** Discontinued active Qwen3/Cloud Run container dependency cleanly while preserving historical artifacts, opened Groq external RAG strictly for approved public excerpts, and served deterministic D1 summaries + Privacy Boundary Notices for private synthesis queries.

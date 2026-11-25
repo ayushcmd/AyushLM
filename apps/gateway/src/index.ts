@@ -16,6 +16,8 @@ import type { Visibility } from './types/knowledge.js';
 export interface Env {
   DB: D1Database;
   ENVIRONMENT?: string;
+  ALLOWED_ORIGINS?: string;
+  OLLAMA_ENABLED?: string;
   OLLAMA_BASE_URL?: string;
   OLLAMA_MODEL?: string;
   OWNER_PASSWORD_HASH?: string;
@@ -36,13 +38,40 @@ export interface Env {
 
 const app = new Hono<{ Bindings: Env }>();
 
-// 1. CORS Middleware (Supports both browser public callers and credentialed studio)
-app.use('*', cors({
-  origin: (origin) => origin || '*',
-  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
-  credentials: true,
-}));
+function resolveAllowedCorsOrigin(origin: string | undefined, env: Env): string | null {
+  if (!origin) return null;
+  const isProd = env.ENVIRONMENT === 'production';
+  const configuredOrigins = (env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  const defaultProdOrigins = ['https://ayushlm.pages.dev'];
+  const devOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:8787', 'http://127.0.0.1:8787'];
+  const allowed = new Set<string>(
+    isProd ? [...defaultProdOrigins, ...configuredOrigins] : [...devOrigins, ...defaultProdOrigins, ...configuredOrigins]
+  );
+
+  if (allowed.has(origin)) return origin;
+
+  // Support Cloudflare Pages preview deployments (https://<hash>.ayushlm.pages.dev) safely
+  if (/^https:\/\/[a-z0-9-]+\.ayushlm\.pages\.dev$/i.test(origin)) {
+    return origin;
+  }
+
+  return isProd ? null : origin;
+}
+
+// 1. CORS Middleware (Hardened production allowlist + credentialed Studio + same-origin proxy support)
+app.use(
+  '*',
+  cors({
+    origin: (origin, c) => resolveAllowedCorsOrigin(origin, c.env) || undefined,
+    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    credentials: true,
+  })
+);
 
 // 2. Telemetry Middleware (Audit trail for latency and status codes)
 app.use('*', telemetryMiddleware);

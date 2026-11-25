@@ -67,8 +67,15 @@ export const StudioPlayground: React.FC = () => {
   };
 
   const getSnippets = () => {
+    const apiEndpoint =
+      typeof window !== 'undefined'
+        ? (import.meta as any).env?.PROD
+          ? `${window.location.origin}/api/v1/chat/completions`
+          : 'http://127.0.0.1:8787/v1/chat/completions'
+        : 'https://ayushlm.pages.dev/api/v1/chat/completions';
+
     return {
-      curl: `curl -X POST http://127.0.0.1:8787/v1/chat/completions \\
+      curl: `curl -X POST ${apiEndpoint} \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer aylm_live_1234567890ab_YOUR_SECRET" \\
   -d '{
@@ -77,7 +84,7 @@ export const StudioPlayground: React.FC = () => {
     "temperature": ${temperature},
     "stream": ${stream}
   }'`,
-      js: `const response = await fetch("http://127.0.0.1:8787/v1/chat/completions", {
+      js: `const response = await fetch("${apiEndpoint}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -95,7 +102,7 @@ console.log(data);`,
       python: `import requests
 
 res = requests.post(
-    "http://127.0.0.1:8787/v1/chat/completions",
+    "${apiEndpoint}",
     headers={"Authorization": "Bearer aylm_live_1234567890ab_YOUR_SECRET"},
     json={
         "model": "ayushlm-v1",
