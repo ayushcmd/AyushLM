@@ -1,55 +1,71 @@
 # Session Handoff — AyushLM V1.0
 
 > **Session Date:** 2026-11-25  
-> **Session Status:** Phase 6 (Groq-Only Intelligence, Cloudflare Free-Tier Production Deployment & Live E2E) Complete & Verified (`44 / 49 = 89.8%` lifecycle completed)
+> **Session Status:** Phase 7 Release Candidate Complete & Verified (`48 / 49 = 98.0%` lifecycle tasks completed; Task 7.5 ready for owner PR merge & release tag)  
 
 ---
 
 ## 1. Project State Summary
-- **Current Git Branch:** `feat/cloudflare-deployment` (branched cleanly from merged `main` `8978c7f`)
+- **Current Git Branch:** `feat/v1-production-release` (cleanly branched from merged `main` `4d9fe0e`)
 - **Repository:** `https://github.com/ayushcmd/AyushLM.git`
 - **Owner / Author:** Ayush Raj (`ayushcmd`), `ayush_24a12res897@iitp.ac.in`
 - **Live Production URLs (`$0.00 / month` Free Tier):**
-  - **Public Web App & Studio:** `https://ayushlm.pages.dev` (`ayushlm` Cloudflare Pages + `/api/*` Service Binding proxy)
-  - **Edge API Gateway:** `https://ayushlm-api.ayushcmd08.workers.dev` (`ayushlm-api` Cloudflare Worker, `10 ms` startup, `106.78 KiB` gzip)
-  - **Remote Database:** `ayushlm-production` Cloudflare D1 (`a6242e92-afa1-4255-9e71-4b3f56e404c5`, APAC/`SIN`, `0.72 MB`)
-- **Remote Database State (`ayushlm-production`):**
-  - Migrations `0001`–`0004` applied (`routing_mode='prefer_groq'`, `allow_public_knowledge_external=1`, `allow_private_external=0`, `ollama_enabled=0`).
-  - Cleanly synced: `4` approved Markdown sources, `99` active public records (`0` private / synthetic / test fixtures remaining), `699` tags, `1,160` multilingual aliases; idempotency confirmed (`0 added / 0 updated`).
-- **Active Test Suites (Verified After Final Code Edits):**
+  - **Public Web Application:** `https://ayushlm.pages.dev` (`ayushlm` Cloudflare Pages + `/api/*` Service Binding proxy)
+  - **Owner Administration Studio:** `https://ayushlm.pages.dev/studio` (PBKDF2 100k iters verified by Ayush Raj)
+  - **Centralized Edge API Gateway:** `https://ayushlm-api.ayushcmd08.workers.dev` (Cloudflare Worker, 10 ms startup, 106.78 KiB gzip)
+  - **Same-Origin API:** `https://ayushlm.pages.dev/api`
+  - **Remote Database:** `ayushlm-production` Cloudflare D1 (`a6242e92-afa1-4255-9e71-4b3f56e404c5`, APAC/`SIN`, 0.72 MB)
+- **Active Test Suites (Verified After All Phase 7 Code Edits):**
   - TypeScript Typechecks (`apps/gateway` & `apps/web`): **0 errors**
-  - Gateway TypeScript Vitest (`apps/gateway/tests/`): **54 / 54 passed** across 12 files (includes PBKDF2 setup parity test)
-  - Web TypeScript Vitest (`apps/web/tests/`): **15 / 15 passed** across 5 files (includes `phase6_proxy_ui.test.tsx`)
+  - Gateway Vitest Suite (`apps/gateway/tests/`): **54 / 54 passed**
+  - Web Vitest Suite (`apps/web/tests/`): **15 / 15 passed**
   - Python Unit Tests (`tests/`): **15 / 15 passed**
   - Vite Production Bundle (`apps/web`): **Built cleanly** (`367.95 kB` JS / `101.28 kB` gzip)
-  - Total Automated Unit Tests: **84 / 84 passed (100%)**
-- **Live Deployments:**
-  - `ayushlm-api` Cloudflare Worker redeployed with aggregate count queries in `GET /v1/admin/knowledge`.
-  - `ayushlm.pages.dev` redeployed with updated `StudioOverview.tsx` and `client.getKnowledgePage()`.
-- **Live Production Evaluation & Browser E2E:**
-  - `labs/evaluation/evaluate_phase5b.py` vs `https://ayushlm.pages.dev/api`: **18 / 18 passed (100.0%)**, Mean **1,892.4 ms**, Median **1,996.8 ms** (`phase6_prod_eval_report.json`).
-  - Live API/Security Script: Verified first-party `HttpOnly; Secure; SameSite=Lax` cookies, `100k` PBKDF2 login without Workers Free CPU overrun (`789–832 ms` RTT), `/api/secret/probe` `404` proxy allowlist block, Developer API Bearer Groq completion & key revocation, SSE `[DONE]` streaming, and private canary deterministic summary + Privacy Boundary Notice (`0` Groq traffic).
-  - Live Chromium (`https://ayushlm.pages.dev`, `1280x800` & `390x844`): Verified public identity/RAG/Groq chat, theme toggle, Settings modal (`Groq GPT-OSS 20B / 120B`), wrong-password `401`, Owner login, `/studio` + `/studio/system` + `/studio/playground`, logout, mobile drawer & composer with **0 console errors** and **0 failed HTTP calls** (`plan-docs/screenshots/phase6-prod-*.png`).
+  - Total Automated Tests: **84 / 84 passed (100%)**
 
 ---
 
-## 2. Work Completed in Phase 6 & Pre-Phase 7 Security Hardening
-1. **Groq-Only Backend Refactor & Privacy Alignment:** Updated `inferenceConfig.ts`, `usage.ts`, `fallback.ts`, `conversationState.ts`, `router.ts`, `routes/chat.ts`, `routes/adminInference.ts`, `identity/config.ts`, `index.ts` (CORS allowlist), `middleware/csrf.ts` (`X-Forwarded-Host`), `routes/adminKnowledge.ts` (`admin-manual` FK fix), and `ingestion/cli.ts` (`--remote` mode).
-2. **Same-Origin Pages Proxy & Studio UI Updates:** Created `apps/web/functions/api/[[path]].ts` + `apps/web/wrangler.toml` (`AYUSHLM_API`), configured `AyushLMApiClient` `/api` production base, updated `StudioSystem.tsx`, `StudioOverview.tsx`, `SettingsModal.tsx`, and `StudioPlayground.tsx` snippets cleanly.
-3. **Cloudflare Production Provisioning & Verification:** Provisioned D1 `ayushlm-production`, Worker `ayushlm-api`, Pages `ayushlm`, uploaded Wrangler Secrets via stdin (`GROQ_API_KEY`, `OWNER_PASSWORD_SALT`, `OWNER_PASSWORD_HASH`), rotated temporary verification secrets post-E2E, and verified live E2E + Chromium UI.
-4. **Studio Knowledge Count Resolution & Pagination Architecture:** Enhanced `GET /v1/admin/knowledge` with `total`, `public_total`, and `private_total` SQL counts. Updated `client.ts` (`getKnowledgePage`) and `StudioOverview.tsx` to display true total ($99$) records and updated default limit in `getKnowledge` to $200$.
-5. **Interactive Password Setup Tool (`scripts/setup_owner_password.cjs`):** Created secure raw-mode masked password CLI tool deriving PBKDF2-HMAC-SHA512 (100k iters, 64-byte key) matching `OwnerAuthService`, piping secrets via child process `stdin` directly to Wrangler Secrets, and purging active D1 sessions.
-6. **Parallel Documentation & Curriculum:** Authored ADRs `023`–`027` (updated ADR-016), Reports `34`–`43`, updated `plan-docs/` governance files, expanded `study-lm/` Chapter `21`, and authored Chapters `29` & `30`.
+## 2. Work Completed in Phase 7
+1. **Multi-Site Integration Suite (`integrations/`):**
+   - Built zero-dependency `< 15 kB` vanilla JavaScript embeddable conversational widget (`ayushlm-widget.js`) with Graphite dark theme, suggested chips, and native SSE streaming.
+   - Built interactive showcase testbed (`integrations/widget/index.html`).
+   - Implemented multi-language reference clients and proxies: Node.js / Express backend proxy (`integrations/examples/nodejs/`), Python standard-library client (`integrations/examples/python/client.py`), and Cloudflare Worker serverless forwarder for Jamstack websites (`integrations/examples/serverless-proxy/`).
+2. **Developer API Contract & OpenAPI 3.1.0 Specification (`docs/developers/`):**
+   - Published comprehensive OpenAPI 3.1.0 specification (`docs/developers/openapi.yaml`) defining `/health`, `/v1/models`, `/v1/chat/completions`, and `/v1/public/chat`.
+   - Authored 25-section Developer Integration Guide (`docs/developers/README.md`) covering authentication, streaming chunk schemas, error codes, rate limits, and language SDK examples.
+3. **CI/CD Pipeline & Pages Functions Regression Prevention (`.github/workflows/`):**
+   - Implemented continuous integration workflow (`.github/workflows/ci.yml`) validating lockfiles, zero credential leaks, TypeScript typechecks, Gateway Vitest (54 tests), Web Vitest (15 tests), Python unittests (15 tests), production bundle budgets, and Pages Functions structure.
+   - Implemented controlled deployment workflow (`.github/workflows/deploy.yml`) with mandatory working directory enforcement (`--workspace=apps/web`) and post-deployment smoke probing (verifying `/api/health` 200 OK and anti-405 login status).
+4. **Studio Telemetry Clarifications (`apps/web/`):**
+   - Clarified Developer API Key Telemetry labels in `StudioOverview.tsx` and `StudioAnalytics.tsx` to explicitly indicate that request volume and latency charts track authenticated Developer API integrations.
+5. **Architectural Reports & Living Curriculum (`plan-docs/`, `study-lm/`):**
+   - Authored Phase 7 reports 44 through 50: Multi-Site Integration Architecture, Developer API Reference, CI/CD Regression Prevention, Operations & Incident Response Runbook, Rollback & Disaster Recovery Procedures, Final Performance & Cost Audit, and Release Readiness Report.
+   - Authored curriculum Chapters 31 through 36 covering API integration engineering, multi-application AI architectures, streaming SSE protocols, CI/CD edge release engineering, production edge security hardening, and complete system architecture synthesis.
+   - Updated `GLOSSARY.md`, `QUESTIONS.md`, `LEARNING-ROADMAP.md`, `LEARNING-LOG.md`, `README.md`, and `CHANGELOG.md`.
 
 ---
 
-## 3. Exact Next Action for Owner / Resuming Agent (Phase 7)
-1. **Owner Action (Run Locally):** In your local PowerShell terminal, execute:
+## 3. Exact Next Action for Owner (Ayush Raj)
+1. **Review and Merge Open Release Candidate Pull Request:**
+   - Review PR from `feat/v1-production-release` into `main` on GitHub:
+     `https://github.com/ayushcmd/AyushLM/pulls`
+   - Merge the pull request using GitHub's "Rebase and merge" or "Create a merge commit".
+2. **Create and Push Official V1.0.0 Git Tag:**
+   In your local PowerShell terminal on `main`:
    ```powershell
-   node scripts/setup_owner_password.cjs
+   git checkout main
+   git pull origin main
+   git tag -a v1.0.0 -m "Release v1.0.0 — Official AyushLM Production Platform"
+   git push origin v1.0.0
    ```
-   Type your permanent production password (masked with `*`), confirm it, and verify that the script derives the PBKDF2 hash, uploads secrets via Wrangler, and clears old sessions.
-2. Log into **https://ayushlm.pages.dev/studio** with username `ayushcmd` and your newly configured permanent password.
-3. Confirm that the Studio Overview card displays **99 Knowledge Records** ($99$ Public, $0$ Private).
-4. Review and merge open Phase 6 Pull Request (`feat/cloudflare-deployment` -> `main`) on GitHub (`https://github.com/ayushcmd/AyushLM`).
-5. Proceed to **Phase 7: Production Release & Multi-Site Integration**.
+3. **Embed the Widget on Your Portfolio Website (Optional):**
+   Log into `https://ayushlm.pages.dev/studio` -> **API Keys**, generate a new key named `Portfolio Website` with scope `public:read`, and add the two-line snippet to your portfolio website:
+   ```html
+   <script 
+     src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" 
+     data-api-url="https://ayushlm-api.ayushcmd08.workers.dev"
+     data-api-key="YOUR_KEY"
+     data-theme="dark"
+     defer>
+   </script>
+   ```

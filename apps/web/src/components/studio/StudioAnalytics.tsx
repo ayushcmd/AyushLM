@@ -38,7 +38,7 @@ export const StudioAnalytics: React.FC = () => {
             Telemetry & Request Analytics
           </h1>
           <p className="text-sm text-[var(--text-secondary)] mt-0.5">
-            Non-sensitive operational request metrics logged in Cloudflare D1.
+            Non-sensitive operational request metrics logged for Developer API keys in Cloudflare D1.
           </p>
         </div>
         <Button size="sm" variant="secondary" onClick={loadTelemetry}>
@@ -127,7 +127,9 @@ export const StudioAnalytics: React.FC = () => {
                 {logs.length === 0 && (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-[var(--text-muted)]">
-                      {loading ? 'Loading telemetry logs...' : 'No telemetry events recorded yet.'}
+                      {loading
+                        ? 'Loading telemetry logs...'
+                        : 'No Developer API requests recorded yet. Requests made with an authenticated API key (e.g. from an external portfolio integration or developer client) will be logged here with latency and status codes.'}
                     </td>
                   </tr>
                 )}

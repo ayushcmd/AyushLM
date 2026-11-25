@@ -1,0 +1,66 @@
+name: AyushLM CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Test & Build Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (v22)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Setup Python (3.11)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      - name: Secret Leak Prevention Audit
+        run: |
+          echo "Scanning for accidental secret commits..."
+          ! git ls-files | grep -E '\.(env|dev\.vars|pem|key)$'
+          ! git ls-files | grep -E 'knowledge\.local\.json'
+
+      - name: TypeScript Typecheck (Gateway)
+        run: npx tsc --noEmit --project apps/gateway/tsconfig.json
+
+      - name: TypeScript Typecheck (Frontend)
+        run: npx tsc --noEmit --project apps/web/tsconfig.json
+
+      - name: Gateway Vitest Test Suite
+        run: npm test --workspace=apps/gateway
+
+      - name: Web Frontend Vitest Test Suite
+        run: npm test --workspace=apps/web
+
+      - name: Python Unit Tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build Production Frontend Bundle
+        run: npm run build --workspace=apps/web
+
+      - name: Verify Pages Functions Bundle Structure
+        run: |
+          test -f apps/web/functions/api/\[\[path\]\].ts
+          test -f apps/web/wrangler.toml
+          test -f apps/web/dist/index.html
+          echo "[OK] Pages Functions and Service Binding architecture verified."

@@ -73,3 +73,13 @@ This roadmap outlines the progressive conceptual milestones corresponding to eac
 - [x] **Same-Origin Edge Networking & Service Bindings (ADR-026):** Deployed Cloudflare Pages `ayushlm` + Pages Function `/api/[[path]].ts` proxy + Service Binding `AYUSHLM_API` -> Worker `ayushlm-api`, enabling `HttpOnly; Secure; SameSite=Lax` cookies, CSRF `X-Forwarded-Host` validation, and unbuffered SSE streaming.
 - [x] **100% Free-Tier Cloud Deployment & Remote D1 (ADR-027):** Provisioned `ayushlm-production` D1 (APAC), applied migrations `0001–0004`, verified remote idempotent sync (`4` sources, `99` public records), verified `PBKDF2` within Workers Free `10ms` CPU bounds, and secured secrets via Wrangler Secrets (`$0.00/mo`).
 - [x] **Groq-Only V1.0 Architecture & Trade-Offs (ADR-023..025):** Discontinued active Qwen3/Cloud Run container dependency cleanly while preserving historical artifacts, opened Groq external RAG strictly for approved public excerpts, and served deterministic D1 summaries + Privacy Boundary Notices for private synthesis queries.
+
+---
+
+## Phase 7: Final Production Acceptance, Multi-Site Integration, CI/CD & Official Release (In Progress)
+- [x] **Production Acceptance & Owner Verification (Task 7.1):** Personally confirmed permanent owner authentication at `https://ayushlm.pages.dev/studio`, verified true total knowledge count ($99$ public records), and validated live Groq generative synthesis.
+- [x] **Multi-Site Integration Suite & Reusable Widget (Task 7.2):** Built zero-dependency Graphite-themed embeddable widget (`ayushlm-widget.js`), interactive showcase (`index.html`), Node.js proxy server, Python standard-library client, and Cloudflare Worker serverless forwarder.
+- [x] **Developer API Specification & Integration Contract (Task 7.3):** Authored standard OpenAPI 3.1.0 specification (`docs/developers/openapi.yaml`) and 25-section developer integration guide covering streaming SSE, error contracts, and code samples.
+- [x] **CI/CD Pipeline & Pages Functions Regression Prevention (Task 7.4):** Implemented GitHub Actions CI workflow (`.github/workflows/ci.yml`) and controlled CD workflow (`deploy.yml`) with mandatory working directory enforcement (`--workspace=apps/web`) and post-deployment smoke probing (anti-405 checks).
+- [ ] **Official AyushLM V1.0 Release Candidate & Documentation Handoff (Task 7.5):** Prepared release candidate branch `feat/v1-production-release`, updated operational runbooks, disaster recovery procedures, and comprehensive curriculum synthesis (Chapters 31–36) pending owner PR review and tagging.
+

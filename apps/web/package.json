@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "deploy": "wrangler pages deploy dist --project-name ayushlm --branch main",
     "deploy:pages": "wrangler pages deploy dist --project-name ayushlm --branch main"
   },
   "dependencies": {

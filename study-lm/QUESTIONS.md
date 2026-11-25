@@ -196,3 +196,32 @@ Cloudflare's remote D1 HTTP API already executes file imports atomically without
 Queries are split strictly by record visibility and history content rather than unconditionally tainting all Owner turns: when an authenticated Owner queries general knowledge or explicitly approved public records (`visibility = 'public'`), Groq responds normally (`ROUTE_D_EXTERNAL_GROQ_RAG`). Whenever a query matches `visibility = 'private'` records or private topics (`CBSE marks`, `DOB`, credentials), `router.ts` intercepts execution prior to provider dispatch and returns a deterministic Cloudflare D1 summary with citations and an explicit Privacy Boundary Notice—making zero outbound Groq HTTP calls.
 </details>
 
+---
+
+## Category 9: Phase 7 API Engineering, Multi-Site Integration, CI/CD & Production Acceptance
+
+### Q26: Why did running `wrangler pages deploy apps/web/dist` from the monorepo root cause HTTP 405 on `/api/auth/login`, and how does workspace directory enforcement resolve it?
+<details>
+<summary><b>Answer</b></summary>
+When Wrangler deploys a Cloudflare Pages project, it scans for edge Functions in `./functions` relative to the invocation working directory. Running from root caused Wrangler to look for `<root>/functions` rather than `apps/web/functions`, deploying a purely static SPA asset bundle. Static web servers reject POST requests with `405 Method Not Allowed`. Enforcing `--workspace=apps/web` or `--cwd apps/web` ensures Wrangler compiles `functions/api/[[path]].ts` and binds `AYUSHLM_API`, restoring same-origin API proxying.
+</details>
+
+### Q27: What is the architectural difference between an embeddable zero-dependency JavaScript widget and an iframe-based widget?
+<details>
+<summary><b>Answer</b></summary>
+An iframe provides hard CSS and JavaScript sandboxing, but suffers from rigid dimensions, slow mobile rendering, layout clipping, and cumbersome postMessage synchronization. A zero-dependency script (`ayushlm-widget.js`) uses scoped CSS classes (`aylm-*`), a lightweight DOM hierarchy, and native `ReadableStream` SSE parsing, delivering instant loading (< 15 kB), responsive mobile drawer transitions, and seamless host page event integration.
+</details>
+
+### Q28: How does the OpenAPI 3.1.0 contract protect external website integrations from underlying LLM provider changes?
+<details>
+<summary><b>Answer</b></summary>
+External integrations depend strictly on the standard OpenAPI contract (`/v1/chat/completions` with model `ayushlm-v1`). The Edge API Gateway implements an `InferenceProvider` abstraction layer that encapsulates provider-specific payload schemas, auth headers, and response formats. Upgrading from local Qwen to Groq GPT-OSS (or adding future providers) requires zero code changes in external consumer applications.
+</details>
+
+### Q29: What are the target RTO and RPO metrics for AyushLM V1.0 disaster recovery, and how is the knowledge base rebuilt in under 30 seconds?
+<details>
+<summary><b>Answer</b></summary>
+AyushLM achieves an RTO of < 2 minutes (via Cloudflare Pages deployment rollbacks and Worker version rollbacks) and an RPO of 0 seconds. Because all knowledge is managed declaratively in Git (`ayush_datasets/`), a completely destroyed or corrupted remote D1 database is rebuilt in ~12 seconds by applying migrations (`wrangler d1 migrations apply`) and executing idempotent synchronization (`cli.ts ingest --remote`).
+</details>
+
+

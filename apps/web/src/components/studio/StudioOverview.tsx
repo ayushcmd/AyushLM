@@ -96,14 +96,14 @@ export const StudioOverview: React.FC = () => {
 
         <div className="glass-card p-5 space-y-2">
           <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>Logged Requests</span>
+            <span>API Key Requests</span>
             <Activity size={16} className="text-neutral-400" />
           </div>
           <div className="text-2xl font-bold font-mono">
             {loading ? '...' : stats?.totalRequests ?? 0}
           </div>
           <div className="text-[11px] text-[var(--text-muted)] font-mono">
-            Avg Latency: {loading ? '...' : `${stats?.avgLatency ?? 0}ms`}
+            {stats?.totalRequests ? `Avg Latency: ${stats.avgLatency}ms` : 'Developer API integrations telemetry'}
           </div>
         </div>
 

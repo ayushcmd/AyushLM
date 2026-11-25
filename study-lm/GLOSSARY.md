@@ -97,16 +97,30 @@ This glossary provides exact, technical definitions for all key concepts, algori
 - **Reconciliation:** The recursive heuristic $\mathcal{O}(N)$ diffing algorithm React uses to compare the previous Virtual DOM tree with the newly generated Virtual DOM tree, determining the minimal set of real browser DOM mutations required.
 - **Rotary Position Embedding (RoPE):** A relative positional encoding mechanism used in modern architectures like Qwen3 that rotates query and key vectors in complex space.
 
+### O
+- **OpenAPI 3.1.0:** The modern vendor-neutral standard for describing RESTful HTTP APIs with JSON Schema (Draft 2020-12) compatibility, defining interactive contracts for endpoints, parameters, request bodies, and error formats.
+
+### P
+- **Pages Function (`functions/api/[[path]].ts`):** File-system routed edge middleware running on Cloudflare Pages that intercepts API requests before static CDN asset serving, enabling allowlisted same-origin proxies and security header injection.
+- **PBKDF2 (Password-Based Key Derivation Function 2):** A key derivation function applying a pseudo-random function (such as HMAC-SHA512) along with salt and 100,000 iterations to derive a secure cryptographic key from a master password.
+
+### R
+- **RPO (Recovery Point Objective):** The maximum tolerable data loss measured backward from the moment an operational failure occurs to the latest clean data backup.
+- **RTO (Recovery Time Objective):** The target duration of time within which a business process or system must be restored after a disruption.
+
 ### S
 - **Scale-to-Zero:** A serverless cloud capability where compute instances automatically de-allocate and terminate when idle, reducing idle operating cost to exactly $0.00.
 - **Server-Sent Events (SSE):** A W3C standard protocol over HTTP (`text/event-stream`) enabling unidirectional real-time data streaming from server to client with automatic reconnection and framing.
+- **Shadow DOM:** A browser-native web component encapsulation mechanism that isolates CSS and DOM trees from the host page.
 - **Shannon Entropy:** A mathematical measure of information density and unpredictability, characterizing the cryptographic strength of keys and random generators.
 - **Sliding Window Log:** A rate limiting algorithm that stores exact request timestamps in an indexed table, evaluating frequency over a continuous rolling duration without window-boundary vulnerabilities.
+- **Smoke Probing:** The automated execution of minimal, high-signal health checks against a deployed service to confirm essential runtime functionality before declaring a deployment successful.
 - **Softmax:** A mathematical function that converts a $K$-dimensional vector of arbitrary real numbers (logits) into a probability distribution summing to 1.0.
 - **Structured Clone Algorithm:** An internal browser algorithm for cloning complex object graphs (including circular references, ArrayBuffers, and Blobs) for transfer across workers or storage in IndexedDB.
 
 ### T
 - **Temperature:** A hyperparameter scaling the logits before Softmax; higher temperature increases output diversity, while lower temperature concentrates probability on the top tokens.
+- **Time-to-First-Token (TTFT):** The latency duration between a client dispatching an inference request and receiving the very first decoded output token.
 - **Timing Attack:** A side-channel attack where an adversary measures nanosecond variations in execution time (such as non-constant string comparisons) to deduce cryptographic secrets or passwords.
 - **Top-K Sampling:** A sampling method that filters the next-token probability distribution to only the $K$ most probable tokens before sampling.
 - **Topical Discrimination Filter:** An information retrieval rule requiring that at least one topic-specific token match a record's attributes before general subject-anchor alias points are granted, preventing false-positive record retrievals.

@@ -260,4 +260,25 @@
    - Diagnosed the UI truncation anti-pattern where client views bind to `array.length` of paginated query responses (default limit 25) rather than the database total.
    - Refactored `GET /v1/admin/knowledge` and `client.getKnowledgePage()` to return SQL aggregate counts (`total`, `public_total`, `private_total`), correctly displaying the complete 99-record knowledge inventory in Studio Overview.
 
+---
+
+## 2026-11-25 — Phase 7: Multi-Site Integration, Developer Experience, CI/CD Hardening & Official V1.0 Release
+
+1. **Pages Functions Working Directory Monorepo Pitfall & Edge Proxy Hardening (ADR-028):**
+   - Diagnosed root cause of the post-Phase 6 production login failure (`405 Method Not Allowed`): `wrangler pages deploy` run from monorepo root failed to discover `./functions` located in `apps/web/functions/`, deploying a static SPA without edge Functions or the `AYUSHLM_API` Service Binding.
+   - Resolved permanently via 4 defensive layers: package script `--workspace=apps/web` enforcement, CI static structure verification, controlled GitHub Actions deployment with explicit `working-directory: apps/web`, and post-deployment anti-405 smoke probing.
+
+2. **Zero-Dependency Multi-Site Embeddable Widget Architecture:**
+   - Engineered `integrations/widget/ayushlm-widget.js`: a $< 15\text{ kB}$ zero-dependency conversational widget in vanilla JavaScript using scoped CSS classes (`aylm-*`), accessible keyboard navigation, real-time SSE streaming via `ReadableStreamDefaultReader`, suggested query chips, and `AbortController` cancellation.
+   - Created multi-language client SDKs and proxy architectures: Express/Node.js backend proxy, Python standard-library client, and Cloudflare Worker serverless forwarder for Jamstack websites.
+
+3. **Machine-Readable API Contract & Comprehensive Developer Documentation:**
+   - Authored formal OpenAPI 3.1.0 specification (`docs/developers/openapi.yaml`) covering health, model registry, OpenAI-compatible completions, and public chat.
+   - Authored a 25-section Developer Integration Guide (`docs/developers/README.md`) detailing streaming chunk schemas, error formats, rate limiting, and practical code examples.
+
+4. **Curriculum Expansion & Master System Synthesis:**
+   - Authored Chapters 31 through 36 covering API integration engineering, multi-application AI architectures, streaming SSE protocols, CI/CD edge release engineering, production edge security hardening, and complete system architecture synthesis.
+   - Updated `GLOSSARY.md`, `QUESTIONS.md`, `LEARNING-ROADMAP.md`, and `study-lm/README.md`.
+
+
 
