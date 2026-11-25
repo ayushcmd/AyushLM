@@ -74,3 +74,44 @@ adminAnalyticsRouter.get('/', async (c) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// GET /v1/admin/analytics/overview (Frontend Studio Overview summary format)
+adminAnalyticsRouter.get('/overview', async (c) => {
+  const summary = await c.env.DB.prepare(`
+    SELECT
+      count(*) as total_requests,
+      sum(CASE WHEN status_code >= 200 AND status_code < 300 THEN 1 ELSE 0 END) as success_count,
+      round(avg(latency_ms), 2) as avg_latency
+    FROM request_logs;
+  `).first<{ total_requests: number; success_count: number; avg_latency: number }>();
+
+  const daily = await c.env.DB.prepare(`
+    SELECT count(*) as requests_24h FROM request_logs WHERE created_at >= datetime('now', '-1 day');
+  `).first<{ requests_24h: number }>();
+
+  const total = summary?.total_requests || 0;
+  const success = summary?.success_count || 0;
+  const successRate = total > 0 ? Math.round((success / total) * 100) : 100;
+
+  return c.json({
+    total_requests: total,
+    requests_24h: daily?.requests_24h || 0,
+    avg_latency_ms: Math.round(summary?.avg_latency || 0),
+    success_rate: successRate,
+  });
+});
+
+// GET /v1/admin/analytics/logs (Recent telemetry events, non-sensitive metadata only)
+adminAnalyticsRouter.get('/logs', async (c) => {
+  const limit = Math.min(Math.max(parseInt(c.req.query('limit') || '50', 10) || 50, 1), 200);
+  const rows = await c.env.DB.prepare(`
+    SELECT id, endpoint as path, status_code, latency_ms as duration_ms, created_at
+    FROM request_logs
+    ORDER BY created_at DESC
+    LIMIT ?;
+  `).bind(limit).all();
+
+  return c.json({
+    logs: rows.results || [],
+  });
+});

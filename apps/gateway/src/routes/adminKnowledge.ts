@@ -22,6 +22,7 @@ adminKnowledgeRouter.get('/', async (c) => {
   const limit = parseInt(c.req.query('limit') || '25', 10);
   const offset = parseInt(c.req.query('offset') || '0', 10);
 
+  const search = c.req.query('search')?.trim();
   let sql = 'SELECT * FROM knowledge_records WHERE status = ?';
   const params: any[] = [status];
 
@@ -32,6 +33,11 @@ adminKnowledgeRouter.get('/', async (c) => {
   if (visibility) {
     sql += ' AND visibility = ?';
     params.push(visibility);
+  }
+  if (search) {
+    sql += ' AND (title LIKE ? OR content LIKE ? OR heading_path LIKE ?)';
+    const pattern = `%${search}%`;
+    params.push(pattern, pattern, pattern);
   }
 
   sql += ' ORDER BY category, heading_path LIMIT ? OFFSET ?;';
@@ -45,11 +51,16 @@ adminKnowledgeRouter.get('/', async (c) => {
   `);
   const totalCount = (await countStmt.bind(status).first<{ total: number }>())?.total || 0;
 
+  const records = (res.results || []).map(r => ({
+    ...r,
+    access_level: r.visibility,
+  }));
+
   return c.json({
     total: totalCount,
     limit,
     offset,
-    records: res.results || [],
+    records,
   });
 });
 
@@ -101,8 +112,9 @@ adminKnowledgeRouter.post('/', async (c) => {
   const title = body.title?.trim();
   const content = body.content?.trim();
   const category = body.category?.trim() || 'custom';
+  const rawVis = body.visibility ?? body.access_level;
   // Security Invariant: New content defaults to 'private'
-  const visibility = body.visibility === 'public' ? 'public' : 'private';
+  const visibility = rawVis === 'public' ? 'public' : 'private';
   const headingPath = body.heading_path?.trim() || `Custom > ${title}`;
 
   if (!title || !content) {
@@ -161,7 +173,7 @@ adminKnowledgeRouter.put('/:id', async (c) => {
   const title = body.title?.trim() || existing.title;
   const content = body.content?.trim() || existing.content;
   const category = body.category?.trim() || existing.category;
-  const visibility = body.visibility || existing.visibility;
+  const visibility = body.visibility ?? body.access_level ?? existing.visibility;
   const headingPath = body.heading_path?.trim() || existing.heading_path;
 
   const contentHash = sha256(content);
