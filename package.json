@@ -11,7 +11,8 @@
     "gateway:dev": "npm run dev --workspace=apps/gateway",
     "d1:migrate:local": "npm run d1:migrate:local --workspace=apps/gateway",
     "knowledge:analyze": "python scripts/analyze_datasets.py",
-    "knowledge:ingest": "npm run knowledge:ingest --workspace=apps/gateway"
+    "knowledge:ingest": "npm run knowledge:ingest --workspace=apps/gateway",
+    "pages:deploy": "npm run build --workspace=apps/web && npm run deploy:pages --workspace=apps/web"
   },
   "devDependencies": {
     "playwright": "^1.65.1"

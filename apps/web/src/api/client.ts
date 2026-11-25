@@ -174,7 +174,19 @@ export class AyushLMApiClient {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Authentication failed. Please verify credentials.');
+      if (err.message) {
+        throw new Error(err.message);
+      }
+      if (res.status === 401) {
+        throw new Error('Authentication failed. Please verify credentials.');
+      }
+      if (res.status === 405) {
+        throw new Error('Server routing error: Method Not Allowed (405). Pages proxy route is misconfigured.');
+      }
+      if (res.status === 429) {
+        throw new Error('Too many failed login attempts. Please wait 15 minutes before retrying.');
+      }
+      throw new Error(`Authentication error (${res.status} ${res.statusText || 'Server Error'}).`);
     }
     return res.json();
   }
