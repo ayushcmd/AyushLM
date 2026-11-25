@@ -31,10 +31,10 @@ export class OllamaProvider implements InferenceProvider {
       think: options?.think ?? false,
       options: {
         num_ctx: options?.contextLength || 2048,
-        num_predict: options?.maxTokens || 512,
+        num_predict: options?.maxTokens || 192,
         temperature: options?.temperature !== undefined ? options?.temperature : 0.3,
         top_p: options?.top_p !== undefined ? options?.top_p : 0.9,
-        top_k: options?.top_k || 40,
+        top_k: options?.top_k || 20,
         repeat_penalty: options?.repeat_penalty || 1.1,
       },
     };
@@ -80,10 +80,10 @@ export class OllamaProvider implements InferenceProvider {
       think: options?.think ?? false,
       options: {
         num_ctx: options?.contextLength || 2048,
-        num_predict: options?.maxTokens || 512,
+        num_predict: options?.maxTokens || 192,
         temperature: options?.temperature !== undefined ? options?.temperature : 0.3,
         top_p: options?.top_p !== undefined ? options?.top_p : 0.9,
-        top_k: options?.top_k || 40,
+        top_k: options?.top_k || 20,
         repeat_penalty: options?.repeat_penalty || 1.1,
       },
     };
