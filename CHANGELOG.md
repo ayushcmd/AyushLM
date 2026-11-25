@@ -5,7 +5,27 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-11-25
+
+### Added (Phase 7 — Final Production Acceptance, Multi-Site Integration, CI/CD & Official Release)
+- **Multi-Site Integration Suite (`integrations/`):**
+  - Engineered zero-dependency `< 15 kB` vanilla JavaScript embeddable conversational widget (`integrations/widget/ayushlm-widget.js`) with Graphite dark theme, suggested chips, and native SSE streaming.
+  - Created interactive showcase testbed (`integrations/widget/index.html`).
+  - Implemented multi-language reference clients and proxies: Node.js / Express backend proxy (`integrations/examples/nodejs/`), Python standard-library client (`integrations/examples/python/client.py`), and Cloudflare Worker serverless forwarder for Jamstack websites (`integrations/examples/serverless-proxy/`).
+- **Developer API Contract & OpenAPI 3.1.0 Specification (`docs/developers/`):**
+  - Published comprehensive OpenAPI 3.1.0 specification (`docs/developers/openapi.yaml`) defining `/health`, `/v1/models`, `/v1/chat/completions`, and `/v1/public/chat`.
+  - Authored a 25-section Developer Integration Guide (`docs/developers/README.md`) covering authentication, streaming chunk schemas, error codes, rate limits, and language SDK examples.
+- **CI/CD Pipeline & Pages Functions Regression Prevention (`.github/workflows/`):**
+  - Implemented continuous integration workflow (`.github/workflows/ci.yml`) validating lockfiles, zero credential leaks, TypeScript typechecks, Gateway Vitest (54 tests), Web Vitest (15 tests), Python unittests (15 tests), production bundle budgets, and Pages Functions structure.
+  - Implemented controlled deployment workflow (`.github/workflows/deploy.yml`) with mandatory working directory enforcement (`--workspace=apps/web`) and post-deployment smoke probing (verifying `/api/health` 200 OK and anti-405 login status).
+- **Studio Telemetry Clarifications (`apps/web/`):**
+  - Clarified Developer API Key Telemetry labels in `StudioOverview.tsx` and `StudioAnalytics.tsx` to explicitly indicate that request volume and latency charts track authenticated Developer API integrations.
+- **Architectural Reports & Living Curriculum (`plan-docs/`, `study-lm/`):**
+  - Authored Phase 7 reports 44 through 50: Multi-Site Integration Architecture, Developer API Reference, CI/CD Regression Prevention, Operations & Incident Response Runbook, Rollback & Disaster Recovery Procedures, Final Performance & Cost Audit, and Release Readiness Report.
+  - Authored curriculum Chapters 31 through 36 covering API integration engineering, multi-application AI architectures, streaming SSE protocols, CI/CD edge release engineering, production edge security hardening, and complete system architecture synthesis.
+  - Updated `GLOSSARY.md`, `QUESTIONS.md`, `LEARNING-ROADMAP.md`, `LEARNING-LOG.md`, and `README.md`.
+
+## [0.6.0] - 2026-11-25
 
 ### Added (Phase 6 — Groq-Only Intelligence, Cloudflare Production Deployment & Free-Tier Infrastructure)
 - **Groq-Only V1.0 Architecture (`ADR-023`–`025`, Migration `0004`):** Standardized production generative AI exclusively on Groq Cloud (`openai/gpt-oss-20b` default, `openai/gpt-oss-120b` complex reasoning & alternate model retry), disabled active Ollama/Qwen registrations (`OLLAMA_ENABLED=false`, `ollama_enabled=0`), discontinued GCP Cloud Run containers while preserving historical Phase 1–5 baselines, enabled approved public dataset excerpts on Groq, and served deterministic D1 summaries + explicit Privacy Boundary Notices for private synthesis queries (`0` Groq traffic).

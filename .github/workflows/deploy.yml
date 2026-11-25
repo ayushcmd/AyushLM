@@ -1,0 +1,78 @@
+name: Production Cloudflare Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Deployment Target'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - worker
+          - pages
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Cloudflare Production Deployment
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (v22)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      # 1. Deploy Cloudflare Workers Gateway (ayushlm-api)
+      - name: Deploy Worker Gateway (ayushlm-api)
+        if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == 'worker' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler deploy --env production --config apps/gateway/wrangler.toml
+
+      # 2. Build and Deploy Cloudflare Pages SPA with Functions (ayushlm)
+      # MANDATORY SAFEGUARD: Deploys using --cwd apps/web to bundle apps/web/functions
+      - name: Build Web Application
+        if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == 'pages' }}
+        run: npm run build --workspace=apps/web
+
+      - name: Deploy Cloudflare Pages (with Functions & Service Binding)
+        if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == 'pages' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm run deploy:pages --workspace=apps/web
+
+      # 3. Post-Deployment Smoke Verification
+      - name: Verify Live Endpoints Smoke Test
+        run: |
+          echo "Verifying Pages Service Binding Proxy..."
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://ayushlm.pages.dev/api/health)
+          if [ "$STATUS" != "200" ]; then
+            echo "Smoke test failed: /api/health returned HTTP $STATUS (expected 200)"
+            exit 1
+          fi
+          echo "[OK] /api/health returned HTTP 200."
+
+          echo "Verifying POST /api/auth/login method routing..."
+          LOGIN_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST https://ayushlm.pages.dev/api/auth/login -H "Content-Type: application/json" -d '{"username":"probe","password":"invalid"}')
+          if [ "$LOGIN_STATUS" == "405" ]; then
+            echo "CRITICAL DEFECT: /api/auth/login returned HTTP 405 (Missing Pages Functions!)"
+            exit 1
+          fi
+          echo "[OK] /api/auth/login handled properly by Worker (HTTP $LOGIN_STATUS, not 405)."

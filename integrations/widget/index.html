@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AyushLM Reference Chat Widget Demo</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d0d0d;
+      color: #e5e5e5;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    p.lead {
+      font-size: 16px;
+      color: #999999;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: #181818;
+      border: 1px solid #282828;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    h2 {
+      font-size: 18px;
+      color: #ffffff;
+      margin-top: 0;
+    }
+    pre {
+      background: #101010;
+      border: 1px solid #222222;
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      color: #38bdf8;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #064e3b;
+      color: #34d399;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">Reference Integration Component</span>
+    <h1>Ayush Raj — Personal Portfolio & Research</h1>
+    <p class="lead">
+      This sample page demonstrates how any external website integrates the embeddable AyushLM conversational widget without exposing secret API keys to the browser.
+    </p>
+
+    <div class="card">
+      <h2>1. Security Architecture</h2>
+      <p>
+        The browser widget communicates exclusively with an application backend proxy (e.g. <code>/api/chat</code> on your portfolio web server) using standard <code>fetch()</code>. The portfolio backend stores the scoped <code>AYUSHLM_API_KEY</code> securely in server-side environment variables and forwards requests to <code>https://ayushlm-api.ayushcmd08.workers.dev/v1/chat/completions</code>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>2. Integration Snippet</h2>
+      <pre>&lt;!-- 1. Include Widget Script --&gt;
+&lt;script src="https://your-domain.com/ayushlm-widget.js"&gt;&lt;/script&gt;
+
+&lt;!-- 2. Initialize Widget with your server-side proxy route --&gt;
+&lt;script&gt;
+  AyushLMWidget.init({
+    endpoint: '/api/chat',
+    title: 'AyushLM Assistant',
+    subtitle: 'Ask verified questions about Ayush Raj'
+  });
+&lt;/script&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>3. Test Interactive Widget</h2>
+      <p>
+        Click the floating launcher button in the bottom-right corner to interact with the widget!
+      </p>
+    </div>
+  </div>
+
+  <!-- Reference Widget Script -->
+  <script src="ayushlm-widget.js"></script>
+  <script>
+    // Initialize targeting the production same-origin public chat endpoint
+    AyushLMWidget.init({
+      endpoint: 'https://ayushlm.pages.dev/api/v1/public/chat',
+      title: 'AyushLM Assistant',
+      subtitle: 'Ask about Ayush Raj'
+    });
+  </script>
+</body>
+</html>

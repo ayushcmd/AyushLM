@@ -53,6 +53,12 @@ AyushLM is not just a software application—it is a comprehensive, production-g
 | [28-cost-and-quota-aware-ai-systems/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/28-cost-and-quota-aware-ai-systems/README.md) | Atomic D1 quota reservation, headroom margins, token reconciliation | `[Verified]` | Phase 5B `usage.ts` & `0003` D1 tables |
 | [29-production-cloudflare-deployment-and-edge-networking/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/29-production-cloudflare-deployment-and-edge-networking/README.md) | Pages Functions, Service Bindings, first-party cookies, CORS & WAF | `[Verified]` | Phase 6 `functions/api/[[path]].ts` |
 | [30-cloud-vs-self-hosted-inference-tradeoffs/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/30-cloud-vs-self-hosted-inference-tradeoffs/README.md) | Groq-only vs Qwen3/Cloud Run trade-offs, private D1 boundary & V2.0 | `[Verified]` | Phase 6 Groq-only architecture & ADRs |
+| [31-api-integration-engineering/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/31-api-integration-engineering/README.md) | OpenAPI 3.1.0 contracts, SDKs, backend proxies, serverless forwarders | `[Verified]` | Phase 7 `docs/developers/openapi.yaml` |
+| [32-multi-application-ai-architecture/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/32-multi-application-ai-architecture/README.md) | Centralized vs decentralized AI, embeddable widget engineering, CSP | `[Verified]` | Phase 7 `integrations/widget/` |
+| [33-streaming-ai-applications-and-sse/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/33-streaming-ai-applications-and-sse/README.md) | Server-Sent Events (SSE), TTFT optimization, streaming sanitizers | `[Verified]` | Phase 7 streaming chat & widget |
+| [34-cicd-and-release-engineering/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/34-cicd-and-release-engineering/README.md) | GitHub Actions CI/CD, Pages Functions working directory trap, smoke checks | `[Verified]` | Phase 7 `.github/workflows/` |
+| [35-production-security-and-edge-hardening/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/35-production-security-and-edge-hardening/README.md) | PBKDF2 Web Crypto off-CPU tuning, CSRF, sliding rate limits, jailbreaks | `[Verified]` | Phase 7 edge security perimeter |
+| [36-system-architecture-synthesis/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/36-system-architecture-synthesis/README.md) | Full architectural synthesis, seven-phase evolution, V1.0 lessons & V2.0 | `[Verified]` | Master Phase 7 synthesis chapter |
 
 ---
 

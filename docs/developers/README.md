@@ -1,0 +1,222 @@
+# AyushLM Developer Integration Guide
+
+> **Production Gateway Base URL:** `https://ayushlm-api.ayushcmd08.workers.dev`  
+> **Pages Same-Origin Proxy:** `https://ayushlm.pages.dev/api`  
+> **Model Identifier:** `ayushlm-v1`  
+> **Authentication:** `Authorization: Bearer <API_KEY>`  
+
+---
+
+## 1. Overview & Architecture
+
+AyushLM provides a centralized, OpenAI-compatible developer API to power conversational AI interfaces across Ayush Raj's digital ecosystem (personal portfolio, research publications, external tools, and partner apps).
+
+All external applications interact with the centralized gateway. External websites **do not** duplicate personal knowledge databases and **never** connect directly to third-party model providers.
+
+```text
+External Applications (Portfolio, Blog, CLI, Mobile)
+                      │
+           HTTPS (Bearer aylm_live_...)
+                      ▼
+     Cloudflare Workers API Gateway (ayushlm-api)
+                      │
+   ┌──────────────────┴──────────────────┐
+   ▼                                     ▼
+Cloudflare D1 (SQL)                  Groq Cloud
+Verified Knowledge RAG             GPT-OSS (20B / 120B)
+(99 records, 699 tags)             Generative Fallback
+```
+
+---
+
+## 2. API Key Management & Scopes
+
+API keys are created by the owner inside **AyushLM Studio** (`https://ayushlm.pages.dev/studio` -> **API Keys**):
+
+1. **Structured Format:** `aylm_<env>_<keyId>_<secret>` (e.g. `aylm_live_7a8f9b_d1e2f3...`).
+2. **One-Time Disclosure:** The plaintext secret is disclosed **only once** upon creation. The backend stores only the SHA-256 hash at rest.
+3. **Authorization Scopes:**
+   - `public:read`: Default scope for portfolio widgets and external websites. Strictly restricted to approved public personal records; private records return deterministic abstention.
+   - `private:read`: Reserved for owner personal tools.
+   - `admin:write`: Reserved for administrative Studio operations.
+
+---
+
+## 3. Endpoints Reference
+
+### 3.1 Health Check (`GET /health`)
+```bash
+curl https://ayushlm-api.ayushcmd08.workers.dev/health
+```
+Response:
+```json
+{
+  "status": "healthy",
+  "project": "AyushLM Gateway V1.0",
+  "timestamp": "2026-11-25T11:41:27.732Z"
+}
+```
+
+### 3.2 List Models (`GET /v1/models`)
+```bash
+curl https://ayushlm-api.ayushcmd08.workers.dev/v1/models
+```
+Response:
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "ayushlm-v1",
+      "object": "model",
+      "owned_by": "ayushlm"
+    }
+  ]
+}
+```
+
+### 3.3 Chat Completions (`POST /v1/chat/completions`)
+
+#### Standard Non-Streaming JSON Response:
+```bash
+curl -X POST https://ayushlm-api.ayushcmd08.workers.dev/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer aylm_live_your_key_here" \
+  -d '{
+    "model": "ayushlm-v1",
+    "messages": [
+      {"role": "user", "content": "What degree is Ayush Raj pursuing?"}
+    ],
+    "stream": false
+  }'
+```
+
+Response:
+```json
+{
+  "id": "chatcmpl-a8b2c4d6",
+  "object": "chat.completion",
+  "created": 1732536000,
+  "model": "ayushlm-v1",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Ayush Raj is pursuing an Executive M.Tech in Artificial Intelligence and Data Science Engineering from the Indian Institute of Technology Patna (IIT Patna)."
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}
+```
+
+#### Real-Time SSE Streaming (`stream: true`):
+```bash
+curl -N -X POST https://ayushlm-api.ayushcmd08.workers.dev/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer aylm_live_your_key_here" \
+  -d '{
+    "model": "ayushlm-v1",
+    "messages": [
+      {"role": "user", "content": "Tell me about Ayush Raj."}
+    ],
+    "stream": true
+  }'
+```
+
+Response stream:
+```text
+data: {"id":"chatcmpl-1","choices":[{"delta":{"content":"Ayush"}}]}
+data: {"id":"chatcmpl-1","choices":[{"delta":{"content":" Raj"}}]}
+data: {"id":"chatcmpl-1","choices":[{"delta":{"content":" is"}}]}
+...
+data: [DONE]
+```
+
+---
+
+## 4. Code Examples
+
+### 4.1 JavaScript / TypeScript (Node.js & Web)
+```typescript
+const response = await fetch('https://ayushlm-api.ayushcmd08.workers.dev/v1/chat/completions', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${process.env.AYUSHLM_API_KEY}`,
+  },
+  body: JSON.stringify({
+    model: 'ayushlm-v1',
+    messages: [{ role: 'user', content: 'What are Ayush Raj\'s flagship projects?' }],
+  }),
+});
+
+const data = await response.json();
+console.log(data.choices[0].message.content);
+```
+
+### 4.2 Python
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://ayushlm-api.ayushcmd08.workers.dev/v1/chat/completions",
+    headers={"Authorization": f"Bearer {os.environ['AYUSHLM_API_KEY']}"},
+    json={
+        "model": "ayushlm-v1",
+        "messages": [{"role": "user", "content": "What are Ayush Raj's skills?"}],
+    },
+)
+
+print(response.json()["choices"][0]["message"]["content"])
+```
+
+### 4.3 Official OpenAI SDK
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://ayushlm-api.ayushcmd08.workers.dev/v1",
+    api_key=os.environ["AYUSHLM_API_KEY"],
+)
+
+response = client.chat.completions.create(
+    model="ayushlm-v1",
+    messages=[{"role": "user", "content": "Who is Ayush Raj?"}],
+)
+print(response.choices[0].message.content)
+```
+
+---
+
+## 5. Rate Limits & Quotas
+
+| Tier / Client | Rate Limit | Daily Quota | Handling on Limit |
+| :--- | :--- | :--- | :--- |
+| **Developer API Keys** | 60 requests / min | 1,000 requests / day | HTTP 429 (`Retry-After: 60`) |
+| **Public IP (Browser/Widget)** | 20 requests / min | 200 requests / day | HTTP 429 (`Retry-After: 60`) |
+| **Owner Authenticated** | 120 requests / min | Unlimited | HTTP 429 |
+
+When rate-limited, the API returns:
+```json
+{
+  "error": "Too Many Requests",
+  "message": "Rate limit exceeded. Please wait 60 seconds before retrying.",
+  "retry_after_seconds": 60
+}
+```
+
+---
+
+## 6. HTTP Error Status Codes
+
+- `200 OK`: Request succeeded.
+- `400 Bad Request`: Malformed JSON or missing required `messages` array.
+- `401 Unauthorized`: Missing or invalid Bearer API key.
+- `403 Forbidden`: Insufficient scope (e.g. attempting to read private records with public:read key).
+- `404 Not Found`: Unrecognized endpoint.
+- `429 Too Many Requests`: Rate limit or daily quota reached.
+- `500 Internal Server Error`: Server-side processing failure.
+- `503 Service Unavailable`: Downstream inference provider temporarily unreachable.

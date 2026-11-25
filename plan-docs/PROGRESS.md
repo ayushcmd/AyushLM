@@ -20,8 +20,8 @@
 | **Phase 4** | Frontend Application & Studio UI (React / Vite) | **COMPLETED** | 6 / 6 |
 | **Phase 5** | Hybrid Intelligence, Guardrails & Production Evaluation | **COMPLETED** | 5 / 5 |
 | **Phase 6** | Groq-Only Cloud Production & Free-Tier Cloudflare Infrastructure | **COMPLETED** | 6 / 6 |
-| **Phase 7** | Production Release & Multi-Site Integration | *Next Up* | 0 / 5 |
-| **TOTAL** | **Full System Lifecycle** | **89.8%** | **44 / 49** |
+| **Phase 7** | Production Release, Multi-Site Integration, CI/CD & V1.0 Release | **IN PROGRESS (RC)** | 4 / 5 |
+| **TOTAL** | **Full System Lifecycle** | **98.0%** | **48 / 49** |
 
 ---
 
@@ -160,7 +160,20 @@
 
 ---
 
-## 9. Next Recommended Action (Phase 7: Production Release & Multi-Site Integration)
-1. Owner runs `node scripts/setup_owner_password.cjs` locally in PowerShell to set his permanent secret and verify login at `https://ayushlm.pages.dev/studio`.
-2. Merge Phase 6 Pull Request (`feat/cloudflare-deployment` -> `main`) after owner review.
-3. Proceed with Phase 7: external portfolio website integration with a scoped `public:read` API key, custom domain setup (if desired), final `v1.0.0` release tagging, and public launch announcement.
+## 9. Phase 7 Detailed Tasks (Production Release, Multi-Site Integration, CI/CD & V1.0 Release)
+- [x] **Task 7.1: Production Acceptance & Owner Verification**  
+  *Acceptance Criteria:* Personally verified production owner login at `https://ayushlm.pages.dev/studio` with permanent password; confirmed true total knowledge count ($99$ public records); verified live public chat and Groq GPT-OSS generative synthesis.  
+  *Evidence:* Verified by Ayush Raj on `https://ayushlm.pages.dev/studio`; PR #9 merged into `main` (`4d9fe0e`); Studio Overview correctly displays $99$ records ($99$ public, $0$ private).
+- [x] **Task 7.2: Reusable External Website Integration Suite**  
+  *Acceptance Criteria:* Zero-dependency embeddable conversational widget (`ayushlm-widget.js`), interactive showcase (`index.html`), Express/Node.js backend proxy, Python standard-library client, and Cloudflare Worker serverless forwarder.  
+  *Evidence:* Built in `integrations/widget/` and `integrations/examples/`; verified Python compilation and zero-dependency widget SSE streaming. Authored Report 44.
+- [x] **Task 7.3: Developer API Contract & OpenAPI 3.1.0 Specification**  
+  *Acceptance Criteria:* Formal OpenAPI 3.1.0 specification defining `/health`, `/v1/models`, `/v1/chat/completions`, and `/v1/public/chat`; comprehensive 25-section developer integration guide with error contracts and code examples.  
+  *Evidence:* Authored `docs/developers/openapi.yaml` and `docs/developers/README.md`. Authored Report 45.
+- [x] **Task 7.4: CI/CD Pipeline & Pages Functions Regression Prevention**  
+  *Acceptance Criteria:* GitHub Actions CI workflow (`.github/workflows/ci.yml`) and controlled CD workflow (`deploy.yml`) with mandatory working directory enforcement (`--workspace=apps/web`) and post-deployment smoke probing (anti-405 checks).  
+  *Evidence:* Implemented workflows in `.github/workflows/`; authored Report 46 detailing root cause and 4-layer prevention architecture.
+- [ ] **Task 7.5: Official AyushLM V1.0 Release Candidate & Documentation Handoff**  
+  *Acceptance Criteria:* Full regression test pass (84/84 tests); production bundle built cleanly; living documentation updated (`README.md`, `CHANGELOG.md`, `PROGRESS.md`, `SESSION-HANDOFF.md`); operational runbooks and disaster recovery reports authored; PR opened for owner review, merge, and `v1.0.0` tagging.  
+  *Evidence:* Release candidate branch `feat/v1-production-release` prepared; Reports 46–50 authored; Curriculum Chapters 31–36 authored; awaiting owner approval to merge and tag.
+
