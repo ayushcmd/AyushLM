@@ -280,5 +280,12 @@
    - Authored Chapters 31 through 36 covering API integration engineering, multi-application AI architectures, streaming SSE protocols, CI/CD edge release engineering, production edge security hardening, and complete system architecture synthesis.
    - Updated `GLOSSARY.md`, `QUESTIONS.md`, `LEARNING-ROADMAP.md`, and `study-lm/README.md`.
 
+5. **Client-Side Credential Safety & Server-Side Proxy Enforcement:**
+   - Identified and corrected the browser-side credential risk where client HTML snippets in documentation referenced `data-api-key`.
+   - Refactored `ayushlm-widget.js` to strip client-side API keys and log defensive warnings if developers accidentally pass keys into client markup.
+   - Enforced the confidential proxy pattern across Node.js (`server-proxy.ts` with 30 req/min IP sliding-window rate limiting & payload size bounds) and Cloudflare Workers (`worker.ts` with origin filtering).
+   - Added automated regression test suite (`apps/web/tests/widget_security.test.ts`) validating zero client credential transmission, SSE parsing, citation rendering, cancellation, and abuse throttling.
+
+
 
 

@@ -72,23 +72,32 @@ AyushLM powers:
 
 ## 4. Multi-Site Integration: Embed the AyushLM Widget
 
-Any website (such as Ayush Raj's portfolio, blog, or resume site) can embed the AyushLM conversational assistant instantly:
+Any website (such as Ayush Raj's portfolio, blog, or resume site) can embed the AyushLM conversational assistant using the zero-dependency widget:
 
 ```html
-<!-- Place before closing </body> tag -->
-<script 
-  src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" 
-  data-api-url="https://ayushlm-api.ayushcmd08.workers.dev"
-  data-api-key="YOUR_DEVELOPER_API_KEY"
-  data-theme="dark"
-  defer>
+<!-- Secure Widget Integration via Application Backend Proxy -->
+<!-- 1. Include the lightweight, zero-dependency widget script -->
+<script src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" defer></script>
+
+<!-- 2. Initialize the widget pointing to your server-side proxy route (/api/chat) -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    AyushLMWidget.init({
+      endpoint: '/api/chat', // Your server-side proxy endpoint
+      title: 'AyushLM Assistant',
+      theme: 'dark'
+    });
+  });
 </script>
 ```
 
-For server-side applications, reference integrations are provided in `integrations/`:
-- **Node.js / Express Proxy:** `integrations/examples/nodejs/`
-- **Python Client:** `integrations/examples/python/`
-- **Cloudflare Worker Serverless Forwarder:** `integrations/examples/serverless-proxy/`
+> [!IMPORTANT]
+> **Server-Side Credential Policy:** Permanent Developer API keys (`aylm_*`) must **NEVER** be placed in client-side HTML or browser JavaScript (`data-api-key` is strictly prohibited). External websites communicate through a lightweight server-side proxy (e.g. Next.js API route, Express backend, or Cloudflare Worker) that injects `AYUSHLM_API_KEY` from server environment secrets.
+
+For server-side proxy implementations, reference templates are provided in `integrations/`:
+- **Node.js / Express Proxy:** `integrations/examples/nodejs/server-proxy.ts` (with built-in abuse rate limiting & validation)
+- **Cloudflare Worker Serverless Forwarder:** `integrations/examples/serverless-proxy/worker.ts` (for static Jamstack sites)
+- **Python Client:** `integrations/examples/python/client.py`
 - **OpenAPI 3.1.0 Contract:** `docs/developers/openapi.yaml`
 - **Developer Guide:** `docs/developers/README.md`
 

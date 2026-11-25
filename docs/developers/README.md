@@ -189,6 +189,27 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
+### 4.4 Web Embed: Reusable Chat Widget & Backend Proxy Pattern
+To integrate AyushLM into an external website (such as a portfolio, documentation site, or blog):
+
+```html
+<!-- 1. Include the lightweight widget script -->
+<script src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" defer></script>
+
+<!-- 2. Point to your server-side proxy route -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    AyushLMWidget.init({
+      endpoint: '/api/chat', // Your server-side proxy endpoint
+      title: 'AyushLM Assistant',
+      theme: 'dark'
+    });
+  });
+</script>
+```
+
+> **Security Rule:** Permanent API keys (`aylm_*`) must **never** be passed into the client widget or rendered in HTML attributes (`data-api-key` is strictly forbidden). The browser widget talks to your `/api/chat` server route, which injects `AYUSHLM_API_KEY` securely from server-side environment secrets.
+
 ---
 
 ## 5. Rate Limits & Quotas
