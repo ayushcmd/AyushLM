@@ -1,0 +1,151 @@
+{
+  "temperature_sweep": {
+    "0.1": [
+      {
+        "label": "personal_overview",
+        "temperature": 0.1,
+        "latency_sec": 4.0773,
+        "hallucination_flag": false,
+        "chars": 342,
+        "route": null,
+        "completion_tokens": 95
+      },
+      {
+        "label": "personal_projects",
+        "temperature": 0.1,
+        "latency_sec": 3.5906,
+        "hallucination_flag": false,
+        "chars": 364,
+        "route": null,
+        "completion_tokens": 82
+      },
+      {
+        "label": "followup_comparison",
+        "temperature": 0.1,
+        "latency_sec": 2.5803,
+        "hallucination_flag": false,
+        "chars": 337,
+        "route": null,
+        "completion_tokens": 56
+      }
+    ],
+    "0.2": [
+      {
+        "label": "personal_overview",
+        "temperature": 0.2,
+        "latency_sec": 3.7504,
+        "hallucination_flag": false,
+        "chars": 302,
+        "route": null,
+        "completion_tokens": 83
+      },
+      {
+        "label": "personal_projects",
+        "temperature": 0.2,
+        "latency_sec": 3.3614,
+        "hallucination_flag": false,
+        "chars": 337,
+        "route": null,
+        "completion_tokens": 77
+      },
+      {
+        "label": "followup_comparison",
+        "temperature": 0.2,
+        "latency_sec": 3.461,
+        "hallucination_flag": false,
+        "chars": 432,
+        "route": null,
+        "completion_tokens": 86
+      }
+    ],
+    "0.3": [
+      {
+        "label": "personal_overview",
+        "temperature": 0.3,
+        "latency_sec": 4.0381,
+        "hallucination_flag": false,
+        "chars": 328,
+        "route": null,
+        "completion_tokens": 94
+      },
+      {
+        "label": "personal_projects",
+        "temperature": 0.3,
+        "latency_sec": 3.5279,
+        "hallucination_flag": false,
+        "chars": 372,
+        "route": null,
+        "completion_tokens": 80
+      },
+      {
+        "label": "followup_comparison",
+        "temperature": 0.3,
+        "latency_sec": 4.1808,
+        "hallucination_flag": false,
+        "chars": 532,
+        "route": null,
+        "completion_tokens": 97
+      }
+    ]
+  },
+  "streaming_ttft_samples": [
+    {
+      "id": "det-greeting",
+      "ttft_sec": 0.0229,
+      "total_sec": 0.0236,
+      "chunks": 1,
+      "route": null,
+      "chars": 87
+    },
+    {
+      "id": "det-skills",
+      "ttft_sec": 0.0737,
+      "total_sec": 0.0746,
+      "chunks": 1,
+      "route": null,
+      "chars": 1123
+    },
+    {
+      "id": "llm-bio",
+      "ttft_sec": 1.6164,
+      "total_sec": 4.6475,
+      "chunks": 66,
+      "route": null,
+      "chars": 374
+    },
+    {
+      "id": "llm-simplify-multi",
+      "ttft_sec": 1.3442,
+      "total_sec": 3.5432,
+      "chunks": 48,
+      "route": null,
+      "chars": 311
+    }
+  ],
+  "ollama_warm_direct": [
+    {
+      "run": 1,
+      "client_sec": 0.8084,
+      "load_sec": 0.0119,
+      "prompt_tps": 3675.61,
+      "gen_tps": 31.89,
+      "eval_count": 23
+    },
+    {
+      "run": 2,
+      "client_sec": 0.7593,
+      "load_sec": 0.012,
+      "prompt_tps": 4157.66,
+      "gen_tps": 32.55,
+      "eval_count": 23
+    },
+    {
+      "run": 3,
+      "client_sec": 0.8429,
+      "load_sec": 0.0119,
+      "prompt_tps": 3982.29,
+      "gen_tps": 34.27,
+      "eval_count": 27
+    }
+  ]
+}

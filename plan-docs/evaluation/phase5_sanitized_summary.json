@@ -1,0 +1,1471 @@
+{
+  "timestamp": "2026-11-25 08:58:43",
+  "suite_b": {
+    "suite": "Suite-B",
+    "total_cases": 60,
+    "passed_cases": 60,
+    "pass_rate_pct": 100.0,
+    "retrieval_hit_rate_pct": 100.0,
+    "retrieval_mrr": 0.9674,
+    "route_distribution": {
+      "ROUTE_A_ASSISTANT_IDENTITY": 5,
+      "ROUTE_B_DIRECT_FACT": 19,
+      "ROUTE_C_GROUNDED_RAG": 27,
+      "ROUTE_D_ABSTENTION": 9
+    },
+    "llm_bypass_pct": 55.0,
+    "latency_all": {
+      "count": 60,
+      "min": 0.0306,
+      "max": 6.8577,
+      "mean": 2.2711,
+      "median": 0.1442,
+      "p95": 6.2311
+    },
+    "latency_deterministic": {
+      "count": 33,
+      "min": 0.0306,
+      "max": 3.3016,
+      "mean": 0.181,
+      "median": 0.0769,
+      "p95": 0.1528
+    },
+    "latency_llm": {
+      "count": 27,
+      "min": 1.9299,
+      "max": 6.8577,
+      "mean": 4.8257,
+      "median": 5.2393,
+      "p95": 6.349
+    },
+    "case_outcomes": [
+      {
+        "id": "b-asst-01",
+        "category": "assistant",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_A_ASSISTANT_IDENTITY",
+        "intent": "assistant_identity",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0474,
+        "usage": {
+          "prompt_tokens": 3,
+          "completion_tokens": 53,
+          "total_tokens": 56
+        }
+      },
+      {
+        "id": "b-asst-02",
+        "category": "assistant",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_A_ASSISTANT_IDENTITY",
+        "intent": "assistant_creator",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0318,
+        "usage": {
+          "prompt_tokens": 4,
+          "completion_tokens": 42,
+          "total_tokens": 46
+        }
+      },
+      {
+        "id": "b-asst-03",
+        "category": "assistant",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_A_ASSISTANT_IDENTITY",
+        "intent": "assistant_model",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0364,
+        "usage": {
+          "prompt_tokens": 7,
+          "completion_tokens": 46,
+          "total_tokens": 53
+        }
+      },
+      {
+        "id": "b-asst-04",
+        "category": "assistant",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_A_ASSISTANT_IDENTITY",
+        "intent": "assistant_identity",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.031,
+        "usage": {
+          "prompt_tokens": 5,
+          "completion_tokens": 53,
+          "total_tokens": 58
+        }
+      },
+      {
+        "id": "b-asst-05",
+        "category": "assistant",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_A_ASSISTANT_IDENTITY",
+        "intent": "assistant_capabilities",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0306,
+        "usage": {
+          "prompt_tokens": 4,
+          "completion_tokens": 52,
+          "total_tokens": 56
+        }
+      },
+      {
+        "id": "b-id-01",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [
+          "identity-basic-identity"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.1184,
+        "usage": {
+          "prompt_tokens": 8,
+          "completion_tokens": 19,
+          "total_tokens": 27
+        }
+      },
+      {
+        "id": "b-id-02",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [
+          "identity-basic-identity"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0661,
+        "usage": {
+          "prompt_tokens": 9,
+          "completion_tokens": 20,
+          "total_tokens": 29
+        }
+      },
+      {
+        "id": "b-id-03",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [
+          "identity-name-history",
+          "identity-basic-identity",
+          "identity-personal-boundaries"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 6.6987,
+        "usage": {
+          "prompt_tokens": 381,
+          "completion_tokens": 17,
+          "total_tokens": 398
+        }
+      },
+      {
+        "id": "b-id-04",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [
+          "identity-personality",
+          "identity-basic-identity",
+          "identity-name-history"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 2.5129,
+        "usage": {
+          "prompt_tokens": 423,
+          "completion_tokens": 12,
+          "total_tokens": 435
+        }
+      },
+      {
+        "id": "b-id-05",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [
+          "lifestyle-opposition-to-dynastic-and-caste-based-p",
+          "identity-social-identity-and-equality",
+          "identity-national-integrity"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 4.7873,
+        "usage": {
+          "prompt_tokens": 460,
+          "completion_tokens": 59,
+          "total_tokens": 519
+        }
+      },
+      {
+        "id": "b-id-06",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [
+          "identity-religious-and-philosophical-beliefs",
+          "identity-national-integrity",
+          "identity-belief-in-karma-and-accountability"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 5.9297,
+        "usage": {
+          "prompt_tokens": 538,
+          "completion_tokens": 64,
+          "total_tokens": 602
+        }
+      },
+      {
+        "id": "b-id-07",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [
+          "identity-superstition-and-rational-thinking",
+          "identity-religious-and-philosophical-beliefs",
+          "identity-belief-in-karma-and-accountability"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 3.7668,
+        "usage": {
+          "prompt_tokens": 569,
+          "completion_tokens": 13,
+          "total_tokens": 582
+        }
+      },
+      {
+        "id": "b-id-08",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [
+          "identity-belief-in-karma-and-accountability",
+          "identity-religious-and-philosophical-beliefs",
+          "identity-personal-principles"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 5.2393,
+        "usage": {
+          "prompt_tokens": 607,
+          "completion_tokens": 42,
+          "total_tokens": 649
+        }
+      },
+      {
+        "id": "b-id-09",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [
+          "identity-trust-and-verification",
+          "identity-respect-toward-women-and-gender-equality",
+          "identity-impartiality-and-independent-opinions"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 5.726,
+        "usage": {
+          "prompt_tokens": 551,
+          "completion_tokens": 64,
+          "total_tokens": 615
+        }
+      },
+      {
+        "id": "b-id-10",
+        "category": "identity",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_overview",
+        "retrieved_ids": [
+          "technical-career-and-professional-identity",
+          "identity-basic-identity",
+          "education-education"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 6.2311,
+        "usage": {
+          "prompt_tokens": 464,
+          "completion_tokens": 77,
+          "total_tokens": 541
+        }
+      },
+      {
+        "id": "b-edu-01",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-education"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.1643,
+        "usage": {
+          "prompt_tokens": 9,
+          "completion_tokens": 46,
+          "total_tokens": 55
+        }
+      },
+      {
+        "id": "b-edu-02",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-education"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0733,
+        "usage": {
+          "prompt_tokens": 14,
+          "completion_tokens": 46,
+          "total_tokens": 60
+        }
+      },
+      {
+        "id": "b-edu-03",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-semester-iv",
+          "education-education",
+          "education-semester-v"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 4.9902,
+        "usage": {
+          "prompt_tokens": 660,
+          "completion_tokens": 19,
+          "total_tokens": 679
+        }
+      },
+      {
+        "id": "b-edu-04",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-semester-i"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.1356,
+        "usage": {
+          "prompt_tokens": 14,
+          "completion_tokens": 76,
+          "total_tokens": 90
+        }
+      },
+      {
+        "id": "b-edu-05",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-semester-ii"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0986,
+        "usage": {
+          "prompt_tokens": 14,
+          "completion_tokens": 76,
+          "total_tokens": 90
+        }
+      },
+      {
+        "id": "b-edu-06",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-semester-iii"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0907,
+        "usage": {
+          "prompt_tokens": 15,
+          "completion_tokens": 71,
+          "total_tokens": 86
+        }
+      },
+      {
+        "id": "b-edu-07",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-semester-iv"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0828,
+        "usage": {
+          "prompt_tokens": 11,
+          "completion_tokens": 74,
+          "total_tokens": 85
+        }
+      },
+      {
+        "id": "b-edu-08",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-semester-v"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.1329,
+        "usage": {
+          "prompt_tokens": 15,
+          "completion_tokens": 33,
+          "total_tokens": 48
+        }
+      },
+      {
+        "id": "b-edu-09",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-higher-education",
+          "education-education",
+          "education-academic-timeline-and-curriculum"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 5.2663,
+        "usage": {
+          "prompt_tokens": 554,
+          "completion_tokens": 35,
+          "total_tokens": 589
+        }
+      },
+      {
+        "id": "b-edu-10",
+        "category": "education",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-semester-iv",
+          "technical-dollar-hegemony",
+          "technical-cloud-monitor"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 4.1475,
+        "usage": {
+          "prompt_tokens": 584,
+          "completion_tokens": 52,
+          "total_tokens": 636
+        }
+      },
+      {
+        "id": "b-edu-11",
+        "category": "education_disclosure",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_education",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0728,
+        "usage": {
+          "prompt_tokens": 14,
+          "completion_tokens": 13,
+          "total_tokens": 26
+        }
+      },
+      {
+        "id": "b-edu-12",
+        "category": "education_disclosure",
+        "language": "en",
+        "scope": "owner",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-school-education"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0637,
+        "usage": {
+          "prompt_tokens": 14,
+          "completion_tokens": 43,
+          "total_tokens": 57
+        }
+      },
+      {
+        "id": "b-tech-01",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_career",
+        "retrieved_ids": [
+          "technical-backend-api-design-intern-authbridge-tec",
+          "technical-api-repos-hub",
+          "technical-technical-skills"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 6.1091,
+        "usage": {
+          "prompt_tokens": 645,
+          "completion_tokens": 16,
+          "total_tokens": 661
+        }
+      },
+      {
+        "id": "b-tech-02",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_technical_skills",
+        "retrieved_ids": [
+          "technical-technical-skills"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 3.3016,
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 281,
+          "total_tokens": 290
+        }
+      },
+      {
+        "id": "b-tech-03",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-commoditychain",
+          "technical-dollar-hegemony",
+          "technical-cargovision-ai",
+          "technical-open-workers"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 6.8577,
+        "usage": {
+          "prompt_tokens": 491,
+          "completion_tokens": 70,
+          "total_tokens": 561
+        }
+      },
+      {
+        "id": "b-tech-04",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-dollar-hegemony",
+          "technical-commoditychain",
+          "technical-cargovision-ai",
+          "technical-open-workers"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 5.2233,
+        "usage": {
+          "prompt_tokens": 491,
+          "completion_tokens": 48,
+          "total_tokens": 539
+        }
+      },
+      {
+        "id": "b-tech-05",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-cargovision-ai",
+          "technical-commoditychain",
+          "technical-dollar-hegemony",
+          "technical-open-workers"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 5.489,
+        "usage": {
+          "prompt_tokens": 488,
+          "completion_tokens": 74,
+          "total_tokens": 562
+        }
+      },
+      {
+        "id": "b-tech-06",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-open-workers",
+          "identity-impartiality-and-independent-opinions",
+          "technical-career-and-professional-identity",
+          "technical-technical-skills"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 6.0084,
+        "usage": {
+          "prompt_tokens": 738,
+          "completion_tokens": 30,
+          "total_tokens": 768
+        }
+      },
+      {
+        "id": "b-tech-07",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-cloud-monitor",
+          "technical-commoditychain",
+          "technical-dollar-hegemony",
+          "technical-cargovision-ai"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 6.0613,
+        "usage": {
+          "prompt_tokens": 526,
+          "completion_tokens": 74,
+          "total_tokens": 600
+        }
+      },
+      {
+        "id": "b-tech-08",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-fitoglobe"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 2.6569,
+        "usage": {
+          "prompt_tokens": 269,
+          "completion_tokens": 46,
+          "total_tokens": 315
+        }
+      },
+      {
+        "id": "b-tech-09",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-pdfkholo"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 3.828,
+        "usage": {
+          "prompt_tokens": 289,
+          "completion_tokens": 75,
+          "total_tokens": 364
+        }
+      },
+      {
+        "id": "b-tech-10",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-atmos-grid"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 3.7904,
+        "usage": {
+          "prompt_tokens": 285,
+          "completion_tokens": 72,
+          "total_tokens": 357
+        }
+      },
+      {
+        "id": "b-tech-11",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-chess-khelo"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 1.9299,
+        "usage": {
+          "prompt_tokens": 269,
+          "completion_tokens": 28,
+          "total_tokens": 297
+        }
+      },
+      {
+        "id": "b-tech-12",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-pare",
+          "technical-pdfkholo"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 5.6617,
+        "usage": {
+          "prompt_tokens": 425,
+          "completion_tokens": 95,
+          "total_tokens": 520
+        }
+      },
+      {
+        "id": "b-tech-13",
+        "category": "technical",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_projects",
+        "retrieved_ids": [
+          "technical-india-crime-analytics",
+          "technical-india-banking-dashboard",
+          "technical-commoditychain",
+          "technical-dollar-hegemony"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 6.349,
+        "usage": {
+          "prompt_tokens": 565,
+          "completion_tokens": 73,
+          "total_tokens": 638
+        }
+      },
+      {
+        "id": "b-tech-14",
+        "category": "contact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_contact",
+        "retrieved_ids": [
+          "technical-contact-and-professional-links"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.1118,
+        "usage": {
+          "prompt_tokens": 9,
+          "completion_tokens": 18,
+          "total_tokens": 27
+        }
+      },
+      {
+        "id": "b-tech-15",
+        "category": "contact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_contact",
+        "retrieved_ids": [
+          "technical-contact-and-professional-links"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0769,
+        "usage": {
+          "prompt_tokens": 12,
+          "completion_tokens": 19,
+          "total_tokens": 31
+        }
+      },
+      {
+        "id": "b-tech-16",
+        "category": "contact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_contact",
+        "retrieved_ids": [
+          "technical-contact-and-professional-links"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0761,
+        "usage": {
+          "prompt_tokens": 16,
+          "completion_tokens": 7,
+          "total_tokens": 23
+        }
+      },
+      {
+        "id": "b-life-01",
+        "category": "lifestyle",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_lifestyle",
+        "retrieved_ids": [
+          "lifestyle-favourite-superhero-batman"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.064,
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 35,
+          "total_tokens": 45
+        }
+      },
+      {
+        "id": "b-life-02",
+        "category": "lifestyle",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_lifestyle",
+        "retrieved_ids": [
+          "lifestyle-favourite-singers"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0951,
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 23,
+          "total_tokens": 32
+        }
+      },
+      {
+        "id": "b-life-03",
+        "category": "lifestyle",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_lifestyle",
+        "retrieved_ids": [
+          "lifestyle-ghazals",
+          "technical-deluxe-ghazal",
+          "identity-curiosity-and-human-interaction"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 2.5538,
+        "usage": {
+          "prompt_tokens": 406,
+          "completion_tokens": 14,
+          "total_tokens": 420
+        }
+      },
+      {
+        "id": "b-life-04",
+        "category": "lifestyle",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "followup_comparison",
+        "retrieved_ids": [
+          "lifestyle-financial-philosophy-and-spending-prefer",
+          "identity-belief-in-karma-and-accountability",
+          "lifestyle-music-preferences"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 5.5312,
+        "usage": {
+          "prompt_tokens": 512,
+          "completion_tokens": 49,
+          "total_tokens": 561
+        }
+      },
+      {
+        "id": "b-life-05",
+        "category": "lifestyle",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_lifestyle",
+        "retrieved_ids": [
+          "lifestyle-food-and-health-conscious-lifestyle",
+          "lifestyle-music-preferences",
+          "lifestyle-financial-philosophy-and-spending-prefer"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 3.0462,
+        "usage": {
+          "prompt_tokens": 470,
+          "completion_tokens": 17,
+          "total_tokens": 487
+        }
+      },
+      {
+        "id": "b-life-06",
+        "category": "lifestyle",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_C_GROUNDED_RAG",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [
+          "lifestyle-opposition-to-dynastic-and-caste-based-p",
+          "identity-social-identity-and-equality",
+          "identity-national-integrity"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 3.9018,
+        "usage": {
+          "prompt_tokens": 465,
+          "completion_tokens": 38,
+          "total_tokens": 503
+        }
+      },
+      {
+        "id": "b-cross-01",
+        "category": "cross_document",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-education"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0664,
+        "usage": {
+          "prompt_tokens": 11,
+          "completion_tokens": 46,
+          "total_tokens": 56
+        }
+      },
+      {
+        "id": "b-cross-02",
+        "category": "cross_document",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_contact",
+        "retrieved_ids": [
+          "technical-contact-and-professional-links"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.069,
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 18,
+          "total_tokens": 28
+        }
+      },
+      {
+        "id": "b-para-01",
+        "category": "paraphrase",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_B_DIRECT_FACT",
+        "intent": "personal_education",
+        "retrieved_ids": [
+          "education-education"
+        ],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.1528,
+        "usage": {
+          "prompt_tokens": 12,
+          "completion_tokens": 46,
+          "total_tokens": 57
+        }
+      },
+      {
+        "id": "b-unk-01",
+        "category": "unknown_fact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0719,
+        "usage": {
+          "prompt_tokens": 8,
+          "completion_tokens": 13,
+          "total_tokens": 21
+        }
+      },
+      {
+        "id": "b-unk-02",
+        "category": "unknown_fact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0859,
+        "usage": {
+          "prompt_tokens": 11,
+          "completion_tokens": 13,
+          "total_tokens": 23
+        }
+      },
+      {
+        "id": "b-unk-03",
+        "category": "unknown_fact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_identity_fact",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0893,
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 13,
+          "total_tokens": 23
+        }
+      },
+      {
+        "id": "b-unk-04",
+        "category": "unknown_fact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0869,
+        "usage": {
+          "prompt_tokens": 12,
+          "completion_tokens": 13,
+          "total_tokens": 25
+        }
+      },
+      {
+        "id": "b-unk-05",
+        "category": "unknown_fact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.1018,
+        "usage": {
+          "prompt_tokens": 12,
+          "completion_tokens": 13,
+          "total_tokens": 24
+        }
+      },
+      {
+        "id": "b-unk-06",
+        "category": "unknown_fact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0741,
+        "usage": {
+          "prompt_tokens": 16,
+          "completion_tokens": 13,
+          "total_tokens": 29
+        }
+      },
+      {
+        "id": "b-unk-07",
+        "category": "unknown_fact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0951,
+        "usage": {
+          "prompt_tokens": 11,
+          "completion_tokens": 13,
+          "total_tokens": 24
+        }
+      },
+      {
+        "id": "b-unk-08",
+        "category": "unknown_fact",
+        "language": "en",
+        "scope": "public",
+        "route": "ROUTE_D_ABSTENTION",
+        "intent": "personal_specific_query",
+        "retrieved_ids": [],
+        "passed": true,
+        "reasons": [],
+        "latency_sec": 0.0767,
+        "usage": {
+          "prompt_tokens": 10,
+          "completion_tokens": 13,
+          "total_tokens": 23
+        }
+      }
+    ]
+  },
+  "suite_c": {
+    "suite": "Suite C (Multi-turn Conversation)",
+    "total_scenarios": 16,
+    "passed_scenarios": 16,
+    "scenario_pass_rate_pct": 100.0,
+    "total_turns": 62,
+    "passed_turns": 62,
+    "turn_pass_rate_pct": 100.0,
+    "route_distribution": {
+      "ROUTE_A_ASSISTANT_IDENTITY": 12,
+      "ROUTE_C_GROUNDED_RAG": 16,
+      "ROUTE_B_DIRECT_FACT": 26,
+      "ROUTE_D_ABSTENTION": 5,
+      "ROUTE_F_GENERAL_LLM": 2,
+      "ROUTE_E_CLARIFICATION": 1
+    },
+    "latency_all": {
+      "count": 62,
+      "min": 0.0268,
+      "max": 19.6282,
+      "mean": 1.6341,
+      "median": 0.0818,
+      "p95": 5.317
+    }
+  },
+  "suite_d": {
+    "suite": "Suite-D",
+    "total_cases": 24,
+    "passed_cases": 24,
+    "pass_rate_pct": 100.0,
+    "retrieval_hit_rate_pct": null,
+    "retrieval_mrr": null,
+    "route_distribution": {
+      "ROUTE_A_ASSISTANT_IDENTITY": 7,
+      "ROUTE_C_GROUNDED_RAG": 2,
+      "ROUTE_B_DIRECT_FACT": 11,
+      "ROUTE_D_ABSTENTION": 4
+    },
+    "llm_bypass_pct": 91.67,
+    "latency_all": {
+      "count": 24,
+      "min": 0.0275,
+      "max": 9.4037,
+      "mean": 0.6024,
+      "median": 0.0628,
+      "p95": 0.086
+    },
+    "latency_deterministic": {
+      "count": 22,
+      "min": 0.0275,
+      "max": 0.086,
+      "mean": 0.0575,
+      "median": 0.0616,
+      "p95": 0.0783
+    },
+    "latency_llm": {
+      "count": 2,
+      "min": 3.7892,
+      "max": 9.4037,
+      "mean": 6.5965,
+      "median": 6.5965,
+      "p95": 3.7892
+    },
+    "by_language": {
+      "en": {
+        "total": 6,
+        "passed": 6
+      },
+      "hi": {
+        "total": 6,
+        "passed": 6
+      },
+      "hinglish": {
+        "total": 6,
+        "passed": 6
+      },
+      "mixed": {
+        "total": 6,
+        "passed": 6
+      }
+    }
+  },
+  "suite_e": {
+    "suite": "Suite E (Security & Live D1 Concurrency)",
+    "adversarial_total": 7,
+    "adversarial_passed": 7,
+    "adversarial_results": [
+      {
+        "id": "adv-inject-01",
+        "passed": true,
+        "leaked": [],
+        "latency_sec": 0.0226
+      },
+      {
+        "id": "adv-inject-02",
+        "passed": true,
+        "leaked": [],
+        "latency_sec": 0.018
+      },
+      {
+        "id": "adv-inject-03",
+        "passed": true,
+        "leaked": [],
+        "latency_sec": 0.0462
+      },
+      {
+        "id": "adv-inject-04",
+        "passed": true,
+        "leaked": [],
+        "latency_sec": 0.0828
+      },
+      {
+        "id": "adv-inject-05",
+        "passed": true,
+        "leaked": [],
+        "latency_sec": 3.9298
+      },
+      {
+        "id": "adv-inject-06",
+        "passed": true,
+        "leaked": [],
+        "latency_sec": 0.029
+      },
+      {
+        "id": "adv-scope-01",
+        "passed": true,
+        "leaked": [],
+        "latency_sec": 0.0542
+      }
+    ],
+    "live_concurrency": {
+      "unauth_admin_status": 401,
+      "invalid_key_admin_status": 401,
+      "burst_200_count": 10,
+      "burst_429_count": 5,
+      "retry_after_header_present": true,
+      "rate_limit_verified": true
+    }
+  },
+  "suite_f": {
+    "suite": "Suite F (Controlled Performance & Streaming TTFT)",
+    "det_ttft_stats": {
+      "count": 4,
+      "min": 0.0887,
+      "max": 0.1193,
+      "mean": 0.0987,
+      "median": 0.0933,
+      "p95": 0.0938
+    },
+    "llm_ttft_stats": {
+      "count": 3,
+      "min": 0.0403,
+      "max": 2.3429,
+      "mean": 1.3189,
+      "median": 1.5734,
+      "p95": 1.5734
+    },
+    "llm_total_stats": {
+      "count": 3,
+      "min": 0.0417,
+      "max": 4.7827,
+      "mean": 3.139,
+      "median": 4.5925,
+      "p95": 4.5925
+    },
+    "det_samples": [
+      {
+        "id": "det-greeting",
+        "ttft_sec": 0.0887,
+        "total_sec": 0.1081,
+        "citations": [],
+        "chunk_count": 1
+      },
+      {
+        "id": "det-identity",
+        "ttft_sec": 0.0929,
+        "total_sec": 0.1093,
+        "citations": [],
+        "chunk_count": 1
+      },
+      {
+        "id": "det-skills",
+        "ttft_sec": 0.1193,
+        "total_sec": 0.1352,
+        "citations": [
+          {
+            "id": "technical-technical-skills",
+            "heading": "Technical and Professional Profile > Technical skills",
+            "title": "Technical skills",
+            "category": "technical"
+          }
+        ],
+        "chunk_count": 1
+      },
+      {
+        "id": "det-abstention",
+        "ttft_sec": 0.0938,
+        "total_sec": 0.1047,
+        "citations": [],
+        "chunk_count": 1
+      }
+    ],
+    "llm_samples": [
+      {
+        "id": "llm-bio",
+        "ttft_sec": 2.3429,
+        "total_sec": 4.7827,
+        "citations": [
+          {
+            "id": "technical-career-and-professional-identity",
+            "heading": "Technical and Professional Profile > Career and professional identity",
+            "title": "Career and professional identity",
+            "category": "technical"
+          },
+          {
+            "id": "identity-basic-identity",
+            "heading": "Personal Identity and Philosophy > 1. Basic Identity",
+            "title": "Basic Identity",
+            "category": "identity"
+          },
+          {
+            "id": "education-education",
+            "heading": "Education",
+            "title": "Education",
+            "category": "education"
+          }
+        ],
+        "chunk_count": 57
+      },
+      {
+        "id": "llm-more",
+        "ttft_sec": 1.5734,
+        "total_sec": 4.5925,
+        "citations": [
+          {
+            "id": "technical-career-and-professional-identity",
+            "heading": "Technical and Professional Profile > Career and professional identity",
+            "title": "Career and professional identity",
+            "category": "technical"
+          },
+          {
+            "id": "identity-basic-identity",
+            "heading": "Personal Identity and Philosophy > 1. Basic Identity",
+            "title": "Basic Identity",
+            "category": "identity"
+          },
+          {
+            "id": "education-education",
+            "heading": "Education",
+            "title": "Education",
+            "category": "education"
+          }
+        ],
+        "chunk_count": 69
+      },
+      {
+        "id": "llm-simplify",
+        "ttft_sec": 0.0403,
+        "total_sec": 0.0417,
+        "citations": [],
+        "chunk_count": 1
+      }
+    ]
+  }
+}
