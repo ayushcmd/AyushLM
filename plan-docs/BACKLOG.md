@@ -5,7 +5,7 @@ This backlog records non-critical enhancements, architectural improvements, and 
 ---
 
 ## High Priority (Post-V1.0)
-- **BL-01: Server-Sent Events (SSE) Streaming:** Implement real-time streaming of generated tokens in the Hono Worker gateway and React frontend.
+- **BL-01: Server-Sent Events (SSE) Streaming:** ~~Implement real-time streaming of generated tokens~~ **Completed (Phases 3–5)** — Implemented real-time OpenAI-compatible SSE streaming in `routes/chat.ts`, `StreamingResponseSanitizer` in `guardrails.ts`, and `ReadableStreamDefaultReader` + `AbortController` + TTFT telemetry in `apps/web`.
 - **BL-02: SQLite Full-Text Search (FTS5):** Evaluate and enable D1 FTS5 virtual tables to upgrade keyword search to BM25-ranked full-text retrieval.
 - **BL-03: Cloudflare Access / Zero Trust Auth:** Wrap the admin knowledge dashboard in Cloudflare Access email PIN or OAuth authentication.
 

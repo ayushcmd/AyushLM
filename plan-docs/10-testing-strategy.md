@@ -59,18 +59,15 @@ flowchart TD
   - **`admin.test.ts` (3 tests):** Protected administrative endpoints for knowledge record mutation, API key creation/rotation, and telemetry queries.
 
 ### 3.4 Frontend Unit & Automated Visual Testing (`apps/web/tests/` & `scripts/`)
-- **`apps/web/tests/storage.test.ts` (4 tests):**
+- **`apps/web/tests/storage.test.ts` (5 tests):**
   - Asynchronous IndexedDB initialization (`ayushlm_chat_v1`).
   - Strict namespace isolation between `'guest'` and `'owner'` threads.
-  - Cascading deletion of parent conversation and child messages.
+  - Ephemeral temporary chat isolation, individual `deleteMessage()` cleanup after Regenerate, and cascading conversation deletion.
   - Full backup export/import (JSON and Markdown formats).
-- **`apps/web/tests/api_client.test.ts` (4 tests):**
-  - SSE stream consumption and chunk concatenation with `ReadableStreamDefaultReader`.
-  - Immediate fallback handling for instant JSON abstention responses.
-  - Client-side request cancellation via `AbortController`.
-  - Error propagation and HTTP status code normalization.
-- **`scripts/capture_screenshots.mjs` (15 visual test checkpoints):**
-  - Headless Playwright Chromium visual test harness.
-  - Captures high-DPI screenshots across desktop (1440×900) and mobile (375×812) viewports.
-  - Verifies visual rendering of Splash Screen, Chat, Citations, Mobile Drawer, and all 9 Studio administration tabs into `plan-docs/screenshots/`.
+- **`apps/web/tests/api_client.test.ts` (3 tests)** & **`apps/web/tests/chat_security.test.tsx` (2 tests):**
+  - SSE stream consumption with `ReadableStreamDefaultReader`, `AbortController` cancellation, Playground parameter forwarding, safe markdown text escaping, and `javascript:` URI neutralization.
+- **`apps/gateway/tests/` (10 suites, 39 tests):**
+  - Covers retrieval normalization, Roman numeral compounding, Hybrid Routing (`Routes A–F`), bounded conversation repair, `StreamingResponseSanitizer`, salted PBKDF2 & production fail-closed checks, CSRF middleware, login `429` throttling, and atomic `DB.batch` rate limits.
+- **Live Multi-Suite Phase 5 Evaluation (`labs/evaluation/evaluate_gateway_phase5.py`) & Browser E2E:**
+  - Executes live Suites B (`60/60`), C (`16/16` scenarios / `62/62` turns), D (`24/24` multilingual), E (`7/7` adversarial + `10/5` live D1 rate-limit burst), and F (`TTFT` & temperature sweep) alongside Playwright live browser verification (`plan-docs/screenshots/phase5-desktop-persisted-chat.png`). See [23-phase-5-evaluation-report.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/23-phase-5-evaluation-report.md).
 

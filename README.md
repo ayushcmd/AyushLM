@@ -159,12 +159,12 @@ AyushLM/
 | Phase | Milestone | Status | Key Deliverable |
 | :--- | :--- | :---: | :--- |
 | **Phase 0** | Environment & Foundation | **COMPLETED** | Verified tooling, repo scaffolding, plan-docs & study-lm |
-| **Phase 1** | Local LLM Foundation | **IN PROGRESS** | Ollama integration, Modelfile, thinking controls, latency |
-| **Phase 2** | Knowledge Engine & RAG | *Pending* | D1 database migrations, scoped retrieval, context builder |
-| **Phase 3** | Central API Gateway | *Pending* | Hono Worker, OpenAI-compatible completions, API key auth |
-| **Phase 4** | Web Application | *Pending* | React chat UI, admin knowledge dashboard, API key manager |
-| **Phase 5** | Evaluation & Optimization | *Pending* | Factual evaluation dataset, jailbreak testing, latency tuning |
-| **Phase 6** | Cloud Deployment | *Pending* | llama.cpp Docker container on Cloud Run, D1 & Pages deploy |
-| **Phase 7** | Production Release | *Pending* | Portfolio integration, security audit, v1.0.0 release |
+| **Phase 1** | Local LLM Foundation | **COMPLETED** | Ollama integration, Modelfile, `think: false`, baseline eval |
+| **Phase 2** | Knowledge Engine & RAG | **COMPLETED** | D1 database migrations, scoped retrieval, hybrid sync (`99` records) |
+| **Phase 3** | Central API Gateway | **COMPLETED** | Hono Worker, OpenAI-compatible completions, API keys, rate limiting |
+| **Phase 4** | Web Application | **COMPLETED** | React 19 Graphite Glass chat UI, IndexedDB, AyushLM Studio |
+| **Phase 5** | Hybrid Engine, Guardrails & Evaluation | **COMPLETED** | Routes A–F, streaming guardrails, CSRF/PBKDF2 hardening, Suites A–F (`100%` B/C/D/E) |
+| **Phase 6** | Cloud Deployment | *Next Up* | llama.cpp Docker container on Cloud Run, remote D1 & Pages deploy |
+| **Phase 7** | Production Release | *Pending* | Portfolio integration, final security audit, `v1.0.0` release |
 
 For detailed progress and the active work item, consult [plan-docs/PROGRESS.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/PROGRESS.md) and [plan-docs/SESSION-HANDOFF.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/SESSION-HANDOFF.md).

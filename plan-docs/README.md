@@ -23,6 +23,17 @@ These documents serve as the living blueprints for the system's design, security
 | [11-cloud-deployment.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/11-cloud-deployment.md) | Google Cloud Run, Cloudflare Workers, Pages, and container deployment. |
 | [12-cost-and-resource-management.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/12-cost-and-resource-management.md) | Zero-cost budget planning, quotas, scale-to-zero, and billing alerts. |
 | [13-release-checklist.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/13-release-checklist.md) | Production launch criteria, verification gates, and tagging procedure. |
+| [14-phase-1-evaluation-report.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/14-phase-1-evaluation-report.md) | Phase 1 baseline evaluation report (`21/30` grounded vs `6/30` base Qwen3). |
+| [15-dependency-register.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/15-dependency-register.md) | Audited dependency inventory across workspaces. |
+| [16-phase-2-evaluation-report.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/16-phase-2-evaluation-report.md) | Phase 2 personalized RAG evaluation baseline report (`21/25`). |
+| [17-latency-profiling-report.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/17-latency-profiling-report.md) | Cold/warm latency breakdown & Qwen3 thinking-mode diagnosis. |
+| [18-api-integration-guide.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/18-api-integration-guide.md) | Scoped API key integration examples for external consumers. |
+| [19-manual-conversation-failure-analysis.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/19-manual-conversation-failure-analysis.md) | Forensic 9+1 manual conversation root-cause audit and verified fixes. |
+| [20-hybrid-intelligence-architecture.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/20-hybrid-intelligence-architecture.md) | Phase 5 Hybrid Routing (Routes A–F) architecture and sequence flows. |
+| [21-retrieval-and-context-optimization.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/21-retrieval-and-context-optimization.md) | Normalizer, Roman numeral curriculum preservation, negative stub & abstention guards. |
+| [22-security-hardening-audit.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/22-security-hardening-audit.md) | Cryptographic, CSRF, login lockout, rate-limit burst, and prompt-injection audit. |
+| [23-phase-5-evaluation-report.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/23-phase-5-evaluation-report.md) | Empirical Phase 5 evaluation across Suites A–F and live browser verification. |
+| [24-model-capacity-and-production-readiness.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/24-model-capacity-and-production-readiness.md) | Qwen3 0.6B capacity assessment, Phase 6 model options, and readiness sign-off. |
 | [PROGRESS.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/PROGRESS.md) | **Single source of truth** for project completion percentage and checklist. |
 | [SESSION-HANDOFF.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/SESSION-HANDOFF.md) | Inter-session handoff record, git state, and exact next actions. |
 | [BACKLOG.md](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/BACKLOG.md) | Prioritized backlog of enhancements and future ideas. |

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (Phase 5 — Hybrid Intelligence Engine, Conversational Optimization, Guardrails & Production Evaluation)
+- **Hybrid Intelligence Router (`apps/gateway/src/intelligence/`):** Added six-route orchestration (`Routes A–F`) separating assistant meta-identity (`APPLICATION_IDENTITY`), deterministic D1-backed fact/Markdown table extraction (`directAnswer.ts`), localized zero-hit abstention, underspecified clarification, general knowledge, and focused RAG synthesis (`ADR-012`–`015`).
+- **NLP Normalization & Retrieval Hardening:** Preserved Roman numeral curriculum phrases (`semester i..viii`, `elective i`), fixed JavaScript `\b` Unicode mismatches on Devanagari (`सुपरहीरो`), enforced `bank`/`account`/`gaming` word boundaries with longer-word English inflections, masked negative contact placeholders, and blocked public school-marks queries cleanly.
+- **Bounded Context & Streaming Guardrails (`ADR-014`, `ADR-017`):** Stripped untrusted client `system` roles, orphaned user turns, `CANONICAL_ABSTENTION` pairs, and assumption preambles; added bounded 84c-prefix / 96c-tail `StreamingResponseSanitizer` rewriting first-person impersonation, fabricated birthplaces, and injected suffix tokens.
+- **Security & Frontend Persistence Fixes:** Enforced SHA-256 `timingSafeEqual` comparison, salted PBKDF2 fail-closed auth, 5-attempt login lockout (`429 Retry-After`), session fixation cleanup, CSRF perimeter middleware (`csrf.ts`), atomic `DB.batch` API key rotation, `db.deleteMessage()` IndexedDB regenerate cleanup, TTFT metric display, and Playground parameter forwarding.
+- **Comprehensive Evaluation & Documentation (`ADR-012..017`, Reports `19–24`):** Preserved baseline `Suite A` (`21/30 = 70.0%`), verified live `Suite B` (`60/60`, MRR `0.9674`), `Suite C` (`16/16` scenarios, `62/62` turns), `Suite D` (`24/24` multilingual), `Suite E` (`7/7` adversarial + `10/5` D1 burst), `T=0.2` sweep, live Chromium E2E, and added `study-lm/` Chapters `02`, `04`, and `05`.
+
+---
+
 ### Added (Phase 4 — Modern Frontend Engineering, Graphite Glass UI & AyushLM Studio)
 - **Canonical React 19 Frontend (ADR-011):** Consolidated user chat and administrative studio into a single high-performance SPA in `apps/web` with Vite 6, Tailwind CSS, Lucide icons, and zero multi-app fragmentation.
 - **Graphite Glass Design System:** Engineered custom 70% glassmorphism + 30% minimal theme with semantic CSS variables, GPU layer promotion via `will-change: transform`, and WCAG 2.1 AA accessible contrast ratios ($>14:1$).

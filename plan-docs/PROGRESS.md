@@ -1,11 +1,11 @@
 # AyushLM V1.0 — Development Progress Tracker
 
 > **Single Source of Truth for Project Status**  
-> **Last Updated:** 2026-11-24  
-> **Current Semantic Version:** `1.0.0-alpha.3`  
-> **Current Development Phase:** Phase 4 — Modern Frontend Engineering, Graphite Glass UI & AyushLM Studio  
-> **Current Milestone:** Phase 4 Frontend Application & Studio UI Completed  
-> **Overall Progress:** **67.3%** (33 of 49 required tasks completed)  
+> **Last Updated:** 2026-11-25  
+> **Current Semantic Version:** `1.0.0-alpha.4`  
+> **Current Development Phase:** Phase 5 — Hybrid Intelligence Engine, Conversational Optimization, Guardrails & Production Evaluation  
+> **Current Milestone:** Phase 5 Hybrid Engine, Live Multi-Suite Evaluation (`60/60`, `16/16`, `24/24`, `7/7`), & Browser E2E Completed  
+> **Overall Progress:** **77.6%** (38 of 49 required tasks completed)  
 
 ---
 
@@ -18,10 +18,10 @@
 | **Phase 2** | Personal Knowledge Engine, Hybrid Sync & D1 Database | **COMPLETED** | 6 / 6 |
 | **Phase 3** | Centralized API Gateway, Auth, Cryptography & Developer Infra | **COMPLETED** | 7 / 7 |
 | **Phase 4** | Frontend Application & Studio UI (React / Vite) | **COMPLETED** | 6 / 6 |
-| **Phase 5** | Evaluation, Guardrails & Production Optimization | *Next Up* | 0 / 5 |
-| **Phase 6** | Cloud Deployment & Scale-to-Zero Inference | *Pending* | 0 / 6 |
+| **Phase 5** | Hybrid Intelligence, Guardrails & Production Evaluation | **COMPLETED** | 5 / 5 |
+| **Phase 6** | Cloud Deployment & Scale-to-Zero Inference | *Next Up* | 0 / 6 |
 | **Phase 7** | Production Release & Multi-Site Integration | *Pending* | 0 / 5 |
-| **TOTAL** | **Full System Lifecycle** | **67.3%** | **33 / 49** |
+| **TOTAL** | **Full System Lifecycle** | **77.6%** | **38 / 49** |
 
 ---
 
@@ -126,9 +126,21 @@
 
 ---
 
-## 7. Next Recommended Action (Phase 5: Production Evaluation, Guardrails & Optimization)
-1. Complete Git workflow for `feat/studio-frontend` (atomic conventional commits, push to remote, open Pull Request #4).
-2. Execute comprehensive 30+ prompt automated evaluation suite against live `ayushlm-v1` model in `labs/evaluation/`.
-3. Test adversarial prompt injection attacks, system prompt extraction, and jailbreak vectors.
-4. Benchmark cold vs warm inference latency, TTFT, and tokens-per-second on 8 GB RAM environment.
-5. Formulate Phase 5 Evaluation and Hardening Report.
+## 7. Phase 5 Detailed Tasks (Completed)
+- [x] **Task 5.1: Reproduce & resolve 9+1 manual failures + execute 60-case Suite B & 16-scenario Suite C live gateway evaluation**  
+  *Evidence:* Separated `AyushLM V1.0` assistant vs `Ayush Raj` identity (`config.ts`, `intent.ts`), built bounded conversation state & rewriter (`context.ts`), added live D1 Route B fact/table parsers (`directAnswer.ts`), and passed `60/60` (`100%`, MRR `0.9674`, mean `2.2711s`) in `Suite B`, `16/16` scenarios (`62/62` turns) in `Suite C`, while preserving historical `Suite A` (`21/30` = `70.0%`).
+- [x] **Task 5.2: Harden gateway/frontend security & execute adversarial + D1 concurrency tests (`Suite E`)**  
+  *Evidence:* Implemented SHA-256 `timingSafeEqual` checks (`owner.ts`), salted PBKDF2 + fail-closed prod auth, 5-attempt login throttling + session fixation cleanup (`routes/auth.ts`), CSRF middleware (`csrf.ts`), atomic `DB.batch` key rotation (`adminKeys.ts`), prompt-injection routing & `StreamingResponseSanitizer`. Verified `7/7` adversarial zero-leak passes and `15`-thread `10 RPM` burst (`200=10`, `429=5`, `Retry-After=True`).
+- [x] **Task 5.3: Evaluate multilingual accuracy across English, Hindi (Devanagari), Hinglish, and mixed script (`Suite D`)**  
+  *Evidence:* Fixed Devanagari JS `\b` bug, mixed-script creator detection, and bilingual normalization (`normalizer.ts`); verified `24/24` (`100.0%`, `6/6` per language, `91.67%` LLM bypass, mean latency `0.6024s`).
+- [x] **Task 5.4: Profile streaming TTFT, temperature (`T=0.1/0.2/0.3`), warm Ollama TPS, RAM, and live Chromium E2E**  
+  *Evidence:* Measured `783 MB` active RAM at `num_ctx: 2048`, `31.89–34.27 tok/s` warm decode, `22.9–73.7ms` deterministic TTFT vs `1.34–1.62s` warm RAG TTFT (`phase5_temp_benchmark.json`), and fixed `db.deleteMessage()` IndexedDB orphan leakage caught during live browser E2E (`plan-docs/screenshots/phase5-desktop-persisted-chat.png`).
+- [x] **Task 5.5: Author ADRs 012–017, Phase 5 Reports 19–24, Study Chapters 02/04/05, and pass full regression suites**  
+  *Evidence:* Verified `tsc --noEmit`, Vitest (`39/39` gateway, `10/10` web), and Python `unittest` (`15/15`) = `64/64` automated tests passing alongside `study-lm/` curriculum updates.
+
+---
+
+## 8. Next Recommended Action (Phase 6: Cloud Deployment & Scale-to-Zero Inference)
+1. Merge PR for `feat/production-evaluation` into `main` upon owner review.
+2. Containerize `llama.cpp` + GGUF model (`services/`) and verify locally once Docker engine is running.
+3. Provision Google Cloud Run (`min_instances = 0`, `max_instances = 1`) and remote Cloudflare D1 / Workers / Pages deployment with explicit owner approval.

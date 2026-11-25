@@ -194,3 +194,10 @@ X-RateLimit-Remaining: 0
   }
 }
 ```
+
+---
+
+## Phase 5 Chat Gateway Guarantees
+- `/v1/chat/completions`, `/v1/public/chat`, and `/v1/owner/chat` all share unified planning via `planHybridResponse()` (`apps/gateway/src/intelligence/router.ts`), returning deterministic metadata (`route`, `citations`, `usage`, latency timings) and enforcing `validateAndSanitizeResponse()` / `StreamingResponseSanitizer`.
+- Client requests may pass bounded `temperature` and `max_tokens` overrides (forwarded cleanly by Studio Playground and clamped at `<= 512` completion tokens in `prompt.ts`).
+- Cookie-authenticated mutating routes require valid same-origin / `Sec-Fetch-Site` validation via `middleware/csrf.ts`, whereas `Authorization: Bearer aylm_...` API requests remain cleanly exempt.

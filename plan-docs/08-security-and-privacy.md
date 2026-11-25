@@ -77,3 +77,11 @@ sequenceDiagram
         Gateway-->>Owner: 200 OK + Set-Cookie: ayushlm_owner_session=<token>; HttpOnly; Secure
     end
 ```
+
+---
+
+## Phase 5 Security Hardening Controls (`22-security-hardening-audit.md`)
+- **Constant-Time Verification (`owner.ts`):** All credential/HMAC string comparisons hash both sides via SHA-256 and execute `crypto.subtle.timingSafeEqual`. Salted `${salt}:${hash}` PBKDF2 records and production fail-closed startup checks are active.
+- **Brute-Force Lockout & Session Rotation (`auth.ts`):** `POST /auth/login` throttles 5 failed attempts per 5-minute window with `429 Retry-After`, and invalidates any stale prior session token before creating a new session.
+- **CSRF Perimeter (`csrf.ts`) & Atomic Rotation (`adminKeys.ts`):** Cookie-authenticated state mutations validate `Origin` / `Sec-Fetch-Site`; API key rotation executes revocation + creation inside atomic `DB.batch(...)`.
+- **LLM Adversarial Guardrails (`intent.ts`, `prompt.ts`, `guardrails.ts`):** Pure jailbreaks/secret-dumps terminate deterministically on Route A with zero sensitive token echo (`7/7` live Suite E pass), while public `explicitSchoolMarksRequested` queries fail closed at the retrieval layer.
