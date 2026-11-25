@@ -88,7 +88,7 @@ export interface TelemetryOverview {
   success_rate: number;
 }
 
-export type RoutingMode = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only';
+export type RoutingMode = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only' | 'groq_only';
 
 export interface ProviderMetadataView {
   providerId: string;
@@ -115,6 +115,7 @@ export interface ProviderMetadataView {
 
 export interface InferenceDashboardData {
   settings: {
+    environment?: string;
     routing_mode: RoutingMode;
     fallback_enabled: boolean;
     allow_public_knowledge_external: boolean;
@@ -122,6 +123,7 @@ export interface InferenceDashboardData {
     groq_enabled: boolean;
     groq_configured: boolean;
     groq_key_status: 'configured' | 'not_configured';
+    ollama_enabled?: boolean;
     groq_model: string;
     groq_advanced_model: string;
     groq_limits: { rpm: number; rpd: number; tpm: number; tpd: number };

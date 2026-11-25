@@ -74,6 +74,7 @@ export const StudioSystem: React.FC = () => {
   };
 
   const groqConfigured = inferenceData?.settings.groq_configured ?? false;
+  const ollamaEnabled = inferenceData?.settings.ollama_enabled ?? false;
   const groqLimits = inferenceData?.settings.groq_limits || { rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000 };
   const groqUsage = inferenceData?.usage.groqDayUsage;
   const telemetry = inferenceData?.usage.telemetrySummary;
@@ -116,7 +117,7 @@ export const StudioSystem: React.FC = () => {
               <Cloud size={16} /> Inference Routing &amp; External Privacy Policy
             </h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Private personal data is locked strictly to local self-hosted inference.
+              Private personal data is locked strictly off Groq. Public excerpts require explicit opt-in.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -124,7 +125,7 @@ export const StudioSystem: React.FC = () => {
               Groq Key: {groqConfigured ? 'Configured' : 'Not Configured'}
             </Badge>
             <Badge variant="success">
-              Private Data: Local Only
+              Private Data: Never External
             </Badge>
           </div>
         </div>
@@ -140,13 +141,14 @@ export const StudioSystem: React.FC = () => {
               onChange={(e) => setRoutingMode(e.target.value as RoutingMode)}
               className="w-full rounded-xl bg-[var(--bg-primary)] border border-[var(--border-glass)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-neutral-400"
             >
-              <option value="auto">Auto (Verified Fast-Path + Privacy-Safe Hybrid)</option>
-              <option value="prefer_qwen">Prefer Local Qwen3 (ayushlm-v1)</option>
-              <option value="prefer_groq">Prefer Groq GPT-OSS (General / Approved Public)</option>
-              <option value="local_only">Local-Only Strict Mode (No External API Calls)</option>
+              <option value="groq_only">Groq-Only Cloud Production (GPT-OSS 20B / 120B)</option>
+              <option value="prefer_groq">Prefer Groq GPT-OSS (General &amp; Approved Public)</option>
+              <option value="auto">Auto (Deterministic Fast-Path + Privacy-Safe Hybrid)</option>
+              {ollamaEnabled && <option value="prefer_qwen">Prefer Local Qwen3 (Legacy Dev)</option>}
+              {ollamaEnabled && <option value="local_only">Local-Only Strict Mode (Legacy Dev)</option>}
             </select>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Auto handles assistant identity, verified facts, and projects deterministically (&lt;25ms), keeps private/unapproved personal RAG on local Qwen3, and routes general chat cleanly.
+              Deterministic rules and Cloudflare D1 answer verified identity, project inventory, and private lookups in &lt;25ms. Groq GPT-OSS handles general chat and approved public RAG; private generative synthesis is disabled when no local runtime is active.
             </p>
           </div>
 
@@ -163,7 +165,7 @@ export const StudioSystem: React.FC = () => {
                   Enable Automatic Single-Hop Fallback
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Switches between primary and eligible backup provider before first token arrives on errors, timeouts, or 429 limits.
+                  Switches between GPT-OSS 20B and GPT-OSS 120B before first visible token arrives on eligible model-specific failures.
                 </span>
               </div>
             </label>
@@ -180,7 +182,7 @@ export const StudioSystem: React.FC = () => {
                   Enable Groq Remote Provider ({inferenceData?.settings.groq_model || 'openai/gpt-oss-20b'})
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Uses encrypted env binding in <code className="text-neutral-300">apps/gateway/.dev.vars</code> (never exposed to browser).
+                  Uses encrypted env binding via Wrangler Secrets (production) or <code className="text-neutral-300">.dev.vars</code> (local).
                 </span>
               </div>
             </label>
@@ -302,13 +304,13 @@ export const StudioSystem: React.FC = () => {
           </div>
         ))}
 
-        {/* Local Model & Edge Gateway Hardware Specification */}
+        {/* Cloud Inference & Edge Gateway Specification */}
         <div className="glass-card p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3">
             <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <Cpu size={16} /> Local Model Specification
+              <Cpu size={16} /> Cloud Inference Specification
             </h2>
-            <Badge variant="success">Self-Hosted</Badge>
+            <Badge variant="success">Groq Cloud</Badge>
           </div>
 
           <div className="space-y-2 text-xs">
@@ -317,17 +319,19 @@ export const StudioSystem: React.FC = () => {
               <span className="font-mono text-[var(--text-primary)]">ayushlm-v1</span>
             </div>
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
-              <span className="text-[var(--text-muted)]">Foundation Model:</span>
-              <span className="font-mono text-[var(--text-primary)]">qwen3:0.6b (Q4_K_M, 751.63M)</span>
+              <span className="text-[var(--text-muted)]">Primary / Advanced:</span>
+              <span className="font-mono text-[var(--text-primary)]">
+                {inferenceData?.settings.groq_model || 'openai/gpt-oss-20b'} / {inferenceData?.settings.groq_advanced_model || 'openai/gpt-oss-120b'}
+              </span>
             </div>
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
-              <span className="text-[var(--text-muted)]">Context / Think Flag:</span>
-              <span className="font-mono text-emerald-400">2,048 tokens • think: false</span>
+              <span className="text-[var(--text-muted)]">Context / Self-Hosted:</span>
+              <span className="font-mono text-emerald-400">131,072 tokens • Qwen3 retired V1.0</span>
             </div>
             <div className="flex justify-between py-1">
               <span className="text-[var(--text-muted)]">Private Data Guarantee:</span>
               <span className="font-mono text-emerald-400 flex items-center gap-1">
-                <ShieldCheck size={12} /> Strictly Local Only
+                <ShieldCheck size={12} /> Strictly D1 Only (Off Groq)
               </span>
             </div>
           </div>
@@ -338,13 +342,13 @@ export const StudioSystem: React.FC = () => {
             <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
               <Server size={16} /> Edge Gateway &amp; Storage
             </h2>
-            <Badge variant="neutral">{health?.status ? 'Online' : 'Local Dev'}</Badge>
+            <Badge variant="neutral">{health?.status ? 'Online' : 'Cloudflare'}</Badge>
           </div>
 
           <div className="space-y-2 text-xs">
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
               <span className="text-[var(--text-muted)]">Gateway / DB:</span>
-              <span className="font-mono text-[var(--text-primary)]">Hono + Cloudflare D1 (SQLite)</span>
+              <span className="font-mono text-[var(--text-primary)]">Hono + Cloudflare D1 (Free Tier)</span>
             </div>
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
               <span className="text-[var(--text-muted)]">Quota Counters Table:</span>
@@ -355,8 +359,8 @@ export const StudioSystem: React.FC = () => {
               <span className="font-mono text-[var(--text-primary)]">inference_telemetry_events</span>
             </div>
             <div className="flex justify-between py-1">
-              <span className="text-[var(--text-muted)]">Scale-to-Zero Target:</span>
-              <span className="font-mono text-neutral-300">Google Cloud Run (Phase 6)</span>
+              <span className="text-[var(--text-muted)]">Production Hosting:</span>
+              <span className="font-mono text-neutral-300">Cloudflare Pages + Workers Free</span>
             </div>
           </div>
         </div>

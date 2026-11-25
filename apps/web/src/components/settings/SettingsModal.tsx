@@ -196,8 +196,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           <div className="flex items-center gap-1 text-[var(--text-secondary)] font-medium">
             <Info size={13} /> AyushLM Platform v1.0.0
           </div>
-          <p>Model: ayushlm-v1 (Qwen3 0.6B Q4_K_M GGUF)</p>
-          <p>Database: Cloudflare D1 Serverless Relational Engine</p>
+          <p>Model: ayushlm-v1 (Groq GPT-OSS 20B / 120B)</p>
+          <p>Database: Cloudflare D1 + Workers Edge Gateway</p>
           <p>Author & Operator: Ayush Raj (ayushcmd)</p>
         </div>
       </div>
