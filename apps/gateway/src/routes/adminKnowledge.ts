@@ -47,9 +47,14 @@ adminKnowledgeRouter.get('/', async (c) => {
   const res = await stmt.bind(...params).all<KnowledgeRecord>();
 
   const countStmt = c.env.DB.prepare(`
-    SELECT count(*) as total FROM knowledge_records WHERE status = ?;
+    SELECT 
+      count(*) as total,
+      sum(case when visibility = 'public' then 1 else 0 end) as public_total,
+      sum(case when visibility = 'private' then 1 else 0 end) as private_total
+    FROM knowledge_records 
+    WHERE status = ?;
   `);
-  const totalCount = (await countStmt.bind(status).first<{ total: number }>())?.total || 0;
+  const counts = await countStmt.bind(status).first<{ total: number; public_total: number; private_total: number }>();
 
   const records = (res.results || []).map(r => ({
     ...r,
@@ -57,7 +62,9 @@ adminKnowledgeRouter.get('/', async (c) => {
   }));
 
   return c.json({
-    total: totalCount,
+    total: counts?.total ?? 0,
+    public_total: counts?.public_total ?? 0,
+    private_total: counts?.private_total ?? 0,
     limit,
     offset,
     records,

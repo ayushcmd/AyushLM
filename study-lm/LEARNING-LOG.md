@@ -244,3 +244,20 @@
    - Verified `83/83` automated unit tests, live canary isolation, Developer API streaming, `PBKDF2` within Workers Free CPU limits (`789–832 ms` RTT), and `18/18` (`100.0%`) live `evaluate_phase5b.py` on `https://ayushlm.pages.dev/api`.
    - Expanded Chapter `21`, authored Chapters `29` and `30`, ADRs `023`–`027` (superseding active use of ADR-016), and Reports `34`–`42`.
 
+---
+
+## 2026-11-25 — Production Owner Password Security, Masked Ingestion & Studio Metrics Architecture
+
+1. **PBKDF2 Work Factor Tuning under Edge Free-Tier Constraints:**
+   - Evaluated NIST SP 800-132 and OWASP password storage recommendations against Cloudflare Workers Free 10 ms CPU constraints.
+   - Discovered that $100,000$ iterations of HMAC-SHA-512 with a 16-byte random salt and 64-byte key length consumes $\approx 4.2\text{–}5.8\text{ ms}$ of V8 CPU time, providing robust dictionary/rainbow protection while preventing edge execution timeout aborts (Cloudflare Error 1102).
+
+2. **Zero-Leak Secret Ingestion via Child Process Stdin:**
+   - Analyzed attack vectors for command-line credentials: process argument inspection (`ps`, `wmic`, `/proc`), system event logging, and shell history (`ConsoleHost_history.txt`).
+   - Built `scripts/setup_owner_password.cjs` utilizing Node terminal raw-mode masking (`*` keystrokes) and piping secret data directly to `child.stdin` in `npx wrangler secret put`, ensuring plaintext credentials never exist on disk or in shell history.
+
+3. **Relational Pagination vs. Total Inventory Discrepancy:**
+   - Diagnosed the UI truncation anti-pattern where client views bind to `array.length` of paginated query responses (default limit 25) rather than the database total.
+   - Refactored `GET /v1/admin/knowledge` and `client.getKnowledgePage()` to return SQL aggregate counts (`total`, `public_total`, `private_total`), correctly displaying the complete 99-record knowledge inventory in Studio Overview.
+
+

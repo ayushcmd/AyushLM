@@ -155,10 +155,12 @@
   *Evidence:* Passed **83 / 83** automated tests (`53` Gateway Vitest incl. `phase6_cloudflare.test.ts`, `15` Web Vitest incl. `phase6_proxy_ui.test.tsx`, `15` Python `unittest`), **18 / 18 (100.0%)** live `evaluate_phase5b.py` on `https://ayushlm.pages.dev/api` (`1,996.8 ms` median), canary private isolation (`0` Groq traffic + Privacy Boundary Notice), Developer API streaming, and clean live Chromium desktop (`1280x800`) + mobile (`390x844`) E2E (`0` console/HTTP errors, `phase6-prod-*.png`).
 - [x] **Task 6.6: Phase 6 Architecture Reports, ADRs & Curriculum Expansion**  
   *Evidence:* Authored ADRs `023`–`027` (updating ADR-016 status), Reports `34`–`42`, updated living governance `plan-docs/`, and expanded `study-lm/` Chapter `21` + authored Chapters `29` and `30` with updated Glossary, Questions, Roadmap, and Learning Log.
+- [x] **Interim Milestone: Production Owner Password Security Setup Tool & Studio Overview Count Resolution**  
+  *Evidence:* Built `scripts/setup_owner_password.cjs` (masked raw-mode input, PBKDF2-HMAC-SHA512 100k iters 64-byte key, child process `stdin` piping to Wrangler Secrets, automatic D1 session invalidation), authored `apps/gateway/tests/auth.test.ts` test case (`54/54` passing), corrected `GET /v1/admin/knowledge` and `StudioOverview.tsx` to display true total ($99$) records, built and redeployed `ayushlm-api` and `ayushlm.pages.dev`, authored Report 43, and verified **84 / 84** automated unit tests passing.
 
 ---
 
 ## 9. Next Recommended Action (Phase 7: Production Release & Multi-Site Integration)
-1. Merge Phase 6 Pull Request (`feat/cloudflare-deployment` -> `main`) after owner review.
-2. Owner sets his chosen permanent production password using the Wrangler Secret command in `plan-docs/36-production-environment-and-secret-management.md`.
+1. Owner runs `node scripts/setup_owner_password.cjs` locally in PowerShell to set his permanent secret and verify login at `https://ayushlm.pages.dev/studio`.
+2. Merge Phase 6 Pull Request (`feat/cloudflare-deployment` -> `main`) after owner review.
 3. Proceed with Phase 7: external portfolio website integration with a scoped `public:read` API key, custom domain setup (if desired), final `v1.0.0` release tagging, and public launch announcement.

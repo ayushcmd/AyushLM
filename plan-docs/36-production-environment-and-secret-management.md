@@ -27,11 +27,17 @@
 
 ## 3. Owner Password Setup & Rotation Procedure
 
-Whenever Ayush Raj wants to set or rotate the production Owner password securely:
+Whenever Ayush Raj sets or rotates the production Owner password:
 
 ```powershell
-# 1. Generate salt + 100k PBKDF2-SHA512 hash locally in Node (never saved to disk)
-node -e "const c=require('crypto'),r=require('readline').createInterface({input:process.stdin,output:process.stdout});r.question('Enter new Owner password: ',p=>{const s=c.randomBytes(16).toString('hex');const h=c.pbkdf2Sync(p,s,100000,64,'sha512').toString('hex');console.log('\nRun:\nnpx wrangler secret put OWNER_PASSWORD_SALT --env production --config apps/gateway/wrangler.toml\nSalt:',s,'\nnpx wrangler secret put OWNER_PASSWORD_HASH --env production --config apps/gateway/wrangler.toml\nHash:',h);r.close();});"
+# Run the interactive, masked password setup tool
+node scripts/setup_owner_password.cjs
 ```
 
-After updating both secrets, revoke prior D1 sessions with `DELETE FROM owner_sessions;` on `ayushlm-production`.
+The script:
+1. Prompts for the password with masked terminal input (`*` characters).
+2. Prompts for confirmation and checks equality.
+3. Generates a 16-byte random salt and derives the 64-byte key using PBKDF2-HMAC-SHA512 (100,000 iterations).
+4. Pipes `OWNER_PASSWORD_SALT` and `OWNER_PASSWORD_HASH` directly to Wrangler Secrets via `stdin` (never logged or exposed in process arguments).
+5. Automatically purges `owner_sessions` and `rate_limit_events` in `ayushlm-production` remote D1.
+6. Prints completion confirmation with zero plaintext secrets exposed.
