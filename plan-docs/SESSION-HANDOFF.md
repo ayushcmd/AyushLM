@@ -58,14 +58,19 @@
    git tag -a v1.0.0 -m "Release v1.0.0 — Official AyushLM Production Platform"
    git push origin v1.0.0
    ```
-3. **Embed the Widget on Your Portfolio Website (Optional):**
-   Log into `https://ayushlm.pages.dev/studio` -> **API Keys**, generate a new key named `Portfolio Website` with scope `public:read`, and add the two-line snippet to your portfolio website:
+3. **Embed the Widget on Your Portfolio Website (Secure Server-Side Proxy Pattern):**
+   - In your portfolio web server (Node.js/Next.js/Express) or serverless worker, configure `AYUSHLM_API_KEY` in environment secrets.
+   - Point the frontend widget to your `/api/chat` route:
    ```html
-   <script 
-     src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" 
-     data-api-url="https://ayushlm-api.ayushcmd08.workers.dev"
-     data-api-key="YOUR_KEY"
-     data-theme="dark"
-     defer>
+   <script src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" defer></script>
+   <script>
+     document.addEventListener('DOMContentLoaded', () => {
+       AyushLMWidget.init({
+         endpoint: '/api/chat', // Your backend proxy route
+         title: 'AyushLM Assistant',
+         theme: 'dark'
+       });
+     });
    </script>
    ```
+   *(Note: Never expose Developer API keys in client-side HTML or JavaScript).*

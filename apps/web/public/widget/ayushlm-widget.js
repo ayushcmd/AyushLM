@@ -4,19 +4,25 @@
  * Embeddable, zero-dependency, accessible conversational AI widget.
  * Designed for external websites (e.g., Ayush Raj's portfolio, research blogs, and project sites).
  * 
- * SECURITY ARCHITECTURE:
+ * SECURITY ARCHITECTURE & CREDENTIAL POLICY:
  * - Communicates with an application backend proxy (e.g. `/api/chat`) or public endpoint.
- * - NEVER accepts or requires permanent secret API keys in client-side browser JavaScript.
- * - Supports real-time Server-Sent Events (SSE) streaming with AbortController cancellation.
+ * - NEVER accepts or requires permanent secret API keys in client-side browser JavaScript or HTML data attributes.
+ * - Secret Developer API keys (`aylm_*`) must reside strictly in server-side environment secrets.
+ * - Supports real-time Server-Sent Events (SSE) streaming with AbortController cancellation and citations.
  * 
- * Usage:
- *   <script src="ayushlm-widget.js"></script>
+ * Usage (Declarative):
+ *   <script src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" data-endpoint="/api/chat" defer></script>
+ * 
+ * Usage (Programmatic):
+ *   <script src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" defer></script>
  *   <script>
- *     AyushLMWidget.init({
- *       endpoint: '/api/chat',
- *       title: 'AyushLM Assistant',
- *       placeholder: 'Ask about Ayush Raj...',
- *       theme: 'dark'
+ *     document.addEventListener('DOMContentLoaded', () => {
+ *       AyushLMWidget.init({
+ *         endpoint: '/api/chat', // Your server-side proxy route
+ *         title: 'AyushLM Assistant',
+ *         placeholder: 'Ask about Ayush Raj...',
+ *         theme: 'dark'
+ *       });
  *     });
  *   </script>
  */
@@ -25,7 +31,7 @@
   'use strict';
 
   const DEFAULT_OPTIONS = {
-    endpoint: '/api/chat',
+    endpoint: '/api/chat', // Application backend proxy or serverless forwarder
     title: 'AyushLM Assistant',
     subtitle: 'Personal Language Intelligence about Ayush Raj',
     placeholder: 'Ask anything about Ayush Raj...',
@@ -47,6 +53,17 @@
       this.messages = [];
       this.abortController = null;
       this.dom = {};
+
+      // Credential Safety Guardrail: Strip client-side API keys and warn developer
+      if (this.options.apiKey || this.options['data-api-key']) {
+        console.warn(
+          '[AyushLM Security Warning]: API keys must NEVER be exposed in client-side HTML or browser JavaScript! ' +
+          'Configure a server-side proxy (/api/chat) or serverless function that attaches the key securely from environment variables. ' +
+          'Client-side API key has been stripped to prevent credential exposure.'
+        );
+        delete this.options.apiKey;
+        delete this.options['data-api-key'];
+      }
 
       this._injectStyles();
       this._buildDOM();
@@ -71,6 +88,7 @@
           --aylm-user-bubble: #2a2a2a;
           --aylm-assistant-bubble: #181818;
           --aylm-accent: #10b981;
+          --aylm-danger: #ef4444;
         }
 
         .ayushlm-widget-container {
@@ -118,25 +136,25 @@
           right: 24px;
           width: 380px;
           height: 560px;
-          max-width: calc(100vw - 48px);
+          max-width: calc(100vw - 32px);
           max-height: calc(100vh - 120px);
           background: var(--aylm-bg);
           border: 1px solid var(--aylm-border);
           border-radius: 16px;
-          box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+          box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
           display: flex;
           flex-direction: column;
           overflow: hidden;
           opacity: 0;
-          transform: translateY(16px) scale(0.96);
           pointer-events: none;
-          transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          transform: translateY(16px) scale(0.98);
+          transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
         .ayushlm-chat-panel.open {
           opacity: 1;
-          transform: translateY(0) scale(1);
           pointer-events: auto;
+          transform: translateY(0) scale(1);
         }
 
         .ayushlm-header {
@@ -149,36 +167,29 @@
         }
 
         .ayushlm-header-title {
-          font-size: 14px;
+          font-size: 15px;
           font-weight: 600;
-          letter-spacing: -0.01em;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .ayushlm-status-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 4px;
-          background: var(--aylm-accent);
-          display: inline-block;
+          margin: 0;
+          color: var(--aylm-primary);
         }
 
         .ayushlm-header-subtitle {
           font-size: 11px;
           color: var(--aylm-muted);
-          margin-top: 2px;
+          margin: 2px 0 0 0;
         }
 
         .ayushlm-close-btn {
           background: transparent;
           border: none;
-          cursor: pointer;
           color: var(--aylm-muted);
+          cursor: pointer;
           padding: 4px;
-          display: flex;
           border-radius: 6px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: color 0.15s ease, background 0.15s ease;
         }
 
         .ayushlm-close-btn:hover {
@@ -186,10 +197,18 @@
           background: rgba(255, 255, 255, 0.05);
         }
 
-        .ayushlm-messages-list {
+        .ayushlm-close-btn svg {
+          width: 18px;
+          height: 18px;
+          stroke: currentColor;
+          stroke-width: 2;
+          fill: none;
+        }
+
+        .ayushlm-messages {
           flex: 1;
-          padding: 16px;
           overflow-y: auto;
+          padding: 16px;
           display: flex;
           flex-direction: column;
           gap: 12px;
@@ -199,16 +218,17 @@
           max-width: 85%;
           padding: 10px 14px;
           border-radius: 12px;
-          font-size: 13px;
+          font-size: 13.5px;
           line-height: 1.5;
           word-break: break-word;
+          white-space: pre-wrap;
         }
 
         .ayushlm-message.user {
           align-self: flex-end;
           background: var(--aylm-user-bubble);
           color: #ffffff;
-          border-bottom-right-radius: 2px;
+          border-bottom-right-radius: 4px;
         }
 
         .ayushlm-message.assistant {
@@ -216,79 +236,118 @@
           background: var(--aylm-assistant-bubble);
           color: var(--aylm-text);
           border: 1px solid var(--aylm-border);
-          border-bottom-left-radius: 2px;
+          border-bottom-left-radius: 4px;
         }
 
         .ayushlm-starters {
           display: flex;
           flex-direction: column;
           gap: 6px;
-          margin-top: 8px;
+          margin-top: 4px;
         }
 
         .ayushlm-starter-chip {
-          background: rgba(255, 255, 255, 0.04);
+          background: var(--aylm-surface);
           border: 1px solid var(--aylm-border);
-          border-radius: 8px;
-          padding: 8px 12px;
-          font-size: 12px;
           color: var(--aylm-text);
+          padding: 8px 12px;
+          border-radius: 8px;
+          font-size: 12px;
           text-align: left;
           cursor: pointer;
-          transition: background 0.15s ease;
+          transition: background 0.15s ease, border-color 0.15s ease;
         }
 
         .ayushlm-starter-chip:hover {
           background: rgba(255, 255, 255, 0.08);
+          border-color: rgba(255, 255, 255, 0.2);
         }
 
-        .ayushlm-footer {
+        .ayushlm-citations-box {
+          margin-top: 8px;
+          padding-top: 8px;
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          font-size: 11px;
+        }
+
+        .ayushlm-citations-title {
+          font-weight: 600;
+          color: var(--aylm-muted);
+          margin-bottom: 4px;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+
+        .ayushlm-citation-tag {
+          display: inline-block;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid var(--aylm-border);
+          color: #a3a3a3;
+          padding: 2px 6px;
+          border-radius: 4px;
+          margin-right: 4px;
+          margin-bottom: 4px;
+          font-size: 10.5px;
+        }
+
+        .ayushlm-input-container {
           padding: 12px 16px;
           background: var(--aylm-surface);
           border-top: 1px solid var(--aylm-border);
         }
 
-        .ayushlm-input-row {
+        .ayushlm-input-form {
           display: flex;
-          align-items: center;
           gap: 8px;
-          background: var(--aylm-bg);
-          border: 1px solid var(--aylm-border);
-          border-radius: 20px;
-          padding: 4px 12px;
+          align-items: center;
         }
 
-        .ayushlm-input-row input {
+        .ayushlm-input {
           flex: 1;
-          background: transparent;
-          border: none;
-          color: var(--aylm-text);
+          background: #141414;
+          border: 1px solid var(--aylm-border);
+          border-radius: 8px;
+          padding: 10px 12px;
           font-size: 13px;
-          padding: 6px 0;
+          color: var(--aylm-text);
           outline: none;
+          transition: border-color 0.15s ease;
         }
 
-        .ayushlm-input-row input::placeholder {
-          color: var(--aylm-muted);
+        .ayushlm-input:focus {
+          border-color: rgba(255, 255, 255, 0.3);
         }
 
-        .ayushlm-send-btn {
+        .ayushlm-action-btn {
           background: #ffffff;
           color: #000000;
           border: none;
-          border-radius: 14px;
-          width: 28px;
-          height: 28px;
+          border-radius: 8px;
+          width: 36px;
+          height: 36px;
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
           transition: opacity 0.15s ease;
+          flex-shrink: 0;
         }
 
-        .ayushlm-send-btn:disabled {
-          opacity: 0.3;
+        .ayushlm-action-btn:disabled {
+          opacity: 0.4;
           cursor: not-allowed;
+        }
+
+        .ayushlm-action-btn.stop {
+          background: var(--aylm-danger);
+          color: #ffffff;
+        }
+
+        .ayushlm-action-btn svg {
+          width: 16px;
+          height: 16px;
+          fill: currentColor;
         }
 
         .ayushlm-brand-bar {
@@ -299,7 +358,7 @@
         }
 
         .ayushlm-brand-bar a {
-          color: var(--aylm-muted);
+          color: inherit;
           text-decoration: underline;
         }
       `;
@@ -315,30 +374,32 @@
       container.className = 'ayushlm-widget-container';
 
       container.innerHTML = `
-        <div class="ayushlm-chat-panel" id="ayushlmPanel" role="dialog" aria-label="AyushLM Chat Panel">
+        <div class="ayushlm-chat-panel" id="ayushlmPanel" role="dialog" aria-label="${this.options.title}">
           <div class="ayushlm-header">
             <div>
-              <div class="ayushlm-header-title">
-                <span class="ayushlm-status-dot"></span>
-                <span>${this.options.title}</span>
-              </div>
-              <div class="ayushlm-header-subtitle">${this.options.subtitle}</div>
+              <h3 class="ayushlm-header-title">${this.options.title}</h3>
+              <p class="ayushlm-header-subtitle">${this.options.subtitle}</p>
             </div>
             <button class="ayushlm-close-btn" id="ayushlmCloseBtn" aria-label="Close Chat">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
+              <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
-          <div class="ayushlm-messages-list" id="ayushlmMessages"></div>
-          <div class="ayushlm-footer">
-            <form class="ayushlm-input-row" id="ayushlmForm">
-              <input type="text" id="ayushlmInput" placeholder="${this.options.placeholder}" autocomplete="off" />
-              <button type="submit" class="ayushlm-send-btn" id="ayushlmSendBtn" aria-label="Send Message">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+
+          <div class="ayushlm-messages" id="ayushlmMessages"></div>
+
+          <div class="ayushlm-input-container">
+            <form class="ayushlm-input-form" id="ayushlmForm">
+              <input 
+                type="text" 
+                class="ayushlm-input" 
+                id="ayushlmInput" 
+                placeholder="${this.options.placeholder}"
+                maxlength="1000"
+                autocomplete="off"
+              />
+              <button type="submit" class="ayushlm-action-btn" id="ayushlmActionBtn" aria-label="Send Message">
+                <svg viewBox="0 0 24 24">
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
                 </svg>
               </button>
             </form>
@@ -365,7 +426,7 @@
         messages: document.getElementById('ayushlmMessages'),
         form: document.getElementById('ayushlmForm'),
         input: document.getElementById('ayushlmInput'),
-        sendBtn: document.getElementById('ayushlmSendBtn'),
+        actionBtn: document.getElementById('ayushlmActionBtn'),
       };
     }
 
@@ -375,8 +436,14 @@
 
       this.dom.form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (this.isGenerating) {
+          // If already generating, clicking the action button cancels generation
+          this.cancel();
+          return;
+        }
+
         const text = this.dom.input.value.trim();
-        if (text && !this.isGenerating) {
+        if (text) {
           this.dom.input.value = '';
           this.sendMessage(text);
         }
@@ -396,6 +463,12 @@
     close() {
       this.isOpen = false;
       this.dom.panel.classList.remove('open');
+    }
+
+    cancel() {
+      if (this.abortController) {
+        this.abortController.abort();
+      }
     }
 
     addMessage(role, text) {
@@ -428,22 +501,58 @@
       return el;
     }
 
+    _renderCitations(bubble, citations) {
+      if (!citations || !citations.length) return;
+      const box = document.createElement('div');
+      box.className = 'ayushlm-citations-box';
+      box.innerHTML = '<div class="ayushlm-citations-title">Verified Sources:</div>';
+
+      citations.slice(0, 4).forEach((c) => {
+        const tag = document.createElement('span');
+        tag.className = 'ayushlm-citation-tag';
+        tag.textContent = c.title || c.heading || c.id || 'Knowledge Record';
+        box.appendChild(tag);
+      });
+
+      bubble.appendChild(box);
+      this.dom.messages.scrollTop = this.dom.messages.scrollHeight;
+    }
+
+    _setGeneratingState(generating) {
+      this.isGenerating = generating;
+      if (generating) {
+        this.dom.actionBtn.classList.add('stop');
+        this.dom.actionBtn.setAttribute('aria-label', 'Stop Generating');
+        this.dom.actionBtn.innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"></rect></svg>';
+      } else {
+        this.dom.actionBtn.classList.remove('stop');
+        this.dom.actionBtn.setAttribute('aria-label', 'Send Message');
+        this.dom.actionBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>';
+        this.dom.input.disabled = false;
+        this.dom.input.focus();
+      }
+    }
+
     async sendMessage(query) {
+      if (this.isGenerating || !query.trim()) return;
+
       this.addMessage('user', query);
-      this.isGenerating = true;
-      this.dom.sendBtn.disabled = true;
+      this._setGeneratingState(true);
 
       const assistantBubble = this.addMessage('assistant', '...');
       let accumulatedText = '';
+      let citationsList = null;
 
       this.abortController = new AbortController();
 
       try {
+        const historyMessages = this.messages.slice(0, -1).slice(-6).map((m) => ({ role: m.role, content: m.content }));
+
         const res = await fetch(this.options.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            messages: this.messages.slice(-6).map((m) => ({ role: m.role, content: m.content })),
+            messages: historyMessages,
             stream: true,
           }),
           signal: this.abortController.signal,
@@ -474,9 +583,16 @@
                 try {
                   const parsed = JSON.parse(dataStr);
                   const delta = parsed.choices?.[0]?.delta?.content || '';
-                  accumulatedText += delta;
-                  assistantBubble.textContent = accumulatedText;
-                  this.dom.messages.scrollTop = this.dom.messages.scrollHeight;
+                  if (delta) {
+                    accumulatedText += delta;
+                    assistantBubble.textContent = accumulatedText;
+                    this.dom.messages.scrollTop = this.dom.messages.scrollHeight;
+                  }
+                  if (parsed.citations && !citationsList) {
+                    citationsList = parsed.citations;
+                  } else if (parsed.ayushlm_metadata?.sources && !citationsList) {
+                    citationsList = parsed.ayushlm_metadata.sources;
+                  }
                 } catch {
                   // Partial JSON chunk
                 }
@@ -484,23 +600,35 @@
             }
           }
         } else {
-          // Standard JSON response
+          // Standard JSON response (e.g. non-streaming proxy or public chat)
           const data = await res.json();
-          const text = data.choices?.[0]?.message?.content || data.reply || data.response || 'No response returned.';
+          const text =
+            data.choices?.[0]?.message?.content ||
+            data.answer ||
+            data.reply ||
+            data.response ||
+            'No response returned.';
           assistantBubble.textContent = text;
+          if (data.sources || data.citations) {
+            citationsList = data.sources || data.citations;
+          }
+        }
+
+        // Render citations if available
+        if (citationsList && citationsList.length > 0) {
+          this._renderCitations(assistantBubble, citationsList);
         }
 
         // Update stored assistant message
-        this.messages[this.messages.length - 1].content = assistantBubble.textContent;
+        this.messages[this.messages.length - 1].content = accumulatedText || assistantBubble.textContent;
       } catch (err) {
         if (err.name === 'AbortError') {
-          assistantBubble.textContent += ' [Cancelled]';
+          assistantBubble.textContent = accumulatedText ? `${accumulatedText} [Cancelled]` : '[Request cancelled]';
         } else {
           assistantBubble.textContent = `Error: ${err.message || 'Unable to connect to assistant.'}`;
         }
       } finally {
-        this.isGenerating = false;
-        this.dom.sendBtn.disabled = false;
+        this._setGeneratingState(false);
         this.abortController = null;
         this.dom.messages.scrollTop = this.dom.messages.scrollHeight;
       }
@@ -512,4 +640,37 @@
       return new AyushLMWidgetController(options);
     },
   };
+
+  // Declarative script tag auto-initialization
+  if (typeof document !== 'undefined') {
+    const currentScript = document.currentScript;
+    if (currentScript) {
+      const endpoint = currentScript.getAttribute('data-endpoint') || currentScript.getAttribute('data-proxy-url');
+      const theme = currentScript.getAttribute('data-theme') || 'dark';
+      const autoInit = currentScript.getAttribute('data-auto-init');
+
+      // Security check on script tag: warn if data-api-key was provided
+      if (currentScript.getAttribute('data-api-key')) {
+        console.warn(
+          '[AyushLM Security Warning]: API keys must NEVER be placed in script tag data-api-key attributes! ' +
+          'Configure a server-side proxy (/api/chat) that injects the key from environment variables.'
+        );
+      }
+
+      if (endpoint || autoInit === 'true') {
+        const initFn = () => {
+          window.AyushLMWidget.init({
+            endpoint: endpoint || '/api/chat',
+            theme: theme,
+          });
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initFn);
+        } else {
+          initFn();
+        }
+      }
+    }
+  }
 })(window, document);

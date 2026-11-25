@@ -164,9 +164,9 @@
 - [x] **Task 7.1: Production Acceptance & Owner Verification**  
   *Acceptance Criteria:* Personally verified production owner login at `https://ayushlm.pages.dev/studio` with permanent password; confirmed true total knowledge count ($99$ public records); verified live public chat and Groq GPT-OSS generative synthesis.  
   *Evidence:* Verified by Ayush Raj on `https://ayushlm.pages.dev/studio`; PR #9 merged into `main` (`4d9fe0e`); Studio Overview correctly displays $99$ records ($99$ public, $0$ private).
-- [x] **Task 7.2: Reusable External Website Integration Suite**  
-  *Acceptance Criteria:* Zero-dependency embeddable conversational widget (`ayushlm-widget.js`), interactive showcase (`index.html`), Express/Node.js backend proxy, Python standard-library client, and Cloudflare Worker serverless forwarder.  
-  *Evidence:* Built in `integrations/widget/` and `integrations/examples/`; verified Python compilation and zero-dependency widget SSE streaming. Authored Report 44.
+- [x] **Task 7.2: Reusable External Website Integration Suite & Secure Proxy Hardening**  
+  *Acceptance Criteria:* Zero-dependency embeddable conversational widget (`ayushlm-widget.js`), interactive showcase (`index.html`), Express/Node.js backend proxy with rate-limiting abuse protection, Python standard-library client, and Cloudflare Worker serverless forwarder. Strictly enforces server-side credential storage, strips client-side `apiKey`/`data-api-key`, and adds regression tests (`widget_security.test.ts`).  
+  *Evidence:* Built in `integrations/widget/` and `integrations/examples/`; verified Python compilation, zero-dependency widget SSE streaming, and 5 widget security regression tests passing. Authored Report 44.
 - [x] **Task 7.3: Developer API Contract & OpenAPI 3.1.0 Specification**  
   *Acceptance Criteria:* Formal OpenAPI 3.1.0 specification defining `/health`, `/v1/models`, `/v1/chat/completions`, and `/v1/public/chat`; comprehensive 25-section developer integration guide with error contracts and code examples.  
   *Evidence:* Authored `docs/developers/openapi.yaml` and `docs/developers/README.md`. Authored Report 45.

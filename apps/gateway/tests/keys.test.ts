@@ -46,7 +46,8 @@ describe('ApiKeyService', () => {
     expect(res.valid).toBe(true);
 
     // Tampered key must fail
-    const tampered = key.rawKey.slice(0, -2) + 'aa';
+    const lastChar = key.rawKey.slice(-1);
+    const tampered = key.rawKey.slice(0, -1) + (lastChar === 'a' ? 'b' : 'a');
     const failRes = service.verifyKey(tampered, stored);
     expect(failRes.valid).toBe(false);
     expect(failRes.reason).toBe('Invalid API key secret.');
