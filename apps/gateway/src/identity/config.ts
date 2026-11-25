@@ -5,7 +5,7 @@ export const APPLICATION_IDENTITY = {
   creatorHandle: 'ayushcmd',
   role: 'Personal AI assistant representing Ayush Raj',
   primarySubject: 'Ayush Raj',
-  foundationModel: 'Qwen3 0.6B',
+  foundationModel: 'Groq GPT-OSS 20B / 120B',
   modelIdentifier: 'ayushlm-v1',
 } as const;
 

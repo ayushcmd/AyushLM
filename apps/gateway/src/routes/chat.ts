@@ -43,18 +43,20 @@ let cachedRegistry: ProviderRegistry | null = null;
 let cachedEnvSignature = '';
 
 function getOrUpdateRegistry(config: ResolvedInferenceConfig): ProviderRegistry {
-  const sig = `${config.ollamaBaseUrl}|${config.groqConfigured}|${config.groqEnabled}`;
+  const sig = `${config.ollamaEnabled}|${config.ollamaBaseUrl}|${config.groqConfigured}|${config.groqEnabled}`;
   if (!cachedRegistry || cachedEnvSignature !== sig) {
     cachedRegistry = new ProviderRegistry();
     cachedEnvSignature = sig;
   }
 
-  cachedRegistry.register(
-    new OllamaProvider({
-      baseUrl: config.ollamaBaseUrl,
-      defaultModel: config.ollamaModel,
-    })
-  );
+  if (config.ollamaEnabled) {
+    cachedRegistry.register(
+      new OllamaProvider({
+        baseUrl: config.ollamaBaseUrl,
+        defaultModel: config.ollamaModel,
+      })
+    );
+  }
 
   cachedRegistry.register(
     new GroqInferenceProvider({
@@ -114,9 +116,10 @@ chatRouter.get('/models', async (c) => {
       created: 1732454400,
       owned_by: 'ayushcmd',
       permission: [],
-      root: config.ollamaModel,
+      root: config.ollamaEnabled ? config.ollamaModel : config.groqModel,
       parent: null,
       routing_mode: config.routingMode,
+      active_provider: config.ollamaEnabled ? 'hybrid' : 'groq',
     },
   ];
 
@@ -130,6 +133,17 @@ chatRouter.get('/models', async (c) => {
       root: config.groqModel,
       parent: 'ayushlm-v1',
     });
+    if (config.groqAdvancedModel && config.groqAdvancedModel !== config.groqModel) {
+      models.push({
+        id: config.groqAdvancedModel,
+        object: 'model',
+        created: 1732454400,
+        owned_by: 'groq',
+        permission: [],
+        root: config.groqAdvancedModel,
+        parent: 'ayushlm-v1',
+      });
+    }
   }
 
   return c.json({

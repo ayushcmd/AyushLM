@@ -18,11 +18,12 @@ export const adminInferenceRouter = new Hono<{ Bindings: Env }>();
 adminInferenceRouter.use('*', requireOwner());
 
 const UpdateSettingsSchema = z.object({
-  routing_mode: z.enum(['auto', 'prefer_qwen', 'prefer_groq', 'local_only']).optional(),
+  routing_mode: z.enum(['auto', 'prefer_qwen', 'prefer_groq', 'local_only', 'groq_only']).optional(),
   fallback_enabled: z.boolean().optional(),
   allow_public_knowledge_external: z.boolean().optional(),
   allow_private_external: z.boolean().optional(),
   groq_enabled: z.boolean().optional(),
+  ollama_enabled: z.boolean().optional(),
   groq_model: z.string().regex(/^[a-zA-Z0-9/_.-]{3,64}$/).optional(),
   groq_advanced_model: z.string().regex(/^[a-zA-Z0-9/_.-]{3,64}$/).optional(),
   groq_rpm_limit: z.number().int().min(1).max(1000).optional(),
@@ -43,12 +44,14 @@ function createDbAdapter(db: D1Database) {
 
 function buildRuntimeRegistry(env: Env, config: ReturnType<typeof resolveInferenceConfig>): ProviderRegistry {
   const registry = new ProviderRegistry();
-  registry.register(
-    new OllamaProvider({
-      baseUrl: config.ollamaBaseUrl,
-      defaultModel: config.ollamaModel,
-    })
-  );
+  if (config.ollamaEnabled) {
+    registry.register(
+      new OllamaProvider({
+        baseUrl: config.ollamaBaseUrl,
+        defaultModel: config.ollamaModel,
+      })
+    );
+  }
   registry.register(
     new GroqInferenceProvider({
       apiKey: config.groqApiKey,
@@ -75,6 +78,7 @@ adminInferenceRouter.get('/', async (c) => {
 
   return c.json({
     settings: {
+      environment: config.isProduction ? 'production' : 'development',
       routing_mode: config.routingMode,
       fallback_enabled: config.fallbackEnabled,
       allow_public_knowledge_external: config.allowPublicKnowledgeExternal,
@@ -82,6 +86,7 @@ adminInferenceRouter.get('/', async (c) => {
       groq_enabled: config.groqEnabled,
       groq_configured: config.groqConfigured,
       groq_key_status: config.groqConfigured ? 'configured' : 'not_configured',
+      ollama_enabled: config.ollamaEnabled,
       groq_model: config.groqModel,
       groq_advanced_model: config.groqAdvancedModel,
       groq_limits: config.groqLimits,
@@ -141,12 +146,14 @@ adminInferenceRouter.put('/settings', async (c) => {
   return c.json({
     updated: true,
     settings: {
+      environment: updatedConfig.isProduction ? 'production' : 'development',
       routing_mode: updatedConfig.routingMode,
       fallback_enabled: updatedConfig.fallbackEnabled,
       allow_public_knowledge_external: updatedConfig.allowPublicKnowledgeExternal,
       allow_private_data_external: updatedConfig.allowPrivateDataExternal,
       groq_enabled: updatedConfig.groqEnabled,
       groq_configured: updatedConfig.groqConfigured,
+      ollama_enabled: updatedConfig.ollamaEnabled,
       groq_model: updatedConfig.groqModel,
       groq_advanced_model: updatedConfig.groqAdvancedModel,
       groq_limits: updatedConfig.groqLimits,

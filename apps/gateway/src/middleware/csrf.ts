@@ -51,7 +51,7 @@ export const csrfProtectionMiddleware = createMiddleware<{ Bindings: Env }>(asyn
   }
 
   const origin = c.req.header('Origin');
-  const host = c.req.header('Host') || '';
+  const host = c.req.header('X-Forwarded-Host') || c.req.header('Host') || new URL(c.req.url).host || '';
   if (origin && host && !isOriginAllowed(origin, host)) {
     return c.json(
       {
