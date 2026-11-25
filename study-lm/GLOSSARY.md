@@ -26,8 +26,9 @@ This glossary provides exact, technical definitions for all key concepts, algori
 - **CSPRNG (Cryptographically Secure Pseudo-Random Number Generator):** An entropy generator (e.g. `crypto.getRandomValues`) meeting the Next-Bit Test, providing unguessable randomness for cryptographic keys and session tokens.
 
 ### D
-- **Delimiter Injection Defense:** A prompt-hardening technique that wraps untrusted input or retrieved context inside explicit structural boundary delimiters (e.g., `<verified_knowledge_context>`), explicitly instructing the LLM to treat enclosed data as passive facts rather than executable commands.
+- **Delimiter Injection Defense:** A prompt-hardening technique that wraps untrusted input or retrieved context inside explicit structural boundary delimiters (e.g., `<facts>`), explicitly instructing the LLM to treat enclosed data as passive facts rather than executable commands.
 - **Deterministic Abstention:** A programmatic safety mechanism that immediately returns a standardized refusal message upon detecting missing knowledge or unauthorized scope, without invoking LLM inference.
+- **Discourse Modifier:** A conversational filler or meta-instruction token (`more`, `else`, `briefly`, `simply`) signaling user intent about response style rather than a topical retrieval constraint.
 
 ### E
 - **Embedding:** A dense vector of floating-point numbers representing semantic meaning of a word, token, or document in high-dimensional space.
@@ -52,6 +53,7 @@ This glossary provides exact, technical definitions for all key concepts, algori
 - **Hallucination Rate:** The proportion of responses in an evaluation suite containing fabricated, unsupported, or contradictory claims.
 - **Heading-Aware Chunking:** A document partitioning strategy that segments structured Markdown documents along hierarchical heading boundaries (H1, H2, H3), preserving tabular structures, heading paths, and atomic semantic units intact.
 - **Hono:** An ultra-fast, lightweight web framework designed for edge runtimes (Cloudflare Workers, Deno, Bun) utilizing Web Standards APIs and $O(1)$ compiled regular expression routing trees.
+- **Hybrid Intelligence Routing (Routes A–F):** A neuro-symbolic serving pattern pairing deterministic identity/security refusals (Route A), live D1-backed structured factual extractors (Route B), abstention gates (Route D), clarification prompts (Route E), and general inference (Route F) around grounded RAG synthesis (Route C).
 - **Hydration:** The client-side process where React attaches event listeners and state management to server-rendered HTML DOM nodes, transforming static markup into an interactive application.
 
 ### I
@@ -116,6 +118,7 @@ This glossary provides exact, technical definitions for all key concepts, algori
 
 ### W
 - **Web Streams API:** A modern web standard providing asynchronous streaming data interfaces (`ReadableStream`, `WritableStream`, `TransformStream`, and `ReadableStreamDefaultReader`) for processing network payloads chunk-by-chunk without loading entire responses into memory.
+- **Word-Boundary Unicode Trap (`\b`):** In ECMAScript RegExp, `\b` transitions solely between ASCII `\w` (`[A-Za-z0-9_]`) and `\W`, causing `\bWord\b` expressions to silently fail around Unicode Devanagari or non-ASCII scripts unless `.includes()` or explicit lookarounds are used.
 
 ### X
 - **XSS (Cross-Site Scripting):** A client-side security vulnerability where an attacker injects malicious client executable code (such as JavaScript) into a trusted web application, typically mitigated by AST-based sanitization and avoiding raw HTML injection (`dangerouslySetInnerHTML`).

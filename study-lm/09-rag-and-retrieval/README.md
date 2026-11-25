@@ -97,3 +97,8 @@ if (parsed.isPersonalQuery && retrievedResults.length === 0) {
 1. **Zero LLM Drift:** The LLM is never invoked, eliminating 100% of hallucinations on unrecorded personal facts.
 2. **Sub-Millisecond Response:** Returns in $< 1$ ms instead of waiting 8–10 seconds for model inference.
 3. **Zero Operating Cost:** Bypasses model compute entirely, safeguarding scale-to-zero serverless resources.
+
+---
+
+## 6. Phase 5 Precision Hardening (`engine.ts`)
+Live Phase 5 testing demonstrated that recall alone is insufficient when unknown queries (`"mother's maiden name"`, `"summer vacation 2024"`, `"personal phone number"`) accidentally hit generic words or negative stubs (`"Phone and other contact details: not established."`). Combining Roman-numeral compounding (`semester i`, `elective i`), strict boundaries for `bank`/`gaming`/`account`, ungrounded marker gating (`UNGROUNDED_MARKER_TOKENS`), and negative contact-stub suppression raised live Suite B retrieval hit rate to `100.0%` and MRR to `0.9674`. See [`plan-docs/21-retrieval-and-context-optimization.md`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/21-retrieval-and-context-optimization.md).

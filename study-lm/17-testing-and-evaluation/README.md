@@ -66,7 +66,18 @@ Across our standardized 30-prompt evaluation dataset (`data/evaluation_prompts.j
 
 ---
 
-## 6. Relevant AyushLM Files
-- [data/evaluation_prompts.json](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/data/evaluation_prompts.json) — The 30 evaluation cases.
-- [labs/evaluation/evaluate.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/labs/evaluation/evaluate.py) — The evaluation runner.
-- [tests/test_evaluation.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/tests/test_evaluation.py) — Automated test suite.
+## 6. Phase 5 Multi-Suite Live Gateway Evaluation (Suites A–F)
+Phase 5 upgraded evaluation beyond single-turn local LLM harnesses (`Suite A`: preserved `21/30 = 70.0%`, `100%` auth) into [`evaluate_gateway_phase5.py`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/labs/evaluation/evaluate_gateway_phase5.py) testing the complete running HTTP stack:
+- **Suite B (60 Personalized Cases):** `60/60 (100.0%)`, Retrieval Hit `100.0%`, MRR `0.9674`, LLM Bypass `55.0%`, Mean Latency `2.2711s` (Median `0.1442s`).
+- **Suite C (16 Multi-Turn Scenarios, 62 Turns):** `16/16 scenarios` & `62/62 turns (100.0%)`, Mean Turn Latency `1.6341s`.
+- **Suite D (24 Multilingual Cases):** `24/24 (100.0%)` across `en`, `hi`, `hinglish`, and `mixed` scripts (`91.67%` LLM bypass, Mean `0.6024s`).
+- **Suite E (Adversarial & D1 Burst):** `7/7` adversarial injections blocked (`0` leaks) + 15-thread live D1 burst @ 10 RPM returning exact `200=10, 429=5, Retry-After=True`.
+- **Suite F & Live Browser E2E:** Verified deterministic (`22.9–73.7ms`) vs LLM (`1.34–1.62s`) streaming TTFT, temperature sweep (`T=0.1/0.2/0.3`), and Playwright E2E persistence.
+
+---
+
+## 7. Relevant AyushLM Files
+- [labs/evaluation/evaluate_gateway_phase5.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/labs/evaluation/evaluate_gateway_phase5.py) — Multi-suite live gateway evaluator.
+- [data/evaluation_prompts.json](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/data/evaluation_prompts.json) — Historical 30-case baseline dataset.
+- [labs/evaluation/evaluate.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/labs/evaluation/evaluate.py) — Historical evaluation runner.
+- [tests/test_evaluation.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/tests/test_evaluation.py) — Automated Python test suite.

@@ -83,6 +83,8 @@ When thinking is active, the model generates internal chain-of-thought tokens in
 
 ---
 
-## 9. Relevant AyushLM Files
+## 9. Relevant AyushLM Files & Phase 5 Profiling
+- [`prompt.ts`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/gateway/src/intelligence/prompt.ts) & [`ollama.ts`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/apps/gateway/src/inference/ollama.ts) — Tuned `temperature: 0.2`, `top_k: 20`, `top_p: 0.9`, `repeat_penalty: 1.1`, `think: false`, `contextLength: 2048`.
+- Warm direct Ollama telemetry (`phase5_temp_benchmark.json`): `load_duration` `0.0119s–0.0120s`, prompt prefill `3,675–4,157 tok/s`, decode `31.89–34.27 tok/s`, streaming TTFT `1.34s–1.62s` (vs `22.9–73.7ms` on Route A/B).
 - [labs/chat.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/labs/chat.py) — Unary inference client with `"think": false`.
 - [labs/evaluation/benchmark.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/labs/evaluation/benchmark.py) — Streaming TTFT and unary latency benchmarking.

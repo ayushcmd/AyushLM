@@ -189,3 +189,24 @@
 8. **Automated Visual Verification:**
    - Automated headless Playwright Chromium test harness (`scripts/capture_screenshots.mjs`), capturing 15 high-DPI screenshots across desktop (1440x900) and mobile (375x812) viewports.
 
+---
+
+## 2026-11-25 — Phase 5: Hybrid Intelligence Engine, Conversational Optimization, Guardrails & Production Evaluation
+
+1. **Neuro-Symbolic Hybrid Routing (Routes A–F) & Identity Separation (ADR-012, ADR-013):**
+   - Separated application identity (`AyushLM V1.0` in `identity/config.ts`) from human subject knowledge (`ayush_raj`), cleanly disambiguating *"Who created you?"* vs. *"What is your creator's technical background?"*.
+   - Added live Cloudflare D1-backed Route B structured extractors (`directAnswer.ts`) for contact links, 11-domain technical skills table, IIT Patna semester & elective tables (`b-edu-04..08`), Hindi overview, Hinglish project lists, superhero/singers, and owner-scoped Class 10/12 CBSE marks (`55.0%` Suite B / `91.67%` Suite D LLM bypass).
+
+2. **NLP Normalization, Devanagari `\b` Bug & Retrieval Precision (ADR-015):**
+   - Preserved compound Roman numerals (`semester i`, `semester v`, `elective i`) before length filtering in `normalizer.ts`.
+   - Discovered and fixed the JavaScript RegExp `\b` ASCII-only trap failing on Unicode Devanagari (`सुपरहीरो`).
+   - Enforced strict boundaries (`bank` vs `banking`, `account` vs `accountability`), inflectional stems (`graduate`/`expect`), `UNGROUNDED_MARKER_TOKENS`, and negative contact placeholder masking (`"- Phone and other contact details: not established."`), achieving `100.0%` retrieval hit rate and `0.9674` MRR in Suite B.
+
+3. **Bounded Stateless Context & Streaming Guardrails (ADR-014, ADR-017):**
+   - Implemented `buildConversationState()` stripping untrusted `system` messages, orphaned prompts, and `CANONICAL_ABSTENTION` pairs.
+   - Built bounded `84`-char prefix / `96`-char tail `StreamingResponseSanitizer` rewriting `"I am Ayush Raj"`, ungrounded `"Indian origin / Patna (India) / Rajasthan"` claims, and injected suffix payloads without breaking `"JSON"` technical queries.
+
+4. **Security Hardening, Empirical Profiling & Browser E2E Persistence Fix:**
+   - Hardened `owner.ts` (`timingSafeEqual`, salted PBKDF2, production fail-closed), `auth.ts` (`5`-attempt lockout + session fixation deletion), `csrf.ts`, and atomic `DB.batch` key rotation.
+   - Verified `60/60` Suite B, `16/16` (`62/62` turns) Suite C, `24/24` Suite D, `7/7` adversarial Suite E + `10/5` live D1 rate-limit burst, `T=0.2` temperature sweep, `31.89–34.27 tok/s` warm CPU generation, and fixed `db.deleteMessage()` IndexedDB orphan leakage caught during live Chromium `Regenerate` testing (`final_step_66.png`).
+

@@ -66,6 +66,11 @@ Throughput Rates:
 
 ---
 
-## 6. Relevant AyushLM Files
+## 6. Phase 5 Readiness Assessment & Model Capacity Planning
+Before containerizing in Phase 6 (`llama.cpp` + Cloud Run scale-to-zero), Phase 5 profiled end-to-end RAM (`~783 MB` active for `ayushlm-v1` at `num_ctx: 2048` on 8 GB Windows host), warm CPU generation throughput (`31.89–34.27 tok/s`), and compute offloading (`55%–91.67%` deterministic LLM bypass via Routes A/B/D). Read [`plan-docs/24-model-capacity-and-production-readiness.md`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/24-model-capacity-and-production-readiness.md) for the Qwen3 0.6B retention vs. `Qwen3 1.7B` upgrade analysis.
+
+---
+
+## 7. Relevant AyushLM Files
 - [labs/evaluation/benchmark.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/labs/evaluation/benchmark.py) — Runtime benchmarking suite.
 - [labs/evaluation/metrics.py](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/labs/evaluation/metrics.py) — Statistical percentile calculations.
