@@ -18,7 +18,7 @@ export class RetrievalEngine {
   async retrieve(options: RetrievalOptions): Promise<RetrievalResult[]> {
     const parsed = parseQuery(options.query);
     const visibilityList = options.visibility || ['public'];
-    const limit = options.limit || 3;
+    const limit = options.limit || 4;
     const minScore = options.min_score !== undefined ? options.min_score : 5;
 
     if (parsed.tokens.length === 0 && !parsed.isHindi) {
@@ -134,12 +134,21 @@ export class RetrievalEngine {
         }
       }
 
-      // C. Title & Heading Path Matching
+      // C. Title & Heading Path Matching (Enforce whole word boundary for short tokens <= 3 chars)
       for (const token of parsed.tokens) {
-        if (lowerTitle.includes(token)) {
+        const isShort = token.length <= 3;
+        const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const matchesTitle = isShort
+          ? new RegExp(`\\b${escaped}\\b`, 'i').test(lowerTitle)
+          : lowerTitle.includes(token);
+        const matchesHeading = isShort
+          ? new RegExp(`\\b${escaped}\\b`, 'i').test(lowerHeading)
+          : lowerHeading.includes(token);
+
+        if (matchesTitle) {
           score += 20;
           reasons.push(`Title token match: "${token}" (+20)`);
-        } else if (lowerHeading.includes(token)) {
+        } else if (matchesHeading) {
           score += 10;
           reasons.push(`Heading token match: "${token}" (+10)`);
         }
@@ -175,6 +184,12 @@ export class RetrievalEngine {
             reasons.push(`Hindi alias match: "${aliasItem.alias}" (+50)`);
           }
         }
+      }
+
+      // G. Core Identity Boost for Persona Queries ("who is Ayush Raj", "tell me about yourself")
+      if (topicalTokens.length === 0 && (record.id === 'identity-basic-identity' || record.id === 'education-education')) {
+        score += 40;
+        reasons.push(`Core identity overview boost (+40)`);
       }
 
       // Add populated tags & aliases to record object
