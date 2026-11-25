@@ -28,7 +28,7 @@ DEFAULT_REPORT = Path(__file__).parent / "phase5b_eval_report.json"
 
 
 def post_json(url: str, payload: Optional[Dict[str, Any]], method: str = "POST", headers: Optional[Dict[str, str]] = None, timeout: int = 90) -> Tuple[int, Any, float]:
-    hdrs = {"Content-Type": "application/json"}
+    hdrs = {"Content-Type": "application/json", "User-Agent": "AyushLM-Eval/1.0"}
     if headers:
         hdrs.update(headers)
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
