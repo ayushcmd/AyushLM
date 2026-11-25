@@ -44,8 +44,13 @@ AyushLM is not just a software application—it is a comprehensive, production-g
 | [19-frontend-and-ui-engineering/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/19-frontend-and-ui-engineering/README.md) | React 19, Fiber reconciliation, GPU glassmorphism, SSE Web Streams, XSS | `[Verified]` | apps/web & Playwright test harness |
 | [20-browser-storage/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/20-browser-storage/README.md) | IndexedDB vs LocalStorage, Structured Clone, storage quota and eviction | `[Verified]` | ayushlm_chat_v1 IndexedDB database |
 | [21-cloudflare-infrastructure/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/21-cloudflare-infrastructure/README.md) | Cloudflare Workers, Pages, D1 distributed SQL, Wrangler CLI | `[Verified]` | Edge deployment configuration |
+| [22-multi-model-routing-and-provider-abstraction/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/22-multi-model-routing-and-provider-abstraction/README.md) | Capability-typed `ProviderRegistry`, lexicographic privacy routing | `[Verified]` | Phase 5B `registry.ts`, `capabilities.ts` |
 | [23-git-and-github/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/23-git-and-github/README.md) | Git internals: blobs, trees, commits, HEAD, Conventional Commits | `[Verified]` | Branch strategy & repository governance |
+| [24-reliability-failover-and-circuit-breaking/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/24-reliability-failover-and-circuit-breaking/README.md) | Circuit breakers, single-hop failover, pre-first-token SSE invariant | `[Verified]` | Phase 5B `fallback.ts` & Retry UI |
 | [25-production-engineering/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/25-production-engineering/README.md) | Scale-to-zero, Cloud Run, cold start mitigation, production economics | `[Verified]` | Production deployment blueprint |
+| [26-external-inference-apis-and-groq-integration/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/26-external-inference-apis-and-groq-integration/README.md) | Zero-SDK hosted Groq GPT-OSS APIs, fail-closed privacy, ZDR awareness | `[Verified]` | Phase 5B `groq.ts` & `privacyPolicy.ts` |
+| [27-conversation-state-and-entity-tracking/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/27-conversation-state-and-entity-tracking/README.md) | Untruncated entity tracking, D1 project catalog, dialogue disambiguation | `[Verified]` | Phase 5B `projectInventory.ts` & `conversationState.ts` |
+| [28-cost-and-quota-aware-ai-systems/](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/study-lm/28-cost-and-quota-aware-ai-systems/README.md) | Atomic D1 quota reservation, headroom margins, token reconciliation | `[Verified]` | Phase 5B `usage.ts` & `0003` D1 tables |
 
 ---
 

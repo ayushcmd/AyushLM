@@ -52,3 +52,4 @@ flowchart TD
 - **Cloud Run Cold Start:** ~8 to 14 seconds when waking from 0 instances (pulling container layers, loading GGUF into memory).
 - **Gateway Handling:** Gateway sets an HTTP client timeout of 30 seconds for cold starts, and the frontend displays a clear "Waking up model..." status during initial request of the day.
 - **Warm Latency:** ~300ms to 900ms per completion once initialized.
+- **Phase 5B Multi-Provider Secrets Note:** In remote Cloudflare Workers deployment (`wrangler deploy`), configure `GROQ_API_KEY` solely via encrypted `wrangler secret put GROQ_API_KEY` (never in `wrangler.toml` or public bundle vars). Workers can combine Cloudflare D1 + free-tier Groq remote text generation alongside Phase 6 Cloud Run `llama.cpp` private inference seamlessly.

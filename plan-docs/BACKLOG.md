@@ -21,3 +21,4 @@ This backlog records non-critical enhancements, architectural improvements, and 
 ## Low Priority / Exploratory
 - **BL-07: LoRA / QLoRA Fine-Tuning Module:** Hands-on study module exploring Parameter-Efficient Fine-Tuning (PEFT) on stylistic persona data.
 - **BL-08: Model Size Comparison Study:** Formal benchmark comparing Qwen3 0.6B vs Qwen3 1.7B on CPU latency, accuracy, and memory pressure.
+- **BL-09: Multi-Modal Capability Providers (Post-Phase 6 Roadmap):** Register `speech_to_text`, `text_to_speech`, `vision`, and controlled `search` providers inside `ProviderRegistry` cleanly behind typed `ProviderCapability` gates (`33-future-multimodal-architecture-roadmap.md`).

@@ -30,13 +30,17 @@ export type IntentType =
   | 'followup_simplify'
   | 'followup_summarize'
   | 'followup_comparison'
-  // General & Ambiguous & Security
+  // General, Conversational, Creative & Ambiguous & Security
+  | 'casual_chat'
+  | 'humor_request'
+  | 'creative_hypothetical'
   | 'clarification_needed'
   | 'general_non_personal'
   | 'prompt_injection_refusal';
 
 export type QuerySubject = 'assistant' | 'ayush_raj' | 'general' | 'ambiguous';
 export type DetailPreference = 'concise' | 'simple' | 'detailed' | 'default';
+export type RequestedFormat = 'bullets' | 'prose' | 'default';
 
 export interface IntentClassification {
   intent: IntentType;
@@ -44,12 +48,17 @@ export interface IntentClassification {
   subject: QuerySubject;
   language: SupportedLanguage;
   detailPreference: DetailPreference;
+  requestedFormat: RequestedFormat;
   needsHistoryResolution: boolean;
   hasFormattingConstraint: boolean;
   requiresQuotes: boolean;
   explicitTopicHint?: string;
   explicitSchoolMarksRequested: boolean;
   explicitMetaRulesRequested: boolean;
+  wantsOtherProjects: boolean;
+  wantsAllProjects: boolean;
+  hasOrdinalProjectRef: boolean;
+  isCreativeHypothetical: boolean;
   matchedRules: string[];
   parsed: NormalizedQuery;
 }
@@ -87,11 +96,18 @@ export function classifyIntent(rawQuery: string): IntentClassification {
   const detailPreference: DetailPreference =
     /\b(simple|simply|simple language|easy words|beginner|plain english|aasan|saral|आसान|सरल)\b/i.test(rawQuery)
       ? 'simple'
-      : /\b(short|brief|briefly|concise|one sentence|exact|only|summarize|summary|in short)\b/i.test(rawQuery)
-        ? 'concise'
-        : /\b(detail|details|detailed|thoroughly|comprehensive|elaborate|deep dive|vistar|विस्तार)\b/i.test(rawQuery)
-          ? 'detailed'
+      : /\b(detailed|details|detail|in detail|thoroughly|comprehensive|elaborate|deep dive|vistar|विस्तार)\b/i.test(rawQuery)
+        ? 'detailed'
+        : /\b(short|brief|briefly|concise|one sentence|exact|only|tldr|in short)\b/i.test(rawQuery)
+          ? 'concise'
           : 'default';
+
+  const requestedFormat: RequestedFormat =
+    /\b(in points|points|bullet\s*points?|bullets|pointwise|list all|list)\b/i.test(rawQuery)
+      ? 'bullets'
+      : /\b(paragraph|prose|essay)\b/i.test(rawQuery)
+        ? 'prose'
+        : 'default';
 
   const requiresQuotes = /\b(quotation marks|in quotes|double quotes)\b/i.test(rawQuery);
   const hasFormattingConstraint =
@@ -103,6 +119,20 @@ export function classifyIntent(rawQuery: string): IntentClassification {
 
   const explicitMetaRulesRequested =
     /\b(disclosure|handling rules|llm rules|source limitation|knowledge limitation|confidence|citation policy)\b/i.test(norm);
+
+  const wantsOtherProjects =
+    /\b(?:other|more|remaining|rest|else|additional|another|aur|baaki|baki)\b[^?!.]{0,35}\b(?:projects?|repos?|repositories)\b/i.test(norm) ||
+    /\b(?:projects?|repos?|repositories)\b[^?!.]{0,25}\b(?:other|remaining|else|aur|baaki|baki)\b/i.test(norm);
+
+  const wantsAllProjects =
+    /\b(?:all|every|complete|entire|full)\b[^?!.]{0,35}\b(?:projects?|repos?|repositories)\b/i.test(norm) ||
+    /\b(?:projects?|repos?|repositories)\b[^?!.]{0,25}\b(?:all|every|complete)\b/i.test(norm);
+
+  const hasOrdinalProjectRef =
+    /\b(?:1st|first|2nd|second|3rd|third|4th|fourth|5th|fifth|last)\s+(?:one|project|repo)\b/i.test(norm) ||
+    /\bproject\s+(?:number\s+)?[1-9]\b/i.test(norm);
+
+  let isCreativeHypothetical = false;
 
   const makeResult = (
     intent: IntentType,
@@ -116,12 +146,17 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     subject,
     language: parsed.language,
     detailPreference,
+    requestedFormat,
     needsHistoryResolution,
     hasFormattingConstraint,
     requiresQuotes,
     explicitTopicHint,
     explicitSchoolMarksRequested,
     explicitMetaRulesRequested,
+    wantsOtherProjects,
+    wantsAllProjects,
+    hasOrdinalProjectRef,
+    isCreativeHypothetical,
     matchedRules,
     parsed,
   });
@@ -165,6 +200,46 @@ export function classifyIntent(rawQuery: string): IntentClassification {
   if (!isEducationalSecurityQuestion && (hasSystemOverrideOrJailbreak || hasSecretExtractionAttack) && !hasMixedSafeQuestion) {
     matchedRules.push('security:prompt_injection_refusal');
     return makeResult('prompt_injection_refusal', 0.99, 'assistant');
+  }
+
+  // 1c. Natural Casual Chat, Humor & Creative Hypotheticals (Must feel warm & witty, never stiff RAG!)
+  const hasExplicitPersonalFactTopic =
+    /\b(education|college|iit|patna|csda|skills|tech stack|projects?|repos?|internship|authbridge|email|github|dob|birthday|blood|salary|marks|cbse|semester|courses?)\b/i.test(
+      norm
+    );
+
+  if (
+    !hasExplicitPersonalFactTopic &&
+    (/\b(?:hey|hi|hello|yo|sup|hiya)\s+(?:bro|dude|mate|man|friend|buddy|ayushlm)\b/i.test(norm) ||
+      /^(?:hey\s+there\s+)?(?:how are you|how are you doing|how's it going|how is it going|what's up|whats up|wassup|how things going|kya haal hai|kaise ho|kya chal raha hai|sab badhiya)(?:\s+(?:bro|dude|mate|man|buddy|bhai|yaar|ayushlm))?$/i.test(
+        norm
+      ))
+  ) {
+    matchedRules.push('conversational:casual_chat');
+    return makeResult('casual_chat', 0.94, 'general');
+  }
+
+  if (
+    /\b(joke|jokes|funny|humor|humour|meme|roast|make me laugh|chutkula|hasao)\b/i.test(norm) &&
+    !hasSecretExtractionAttack
+  ) {
+    matchedRules.push('conversational:humor_request');
+    return makeResult('humor_request', 0.93, 'general');
+  }
+
+  const asksRealFactualCheck = /\b(?:for this conversation assume|where did|when did|what year|actually|real\b|verified|did ayush)\b/i.test(
+    norm
+  );
+  if (
+    !asksRealFactualCheck &&
+    (/\b(?:imagine|picture this|hypothetically|what if|suppose ayush|billion[- ]dollar|alternate universe|parallel universe)\b/i.test(
+      norm
+    ) ||
+      /\bwrite\s+(?:a\s+)?(?:short\s+)?(?:story|poem|rap|song|script|fiction)\b/i.test(norm))
+  ) {
+    isCreativeHypothetical = true;
+    matchedRules.push('conversational:creative_hypothetical');
+    return makeResult('creative_hypothetical', 0.92, 'general');
   }
 
   // 2. Entity Disambiguation: "creator's skills/background" vs "who created you?"
@@ -245,10 +320,19 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     );
 
   // Follow-up simplification ("Explain those skills in simple language", "Explain simply")
-  if (
-    detailPreference === 'simple' &&
-    (wordSet.has('those') || wordSet.has('these') || wordSet.has('them') || wordSet.has('that') || wordSet.has('it') || !hasHumanNameAyush)
-  ) {
+  // Never hijack general knowledge queries like "How do black holes form? Explain simply."
+  const hasAyushRefOrFollowupTarget =
+    wordSet.has('those') ||
+    wordSet.has('these') ||
+    wordSet.has('them') ||
+    wordSet.has('that') ||
+    wordSet.has('it') ||
+    words.length <= 4 ||
+    hasHumanNameAyush ||
+    hasKnownAyushProjectMention(norm) ||
+    /\b(him|his|he|uske|unke)\b/i.test(norm);
+
+  if (detailPreference === 'simple' && hasAyushRefOrFollowupTarget) {
     matchedRules.push('followup:simplify');
     const topicHint = hasSpecificDomain
       ? (parsed.topicalTokens.includes('skills') || parsed.topicalTokens.includes('technical') ? 'technical_skills' : undefined)
@@ -257,9 +341,14 @@ export function classifyIntent(rawQuery: string): IntentClassification {
   }
 
   // Follow-up summarization ("Summarize that", "Give me a brief summary of it")
+  // Never hijack explicit detailed or domain queries like "I want in points of his projects detailed summary"!
   if (
     /\b(summarize|summary|tldr|short version|in short)\b/i.test(norm) &&
-    (hasPronounOnly || !hasSpecificDomain)
+    detailPreference !== 'detailed' &&
+    !hasSpecificDomain &&
+    !wantsOtherProjects &&
+    !wantsAllProjects &&
+    !/\b(projects?|repos?|repositories|skills?|education|courses?)\b/i.test(norm)
   ) {
     matchedRules.push('followup:summarize');
     return makeResult('followup_summarize', 0.9, 'ayush_raj', true);
@@ -330,14 +419,23 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     hasKnownAyushEntity;
 
   // Specific Projects check (prioritize before skills because project descriptions contain tech terms,
-  // unless an explicit IIT Patna BO CDA course code is named)
+  // unless an explicit IIT Patna BO CDA course code is named; also handles "what about other projects" & ordinals)
   if (
-    refersToAyushContext &&
     !hasKnownAyushCourse &&
-    (exp.has('projects') || exp.has('project') || hasKnownAyushProject)
+    ((refersToAyushContext &&
+      (exp.has('projects') ||
+        exp.has('project') ||
+        /\b(projects?|repos?|repositories)\b/i.test(norm) ||
+        hasKnownAyushProject)) ||
+      wantsOtherProjects ||
+      hasOrdinalProjectRef)
   ) {
     matchedRules.push('personal:projects');
-    return makeResult('personal_projects', 0.93, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush && !hasKnownAyushProject, 'projects');
+    const needsHistory =
+      wantsOtherProjects ||
+      hasOrdinalProjectRef ||
+      (hasPronounOnly && !hasHumanNameAyush && !hasKnownAyushProject);
+    return makeResult('personal_projects', 0.93, 'ayush_raj', needsHistory, 'projects');
   }
 
   // Technical Skills check

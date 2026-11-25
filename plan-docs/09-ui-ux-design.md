@@ -154,4 +154,7 @@ All frontend views and components are implemented in [`apps/web`](file:///c:/Pro
 | **Studio Playground** | [`13_studio_playground.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/13_studio_playground.png) | 1440×900 | Grounding tester, temperature/top_p sliders, cURL/JS/Py snippets. |
 | **Studio Analytics** | [`14_studio_analytics.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/14_studio_analytics.png) | 1440×900 | Telemetry graphs, request logs, token usage, status code breakdown. |
 | **Studio System** | [`15_studio_system.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/15_studio_system.png) | 1440×900 | Inference engine status (`ayushlm-v1`), D1 health, memory metrics. |
+| **Phase 5B Studio Inference** | [`phase5b-studio-inference-control.png`](file:///c:/Projects/1.GITHUB-ayushcmd/AyushLM/plan-docs/screenshots/phase5b-studio-inference-control.png) | 1280×800 | Multi-provider routing strategy, masked Groq status, opt-in privacy toggle, daily budget telemetry. |
+
+- **Phase 5B UI Updates:** Updated chat landing copy (`"Ask AyushLM Anything"`) and composer (`"Ask AyushLM anything..."`) cleanly (strictly text-only without dead voice/camera buttons), added explicit SSE `interrupted_stream` **Retry** button controls (`MessageItem.tsx`, `client.ts`), and added responsive mobile Studio tabs + flex-safe sidebar (`StudioLayout.tsx`, `StudioSystem.tsx`).
 

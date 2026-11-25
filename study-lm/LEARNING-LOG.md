@@ -210,3 +210,23 @@
    - Hardened `owner.ts` (`timingSafeEqual`, salted PBKDF2, production fail-closed), `auth.ts` (`5`-attempt lockout + session fixation deletion), `csrf.ts`, and atomic `DB.batch` key rotation.
    - Verified `60/60` Suite B, `16/16` (`62/62` turns) Suite C, `24/24` Suite D, `7/7` adversarial Suite E + `10/5` live D1 rate-limit burst, `T=0.2` temperature sweep, `31.89–34.27 tok/s` warm CPU generation, and fixed `db.deleteMessage()` IndexedDB orphan leakage caught during live Chromium `Regenerate` testing (`final_step_66.png`).
 
+---
+
+## 2026-11-25 — Phase 5B: Multi-Provider Routing, Groq GPT-OSS Integration & Natural Conversational Intelligence
+
+1. **Capability-Typed Multi-Provider Registry & Hosted Groq Client (ADR-018, ADR-019):**
+   - Designed `ProviderRegistry` with capability filtering (`text_generation` implemented; multimodal interfaces reserved safely) and circuit-breaker cooldown windows (`auth_error` 5m, `rate_limit` Retry-After, transient 2x linear backoff).
+   - Engineered zero-SDK Web Standard `GroqInferenceProvider` (`openai/gpt-oss-20b` default, `openai/gpt-oss-120b` deep reasoning) enforcing mutual exclusion between `reasoning_format` and `include_reasoning`, extracting `x-ratelimit-*` headers cleanly.
+
+2. **Fail-Closed External Privacy Boundary & Atomic D1 Quota Reservation (ADR-020, ADR-021):**
+   - Enforced `allowPrivateDataExternal = false` and `allowPublicKnowledgeExternal = false` defaults across primary and fallback execution, scrubbed secrets (`aylm_*`, `gsk_*`, `ayush_sess_*`, `Bearer`), and rejected HTTP mutations to `allow_private_external: true` with `403`.
+   - Built atomic conditional SQL reservation (`provider_usage_counters`) with `10%` free-tier headroom (`900 RPD` / `180k TPD` caps), compensating minute/day rollbacks, post-call token reconciliation, and pre-first-token SSE interruption safeguards.
+
+3. **Natural Conversational Intelligence & Dynamic 38-Repo Project Continuity (ADR-022):**
+   - Fixed `normalizer.ts` bare `'you'`/`'your'` trapping, blocked global `followup_simplify` hijacks on general physics/coding prompts, added `casual_chat`, `humor_request`, `creative_hypothetical`, and warm `ROUTE_E_HELPFUL_UNCERTAINTY`.
+   - Built `projectInventory.ts` (`13` flagship + `25` additional D1 repos = `38` dynamic records) and untruncated `analyzeProjectConversationProgress()`, eliminating Token-Truncation Blindness and Turn 1 teaser-leakage skips so `"what about other projects"` renders non-repeating repositories cleanly and resolves ordinals (`#2 -> Dollar Hegemony`).
+
+4. **Frontend Schema Alignment, Studio Controls & Empirical Verification:**
+   - Caught and resolved live UI `modelIds` / `privacyClassification` crash and flex sidebar collapse (`StudioLayout.tsx`, `StudioSystem.tsx`); verified **76/76** unit tests, **18/18 (100.0%)** live `evaluate_phase5b.py` (`615.7 ms` median latency), and zero console/HTTP errors in Chrome (`1280x800` & `390x844`).
+   - Authored Chapters `22`, `24`, `26`, `27`, `28` and updated `GLOSSARY.md`, `QUESTIONS.md`, `LEARNING-ROADMAP.md`, and `study-lm/README.md`.
+

@@ -152,3 +152,25 @@ Leaving unanswered orphan prompts or failed abstention pairs inside conversation
 It uses a bounded 84-character opening prefix buffer (plus up to 400 chars if `<think>` appears) to intercept opening impersonations and fabricated birthplaces before emitting the first chunk, combined with a rolling 96-character `TAIL_WINDOW` flushed at stream end through `validateAndSanitizeResponse()`. Prompt-leak stripping is gated by `!allowTechnicalRagOrJsonTerms(userQuery)` so legitimate technical questions like `"How does JSON work?"` retain accurate `JSON` terminology.
 </details>
 
+---
+
+## Category 7: Phase 5B Multi-Provider Routing, Groq & Fault Tolerance
+
+### Q20: Why must streaming failover NEVER switch providers after emitting the first visible token to the browser?
+<details>
+<summary><b>Answer</b></summary>
+Once tokens arrive at the browser, the client UI has already rendered the opening clause of Provider A's response. Invoking Provider B from scratch with the same prompt and appending its tokens produces an incoherent stitched response mid-sentence. `streamWithFallback()` restricts single-hop failover strictly to pre-first-token failures (`!firstVisibleEmitted`); mid-stream drops emit `{ error: { type: 'interrupted_stream', retryable: true } }`, letting the user click **Retry** for a fresh clean generation.
+</details>
+
+### Q21: How does atomic quota reservation in Cloudflare D1 prevent concurrent free-tier API overshoots?
+<details>
+<summary><b>Answer</b></summary>
+A naive check-then-act pattern fails under concurrent requests because parallel workers all read a below-limit count before any increment completes. `reserveProviderQuota()` executes atomic conditional updates (`UPDATE provider_usage_counters SET request_count = request_count + 1 ... WHERE request_count < effectiveLimit AND total_tokens + est <= effectiveTokenLimit RETURNING id`) enforcing a conservative `10%` headroom safety margin, compensates partial failures across minute/day windows, and reconciles exact token counts post-completion.
+</details>
+
+### Q22: What caused Token-Truncation Blindness on `"what about other projects"`, and how was it solved?
+<details>
+<summary><b>Answer</b></summary>
+Because Turn 1 returned 13 flagship projects (`~2,200` chars) while LLM chat history truncated prior assistant messages to `420` characters (`truncateHistoryMessage`), scanning truncated history missed items #5–#13. `analyzeProjectConversationProgress()` scans full untruncated assistant turns cleanly to track `mentionedProjectIds` and `orderedPresentedProjects`, while omitting unseen repo titles from Turn 1 invitation trailers so Turn 2 renders all remaining `25` repositories without duplication.
+</details>
+

@@ -1,5 +1,5 @@
 import React from 'react';
-import { User, GraduationCap, Cpu, Music2 } from 'lucide-react';
+import { User, Cpu, Code2, Sparkles } from 'lucide-react';
 
 interface EmptyChatStateProps {
   onSelectPrompt: (prompt: string) => void;
@@ -8,24 +8,24 @@ interface EmptyChatStateProps {
 export const EmptyChatState: React.FC<EmptyChatStateProps> = ({ onSelectPrompt }) => {
   const suggestions = [
     {
-      category: 'Identity',
+      category: 'Identity & Journey',
       icon: <User size={16} className="text-neutral-400" />,
-      text: 'Who is Ayush Raj and what are his core engineering philosophies?',
+      text: 'Who is Ayush Raj and what is he studying at IIT Patna?',
     },
     {
-      category: 'Education',
-      icon: <GraduationCap size={16} className="text-neutral-400" />,
-      text: 'Which degree and college is Ayush Raj pursuing, and what is his academic timeline?',
-    },
-    {
-      category: 'Technical Profile',
+      category: 'Projects Inventory',
       icon: <Cpu size={16} className="text-neutral-400" />,
-      text: 'What AI, cloud, and edge systems projects has Ayush Raj built?',
+      text: 'Give me a detailed point-by-point summary of all his verified projects.',
     },
     {
-      category: 'Music & Interests',
-      icon: <Music2 size={16} className="text-neutral-400" />,
-      text: "Who are Ayush Raj's favourite singers, ghazal artists, and literary influences?",
+      category: 'General & Technical',
+      icon: <Code2 size={16} className="text-neutral-400" />,
+      text: 'Explain how transformer attention works and show a tiny Python snippet.',
+    },
+    {
+      category: 'Creative & Casual',
+      icon: <Sparkles size={16} className="text-neutral-400" />,
+      text: 'Imagine Ayush Raj builds a billion-dollar AI startup — pitch the story!',
     },
   ];
 
@@ -38,10 +38,10 @@ export const EmptyChatState: React.FC<EmptyChatStateProps> = ({ onSelectPrompt }
           className="w-16 h-16 rounded-2xl object-contain shadow-md mb-1 border border-[var(--border-glass)]"
         />
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          How can I help you learn about Ayush Raj?
+          Ask AyushLM Anything
         </h1>
         <p className="text-sm text-[var(--text-secondary)] max-w-md">
-          A centralized personal language intelligence platform grounded exclusively on verified knowledge records.
+          Verified intelligence on Ayush Raj&apos;s work and portfolio, paired with natural general conversation, coding, and reasoning.
         </p>
       </div>
 

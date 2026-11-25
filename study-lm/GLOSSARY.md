@@ -123,5 +123,9 @@ This glossary provides exact, technical definitions for all key concepts, algori
 ### X
 - **XSS (Cross-Site Scripting):** A client-side security vulnerability where an attacker injects malicious client executable code (such as JavaScript) into a trusted web application, typically mitigated by AST-based sanitization and avoiding raw HTML injection (`dangerouslySetInnerHTML`).
 
+### H
+- **Helpful Uncertainty (`ROUTE_E_HELPFUL_UNCERTAINTY`):** Phase 5B response policy that replaces blunt robotic refusals with honest, warm uncertainty phrasing guiding users toward verified available topics without guessing missing personal facts.
+
 ### Z
+- **Zero Data Retention (ZDR):** An opt-in external inference provider account policy ensuring API request prompts and completions are discarded immediately after inference rather than retained in transient operational logs. Always verified explicitly in provider console controls rather than assumed by default.
 - **Zod:** A TypeScript-first data modeling and runtime schema validation library that dynamically validates un-typed inputs while inferring static TypeScript types without definition duplication.

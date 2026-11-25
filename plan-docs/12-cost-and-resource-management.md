@@ -23,4 +23,5 @@ AyushLM is engineered to achieve **$0.00 / month** baseline operating costs unde
 3. **Budget Alerts:** GCP billing alert configured at $1.00 and $5.00 thresholds with immediate email notification.
 4. **Per-Key Rate Limits:** Default limit of 60 requests/minute per key prevents runaway client scripts.
 5. **Context & Token Caps:** Maximum output capped at `144–216` tokens by route in `prompt.ts`, preventing looping generations.
-6. **Hybrid LLM Bypass (Phase 5):** Route A identity/security refusals, Route B live D1 extractors, and Route D abstentions resolve `55.0%` of Suite B (`91.67%` of Suite D) queries at edge SQL latency (`~68–181 ms` mean) without touching billable LLM container CPU seconds.
+6. **Hybrid LLM Bypass (Phase 5 & 5B):** Route A identity/security refusals, Route B live D1 extractors & project inventory, and Route E helpful uncertainty resolve `55%–64%` of live requests cleanly with zero inference spend.
+7. **Free-Tier External Quotas (Phase 5B):** Groq remote requests enforce D1 `provider_usage_counters` headroom caps (`90%` of `30 RPM`, `1,000 RPD`, `8,000 TPM`, `200,000 TPD` = `900` safe requests/day, `180,000` safe tokens/day) with `paidUsageEnabled: false` preserving `$0.00` monthly operating expenditure (`29-rate-limit-quota-and-cost-management.md`).

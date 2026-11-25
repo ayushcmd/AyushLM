@@ -161,6 +161,9 @@ export const StudioOverview: React.FC = () => {
             <Button size="sm" variant="ghost" onClick={() => navigate('/studio/playground')}>
               Open Playground
             </Button>
+            <Button size="sm" variant="ghost" onClick={() => navigate('/studio/system')}>
+              System Status
+            </Button>
           </div>
         </div>
       </div>

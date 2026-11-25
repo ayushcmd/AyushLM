@@ -1,4 +1,21 @@
-import type { KnowledgeRecord, ApiKeyItem, TelemetryOverview, Citation } from '../types';
+import type {
+  KnowledgeRecord,
+  ApiKeyItem,
+  TelemetryOverview,
+  Citation,
+  InferenceDashboardData,
+  RoutingMode,
+} from '../types';
+
+export interface StreamMetadata {
+  route?: string;
+  policy_route?: string;
+  provider?: string;
+  foundation_model?: string;
+  routing_reason?: string;
+  fallback_occurred?: boolean;
+  fallback_reason?: string;
+}
 
 export interface ChatStreamOptions {
   messages: { role: string; content: string }[];
@@ -9,6 +26,7 @@ export interface ChatStreamOptions {
   signal?: AbortSignal;
   onToken: (token: string) => void;
   onCitations?: (citations: Citation[]) => void;
+  onMetadata?: (metadata: StreamMetadata) => void;
   onError?: (error: Error) => void;
   onDone?: () => void;
 }
@@ -24,7 +42,18 @@ export class AyushLMApiClient {
    * Real-time streaming chat completion via Server-Sent Events (SSE).
    */
   async streamChat(options: ChatStreamOptions): Promise<void> {
-    const { messages, model = 'ayushlm-v1', temperature, maxTokens, signal, onToken, onCitations, onError, onDone } = options;
+    const {
+      messages,
+      model = 'ayushlm-v1',
+      temperature,
+      maxTokens,
+      signal,
+      onToken,
+      onCitations,
+      onMetadata,
+      onError,
+      onDone,
+    } = options;
 
     const endpoint = `${this.baseUrl}/v1/chat/completions`;
     const requestPayload: Record<string, any> = {
@@ -99,6 +128,13 @@ export class AyushLMApiClient {
 
           try {
             const data = JSON.parse(dataStr);
+            if (data.error) {
+              onError?.(new Error(data.error?.message || 'Response interrupted before completion.'));
+              return;
+            }
+            if (data.ayushlm_metadata && onMetadata) {
+              onMetadata(data.ayushlm_metadata);
+            }
             // Handle citations payload event
             if (data.citations && onCitations) {
               onCitations(data.citations);
@@ -272,6 +308,35 @@ export class AyushLMApiClient {
     if (!res.ok) throw new Error('Failed to load telemetry logs');
     const data = await res.json();
     return data.logs || [];
+  }
+
+  async getInferenceStatus(): Promise<InferenceDashboardData> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/inference`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`Failed to load inference status (${res.status})`);
+    return res.json();
+  }
+
+  async updateInferenceSettings(payload: {
+    routing_mode?: RoutingMode;
+    fallback_enabled?: boolean;
+    allow_public_knowledge_external?: boolean;
+    groq_enabled?: boolean;
+    groq_model?: string;
+    groq_advanced_model?: string;
+  }): Promise<any> {
+    const res = await fetch(`${this.baseUrl}/v1/admin/inference/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'Failed to update inference settings');
+    }
+    return res.json();
   }
 
   async getHealth(): Promise<any> {

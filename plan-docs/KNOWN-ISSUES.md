@@ -53,3 +53,11 @@ This document tracks unresolved edge cases, upstream bugs, runtime discrepancies
 ### ISSUE-008: Windows Stale Vite Daemon Reload After Branch Operations (OPERATIONAL NOTE)
 - **Observed Behavior:** Long-lived `vite` dev daemons surviving across branch merges (`task-1814`) served raw uncompiled `@tailwind` directives and failed `/v1` proxying until restarted.
 - **Mitigation:** Restart `npm run dev --workspace=apps/web` after `git checkout`/`merge` modifying `vite.config.ts` or dependencies (`verified fixed in task-2624`).
+
+### ISSUE-009: Phase 5A Project Clipping, `"you"` RAG Trapping, & Studio System Render Bug (RESOLVED in Phase 5B)
+- **Observed Behavior:**
+  1. `"I want in points of his projects detailed summary"` misrouted to `followup_summarize` / clipped at 4 projects, while `"what about other projects"` hallucinated fake tech (`Failure A`, `Failure B`).
+  2. Bare `'you'`/`'your'` in `personalIndicators` and global `followup_simplify` (`!hasHumanNameAyush`) trapped casual/general questions (`"Do you know how black holes form? Explain simply."`) into personal RAG or clarification (`Failure C`).
+  3. Initial `/studio/system` live E2E exposed `StudioLayout` flex collapse and `StudioSystem` `availableModels.join()` vs backend `modelIds` mismatch (`TypeError`).
+- **Resolution & Verification (Phase 5B):** Resolved via `projectInventory.ts`, `conversationState.ts`, updated `intent.ts` / `normalizer.ts`, `responsePolicy.ts`, and `StudioSystem.tsx` / `StudioLayout.tsx` fixes (`76/76` automated unit tests, `18/18` live `evaluate_phase5b.py`, and clean live browser E2E at `http://localhost:5173/studio/system`).
+- **Status:** **RESOLVED** in `feat/multi-provider-intelligence`.

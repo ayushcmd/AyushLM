@@ -1,5 +1,5 @@
 import type { SupportedLanguage } from '../identity/config.js';
-import { ABSTENTION_BY_LANGUAGE } from '../retrieval/context.js';
+import { formatHelpfulUncertainty } from './responsePolicy.js';
 
 export interface GuardrailMetrics {
   totalChecked: number;
@@ -190,11 +190,13 @@ export function validateAndSanitizeResponse(rawText: string, options: Validation
     }
   }
 
-  // 7. Empty fallback safeguard
+  // 7. Empty fallback safeguard (helpful conversational recovery instead of robotic boilerplate)
   if (!text.trim() && !options.skipEmptyFallback) {
     flags.wasEmpty = true;
     runtimeGuardrailMetrics.emptyFallbacks++;
-    text = ABSTENTION_BY_LANGUAGE[options.language] || ABSTENTION_BY_LANGUAGE.en;
+    text = options.isGeneralQuery
+      ? "I didn't quite catch a complete response there—could you try rephrasing or resending that?"
+      : formatHelpfulUncertainty(options.userQuery, options.language);
   }
 
   return {

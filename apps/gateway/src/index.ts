@@ -9,6 +9,7 @@ import { chatRouter } from './routes/chat.js';
 import { adminKeysRouter } from './routes/adminKeys.js';
 import { adminKnowledgeRouter } from './routes/adminKnowledge.js';
 import { adminAnalyticsRouter } from './routes/adminAnalytics.js';
+import { adminInferenceRouter } from './routes/adminInference.js';
 import { RetrievalEngine } from './retrieval/engine.js';
 import type { Visibility } from './types/knowledge.js';
 
@@ -16,8 +17,21 @@ export interface Env {
   DB: D1Database;
   ENVIRONMENT?: string;
   OLLAMA_BASE_URL?: string;
+  OLLAMA_MODEL?: string;
   OWNER_PASSWORD_HASH?: string;
   OWNER_PASSWORD_SALT?: string;
+  GROQ_API_KEY?: string;
+  GROQ_ENABLED?: string;
+  GROQ_MODEL?: string;
+  GROQ_ADVANCED_MODEL?: string;
+  GROQ_ALLOW_PRIVATE_DATA?: string;
+  GROQ_ALLOW_PUBLIC_KNOWLEDGE?: string;
+  INFERENCE_ROUTING?: string;
+  INFERENCE_FALLBACK?: string;
+  GROQ_RPM_LIMIT?: string;
+  GROQ_RPD_LIMIT?: string;
+  GROQ_TPM_LIMIT?: string;
+  GROQ_TPD_LIMIT?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -58,6 +72,7 @@ app.route('/v1', chatRouter);
 app.route('/v1/admin/api-keys', adminKeysRouter);
 app.route('/v1/admin/knowledge', adminKnowledgeRouter);
 app.route('/v1/admin/analytics', adminAnalyticsRouter);
+app.route('/v1/admin/inference', adminInferenceRouter);
 
 // Backward Compatibility Endpoint: GET /api/v1/knowledge
 app.get('/api/v1/knowledge', async (c) => {

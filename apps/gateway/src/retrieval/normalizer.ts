@@ -249,16 +249,16 @@ export function extractPhrases(text: string): string[] {
 export function isPersonalQuestion(text: string): boolean {
   const norm = normalizeText(text);
   const personalIndicators = [
-    'ayush', 'raj', 'ayushcmd', 'you', 'your', 'yourself',
-    'who are you', 'tell me about', 'your name', 'your age',
+    'ayush', 'raj', 'ayushcmd',
+    'who are you', 'tell me about ayush', 'your name', 'your age',
     'your education', 'your college', 'your skills', 'your projects',
     'your birthday', 'your date of birth', 'your music', 'your father',
     'your family', 'your caste', 'your religion', 'your girlfriend',
     'your salary', 'your phone', 'your address', 'your email',
     'him', 'his', 'he', 'shoe size', 'blood group', 'salary',
-    'tumhara', 'tum', 'aap', 'aapka', 'aapki', 'tera', 'teri', 'uska', 'unka',
+    'tumhara', 'aapka', 'aapki', 'tera', 'teri', 'uska', 'unka',
     'kaun ho', 'naam kya', 'kya karte ho', 'kaha padhte ho',
-    'तुम', 'आप', 'तुम्हारा', 'आपका', 'कौन हो', 'नाम क्या है', 'आयुष',
+    'तुम्हारा', 'आपका', 'कौन हो', 'नाम क्या है', 'आयुष',
   ];
 
   // Whole-word or Devanagari match to avoid false substring triggers
@@ -276,7 +276,7 @@ export function isGreeting(text: string): boolean {
   const greetings = new Set([
     'hi', 'hello', 'hey', 'greetings', 'namaste', 'hola', 'bonjour',
     'good morning', 'good afternoon', 'good evening', 'hi there', 'hello there',
-    'hey there', 'how are you', 'howdy', 'sup', 'yo', 'नमस्ते', 'नमस्कार', 'प्रणाम',
+    'hey there', 'howdy', 'नमस्ते', 'नमस्कार', 'प्रणाम',
   ]);
   return greetings.has(norm);
 }

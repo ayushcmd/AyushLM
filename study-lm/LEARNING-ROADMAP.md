@@ -65,6 +65,7 @@ This roadmap outlines the progressive conceptual milestones corresponding to eac
 - [x] **Hybrid Intelligence Engine (ADR-012, ADR-015):** Built Routes A–F (`intent.ts`, `directAnswer.ts`, `router.ts`), preserved Roman numeral semesters (`semester i..viii`, `elective i`), fixed Devanagari JS `\b`, and eliminated negative contact-stub / unknown leaks (`60/60` Suite B, `24/24` Suite D).
 - [x] **Safety Guardrails & Security Hardening (ADR-017):** Implemented bounded prefix/tail `StreamingResponseSanitizer`, `timingSafeEqual` SHA-256 auth, salted PBKDF2, login `429` throttling, CSRF origin checks, atomic `DB.batch` key rotation, and `7/7` injection immunity.
 - [x] **Multi-Suite Empirical Profiling & Live E2E (ADR-016):** Preserved Suite A (`21/30`), verified Suite C (`16/16` scenarios / `62/62` turns), live D1 burst (`200=10 / 429=5`), `T=0.2` temperature sweet spot, `1.34–1.62s` warm TTFT, and live Chromium + IndexedDB persistence fix.
+- [x] **Phase 5B Multi-Model Routing, Hosted Groq Adapter & Entity State (ADR-018..022):** Capability-typed `ProviderRegistry`, Web-Fetch `GroqInferenceProvider` (`gpt-oss-20b/120b`), fail-closed external privacy gate, atomic D1 `provider_usage_counters`, pre-first-token single-hop failover, untruncated 38-repo D1 project tracking, casual/humor/creative dialogue routing, and Owner Studio controls (`76/76` unit, `18/18` Phase 5B live evals).
 
 ---
 

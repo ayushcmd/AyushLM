@@ -86,8 +86,30 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({ children, activeTab 
       </header>
 
       {/* 2. Studio Body with Nav Sidebar */}
-      <div className="flex-1 flex overflow-hidden">
-        <nav className="w-60 border-r border-[var(--border-glass)] bg-[var(--sidebar-bg)] p-3 space-y-1 overflow-y-auto hidden md:block">
+      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+        {/* Mobile Quick Tabs */}
+        <div className="flex md:hidden overflow-x-auto gap-1.5 px-4 py-2 border-b border-[var(--border-glass)] bg-[var(--sidebar-bg)] shrink-0">
+          {navItems.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(item.path)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] border border-[var(--border-glass)]'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <nav className="w-60 shrink-0 border-r border-[var(--border-glass)] bg-[var(--sidebar-bg)] p-3 space-y-1 overflow-y-auto hidden md:block">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -109,7 +131,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({ children, activeTab 
         </nav>
 
         {/* 3. Main Workspace */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 max-w-7xl mx-auto w-full">
+        <main className="flex-1 min-w-0 overflow-y-auto p-6 md:p-8 max-w-7xl mx-auto w-full">
           {children}
         </main>
       </div>

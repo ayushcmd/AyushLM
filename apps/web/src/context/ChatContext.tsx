@@ -99,6 +99,12 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     let streamedAnswer = '';
     let citationsCollected: Citation[] = [];
+    let metadataCollected: {
+      provider?: string;
+      foundation_model?: string;
+      policy_route?: string;
+      fallback_occurred?: boolean;
+    } = {};
     const startTime = Date.now();
     let firstTokenMs: number | undefined = undefined;
 
@@ -127,17 +133,28 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         citationsCollected = citations;
         setStreamingCitations(citations);
       },
+      onMetadata: (meta) => {
+        metadataCollected = meta;
+      },
       onError: (err) => {
+        const cleanErrText = streamedAnswer.trim()
+          ? `${streamedAnswer.trim()}\n\n*Response interrupted before completion: ${err.message || 'Provider connection lost.'}*`
+          : `Error: ${err.message || 'Failed to generate response.'}`;
         const errorMessage: Message = {
           id: crypto.randomUUID(),
           conversationId: conv.id,
           role: 'assistant',
-          content: `Error: ${err.message || 'Failed to generate response.'}`,
+          content: cleanErrText,
           createdAt: Date.now(),
           sequence: conversationMessages.length + 1,
           status: 'error',
+          interrupted: true,
+          provider: metadataCollected.provider,
+          foundationModel: metadataCollected.foundation_model,
         };
         setMessages((prev) => [...prev, errorMessage]);
+        setCurrentStreamingContent('');
+        setStreamingCitations([]);
         setIsStreaming(false);
         abortControllerRef.current = null;
       },
@@ -158,6 +175,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
           citations: citationsCollected.length > 0 ? citationsCollected : undefined,
           latencyMs: Date.now() - startTime,
           firstTokenMs: firstTokenMs ?? Date.now() - startTime,
+          provider: metadataCollected.provider,
+          foundationModel: metadataCollected.foundation_model,
+          policyRoute: metadataCollected.policy_route,
+          fallbackOccurred: metadataCollected.fallback_occurred,
         };
 
         setMessages((prev) => [...prev, assistantMessage]);
