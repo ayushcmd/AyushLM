@@ -67,6 +67,9 @@ data/personalized_eval_prompts.json
 
 # Local personalized evaluation artifacts
 plan-docs/evaluation/personalized_eval_results.json
+plan-docs/evaluation/*personalized*
+plan-docs/evaluation/*private*
+plan-docs/evaluation/*_transcripts*
 
 # Logs and runtime diagnostics
 logs/
