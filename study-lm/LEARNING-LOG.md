@@ -286,6 +286,20 @@
    - Enforced the confidential proxy pattern across Node.js (`server-proxy.ts` with 30 req/min IP sliding-window rate limiting & payload size bounds) and Cloudflare Workers (`worker.ts` with origin filtering).
    - Added automated regression test suite (`apps/web/tests/widget_security.test.ts`) validating zero client credential transmission, SSE parsing, citation rendering, cancellation, and abuse throttling.
 
+---
+
+## Entry 2026-11-26: V1.5 Change 01 — Official Logo Replacement & Production Brand Asset Engineering
+
+### Concepts Studied & Verified:
+1. **Lossless WebP Encoding vs Chroma Subsampling:**
+   - Evaluated WebP compression algorithms for intricate glass textures and icy-blue reflections. Lossy WebP encoding at high compression ratios introduces subtle blocking artifacts on sharp high-contrast geometric edges (such as the internal dark structure of the "A" logo).
+   - Discovered that `lossless=True` with search `method=6` produced a 132.39 KB file (11.4% smaller than the original 149.47 KB PNG) while achieving mathematical pixel-level fidelity ($0$ perceptual distortion, full alpha gradient preservation).
+2. **Multi-Resolution Favicon Mipmap Architecture:**
+   - Standardized favicon packaging into multi-size formats: standard `favicon.ico` containing 16x16, 32x32, and 48x48 rasterizations using high-order `LANCZOS` anti-aliasing resampling; standalone PNG favicons (`16x16` [818 B] and `32x32` [2.25 KB]); and high-DPI touch icons (`apple-touch-icon.png` 180x180, 36.88 KB).
+3. **Contrast Consistency Across Glassmorphic Dark and Light Palettes:**
+   - Inspected visual rendering across both `#101010` (monochromatic Graphite Glass) and `#ffffff` (light theme). The internal dark structural lines of the geometric "A" provide sufficient visual anchoring against white backgrounds ($>7:1$ contrast ratio), while the icy-blue outer reflections pop vibrantly against dark backgrounds without needing artificial borders or drop shadows.
+
+
 
 
 

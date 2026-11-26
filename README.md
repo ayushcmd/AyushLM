@@ -1,5 +1,9 @@
 # AyushLM V1.0
 
+<p align="center">
+  <img src="asset/public/branding/ayushlm_logo.png" alt="AyushLM Logo" width="128" />
+</p>
+
 > **Centralized Personal Language Intelligence Platform**  
 > *Owner & Author:* **Ayush Raj** (`ayushcmd`) &bull; *Contact:* `ayush_24a12res897@iitp.ac.in`  
 > *Production Website:* **[https://ayushlm.pages.dev](https://ayushlm.pages.dev)** &bull; *Owner Studio:* **[https://ayushlm.pages.dev/studio](https://ayushlm.pages.dev/studio)**  

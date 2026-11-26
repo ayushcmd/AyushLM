@@ -24,6 +24,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ onToggleSidebar }) => {
         </button>
 
         <div className="flex items-center gap-2">
+          <img src="/branding/logo.webp" alt="AyushLM" className="w-5 h-5 rounded object-contain" />
           <span className="font-semibold text-sm text-[var(--text-primary)]">AyushLM</span>
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-glass)] font-mono">
             v1.0 (ayushlm-v1)
