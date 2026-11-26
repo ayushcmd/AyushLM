@@ -8,6 +8,12 @@
 
 ---
 
+## V1.5 material update
+
+The shared tokens in `apps/web/src/index.css` supersede the historical palette below. Blue Glass uses #090D11 graphite, #F1F5F9 text and #B6D2EB accents. Pearl Glass uses #EEF3F6, #182B3A and #365F80 respectively. Translucent fills and directional inset highlights mark panel boundaries. Shell panels use 14px backdrop blur, cards use static gradients, and menus use denser fills for legibility. Unsupported blur falls back to a solid surface.
+
+Desktop suggestions scroll independently above the composer. Mobile layouts use a drawer, a single suggestion column and a dynamic viewport. Reduced-motion preferences suppress transitions and the focus ring adapts to each theme.
+
 ## 1. Design Language & Aesthetic Philosophy
 
 AyushLM employs a **70% Graphite Glass and 30% Minimal** design system:

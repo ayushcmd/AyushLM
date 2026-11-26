@@ -38,7 +38,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 bg-[var(--bg-primary)]">
+    <div className="app-canvas min-h-screen w-full flex items-center justify-center p-4 bg-[var(--bg-primary)]">
       <div className="w-full max-w-sm glass-card p-8 space-y-6 shadow-2xl relative border border-[var(--border-glass)]">
         {/* Back to Chat button */}
         <button
@@ -51,7 +51,7 @@ export const LoginPage: React.FC = () => {
 
         {/* Branding */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <img src="/branding/logo.webp" alt="AyushLM" className="w-12 h-12 rounded-xl object-contain shadow-md border border-[var(--border-glass)]" />
+          <img src="/branding/logo.webp" alt="AyushLM" className="w-16 h-16 object-contain" />
           <h1 className="text-xl font-bold text-[var(--text-primary)] tracking-tight">
             AyushLM Studio
           </h1>
@@ -61,7 +61,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {/* Security Alert */}
-        <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)] flex items-start gap-2.5 text-xs text-[var(--text-secondary)]">
+        <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)] flex items-start gap-2.5 text-xs text-[var(--text-secondary)]">
           <ShieldCheck size={16} className="text-emerald-400 shrink-0 mt-0.5" />
           <div>
             <p className="font-medium text-[var(--text-primary)]">Single-Owner Architecture</p>
@@ -72,20 +72,20 @@ export const LoginPage: React.FC = () => {
         {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[var(--text-secondary)]">Owner Username</label>
+            <label className="text-xs font-medium text-[var(--text-secondary)]" htmlFor="owner-username">Owner Username</label>
             <input
-              type="text"
+              id="owner-username" type="text"
               disabled
               value="ayushcmd (Ayush Raj)"
-              className="w-full px-3 py-2 text-sm bg-neutral-900/40 text-[var(--text-muted)] border border-[var(--border-glass)] rounded-xl cursor-not-allowed font-mono text-xs"
+              className="w-full px-3 py-2 text-sm bg-[var(--bg-glass)] text-[var(--text-muted)] border border-[var(--border-glass)] rounded-xl cursor-not-allowed font-mono text-xs"
             />
           </div>
 
           <div className="space-y-1.5 relative">
-            <label className="text-xs font-medium text-[var(--text-secondary)]">Master Password</label>
+            <label className="text-xs font-medium text-[var(--text-secondary)]" htmlFor="owner-password">Master Password</label>
             <div className="relative">
               <input
-                type={showPassword ? 'text' : 'password'}
+                id="owner-password" type={showPassword ? 'text' : 'password'}
                 autoFocus
                 required
                 value={password}
@@ -97,7 +97,6 @@ export const LoginPage: React.FC = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
-                tabIndex={-1}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}

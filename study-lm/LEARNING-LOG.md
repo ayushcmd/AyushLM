@@ -299,7 +299,6 @@
 3. **Contrast Consistency Across Glassmorphic Dark and Light Palettes:**
    - Inspected visual rendering across both `#101010` (monochromatic Graphite Glass) and `#ffffff` (light theme). The internal dark structural lines of the geometric "A" provide sufficient visual anchoring against white backgrounds ($>7:1$ contrast ratio), while the icy-blue outer reflections pop vibrantly against dark backgrounds without needing artificial borders or drop shadows.
 
+## 2026-11-26 — Glass surfaces and responsive composition
 
-
-
-
+Alpha fills reveal underlying static light gradients. Backdrop blur samples the pixels behind a panel, so reserving it for the shell and overlays avoids stacking filters on every card. A scrollable welcome region with a zero minimum flex height lets the composer keep its own space as the viewport shrinks. Pearl Glass uses independently chosen text and border colors.

@@ -35,16 +35,17 @@ export const Composer: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 pb-4 sm:pb-6">
-      <div className="glass-composer relative flex flex-col p-2">
+    <div className="composer-wrap">
+      <div className="glass-composer relative flex flex-col">
         <textarea
           ref={textareaRef}
           rows={1}
+          aria-label="Message"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Ask AyushLM anything..."
-          className="w-full bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none resize-none max-h-44 min-h-[44px]"
+          className="w-full bg-transparent px-1 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none resize-none max-h-44 min-h-[44px]"
         />
 
         <div className="flex items-center justify-between px-2 pt-1 border-t border-[var(--border-glass)] text-xs text-[var(--text-muted)]">
@@ -54,7 +55,7 @@ export const Composer: React.FC = () => {
                 <Lock size={11} /> Owner Scope Active
               </span>
             ) : (
-              <span className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+              <span className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
                 <Globe size={11} /> Public Scope
               </span>
             )}
@@ -69,7 +70,7 @@ export const Composer: React.FC = () => {
               <button
                 type="button"
                 onClick={stopGeneration}
-                className="w-8 h-8 rounded-full bg-neutral-200 text-neutral-900 flex items-center justify-center hover:bg-white active:scale-95 transition-all shadow-md"
+                className="composer-action flex items-center justify-center hover:bg-white active:scale-95 transition-all shadow-md"
                 title="Stop generation"
                 aria-label="Stop generation"
               >
@@ -80,7 +81,7 @@ export const Composer: React.FC = () => {
                 type="button"
                 onClick={handleSubmit}
                 disabled={!text.trim()}
-                className="w-8 h-8 rounded-full bg-[#F5F5F5] text-[#101010] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center hover:bg-white active:scale-95 transition-all shadow-md"
+                className="composer-action disabled:cursor-not-allowed flex items-center justify-center hover:bg-white active:scale-95 transition-all shadow-md"
                 title="Send message"
                 aria-label="Send message"
               >

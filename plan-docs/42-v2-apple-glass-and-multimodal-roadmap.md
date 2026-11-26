@@ -5,6 +5,8 @@
 
 ---
 
+**2026-11-26 scope update.** The static glass theme moved forward to V1.5 under issue #13. The remaining V2.0 capabilities below retain their original scope.
+
 ## 1. Visual Evolution: Apple-Inspired Liquid-Glass Refresh
 
 - Preserve V1.0 Graphite Glass accessibility & zero-clutter layout while introducing subtle translucent layered surfaces, dynamic depth blurs, and refined micro-transitions across desktop & mobile drawers.

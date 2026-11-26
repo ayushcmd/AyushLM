@@ -70,10 +70,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
+              aria-pressed={theme === 'dark'}
               onClick={() => setTheme('dark')}
               className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
                 theme === 'dark'
-                  ? 'border-neutral-400 bg-[var(--bg-surface-hover)] text-white'
+                  ? 'border-[var(--accent)] bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
                   : 'border-[var(--border-glass)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
               }`}
             >
@@ -81,10 +82,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
             </button>
             <button
               type="button"
+              aria-pressed={theme === 'light'}
               onClick={() => setTheme('light')}
               className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
                 theme === 'light'
-                  ? 'border-neutral-400 bg-[var(--bg-surface-hover)] text-white'
+                  ? 'border-[var(--accent)] bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
                   : 'border-[var(--border-glass)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
               }`}
             >
@@ -92,10 +94,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
             </button>
             <button
               type="button"
+              aria-pressed={theme === 'system'}
               onClick={() => setTheme('system')}
               className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
                 theme === 'system'
-                  ? 'border-neutral-400 bg-[var(--bg-surface-hover)] text-white'
+                  ? 'border-[var(--accent)] bg-[var(--bg-surface-hover)] text-[var(--text-primary)]'
                   : 'border-[var(--border-glass)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
               }`}
             >
@@ -141,7 +144,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 onChange={handleImportFile}
               />
             </div>
-            {importStatus && <p className="text-xs text-neutral-300 font-mono mt-1">{importStatus}</p>}
+            {importStatus && <p className="text-xs text-[var(--text-secondary)] font-mono mt-1">{importStatus}</p>}
           </div>
 
           {/* Clear history */}

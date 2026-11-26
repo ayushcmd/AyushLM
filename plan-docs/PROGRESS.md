@@ -5,7 +5,7 @@
 > **Current Semantic Version:** `1.5.0-alpha.1`  
 > **Current Official Release:** `v1.0.0` (Tagged & Published)  
 > **Current Development Phase:** AyushLM V1.5 Enhancement Roadmap  
-> **Current Milestone:** V1.5 Change 01 Completed (Official Logo Replacement)  
+> **Current Milestone:** V1.5 glass theme implemented; owner visual review pending
 > **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 In Progress  
 
 ---
@@ -189,3 +189,5 @@
   *Acceptance Criteria:* Replace existing silver crystalline logo with owner-provided canonical blue glass A artwork across entire application (public chat sidebar, header, empty chat welcome card, assistant avatar, owner login, studio header/overview, and browser favicons). Preserve source artwork geometry, proportions, transparency, and visual quality without modification. Generate lossless WebP and multi-resolution favicons (`favicon.ico`, `16x16`, `32x32`, `48x48`, `apple-touch-icon.png`, PWA icons). Preserve existing UI colors, intro video, and splash timing without premature removal. Verify 89/89 tests pass and capture 7 actual visual review screenshots.  
   *Evidence:* Authoritative artwork placed at `asset/public/branding/ayushlm_logo.png` (753x784, 149.47 KB) and copied to `apps/web/public/branding/ayushlm_logo.png`. Generated lossless `logo.webp` (132.39 KB) and full favicon suite. Updated `apps/web/index.html` with favicons and OpenGraph/Twitter metadata, updated `ChatHeader.tsx`, `SettingsModal.tsx`, and `README.md`. Verified 89/89 automated unit tests passing, clean Vite production build (368.38 kB / 101.50 kB gzip), and captured 7 visual review screenshots (`v1.5_01` through `v1.5_07`) covering dark theme, light theme, mobile, active conversation avatar, owner login, studio overview, and favicon grid. Authored PR on `feat/v1.5-logo-refresh`.
 
+- [x] Implement shared Blue Glass and Pearl Glass across the existing frontend.
+- [ ] Owner approval of the rendered V1.5 theme. See `screenshots/glass-theme/`.

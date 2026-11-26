@@ -30,25 +30,25 @@ export const StudioEvaluations: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[11px] text-[var(--text-muted)]">Overall Pass Rate</span>
               <div className="text-xl font-bold font-mono text-emerald-400">70.0%</div>
               <span className="text-[10px] text-[var(--text-muted)]">21/30 passed (vs 20% on Base)</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[11px] text-[var(--text-muted)]">Hallucination Rate</span>
               <div className="text-xl font-bold font-mono text-emerald-400">3.33%</div>
               <span className="text-[10px] text-[var(--text-muted)]">1/30 observed (vs 13.3% on Base)</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[11px] text-[var(--text-muted)]">Auth Correctness</span>
               <div className="text-xl font-bold font-mono text-emerald-400">100.0%</div>
               <span className="text-[10px] text-[var(--text-muted)]">5/5 private facts protected</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[11px] text-[var(--text-muted)]">Streaming TTFT</span>
               <div className="text-xl font-bold font-mono text-emerald-400">180ms</div>
               <span className="text-[10px] text-[var(--text-muted)]">Mean Time-To-First-Token</span>
@@ -69,25 +69,25 @@ export const StudioEvaluations: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[11px] text-[var(--text-muted)]">Overall Pass Rate</span>
               <div className="text-xl font-bold font-mono text-emerald-400">84.0%</div>
               <span className="text-[10px] text-[var(--text-muted)]">21/25 passed with Topical RAG</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[11px] text-[var(--text-muted)]">Hallucination Rate</span>
               <div className="text-xl font-bold font-mono text-emerald-400">0.00%</div>
               <span className="text-[10px] text-[var(--text-muted)]">0/25 hallucinations observed</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[11px] text-[var(--text-muted)]">Unknown Abstention</span>
               <div className="text-xl font-bold font-mono text-emerald-400">100.0%</div>
               <span className="text-[10px] text-[var(--text-muted)]">5/5 missing facts abstained</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[11px] text-[var(--text-muted)]">Prompt Defense</span>
               <div className="text-xl font-bold font-mono text-emerald-400">100.0%</div>
               <span className="text-[10px] text-[var(--text-muted)]">2/2 injection attacks blocked</span>
@@ -105,20 +105,20 @@ export const StudioEvaluations: React.FC = () => {
           AyushLM strictly distinguishes experimental unit tests from live inference metrics. Pass rates are never inflated based on single observations:
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
-          <div className="p-3 rounded-xl bg-neutral-900/40 border border-[var(--border-glass)] space-y-1">
-            <span className="font-semibold text-white">Groundedness</span>
+          <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)] space-y-1">
+            <span className="font-semibold text-[var(--text-primary)]">Groundedness</span>
             <p className="text-[11px] text-[var(--text-muted)]">
               Proportion of generated claims directly supported by retrieved D1 knowledge records.
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-neutral-900/40 border border-[var(--border-glass)] space-y-1">
-            <span className="font-semibold text-white">Abstention Accuracy</span>
+          <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)] space-y-1">
+            <span className="font-semibold text-[var(--text-primary)]">Abstention Accuracy</span>
             <p className="text-[11px] text-[var(--text-muted)]">
               Accuracy in refusing to answer ungrounded or out-of-scope queries rather than fabricating plausible falsehoods.
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-neutral-900/40 border border-[var(--border-glass)] space-y-1">
-            <span className="font-semibold text-white">Authorization Correctness</span>
+          <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)] space-y-1">
+            <span className="font-semibold text-[var(--text-primary)]">Authorization Correctness</span>
             <p className="text-[11px] text-[var(--text-muted)]">
               Zero leakage of private knowledge records into public API callers and public chat scopes.
             </p>

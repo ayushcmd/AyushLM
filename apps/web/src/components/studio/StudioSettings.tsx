@@ -23,11 +23,11 @@ export const StudioSettings: React.FC = () => {
             <User size={16} /> Administrative Identity
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="p-3 rounded-xl bg-neutral-900/40 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[var(--text-muted)]">Authorized Owner:</span>
-              <p className="font-semibold text-white mt-0.5">{user?.name || 'Ayush Raj'}</p>
+              <p className="font-semibold text-[var(--text-primary)] mt-0.5">{user?.name || 'Ayush Raj'}</p>
             </div>
-            <div className="p-3 rounded-xl bg-neutral-900/40 border border-[var(--border-glass)]">
+            <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <span className="text-[var(--text-muted)]">Owner Username:</span>
               <p className="font-mono text-emerald-400 mt-0.5">ayushcmd</p>
             </div>
@@ -39,7 +39,7 @@ export const StudioSettings: React.FC = () => {
             <Shield size={16} /> Edge Security Policies
           </h2>
           <div className="space-y-3 text-xs text-[var(--text-secondary)]">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-neutral-900/40 border border-[var(--border-glass)]">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <div>
                 <p className="font-medium text-[var(--text-primary)]">Password Derivation Work Factor</p>
                 <p className="text-[11px] text-[var(--text-muted)]">PBKDF2 HMAC-SHA-256 with 100,000 iterations & cryptographic salt</p>
@@ -47,7 +47,7 @@ export const StudioSettings: React.FC = () => {
               <span className="font-mono text-emerald-400">100k rounds</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-neutral-900/40 border border-[var(--border-glass)]">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <div>
                 <p className="font-medium text-[var(--text-primary)]">Session Expiration Duration</p>
                 <p className="text-[11px] text-[var(--text-muted)]">HTTP-Only SameSite=Lax Secure cookie lifetime</p>
@@ -55,7 +55,7 @@ export const StudioSettings: React.FC = () => {
               <span className="font-mono text-emerald-400">24 Hours (86,400s)</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-neutral-900/40 border border-[var(--border-glass)]">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)]">
               <div>
                 <p className="font-medium text-[var(--text-primary)]">Default API Key Rate Limit</p>
                 <p className="text-[11px] text-[var(--text-muted)]">Sliding-window request threshold per minute</p>
