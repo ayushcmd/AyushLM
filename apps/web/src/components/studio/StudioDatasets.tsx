@@ -45,7 +45,7 @@ export const StudioDatasets: React.FC = () => {
       </div>
 
       {/* Sync Strategy Explanation */}
-      <div className="p-4 rounded-xl bg-neutral-900/60 border border-[var(--border-glass)] flex items-start gap-3 text-xs text-[var(--text-secondary)]">
+      <div className="p-4 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-glass)] flex items-start gap-3 text-xs text-[var(--text-secondary)]">
         <RefreshCw size={16} className="text-neutral-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p className="font-medium text-[var(--text-primary)]">Hybrid Knowledge Synchronization Architecture</p>
@@ -60,7 +60,7 @@ export const StudioDatasets: React.FC = () => {
         <h2 className="text-sm font-semibold text-[var(--text-primary)]">Registered Knowledge Sources</h2>
         <div className="border border-[var(--border-glass)] rounded-2xl overflow-hidden bg-[var(--bg-surface)] shadow-sm">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[var(--border-glass)] bg-neutral-900/40 text-[var(--text-muted)] uppercase tracking-wider font-mono text-[11px]">
+            <thead className="border-b border-[var(--border-glass)] bg-[var(--bg-glass)] text-[var(--text-muted)] uppercase tracking-wider font-mono text-[11px]">
               <tr>
                 <th className="px-4 py-3">Source Document</th>
                 <th className="px-4 py-3">Content SHA-256</th>

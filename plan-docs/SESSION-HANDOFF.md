@@ -1,4 +1,18 @@
-# Session Handoff — AyushLM V1.5 Change 01
+# Session Handoff — V1.5 glass theme review
+
+**2026-11-26.** Local branch `feat/v1.5-glass-theme` builds on the branding commit `cf8d64a`. Related to #13.
+
+The frontend shell, chat components, settings, login, Studio and shared CSS now support Blue Glass and Pearl Glass. The optimized branding assets are inherited from the parent branch. The changelog, UI design spec, V2 roadmap, backlog, progress tracker and learning log record the V1.5 scope.
+
+**Verification.** Gateway 54/54, frontend 20/20, Python 15/15. Gateway TypeScript and the frontend TypeScript/Vite production build passed. Gzipped JS changed from 101.50 to 101.52 kB and CSS from 6.13 to 7.06 kB. No package changes.
+
+**Review evidence.** `screenshots/glass-theme/before/` and `after/` each contain nine local browser captures. Reproduce against the current build with `node scripts/capture_glass_theme.mjs after`. The script uses synthetic API responses and a fresh browser profile. It exercises desktop theme switching and persistence, mobile history navigation, keyboard submission and mocked streaming. Widths checked: 360, 390, 768, 1024, 1280 and 1440 px. A 360 × 460 viewport approximates the space available above a mobile keyboard. Physical keyboards and device compositing performance require device review.
+
+**Next action.** Ayush reviews the dark and light welcome, conversation, settings, login, Studio and mobile screenshots. Await personal visual approval before merge or deployment. Stardust and splash removal remain pending.
+
+---
+
+## Previous session — AyushLM V1.5 Change 01
 
 > **Session Date:** 2026-11-26  
 > **Session Status:** V1.5 Change 01 Complete (Official Logo Replacement)  

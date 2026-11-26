@@ -107,7 +107,7 @@ export const StudioApiKeys: React.FC = () => {
       <div className="border border-[var(--border-glass)] rounded-2xl overflow-hidden bg-[var(--bg-surface)] shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[var(--border-glass)] bg-neutral-900/40 text-[var(--text-muted)] uppercase tracking-wider font-mono text-[11px]">
+            <thead className="border-b border-[var(--border-glass)] bg-[var(--bg-glass)] text-[var(--text-muted)] uppercase tracking-wider font-mono text-[11px]">
               <tr>
                 <th className="px-4 py-3">Client Application</th>
                 <th className="px-4 py-3">Key Prefix</th>

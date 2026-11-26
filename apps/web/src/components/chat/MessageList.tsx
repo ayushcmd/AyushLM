@@ -29,7 +29,7 @@ export const MessageList: React.FC<MessageListProps> = ({ onSelectPrompt }) => {
 
   return (
     <div ref={containerRef} className="flex-1 overflow-y-auto overflow-x-hidden">
-      <div className="flex flex-col min-h-full py-4">
+      <div className="flex flex-col min-h-full max-w-5xl mx-auto py-4">
         {messages.map((msg, index) => (
           <MessageItem
             key={msg.id || index}

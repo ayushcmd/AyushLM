@@ -54,9 +54,9 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({ children, activeTab 
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
+    <div className="app-canvas studio-shell min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       {/* 1. Studio Header */}
-      <header className="h-14 border-b border-[var(--border-glass)] px-6 flex items-center justify-between bg-[var(--bg-surface)]/80 backdrop-blur-md shrink-0">
+      <header className="glass-panel h-14 border-b border-[var(--border-glass)] px-6 flex items-center justify-between  shrink-0">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -109,7 +109,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({ children, activeTab 
           })}
         </div>
 
-        <nav className="w-60 shrink-0 border-r border-[var(--border-glass)] bg-[var(--sidebar-bg)] p-3 space-y-1 overflow-y-auto hidden md:block">
+        <nav className="glass-panel w-60 shrink-0 p-3 space-y-1 overflow-y-auto hidden md:block">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (

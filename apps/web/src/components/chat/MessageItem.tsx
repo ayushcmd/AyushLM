@@ -32,9 +32,9 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
         const code = (lang && !lang.includes(' ') ? lines.slice(1) : lines).join('\n');
 
         return (
-          <div key={index} className="my-3 rounded-xl overflow-hidden border border-[var(--border-glass)] bg-black/40 font-mono text-xs">
+          <div key={index} className="my-3 rounded-xl overflow-hidden border border-[var(--border-glass)] bg-[var(--code-bg)] font-mono text-xs">
             {lang && (
-              <div className="flex items-center justify-between px-3 py-1.5 bg-neutral-900/80 border-b border-[var(--border-glass)] text-[var(--text-muted)] text-[11px]">
+              <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--code-bg)] border-b border-[var(--border-glass)] text-neutral-300 text-[11px]">
                 <span>{lang}</span>
                 <button
                   type="button"
@@ -95,7 +95,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
         );
       }
       if (token.startsWith('**') && token.endsWith('**')) {
-        return <strong key={idx} className="font-semibold text-white">{token.slice(2, -2)}</strong>;
+        return <strong key={idx} className="font-semibold text-[var(--text-primary)]">{token.slice(2, -2)}</strong>;
       }
       if (token.startsWith('*') && token.endsWith('*')) {
         return <em key={idx} className="italic">{token.slice(1, -1)}</em>;
@@ -122,18 +122,18 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
               <img
                 src="/branding/logo.webp"
                 alt="AyushLM"
-                className="w-7 h-7 rounded-lg object-contain shadow-sm border border-[var(--border-glass)]"
+                className="w-8 h-8 object-contain"
               />
             )}
           </div>
 
           {/* Content bubble */}
-          <div className="flex-1 space-y-2">
+          <div className="min-w-0 break-words flex-1 space-y-2">
             <div
               className={`p-4 rounded-2xl ${
                 isUser
-                  ? 'bg-neutral-800 text-neutral-100 rounded-tr-none border border-neutral-700/60'
-                  : 'bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-tl-none border border-[var(--border-glass)] shadow-sm'
+                  ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] border border-[var(--border-glass)]'
+                  : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-sm'
               }`}
             >
               <div className="prose prose-invert max-w-none">

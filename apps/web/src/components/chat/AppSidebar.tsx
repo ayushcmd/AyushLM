@@ -150,7 +150,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onToggle, onOpen
                 </button>
 
                 {menuOpenId === conv.id && (
-                  <div className="absolute right-0 top-full mt-1 w-36 bg-[var(--bg-surface)] border border-[var(--border-glass)] rounded-xl shadow-xl py-1 z-50 text-xs text-[var(--text-primary)] backdrop-blur-md">
+                  <div className="absolute right-0 top-full mt-1 glass-overlay w-36 border border-[var(--border-glass)] rounded-xl shadow-xl py-1 z-50 text-xs text-[var(--text-primary)] backdrop-blur-md">
                     <button
                       type="button"
                       onClick={() => {
@@ -204,7 +204,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onToggle, onOpen
 
   return (
     <aside
-      className={`fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[var(--sidebar-bg)] border-r border-[var(--border-glass)] flex flex-col transition-transform duration-200 ease-in-out ${
+      className={`glass-panel chat-sidebar fixed lg:static inset-y-0 left-0 z-40 w-72 flex flex-col transition-transform duration-200 ease-in-out ${
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
     >
@@ -217,8 +217,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onToggle, onOpen
             newChat();
           }}
         >
-          <img src="/branding/logo.webp" alt="AyushLM" className="w-8 h-8 rounded-lg object-contain shadow-sm" />
-          <img src="/branding/wordmark.webp" alt="AyushLM" className="h-4 object-contain opacity-90" />
+          <img src="/branding/logo.webp" alt="AyushLM" className="w-11 h-11 object-contain" />
+          <span className="text-lg font-semibold">AyushLM</span>
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -253,7 +253,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onToggle, onOpen
             placeholder="Search conversations..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-glass)] rounded-lg placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-glass-hover)]"
+            className="w-full pl-9 pr-3 py-2.5 text-sm bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-glass)] rounded-lg placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-glass-hover)]"
           />
         </div>
       </div>
@@ -274,7 +274,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onToggle, onOpen
       </div>
 
       {/* 4. Footer & Account State */}
-      <div className="p-3 border-t border-[var(--border-glass)] space-y-1.5 bg-[var(--bg-surface)]/50 backdrop-blur-md">
+      <div className="p-4 space-y-1.5">
         {authenticated ? (
           <div className="space-y-1 mb-2">
             <div className="flex items-center justify-between px-2 py-1 text-xs">
@@ -305,7 +305,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen, onToggle, onOpen
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-glass)] hover:text-[var(--text-primary)] hover:border-[var(--border-glass-hover)] transition-all mb-2"
+            className="w-full flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-sm font-medium bg-[var(--bg-glass)] text-[var(--text-secondary)] border border-[var(--border-glass)] hover:text-[var(--text-primary)] hover:border-[var(--border-glass-hover)] transition-all mb-2"
           >
             <LogIn size={14} /> Owner Login
           </button>

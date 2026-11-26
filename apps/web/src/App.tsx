@@ -95,7 +95,7 @@ const MainAppContent: React.FC = () => {
 
   // Default Route: Public / Owner Chat Interface
   return (
-    <div className="flex h-screen h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)]">
+    <div className="app-canvas chat-shell flex h-screen h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)]">
       {/* 1. Collapsible Sidebar */}
       <AppSidebar
         isOpen={sidebarOpen}

@@ -12,7 +12,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ onToggleSidebar }) => {
   const { authenticated } = useAuth();
 
   return (
-    <header className="h-14 border-b border-[var(--border-glass)] px-4 flex items-center justify-between bg-[var(--bg-primary)]/80 backdrop-blur-md shrink-0">
+    <header className="glass-panel chat-header px-4 sm:px-6 flex items-center justify-between shrink-0">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -24,9 +24,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ onToggleSidebar }) => {
         </button>
 
         <div className="flex items-center gap-2">
-          <img src="/branding/logo.webp" alt="AyushLM" className="w-5 h-5 rounded object-contain" />
-          <span className="font-semibold text-sm text-[var(--text-primary)]">AyushLM</span>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-glass)] font-mono">
+          <img src="/branding/logo.webp" alt="AyushLM" className="lg:hidden w-5 h-5 object-contain" />
+          <span className="font-semibold text-base text-[var(--text-primary)]">AyushLM</span>
+          <span className="text-[11px] sm:text-xs px-2 py-1 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-glass)] font-mono">
             v1.0 (ayushlm-v1)
           </span>
         </div>
