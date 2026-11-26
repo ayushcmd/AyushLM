@@ -1,53 +1,64 @@
-# Session Handoff — AyushLM V1.0
+# Session Handoff — AyushLM V1.5 Change 01
 
-> **Session Date:** 2026-11-25  
-> **Session Status:** Phase 7 Release Candidate Complete & Verified (`48 / 49 = 98.0%` lifecycle tasks completed; Task 7.5 ready for owner PR merge & release tag)  
+> **Session Date:** 2026-11-26  
+> **Session Status:** V1.5 Change 01 Complete (Official Logo Replacement)  
+> **Related Issue:** Related to #13  
+> **Target Release:** `v1.5.0` (Current: `v1.0.0` tagged)  
 
 ---
 
 ## 1. Project State Summary
-- **Current Git Branch:** `feat/v1-production-release` (cleanly branched from merged `main` `4d9fe0e`)
+- **Current Git Branch:** `feat/v1.5-logo-refresh` (cleanly branched from merged `main` `750afc6`)
 - **Repository:** `https://github.com/ayushcmd/AyushLM.git`
 - **Owner / Author:** Ayush Raj (`ayushcmd`), `ayush_24a12res897@iitp.ac.in`
+- **Official V1.0 Release:** Tag `v1.0.0` merged and published on GitHub.
 - **Live Production URLs (`$0.00 / month` Free Tier):**
   - **Public Web Application:** `https://ayushlm.pages.dev` (`ayushlm` Cloudflare Pages + `/api/*` Service Binding proxy)
-  - **Owner Administration Studio:** `https://ayushlm.pages.dev/studio` (PBKDF2 100k iters verified by Ayush Raj)
-  - **Centralized Edge API Gateway:** `https://ayushlm-api.ayushcmd08.workers.dev` (Cloudflare Worker, 10 ms startup, 106.78 KiB gzip)
-  - **Same-Origin API:** `https://ayushlm.pages.dev/api`
-  - **Remote Database:** `ayushlm-production` Cloudflare D1 (`a6242e92-afa1-4255-9e71-4b3f56e404c5`, APAC/`SIN`, 0.72 MB)
-- **Active Test Suites (Verified After All Phase 7 Code Edits):**
+  - **Owner Administration Studio:** `https://ayushlm.pages.dev/studio`
+  - **Centralized Edge API Gateway:** `https://ayushlm-api.ayushcmd08.workers.dev`
+- **Active Test Suites (All Verified Passing):**
   - TypeScript Typechecks (`apps/gateway` & `apps/web`): **0 errors**
   - Gateway Vitest Suite (`apps/gateway/tests/`): **54 / 54 passed**
-  - Web Vitest Suite (`apps/web/tests/`): **15 / 15 passed**
+  - Web Vitest Suite (`apps/web/tests/`): **20 / 20 passed** (including 5 widget security tests)
   - Python Unit Tests (`tests/`): **15 / 15 passed**
-  - Vite Production Bundle (`apps/web`): **Built cleanly** (`367.95 kB` JS / `101.28 kB` gzip)
-  - Total Automated Tests: **84 / 84 passed (100%)**
+  - Total Automated Tests: **89 / 89 passed (100%)**
+  - Vite Production Bundle (`apps/web`): **Built cleanly** (`368.38 kB` JS / `101.50 kB` gzip)
 
 ---
 
-## 2. Work Completed in Phase 7
-1. **Multi-Site Integration Suite (`integrations/`):**
-   - Built zero-dependency `< 15 kB` vanilla JavaScript embeddable conversational widget (`ayushlm-widget.js`) with Graphite dark theme, suggested chips, and native SSE streaming.
-   - Built interactive showcase testbed (`integrations/widget/index.html`).
-   - Implemented multi-language reference clients and proxies: Node.js / Express backend proxy (`integrations/examples/nodejs/`), Python standard-library client (`integrations/examples/python/client.py`), and Cloudflare Worker serverless forwarder for Jamstack websites (`integrations/examples/serverless-proxy/`).
-2. **Developer API Contract & OpenAPI 3.1.0 Specification (`docs/developers/`):**
-   - Published comprehensive OpenAPI 3.1.0 specification (`docs/developers/openapi.yaml`) defining `/health`, `/v1/models`, `/v1/chat/completions`, and `/v1/public/chat`.
-   - Authored 25-section Developer Integration Guide (`docs/developers/README.md`) covering authentication, streaming chunk schemas, error codes, rate limits, and language SDK examples.
-3. **CI/CD Pipeline & Pages Functions Regression Prevention (`.github/workflows/`):**
-   - Implemented continuous integration workflow (`.github/workflows/ci.yml`) validating lockfiles, zero credential leaks, TypeScript typechecks, Gateway Vitest (54 tests), Web Vitest (15 tests), Python unittests (15 tests), production bundle budgets, and Pages Functions structure.
-   - Implemented controlled deployment workflow (`.github/workflows/deploy.yml`) with mandatory working directory enforcement (`--workspace=apps/web`) and post-deployment smoke probing (verifying `/api/health` 200 OK and anti-405 login status).
-4. **Studio Telemetry Clarifications (`apps/web/`):**
-   - Clarified Developer API Key Telemetry labels in `StudioOverview.tsx` and `StudioAnalytics.tsx` to explicitly indicate that request volume and latency charts track authenticated Developer API integrations.
-5. **Architectural Reports & Living Curriculum (`plan-docs/`, `study-lm/`):**
-   - Authored Phase 7 reports 44 through 50: Multi-Site Integration Architecture, Developer API Reference, CI/CD Regression Prevention, Operations & Incident Response Runbook, Rollback & Disaster Recovery Procedures, Final Performance & Cost Audit, and Release Readiness Report.
-   - Authored curriculum Chapters 31 through 36 covering API integration engineering, multi-application AI architectures, streaming SSE protocols, CI/CD edge release engineering, production edge security hardening, and complete system architecture synthesis.
-   - Updated `GLOSSARY.md`, `QUESTIONS.md`, `LEARNING-ROADMAP.md`, `LEARNING-LOG.md`, `README.md`, and `CHANGELOG.md`.
+## 2. Work Completed in V1.5 Change 01
+1. **Source Logo Integration (`asset/public/branding/ayushlm_logo.png`):**
+   - Preserved owner-provided canonical artwork (753 × 784, 149.47 KB PNG, Mode P with alpha transparency, dark internal structure and icy-blue glass reflections).
+   - Copied canonical PNG directly to `apps/web/public/branding/ayushlm_logo.png`.
+2. **Optimized Asset & Favicon Generation:**
+   - Generated lossless WebP logo (`apps/web/public/branding/logo.webp` & `asset/public/branding/logo.webp`, 132.39 KB).
+   - Generated multi-resolution `favicon.ico` (16x16, 32x32, 48x48 mipmaps, 7.02 KB).
+   - Generated individual PNG favicons (`favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`).
+   - Generated Apple touch icon (`apple-touch-icon.png`, 180x180, 36.88 KB).
+   - Generated PWA icons (`icon-192.png` and `icon-512.png`).
+3. **Application & Metadata Branding Updates:**
+   - Updated `apps/web/index.html` with multi-size favicons, Apple touch icon, and OpenGraph/Twitter social cards.
+   - Updated `apps/web/src/components/chat/ChatHeader.tsx` to include the branding logo on mobile and desktop headers.
+   - Updated `apps/web/src/components/settings/SettingsModal.tsx` about section with the logo.
+   - Updated `README.md` to showcase the canonical logo at the top.
+   - All components referencing `/branding/logo.webp` (`AppSidebar`, `EmptyChatState`, `MessageItem`, `LoginPage`, `StudioLayout`, `SplashScreen`) automatically render the new blue glass A logo.
+4. **Visual Review Evidence Captured (7 Screenshots in `plan-docs/screenshots/`):**
+   - `v1.5_01_welcome_dark.png`: Public chat welcome screen in dark theme.
+   - `v1.5_02_active_conversation.png`: Active conversation with the new assistant message avatar.
+   - `v1.5_03_welcome_light.png`: Public chat in light theme (high contrast and crisp clarity).
+   - `v1.5_04_mobile_view.png`: Mobile interface (390 × 844 viewport).
+   - `v1.5_05_owner_login.png`: Owner login screen.
+   - `v1.5_06_studio_overview.png`: Studio layout and overview dashboard.
+   - `v1.5_07_favicon_verification.png`: Browser favicon and derivative icon matrix.
 
 ---
 
-## 3. Exact Next Action for Owner (Ayush Raj)
-1. **Review and Merge Open Release Candidate Pull Request:**
-   - Review PR from `feat/v1-production-release` into `main` on GitHub:
+## 3. Next Action for Owner (Ayush Raj)
+1. **Review and Merge Pull Request for V1.5 Change 01:**
+   - Branch: `feat/v1.5-logo-refresh`
+   - PR Title: `feat(branding): refresh AyushLM V1.5 logo and favicon`
+2. **Awaited Approval Before Proceeding:**
+   - Per project instructions, await owner visual review and approval before proceeding to V1.5 Change 02.
      `https://github.com/ayushcmd/AyushLM/pulls`
    - Merge the pull request using GitHub's "Rebase and merge" or "Create a merge commit".
 2. **Create and Push Official V1.0.0 Git Tag:**

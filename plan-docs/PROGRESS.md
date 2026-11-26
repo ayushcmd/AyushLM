@@ -1,11 +1,12 @@
-# AyushLM V1.0 — Development Progress Tracker
+# AyushLM V1.5 — Development Progress Tracker
 
 > **Single Source of Truth for Project Status**  
-> **Last Updated:** 2026-11-25  
-> **Current Semantic Version:** `1.0.0-beta.1`  
-> **Current Development Phase:** Phase 6 — Groq-Only Intelligence, Cloudflare Production Deployment & Free-Tier Infrastructure  
-> **Current Milestone:** Phase 6 Completed (`83/83` unit tests, `18/18` live HTTPS evals, deployed to `https://ayushlm.pages.dev`)  
-> **Overall Progress:** **89.8%** (44 of 49 lifecycle tasks completed; ready for Phase 7 final integration & `v1.0.0` release)  
+> **Last Updated:** 2026-11-26  
+> **Current Semantic Version:** `1.5.0-alpha.1`  
+> **Current Official Release:** `v1.0.0` (Tagged & Published)  
+> **Current Development Phase:** AyushLM V1.5 Enhancement Roadmap  
+> **Current Milestone:** V1.5 Change 01 Completed (Official Logo Replacement)  
+> **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 In Progress  
 
 ---
 
@@ -20,8 +21,9 @@
 | **Phase 4** | Frontend Application & Studio UI (React / Vite) | **COMPLETED** | 6 / 6 |
 | **Phase 5** | Hybrid Intelligence, Guardrails & Production Evaluation | **COMPLETED** | 5 / 5 |
 | **Phase 6** | Groq-Only Cloud Production & Free-Tier Cloudflare Infrastructure | **COMPLETED** | 6 / 6 |
-| **Phase 7** | Production Release, Multi-Site Integration, CI/CD & V1.0 Release | **IN PROGRESS (RC)** | 4 / 5 |
-| **TOTAL** | **Full System Lifecycle** | **98.0%** | **48 / 49** |
+| **Phase 7** | Production Release, Multi-Site Integration, CI/CD & V1.0 Release | **COMPLETED** | 5 / 5 |
+| **V1.5** | Post-V1.0 Enhancements (Branding, Speed, Quality) | **IN PROGRESS** | 1 / 4 |
+| **TOTAL** | **V1.0 Base Lifecycle** | **100.0%** | **49 / 49** |
 
 ---
 
@@ -173,7 +175,17 @@
 - [x] **Task 7.4: CI/CD Pipeline & Pages Functions Regression Prevention**  
   *Acceptance Criteria:* GitHub Actions CI workflow (`.github/workflows/ci.yml`) and controlled CD workflow (`deploy.yml`) with mandatory working directory enforcement (`--workspace=apps/web`) and post-deployment smoke probing (anti-405 checks).  
   *Evidence:* Implemented workflows in `.github/workflows/`; authored Report 46 detailing root cause and 4-layer prevention architecture.
-- [ ] **Task 7.5: Official AyushLM V1.0 Release Candidate & Documentation Handoff**  
-  *Acceptance Criteria:* Full regression test pass (84/84 tests); production bundle built cleanly; living documentation updated (`README.md`, `CHANGELOG.md`, `PROGRESS.md`, `SESSION-HANDOFF.md`); operational runbooks and disaster recovery reports authored; PR opened for owner review, merge, and `v1.0.0` tagging.  
-  *Evidence:* Release candidate branch `feat/v1-production-release` prepared; Reports 46–50 authored; Curriculum Chapters 31–36 authored; awaiting owner approval to merge and tag.
+- [x] **Task 7.5: Official AyushLM V1.0 Release Candidate & Documentation Handoff**  
+  *Acceptance Criteria:* Full regression test pass (89/89 tests); production bundle built cleanly; living documentation updated (`README.md`, `CHANGELOG.md`, `PROGRESS.md`, `SESSION-HANDOFF.md`); operational runbooks and disaster recovery reports authored; PR #11 and PR #12 reviewed and merged by Ayush Raj; official `v1.0.0` release tag pushed.  
+  *Evidence:* Merged PR #11 and PR #12 into `main`; tagged `v1.0.0`; all 49 lifecycle tasks completed (100.0%).
+
+---
+
+## 10. AyushLM V1.5 Enhancement Tasks
+
+> **Tracking Issue:** [#13](https://github.com/ayushcmd/AyushLM/issues/13) (Related to #13)
+
+- [x] **V1.5 Change 01: Official Logo Replacement**  
+  *Acceptance Criteria:* Replace existing silver crystalline logo with owner-provided canonical blue glass A artwork across entire application (public chat sidebar, header, empty chat welcome card, assistant avatar, owner login, studio header/overview, and browser favicons). Preserve source artwork geometry, proportions, transparency, and visual quality without modification. Generate lossless WebP and multi-resolution favicons (`favicon.ico`, `16x16`, `32x32`, `48x48`, `apple-touch-icon.png`, PWA icons). Preserve existing UI colors, intro video, and splash timing without premature removal. Verify 89/89 tests pass and capture 7 actual visual review screenshots.  
+  *Evidence:* Authoritative artwork placed at `asset/public/branding/ayushlm_logo.png` (753x784, 149.47 KB) and copied to `apps/web/public/branding/ayushlm_logo.png`. Generated lossless `logo.webp` (132.39 KB) and full favicon suite. Updated `apps/web/index.html` with favicons and OpenGraph/Twitter metadata, updated `ChatHeader.tsx`, `SettingsModal.tsx`, and `README.md`. Verified 89/89 automated unit tests passing, clean Vite production build (368.38 kB / 101.50 kB gzip), and captured 7 visual review screenshots (`v1.5_01` through `v1.5_07`) covering dark theme, light theme, mobile, active conversation avatar, owner login, studio overview, and favicon grid. Authored PR on `feat/v1.5-logo-refresh`.
 

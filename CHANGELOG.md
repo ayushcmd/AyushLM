@@ -5,6 +5,14 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0-alpha.1] - 2026-11-26
+
+### Added (V1.5 Change 01 — Official Logo Replacement)
+- **Official Blue Glass Branding Artwork:** Replaced existing silver crystalline AyushLM logo with the owner-provided canonical blue glass A artwork (`asset/public/branding/ayushlm_logo.png`) across all public chat, studio, metadata, and static assets.
+- **Canonical Web Derivatives & Favicon Suite:** Generated lossless WebP logo (`logo.webp`, 132.39 KB) and multi-resolution favicon suite (`favicon.ico` [16x16, 32x32, 48x48], `favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`, `apple-touch-icon.png`, and PWA icons `icon-192.png`, `icon-512.png`).
+- **Metadata & View Integration:** Configured standard HTML favicons, Apple touch icon, and OpenGraph / Twitter social preview metadata in `apps/web/index.html`. Updated ChatHeader and SettingsModal branding.
+- **Visual Verification Suite:** Created `scripts/capture_v1_5_branding.mjs` and verified 7 production views across dark theme, light theme, mobile (390x844), active conversation avatar, owner login, studio overview, and favicon grid.
+
 ## [1.0.0] - 2026-11-25
 
 ### Added (Phase 7 — Final Production Acceptance, Multi-Site Integration, CI/CD & Official Release)
