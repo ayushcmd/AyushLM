@@ -5,6 +5,10 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased — Ambient stardust
+
+Added welcome-screen Canvas particles, mouse and touch repulsion with spring return, persistent Animated Background preference, reduced-motion handling and visibility cleanup. Visual review is pending. Related to #13.
+
 ## Unreleased — V1.5 glass theme
 
 Chat, settings, login and Studio share Blue Glass and Pearl Glass surfaces. The responsive chat shell frames the existing branding, suggestions and composer. Visual approval is pending (Related to #13).

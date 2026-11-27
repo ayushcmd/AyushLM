@@ -3,6 +3,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 type Theme = 'dark' | 'light' | 'system';
 
 interface ThemeContextType {
+  animatedBackground: boolean;
+  setAnimatedBackground: (enabled: boolean) => void;
   theme: Theme;
   effectiveTheme: 'dark' | 'light';
   setTheme: (theme: Theme) => void;
@@ -18,6 +20,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {}
     return 'dark'; // Default first-visit: Dark Graphite
   });
+
+  const [animatedBackground, setBackgroundState] = useState(() => {
+    try { return localStorage.getItem('ayushlm_animated_background') !== 'false'; }
+    catch { return true; }
+  });
+  const setAnimatedBackground = (enabled: boolean) => {
+    setBackgroundState(enabled);
+    try { localStorage.setItem('ayushlm_animated_background', String(enabled)); } catch {}
+  };
 
   const [effectiveTheme, setEffectiveTheme] = useState<'dark' | 'light'>('dark');
 
@@ -59,7 +70,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, effectiveTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, effectiveTheme, setTheme, animatedBackground, setAnimatedBackground }}>
       {children}
     </ThemeContext.Provider>
   );

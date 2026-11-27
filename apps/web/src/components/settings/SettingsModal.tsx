@@ -13,7 +13,7 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, animatedBackground, setAnimatedBackground } = useTheme();
   const { isTemporary, setTemporary, clearCurrentNamespaceHistory, refreshConversations } = useChat();
   const { authenticated } = useAuth();
   const namespace = authenticated ? 'owner' : 'guest';
@@ -106,6 +106,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
             </button>
           </div>
         </div>
+
+        <label className="flex items-center justify-between gap-4">
+          <span>
+            <span className="block font-medium">Animated Background</span>
+            <span className="block text-xs text-[var(--text-secondary)]">Subtle interactive particles on the welcome screen.</span>
+          </span>
+          <input type="checkbox" role="switch" aria-label="Animated Background"
+            checked={animatedBackground} onChange={event => setAnimatedBackground(event.target.checked)}
+            className="w-5 h-5 shrink-0 accent-[var(--accent)]" />
+        </label>
 
         {/* 2. Chat Privacy & Local Storage */}
         <div className="space-y-3 pt-3 border-t border-[var(--border-glass)]">

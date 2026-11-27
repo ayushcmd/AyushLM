@@ -5,7 +5,7 @@
 > **Current Semantic Version:** `1.5.0-alpha.1`  
 > **Current Official Release:** `v1.0.0` (Tagged & Published)  
 > **Current Development Phase:** AyushLM V1.5 Enhancement Roadmap  
-> **Current Milestone:** V1.5 glass theme implemented; owner visual review pending
+> **Current Milestone:** V1.5 ambient particles implemented; owner visual review pending
 > **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 In Progress  
 
 ---
@@ -191,3 +191,6 @@
 
 - [x] Implement shared Blue Glass and Pearl Glass across the existing frontend.
 - [ ] Owner approval of the rendered V1.5 theme. See `screenshots/glass-theme/`.
+
+- [x] Implement native welcome-screen particles and persistent preference.
+- [ ] Owner approval of particle appearance and interaction.
