@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useTheme } from '../../context/ThemeContext';
+import { AmbientParticles } from './AmbientParticles';
 import { User, Cpu, Code2, Sparkles } from 'lucide-react';
 
 interface EmptyChatStateProps {
@@ -6,6 +8,8 @@ interface EmptyChatStateProps {
 }
 
 export const EmptyChatState: React.FC<EmptyChatStateProps> = ({ onSelectPrompt }) => {
+  const logoRef = useRef<HTMLImageElement>(null);
+  const { animatedBackground } = useTheme();
   const suggestions = [
     {
       category: 'Identity & Journey',
@@ -30,10 +34,12 @@ export const EmptyChatState: React.FC<EmptyChatStateProps> = ({ onSelectPrompt }
   ];
 
   return (
-    <div className="welcome-scroll">
-      <div className="welcome-content">
+    <div className="welcome-scroll" style={{ position: "relative", isolation: "isolate" }}>
+      {animatedBackground && <AmbientParticles anchorRef={logoRef} />}
+      <div className="welcome-content" style={{ position: "relative", zIndex: 1 }}>
         <div className="space-y-3 flex flex-col items-center">
           <img
+            ref={logoRef}
             src="/branding/logo.webp"
             alt="AyushLM"
             className="welcome-logo object-contain"

@@ -6,7 +6,7 @@ This backlog records non-critical enhancements, architectural improvements, and 
 
 ## V1.5 visual review
 
-Review Blue Glass and Pearl Glass with the owner. Animated stardust and intro splash removal remain separate pending changes under #13.
+Review Blue Glass and Pearl Glass with the owner. Animated stardust is implemented locally and awaits visual review. Intro splash removal remains pending under #13.
 
 ## High Priority (Post-V1.0)
 - **BL-01: Server-Sent Events (SSE) Streaming:** ~~Implement real-time streaming of generated tokens~~ **Completed (Phases 3–5)** — Implemented real-time OpenAI-compatible SSE streaming in `routes/chat.ts`, `StreamingResponseSanitizer` in `guardrails.ts`, and `ReadableStreamDefaultReader` + `AbortController` + TTFT telemetry in `apps/web`.

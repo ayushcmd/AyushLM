@@ -1,3 +1,19 @@
+# Ambient particles review — 2026-11-27
+
+Branch `feat/v1.5-ambient-particles`, based on commit `c8bd767`. The owner authorized committing, pushing and opening a pull request on 2026-11-27. Remote main includes the theme through merge `843e106`.
+
+Changed application files are AmbientParticles.tsx, EmptyChatState.tsx, SettingsModal.tsx and ThemeContext.tsx. The existing theme context persists the new preference. Design, changelog, progress and learning notes describe the Canvas implementation.
+
+Verification passed 54 gateway, 20 frontend and 15 Python tests. TypeScript and production Vite build passed. Gzipped JS is 103.13 kB (previous 101.52), CSS 7.09 kB (previous 7.06). Dependencies are unchanged.
+
+Browser evidence lives in `screenshots/ambient-particles/`. The reproduction script is `scripts/verify_ambient_particles.mjs`. It intercepts API calls locally, records mouse and synthetic touch displacement and return, verifies preference persistence, reduced-motion stopping, simulated hidden-tab pause, mobile particle count, and absence on active conversation/login/Studio routes. Studio isolation was tested at its unauthenticated access gate.
+
+The recorded run observed 15.3 frames/s under headless video recording and Canvas instrumentation. A separate 3-second run without recording or Canvas instrumentation measured 23.2 requestAnimationFrame callbacks/s. The 30–60 FPS target was not established in this headless environment. Physical touchscreen gestures and keyboard behavior remain unverified. Light-mode inherited sidebar branding and suggestion category text have low contrast, visible in the screenshots. Their existing styling was retained within the requested scope.
+
+Next action is owner review of the pull request, screenshots and interaction recording before merging. Intro removal remains a separate task.
+
+---
+
 # Session Handoff — V1.5 glass theme review
 
 **2026-11-26.** Local branch `feat/v1.5-glass-theme` builds on the branding commit `cf8d64a`. Related to #13.

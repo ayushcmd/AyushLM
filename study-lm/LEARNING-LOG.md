@@ -302,3 +302,11 @@
 ## 2026-11-26 — Glass surfaces and responsive composition
 
 Alpha fills reveal underlying static light gradients. Backdrop blur samples the pixels behind a panel, so reserving it for the shell and overlays avoids stacking filters on every card. A scrollable welcome region with a zero minimum flex height lets the composer keep its own space as the viewport shrinks. Pearl Glass uses independently chosen text and border colors.
+
+## V1.5 ambient stardust — 2026-11-27
+
+Native Canvas 2D adds 200 desktop, 100 tablet and 60 mobile particles to the existing empty chat screen. Approximately 78% use a soft logo-centred distribution. Diameters range from 0.8 to 2.5 CSS pixels and opacity from 0.20 to 0.50. Dark colors are #365779, #6093C4, #93BDE9, #B6D2EB and #D6E7F8. Light mode uses #365779, #426A90, #507DA5 and #6093C4.
+
+Mouse influence is 120px and touch influence 75px. Spring stiffness is 0.012 per normalized frame, velocity damping is 0.86, and repulsion strength is 0.65 for mouse and 0.45 for touch. The frame delta is capped at 32ms and backing resolution at 1.5 device pixels per CSS pixel.
+
+Animated Background defaults to enabled and persists through the existing theme context with localStorage. Reduced motion omits the drawing and stops the loop. Hidden tabs pause it. Empty-state unmount removes the loop, observers and pointer/visibility/media listeners. Pointer observation is passive and the canvas ignores hit testing.

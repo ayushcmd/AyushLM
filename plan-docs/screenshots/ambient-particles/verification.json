@@ -1,0 +1,22 @@
+{
+  "mouse": {
+    "particles": 200,
+    "nearby": 33,
+    "meanDisplacement": 16.435371830740564,
+    "meanAfterReturn": 2.065708657098141
+  },
+  "touch": {
+    "particles": 200,
+    "nearby": 35,
+    "meanDisplacement": 6.0487860117687235,
+    "meanAfterReturn": 2.012852887676935
+  },
+  "mobileTouch": {
+    "particles": 60,
+    "nearby": 14,
+    "meanDisplacement": 7.287626388507647,
+    "meanAfterReturn": 4.011173808855476
+  },
+  "observedFps": 15.316205533601515,
+  "errors": []
+}
