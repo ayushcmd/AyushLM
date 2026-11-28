@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import { ChatProvider, useChat } from './context/ChatContext';
 import { RouterProvider, useRouter } from './router/Router';
-import SplashScreen from './components/SplashScreen';
 
 // Chat Components
 import { AppSidebar } from './components/chat/AppSidebar';
@@ -30,13 +29,6 @@ const MainAppContent: React.FC = () => {
   const { loadConversation, sendMessage } = useChat();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [appReady, setAppReady] = useState(false);
-
-  useEffect(() => {
-    // App readiness signal for SplashScreen dismissal
-    setAppReady(true);
-  }, []);
-
   // Handle URL route changes for /chat/:id
   useEffect(() => {
     if (params.id) {
@@ -46,12 +38,7 @@ const MainAppContent: React.FC = () => {
 
   // Route: /login
   if (path === '/login') {
-    return (
-      <>
-        <LoginPage />
-        <SplashScreen ready={appReady} />
-      </>
-    );
+    return <LoginPage />;
   }
 
   // Routes: /studio/*
@@ -85,12 +72,7 @@ const MainAppContent: React.FC = () => {
       content = <StudioSettings />;
     }
 
-    return (
-      <>
-        <StudioLayout activeTab={activeTab}>{content}</StudioLayout>
-        <SplashScreen ready={appReady} />
-      </>
-    );
+    return <StudioLayout activeTab={activeTab}>{content}</StudioLayout>;
   }
 
   // Default Route: Public / Owner Chat Interface
@@ -123,8 +105,6 @@ const MainAppContent: React.FC = () => {
       {/* 3. Settings Modal */}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
-      {/* 4. Verified Splash Screen */}
-      <SplashScreen ready={appReady} />
     </div>
   );
 };

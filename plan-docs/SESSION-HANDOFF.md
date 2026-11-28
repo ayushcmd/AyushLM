@@ -1,3 +1,23 @@
+# Direct startup review — 2026-11-28
+
+Branch `feat/v1.5-instant-startup`, based on commit `f7c0762` (merged via PR #16).
+
+Removed the introductory splash screen, animated branding video, Skip intro button, 900ms readiness timer, 260ms fade-out transition, 4-second safety timeout, and `appReady` state. Deleted `apps/web/src/components/SplashScreen.tsx`, `SplashScreen.css`, `apps/web/public/branding/intro.mp4` (183,673 B) and `intro.webm` (212,732 B), removing 396.4 KB of unneeded video assets from the production bundle.
+
+Direct startup verified:
+- First-load desktop welcome screen renders directly with ambient stardust particles, blue glass A logo, and translucent glass sidebar.
+- First-load mobile interface (390 × 844) opens directly without introductory overlays.
+- Active conversation restores cleanly across refresh.
+- Owner login (`/login`) loads immediately with edge PBKDF2 authentication inputs intact.
+- Studio access boundary (`/studio`) remains strictly protected when unauthenticated and displays full telemetry when authenticated.
+- Animated Background toggle and theme switching persist across reloads without artificial splash gating.
+
+Verification passed 54 gateway, 20 frontend, and 15 Python tests (89/89 total, 100%). TypeScript and production Vite build passed (`dist/assets/index-DVnZ2ixl.js` 370.79 kB / 102.70 kB gzip, `index-4PtSyJK3.css` 31.58 kB / 6.87 kB gzip). Reproduction and evidence script: `scripts/verify_instant_startup.mjs`.
+
+Next action is owner review of the pull request and visual evidence before final combined V1.5 acceptance and official release tagging.
+
+---
+
 # Ambient particles review — 2026-11-27
 
 Branch `feat/v1.5-ambient-particles`, based on commit `c8bd767`. The owner authorized committing, pushing and opening a pull request on 2026-11-27. Remote main includes the theme through merge `843e106`.

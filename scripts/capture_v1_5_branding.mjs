@@ -82,10 +82,7 @@ async function run() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
 
-  // Helper to bypass intro animation
-  await page.addInitScript(() => {
-    sessionStorage.setItem('ayushlm-intro-v1', '1');
-  });
+  // Direct startup
 
   // 1. Public chat welcome screen — dark theme
   console.log('1. Capturing Public chat welcome screen (dark theme)...');
@@ -167,7 +164,6 @@ async function run() {
   // 4. Mobile interface (viewport: 390x844)
   console.log('4. Capturing Mobile interface (390x844)...');
   const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
-  await mobilePage.addInitScript(() => sessionStorage.setItem('ayushlm-intro-v1', '1'));
   await mobilePage.goto(baseUrl, { waitUntil: 'networkidle' });
   await mobilePage.waitForTimeout(600);
   await mobilePage.screenshot({ path: path.join(SCREENSHOT_DIR, 'v1.5_04_mobile_view.png') });

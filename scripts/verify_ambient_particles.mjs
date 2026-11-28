@@ -2,14 +2,13 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { mkdir, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const dir = 'plan-docs/screenshots/ambient-particles';
+const dir = process.env.PARTICLE_EVIDENCE_DIR || 'plan-docs/screenshots/ambient-particles';
 await mkdir(dir, { recursive: true });
 const server = await preview({ root: 'apps/web', preview: { host: '127.0.0.1', port: 5189, strictPort: true } });
 const browser = await chromium.launch();
 try {
  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, recordVideo: { dir, size: { width: 1440, height: 900 } } });
  await page.addInitScript(() => {
-   sessionStorage.setItem('ayushlm-intro-v1', '1');
    window.draws = [];
    window.frames = 0;
    const arc = CanvasRenderingContext2D.prototype.arc;
