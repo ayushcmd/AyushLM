@@ -1,0 +1,20 @@
+{
+  "url": "https://ayushlm.pages.dev",
+  "timestamp": "2026-11-28T05:41:23.870Z",
+  "liveProductionStatus": "HEALTHY",
+  "directStartup": true,
+  "splashOmitted": true,
+  "videoRequestsOmitted": true,
+  "ambientParticlesActive": true,
+  "chatInferenceStreamingVerified": true,
+  "protectedStudioGateVerified": true,
+  "screenshots": [
+    "01_prod_desktop_dark_welcome.png",
+    "02_prod_desktop_light_welcome.png",
+    "03_prod_mobile_welcome.png",
+    "04_prod_active_conversation.png",
+    "05_prod_settings_animated_background.png",
+    "06_prod_particles_disabled.png",
+    "07_prod_owner_login.png"
+  ]
+}
