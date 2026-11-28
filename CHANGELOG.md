@@ -14,10 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dedicated Regression Test Coverage:** Added `apps/web/tests/v1_5_features.test.tsx` testing instant startup, canvas mounting, settings persistence, and theme switching, bringing total automated test count to **93 / 93 passed (100%)**.
 
 ### Changed
-- **Instant Direct Startup (`Change 04`):** Application now opens directly into the chat interface without introductory splash overlays, artificial readiness timers (900 ms), fade delays (260 ms), or 4-second safety fallbacks. Warm median time-to-usable reduced to 717 ms (592–744 ms range) from 5,605 ms.
+- **Instant Direct Startup (`Change 04`):** Application now opens directly into the chat interface without introductory splash overlays, artificial readiness timers (900 ms), fade delays (260 ms), or 4-second safety fallbacks. Local browser testing recorded a warm-cache median time-to-usable of 665.5 ms (mean 666.75 ms, range 592–744 ms) compared to 3,955 ms for cold launch.
 
 ### Removed
-- **Introductory Video Assets & Splash Screen:** Removed `apps/web/public/branding/intro.mp4` (183,673 bytes) and `intro.webm` (212,732 bytes), eliminating 396.4 KB (387.1 KiB) of video files from the production web bundle. Deleted `SplashScreen.tsx` and `SplashScreen.css`.
+- **Introductory Video Assets & Splash Screen:** Removed `apps/web/public/branding/intro.mp4` (183,673 bytes) and `intro.webm` (212,732 bytes), eliminating 396,405 bytes (396.405 kB decimal / 387.11 KiB binary) of video files from the production web bundle. Deleted `SplashScreen.tsx` and `SplashScreen.css`.
 
 ## [1.0.0] - 2026-11-25
 

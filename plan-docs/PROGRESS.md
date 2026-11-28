@@ -199,8 +199,8 @@
 
 - [x] **V1.5 Change 04: Direct Startup & Video Asset Elimination**  
   *Acceptance Criteria:* Complete removal of introductory splash screen, animated branding videos (`intro.mp4`, `intro.webm`), 900 ms readiness timer, 260 ms fade transition, and 4-second safety timeout. Direct entry to chat on initial load.  
-  *Evidence:* Merged in PR #17 (`c40ad0b`); removed 396.4 KB unneeded video files from production bundle; verified direct route rendering without splash artifacts.
+  *Evidence:* Merged in PR #17 (`c40ad0b`); removed 396,405 bytes (396.405 kB decimal / 387.11 KiB binary) unneeded video files from production bundle; verified direct route rendering without splash artifacts.
 
 - [x] **V1.5 Change 05: Combined Verification, Performance Benchmarking & Release Readiness**  
   *Acceptance Criteria:* Execute 5-iteration time-to-usable benchmark; capture 11 visual acceptance screenshots across desktop and mobile; verify all four V1.5 features combined; verify 93/93 automated tests passing; synchronize documentation and author V1.5 release notes.  
-  *Evidence:* Executed `scripts/verify_v1_5_release.mjs`; benchmarked 717 ms warm median startup (592–744 ms range) vs 3,955 ms cold; verified **93 / 93** automated tests passed (24 web Vitest, 54 gateway Vitest, 15 Python unit tests, 0 typecheck errors); captured all 11 visual screenshots in `plan-docs/screenshots/v1.5-release/`; authored final release readiness report. Awaiting owner release authorization.
+  *Evidence:* Executed `scripts/verify_v1_5_release.mjs`; benchmarked 665.5 ms warm-cache median startup (mean 666.75 ms, 592–744 ms range) vs 3,955 ms cold; verified **93 / 93** automated tests passed (24 web Vitest, 54 gateway Vitest, 15 Python unit tests, 0 typecheck errors); captured all 11 visual screenshots in `plan-docs/screenshots/v1.5-release/`; authored final release readiness report. Merged in PR #18; awaiting owner release authorization.
