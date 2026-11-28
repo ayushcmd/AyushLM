@@ -310,3 +310,7 @@ Native Canvas 2D adds 200 desktop, 100 tablet and 60 mobile particles to the exi
 Mouse influence is 120px and touch influence 75px. Spring stiffness is 0.012 per normalized frame, velocity damping is 0.86, and repulsion strength is 0.65 for mouse and 0.45 for touch. The frame delta is capped at 32ms and backing resolution at 1.5 device pixels per CSS pixel.
 
 Animated Background defaults to enabled and persists through the existing theme context with localStorage. Reduced motion omits the drawing and stops the loop. Hidden tabs pause it. Empty-state unmount removes the loop, observers and pointer/visibility/media listeners. Pointer observation is passive and the canvas ignores hit testing.
+
+## 2026-11-27 — Direct startup
+
+Removing a decorative overlay removes its timers and storage lifecycle while leaving route initialization, authentication and IndexedDB restoration in their original providers. Vite copies public assets directly, so excluding unused videos requires removing them from the production public directory. The historical asset kit is outside that build path.

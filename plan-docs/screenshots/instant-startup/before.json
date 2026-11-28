@@ -1,0 +1,7 @@
+{
+  "usableMs": 5605,
+  "introRequests": [
+    "http://127.0.0.1:5189/branding/intro.webm"
+  ],
+  "errors": []
+}

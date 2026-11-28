@@ -27,23 +27,20 @@ async function run() {
 
   console.log('[Visual] Capturing screenshots...');
 
-  // 1. Splash Screen
+  // 1. First-load application
   {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(200); // During initial splash display
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '01_splash_screen.png') });
+    await page.waitForTimeout(200); // Initial application frame
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '01_first_load.png') });
     await page.close();
   }
 
-  // Helper context for main app with splash bypassed
+  // Main application context
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
 
-  // Set sessionStorage to bypass splash on subsequent visits
-  await page.addInitScript(() => {
-    sessionStorage.setItem('ayushlm-intro-v1', '1');
-  });
+  // Direct startup
 
   // 2. Dark Chat Home
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -88,7 +85,6 @@ async function run() {
 
   // 6. Mobile Viewport (390x844 iPhone 14)
   const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
-  await mobilePage.addInitScript(() => sessionStorage.setItem('ayushlm-intro-v1', '1'));
   await mobilePage.goto(baseUrl, { waitUntil: 'networkidle' });
   await mobilePage.waitForTimeout(500);
   await mobilePage.screenshot({ path: path.join(SCREENSHOT_DIR, '06_mobile_chat.png') });

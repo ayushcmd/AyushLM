@@ -5,7 +5,7 @@
 > **Current Semantic Version:** `1.5.0-alpha.1`  
 > **Current Official Release:** `v1.0.0` (Tagged & Published)  
 > **Current Development Phase:** AyushLM V1.5 Enhancement Roadmap  
-> **Current Milestone:** V1.5 ambient particles implemented; owner visual review pending
+> **Current Milestone:** V1.5 direct startup implemented; combined release verification pending
 > **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 In Progress  
 
 ---
@@ -194,3 +194,6 @@
 
 - [x] Implement native welcome-screen particles and persistent preference.
 - [ ] Owner approval of particle appearance and interaction.
+
+- [x] Remove active intro overlay, timers, storage handling and production videos.
+- [ ] Owner startup review and combined V1.5 release acceptance.

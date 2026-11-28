@@ -1,3 +1,5 @@
+> Historical V1.0 source asset kit. The V1.5 production application uses direct startup and excludes the intro component and videos.
+
 # AyushLM splash screen
 Copy `public/branding` and `src/components/SplashScreen.*` into your React + TypeScript + Vite project. No additional packages needed.
 

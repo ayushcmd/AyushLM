@@ -28,7 +28,6 @@ try {
       { total: 12, public_total: 12, private_total: 0, items: [], api_keys: [], status: 'Healthy' };
     return route.fulfill({ json });
   });
-  await page.addInitScript(() => sessionStorage.setItem('ayushlm-intro-v1', '1'));
   const shot = async name => {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: dir + '/' + name + '.png', animations: 'disabled' });
