@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-11-28T05:17:28.695Z",
+  "startupBenchmark": {
+    "runs": [
+      592,
+      614,
+      717,
+      744,
+      3955
+    ],
+    "medianMs": 717,
+    "minMs": 592,
+    "maxMs": 3955,
+    "coldMs": 3955,
+    "warmMedianMs": 717
+  },
+  "particleVerification": {
+    "desktopCountTarget": 200,
+    "mobileCountTarget": 60,
+    "canvasActiveOnWelcome": true,
+    "canvasUnmountedOnConversation": true,
+    "settingsToggleFunctional": true
+  },
+  "bundleSizes": {
+    "html": "1.93 kB (0.75 kB gzip)",
+    "css": "31.58 kB (6.87 kB gzip)",
+    "js": "370.79 kB (102.70 kB gzip)",
+    "videoAssetsRemovedBytes": 396405
+  },
+  "screenshots": [
+    "01_desktop_dark_welcome.png",
+    "02_desktop_dark_active_conversation.png",
+    "03_desktop_light_welcome.png",
+    "04_desktop_light_active_conversation.png",
+    "05_mobile_dark_welcome.png",
+    "06_mobile_active_conversation.png",
+    "07_settings_animated_background_enabled.png",
+    "08_welcome_particles_disabled.png",
+    "09_owner_login.png",
+    "10_studio_overview.png",
+    "11_direct_startup_verification.png"
+  ]
+}

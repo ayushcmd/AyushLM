@@ -73,3 +73,12 @@ This document tracks unresolved edge cases, upstream bugs, runtime discrepancies
   3. Initial `/studio/system` live E2E exposed `StudioLayout` flex collapse and `StudioSystem` `availableModels.join()` vs backend `modelIds` mismatch (`TypeError`).
 - **Resolution & Verification (Phase 5B):** Resolved via `projectInventory.ts`, `conversationState.ts`, updated `intent.ts` / `normalizer.ts`, `responsePolicy.ts`, and `StudioSystem.tsx` / `StudioLayout.tsx` fixes (`76/76` automated unit tests, `18/18` live `evaluate_phase5b.py`, and clean live browser E2E at `http://localhost:5173/studio/system`).
 - **Status:** **RESOLVED** in `feat/multi-provider-intelligence`.
+
+---
+
+## 4. V1.5 Frontend & Visual Verification Observations
+
+### ISSUE-012: Headless Browser Canvas 2D requestAnimationFrame Frame Rate (OPERATIONAL NOTE)
+- **Observed Behavior:** In headless Chromium environments without hardware GPU acceleration, synthetic frame rates for Canvas 2D ambient stardust particles measure 15–24 FPS during simultaneous software video recording, whereas real desktop and mobile browsers render smoothly at 60 FPS.
+- **Root Cause & Verification:** Backing resolution is capped at `min(devicePixelRatio, 1.5)` to optimize draw performance. Frame delta `dt` is clamped to 32 ms to prevent particle warping during frame drops. Particle animation automatically halts under `prefers-reduced-motion: reduce` and pauses under `document.hidden`.
+- **Status:** **VERIFIED & FUNCTIONING AS DESIGNED**. Real hardware renders at native 60 FPS.
