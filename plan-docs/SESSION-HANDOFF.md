@@ -1,3 +1,45 @@
+# Session Handoff — V1.5 Production Deployment & Live Verification
+
+**Date:** 2026-11-28  
+**Deployed Commit:** `cb5e37c0a3c532ec8d3bc100fa0dee24c73cd907` on `main`  
+**Cloudflare Project:** `ayushlm` (Pages)  
+**Cloudflare Deployment ID:** `dde93570-432b-4476-9cb1-9bd32be96263`  
+**Live Production URL:** `https://ayushlm.pages.dev`  
+**Target Release:** `v1.5.0` ("AyushLM v1.5.0 — Blue Glass Experience")  
+**Related Issue:** #13  
+**Status:** **PRODUCTION DEPLOYED — READY FOR OWNER ACCEPTANCE**  
+
+### 1. Work Completed in this Deployment Session:
+1. **Repository Synchronization & PR Merges:**
+   - Merged PR #18 (`chore/v1.5-final-verification`) into `main` (`275f83b`).
+   - Merged PR #19 (`docs/v1.5-reporting-corrections`) into `main` (`cb5e37c`).
+   - Synced local repository cleanly to `cb5e37c`.
+2. **Pre-Deployment Engineering Baseline Verified (93/93 Passed):**
+   - Web Vitest: 24 / 24 passed (including 4 dedicated V1.5 tests).
+   - Gateway Vitest: 54 / 54 passed.
+   - Python unit tests: 15 / 15 passed.
+   - Gateway and Web TypeScript typecheck: 0 errors.
+   - Production Vite build: 1.93 kB HTML, 31.58 kB CSS, 370.79 kB JS in 8.87s.
+3. **Cloudflare Pages Production Deployment:**
+   - Executed via `npm run pages:deploy` enforcing working directory `apps/web`.
+   - Packaged and bundled `apps/web/functions/api/[[path]].ts` with the `AYUSHLM_API` service binding to `ayushlm-api`.
+   - Deployment `dde93570-432b-4476-9cb1-9bd32be96263` active on production domain `https://ayushlm.pages.dev`.
+4. **Live Production Smoke Testing on `https://ayushlm.pages.dev`:**
+   - Same-origin health check: `GET /api/health` returned HTTP 200 JSON (`{"status":"healthy"}`).
+   - Authentication defense check: `POST /api/auth/login` with invalid credentials returned HTTP 401 Unauthorized (NO HTTP 405 regressions).
+   - AI Inference: Live public query streamed in real-time from Groq Cloud backend.
+   - Direct instant startup: 1,894 ms live network load. Zero splash overlays, zero video requests.
+   - Particles: Canvas 2D active on welcome screen; mouse dispersion & touch emulation functional; settings toggle persists; unmounts during active conversation.
+   - Studio access gate: Protected Studio view strictly enforced for unauthenticated traffic.
+5. **Captured 7 Live Production Screenshots:**
+   - Saved in `plan-docs/screenshots/v1.5-production/` (`01_prod_desktop_dark_welcome.png` through `07_prod_owner_login.png`) and copied to artifact directory.
+
+### 2. Next Action for Owner (Ayush Raj):
+1. Personally test live login and Studio access at `https://ayushlm.pages.dev/studio` with permanent password.
+2. Grant final explicit release authorization to tag `v1.5.0` (`git tag -a v1.5.0 -m "AyushLM v1.5.0 — Blue Glass Experience"`), publish the GitHub release, and close Tracking Issue #13.
+
+---
+
 # Session Handoff — V1.5 Final Combined Verification & Release Readiness
 
 **Date:** 2026-11-28  

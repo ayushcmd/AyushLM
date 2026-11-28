@@ -2,10 +2,10 @@
 
 > **Single Source of Truth for Project Status**  
 > **Last Updated:** 2026-11-28  
-> **Current Semantic Version:** `1.5.0-rc.1`  
+> **Current Semantic Version:** `1.5.0-rc.2`  
 > **Current Official Release:** `v1.0.0` (Tagged & Published)  
 > **Current Development Phase:** AyushLM V1.5 Enhancement Roadmap  
-> **Current Milestone:** V1.5 Implementation & Combined Verification Complete; Awaiting Owner Release Approval  
+> **Current Milestone:** V1.5 Production Deployed to Cloudflare Pages & Verified Live; Awaiting Owner Acceptance  
 > **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 Complete (`5/5` tasks = 100.0%)  
 
 ---
