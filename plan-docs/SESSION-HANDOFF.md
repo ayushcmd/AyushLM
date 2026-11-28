@@ -19,7 +19,9 @@
    - Run 3 (Warm): 744 ms.
    - Run 4 (Warm): 614 ms.
    - Run 5 (Warm): 717 ms.
-   - **Warm Median:** **717 ms** (Range: 592–744 ms), proving an 87% speedup from the previous ~5,605 ms startup delay.
+   - Warm Cache Runs (Sorted): 592 ms, 614 ms, 717 ms, 744 ms.
+   - **Warm Median:** **665.5 ms** ((614 + 717) / 2), Warm Mean: **666.75 ms**, Range: 592–744 ms. Cold start: 3,955 ms.
+   - The introductory splash screen and artificial startup delays were eliminated. Local browser testing recorded a warm-cache median time-to-usable of 665.5 ms.
 3. **Captured 11 Required Visual Acceptance Screenshots:**
    - `01_desktop_dark_welcome.png`: Desktop dark welcome screen.
    - `02_desktop_dark_active_conversation.png`: Desktop dark active conversation.
@@ -35,8 +37,8 @@
 4. **Bundle & Asset Reconciliation:**
    - HTML: 1.93 kB (0.75 kB gzip)
    - CSS: 31.58 kB (6.87 kB gzip) — Increased slightly (+2.21 kB raw / +0.74 kB gzip) due to glassmorphic variables and styling for Blue and Pearl Glass.
-   - JS: 370.79 kB (102.70 kB gzip)
-   - Static Video Assets Removed: 396,405 bytes (387.1 KiB) eliminated from production bundle.
+   - JS: 370.79 kB (102.70 kB gzip) — Slightly adjusted (+2.41 kB raw / +1.20 kB gzip) for Canvas 2D ambient particles offsetting deleted `SplashScreen.tsx`.
+   - Static Video Assets Removed: 396,405 bytes (396.405 kB decimal / 387.11 KiB binary) eliminated from production bundle. Per-visit network savings is 212.73 kB (WebM) or 183.67 kB (MP4).
 5. **Full Regression Test Verification (93/93 Passed):**
    - Web Vitest (`apps/web`): 24 / 24 passed (7 test files)
    - Gateway Vitest (`apps/gateway`): 54 / 54 passed (12 test files)

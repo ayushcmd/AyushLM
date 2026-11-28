@@ -1,18 +1,24 @@
 {
   "timestamp": "2026-11-28T05:17:28.695Z",
   "startupBenchmark": {
-    "runs": [
+    "allRuns": [
       592,
       614,
       717,
       744,
       3955
     ],
-    "medianMs": 717,
-    "minMs": 592,
-    "maxMs": 3955,
-    "coldMs": 3955,
-    "warmMedianMs": 717
+    "warmRunsSorted": [
+      592,
+      614,
+      717,
+      744
+    ],
+    "warmMedianMs": 665.5,
+    "warmMeanMs": 666.75,
+    "warmMinMs": 592,
+    "warmMaxMs": 744,
+    "coldMs": 3955
   },
   "particleVerification": {
     "desktopCountTarget": 200,
