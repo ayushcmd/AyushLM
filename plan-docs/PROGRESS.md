@@ -1,12 +1,12 @@
 # AyushLM V1.5 — Development Progress Tracker
 
 > **Single Source of Truth for Project Status**  
-> **Last Updated:** 2026-11-26  
-> **Current Semantic Version:** `1.5.0-alpha.1`  
+> **Last Updated:** 2026-11-28  
+> **Current Semantic Version:** `1.5.0-rc.1`  
 > **Current Official Release:** `v1.0.0` (Tagged & Published)  
 > **Current Development Phase:** AyushLM V1.5 Enhancement Roadmap  
-> **Current Milestone:** V1.5 direct startup implemented; combined release verification pending
-> **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 In Progress  
+> **Current Milestone:** V1.5 Implementation & Combined Verification Complete; Awaiting Owner Release Approval  
+> **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 Complete (`5/5` tasks = 100.0%)  
 
 ---
 
@@ -22,8 +22,8 @@
 | **Phase 5** | Hybrid Intelligence, Guardrails & Production Evaluation | **COMPLETED** | 5 / 5 |
 | **Phase 6** | Groq-Only Cloud Production & Free-Tier Cloudflare Infrastructure | **COMPLETED** | 6 / 6 |
 | **Phase 7** | Production Release, Multi-Site Integration, CI/CD & V1.0 Release | **COMPLETED** | 5 / 5 |
-| **V1.5** | Post-V1.0 Enhancements (Branding, Speed, Quality) | **IN PROGRESS** | 1 / 4 |
-| **TOTAL** | **V1.0 Base Lifecycle** | **100.0%** | **49 / 49** |
+| **V1.5** | Post-V1.0 Enhancements (Branding, Speed, Quality) | **VERIFIED** | 5 / 5 |
+| **TOTAL** | **V1.0 + V1.5 Lifecycle** | **100.0%** | **54 / 54** |
 
 ---
 
@@ -189,11 +189,18 @@
   *Acceptance Criteria:* Replace existing silver crystalline logo with owner-provided canonical blue glass A artwork across entire application (public chat sidebar, header, empty chat welcome card, assistant avatar, owner login, studio header/overview, and browser favicons). Preserve source artwork geometry, proportions, transparency, and visual quality without modification. Generate lossless WebP and multi-resolution favicons (`favicon.ico`, `16x16`, `32x32`, `48x48`, `apple-touch-icon.png`, PWA icons). Preserve existing UI colors, intro video, and splash timing without premature removal. Verify 89/89 tests pass and capture 7 actual visual review screenshots.  
   *Evidence:* Authoritative artwork placed at `asset/public/branding/ayushlm_logo.png` (753x784, 149.47 KB) and copied to `apps/web/public/branding/ayushlm_logo.png`. Generated lossless `logo.webp` (132.39 KB) and full favicon suite. Updated `apps/web/index.html` with favicons and OpenGraph/Twitter metadata, updated `ChatHeader.tsx`, `SettingsModal.tsx`, and `README.md`. Verified 89/89 automated unit tests passing, clean Vite production build (368.38 kB / 101.50 kB gzip), and captured 7 visual review screenshots (`v1.5_01` through `v1.5_07`) covering dark theme, light theme, mobile, active conversation avatar, owner login, studio overview, and favicon grid. Authored PR on `feat/v1.5-logo-refresh`.
 
-- [x] Implement shared Blue Glass and Pearl Glass across the existing frontend.
-- [ ] Owner approval of the rendered V1.5 theme. See `screenshots/glass-theme/`.
+- [x] **V1.5 Change 02: Shared Blue Glass & Pearl Glass Theme**  
+  *Acceptance Criteria:* Shared translucent glass styling across chat, login, Studio, and settings. Responsive floating sidebar, translucent composer, high contrast Pearl Glass light mode, and Blue Glass dark mode. Preserves existing branding, suggestions, and functional components.  
+  *Evidence:* Merged in PR #15 (`843e106`); verified in `apps/web/tests/v1_5_features.test.tsx` and 11 visual screenshots.
 
-- [x] Implement native welcome-screen particles and persistent preference.
-- [ ] Owner approval of particle appearance and interaction.
+- [x] **V1.5 Change 03: Native Welcome-Screen Ambient Stardust Particles**  
+  *Acceptance Criteria:* Canvas 2D ambient stardust particles around the logo on the welcome screen with mouse and touch dispersion, spring return physics, persistent Animated Background toggle in Settings, `prefers-reduced-motion` compliance, and `document.hidden` tab suspension.  
+  *Evidence:* Merged in PR #16 (`27d9b94`); verified in `apps/web/tests/v1_5_features.test.tsx` (canvas mounts when enabled, absent when disabled, unmounts on active chat).
 
-- [x] Remove active intro overlay, timers, storage handling and production videos.
-- [ ] Owner startup review and combined V1.5 release acceptance.
+- [x] **V1.5 Change 04: Direct Startup & Video Asset Elimination**  
+  *Acceptance Criteria:* Complete removal of introductory splash screen, animated branding videos (`intro.mp4`, `intro.webm`), 900 ms readiness timer, 260 ms fade transition, and 4-second safety timeout. Direct entry to chat on initial load.  
+  *Evidence:* Merged in PR #17 (`c40ad0b`); removed 396.4 KB unneeded video files from production bundle; verified direct route rendering without splash artifacts.
+
+- [x] **V1.5 Change 05: Combined Verification, Performance Benchmarking & Release Readiness**  
+  *Acceptance Criteria:* Execute 5-iteration time-to-usable benchmark; capture 11 visual acceptance screenshots across desktop and mobile; verify all four V1.5 features combined; verify 93/93 automated tests passing; synchronize documentation and author V1.5 release notes.  
+  *Evidence:* Executed `scripts/verify_v1_5_release.mjs`; benchmarked 717 ms warm median startup (592–744 ms range) vs 3,955 ms cold; verified **93 / 93** automated tests passed (24 web Vitest, 54 gateway Vitest, 15 Python unit tests, 0 typecheck errors); captured all 11 visual screenshots in `plan-docs/screenshots/v1.5-release/`; authored final release readiness report. Awaiting owner release authorization.

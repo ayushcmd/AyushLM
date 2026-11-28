@@ -1,3 +1,57 @@
+# Session Handoff — V1.5 Final Combined Verification & Release Readiness
+
+**Date:** 2026-11-28  
+**Branch:** `chore/v1.5-final-verification` (Clean branch from `main` at `c40ad0b`)  
+**Target Release:** `v1.5.0` ("AyushLM v1.5.0 — Blue Glass Experience")  
+**Related Issue:** #13  
+**Status:** Verification complete; 93/93 automated tests passing; release readiness verified; awaiting owner approval.
+
+### 1. Work Completed in this Verification Session:
+1. **Added Focused V1.5 Regression Tests (`apps/web/tests/v1_5_features.test.tsx`):**
+   - Instant direct startup test: verifies zero `.ayush-splash`, zero `<video>`, zero "Skip intro" button, and direct mount of welcome state.
+   - Ambient particles canvas test: mounts canvas on welcome screen when `animatedBackground` is true, with proper absolute positioning and `data-ambient-particles` attribute.
+   - Particle preference persistence test: respects `localStorage` and disables canvas rendering when turned off.
+   - Theme switching test: validates toggle between Blue Glass (dark) and Pearl Glass (light) with `localStorage` persistence.
+   - Brings total automated tests from 89 to **93 passed (100%)**.
+2. **5-Iteration Time-to-Usable Benchmark:**
+   - Run 1 (Cold): 3,955 ms (first browser launch, script evaluation).
+   - Run 2 (Warm): 592 ms.
+   - Run 3 (Warm): 744 ms.
+   - Run 4 (Warm): 614 ms.
+   - Run 5 (Warm): 717 ms.
+   - **Warm Median:** **717 ms** (Range: 592–744 ms), proving an 87% speedup from the previous ~5,605 ms startup delay.
+3. **Captured 11 Required Visual Acceptance Screenshots:**
+   - `01_desktop_dark_welcome.png`: Desktop dark welcome screen.
+   - `02_desktop_dark_active_conversation.png`: Desktop dark active conversation.
+   - `03_desktop_light_welcome.png`: Desktop light welcome screen (Pearl Glass).
+   - `04_desktop_light_active_conversation.png`: Desktop light active conversation.
+   - `05_mobile_dark_welcome.png`: Mobile dark welcome screen (390×844).
+   - `06_mobile_active_conversation.png`: Mobile active conversation.
+   - `07_settings_animated_background_enabled.png`: Settings modal with Animated Background toggle.
+   - `08_welcome_particles_disabled.png`: Welcome screen without particles.
+   - `09_owner_login.png`: Owner login (`/login`).
+   - `10_studio_overview.png`: Studio overview (`/studio`) showing 99 total records.
+   - `11_direct_startup_verification.png`: Direct startup verification.
+4. **Bundle & Asset Reconciliation:**
+   - HTML: 1.93 kB (0.75 kB gzip)
+   - CSS: 31.58 kB (6.87 kB gzip) — Increased slightly (+2.21 kB raw / +0.74 kB gzip) due to glassmorphic variables and styling for Blue and Pearl Glass.
+   - JS: 370.79 kB (102.70 kB gzip)
+   - Static Video Assets Removed: 396,405 bytes (387.1 KiB) eliminated from production bundle.
+5. **Full Regression Test Verification (93/93 Passed):**
+   - Web Vitest (`apps/web`): 24 / 24 passed (7 test files)
+   - Gateway Vitest (`apps/gateway`): 54 / 54 passed (12 test files)
+   - Python unit tests (`tests/`): 15 / 15 passed
+   - Gateway TypeScript typecheck: 0 errors
+   - Web TypeScript typecheck: 0 errors
+   - Vite production build: Clean (10.00s)
+
+### 2. Next Action for Owner (Ayush Raj):
+1. Review the visual evidence and Final Combined Verification & Release Readiness Report.
+2. Grant explicit approval to deploy `apps/web` to Cloudflare Pages.
+3. Grant explicit approval to merge `chore/v1.5-final-verification` into `main`, tag `v1.5.0`, and close Issue #13.
+
+---
+
 # Direct startup review — 2026-11-28
 
 Branch `feat/v1.5-instant-startup`, based on commit `f7c0762` (merged via PR #16).

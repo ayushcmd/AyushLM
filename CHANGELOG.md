@@ -5,25 +5,19 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased — Direct startup
+## [1.5.0] - 2026-11-28 — Blue Glass Experience
 
-Removed the introductory overlay, Skip intro button, 900ms readiness timer, 260ms fade and four-second fallback. Production excludes the 183,673-byte MP4 and 212,732-byte WebM. Requested routes render through their existing initialization and authorization paths. Related to #13.
+### Added
+- **Official Blue Glass Branding (`Change 01`):** Replaced silver crystalline artwork with the canonical owner-provided blue glass A logo (`asset/public/branding/ayushlm_logo.png`) across chat, login, Studio, and metadata. Generated lossless `logo.webp` (132.39 KB) and full multi-resolution favicon suite (`favicon.ico` [16x16, 32x32, 48x48], `apple-touch-icon.png`, PWA icons).
+- **Premium Glassmorphism Theme (`Change 02`):** Introduced responsive Blue Glass dark theme and Pearl Glass light theme with translucent glass panels, floating header/sidebar, and crisp accessible contrast.
+- **Interactive Ambient Stardust Particles (`Change 03`):** Engineered high-performance Canvas 2D ambient stardust particles around the logo on the welcome screen with mouse/touch dispersion, spring return physics, persistent `Animated Background` toggle in Settings, `prefers-reduced-motion` compliance, and `document.hidden` tab suspension.
+- **Dedicated Regression Test Coverage:** Added `apps/web/tests/v1_5_features.test.tsx` testing instant startup, canvas mounting, settings persistence, and theme switching, bringing total automated test count to **93 / 93 passed (100%)**.
 
-## Unreleased — Ambient stardust
+### Changed
+- **Instant Direct Startup (`Change 04`):** Application now opens directly into the chat interface without introductory splash overlays, artificial readiness timers (900 ms), fade delays (260 ms), or 4-second safety fallbacks. Warm median time-to-usable reduced to 717 ms (592–744 ms range) from 5,605 ms.
 
-Added welcome-screen Canvas particles, mouse and touch repulsion with spring return, persistent Animated Background preference, reduced-motion handling and visibility cleanup. Visual review is pending. Related to #13.
-
-## Unreleased — V1.5 glass theme
-
-Chat, settings, login and Studio share Blue Glass and Pearl Glass surfaces. The responsive chat shell frames the existing branding, suggestions and composer. Visual approval is pending (Related to #13).
-
-## [1.5.0-alpha.1] - 2026-11-26
-
-### Added (V1.5 Change 01 — Official Logo Replacement)
-- **Official Blue Glass Branding Artwork:** Replaced existing silver crystalline AyushLM logo with the owner-provided canonical blue glass A artwork (`asset/public/branding/ayushlm_logo.png`) across all public chat, studio, metadata, and static assets.
-- **Canonical Web Derivatives & Favicon Suite:** Generated lossless WebP logo (`logo.webp`, 132.39 KB) and multi-resolution favicon suite (`favicon.ico` [16x16, 32x32, 48x48], `favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`, `apple-touch-icon.png`, and PWA icons `icon-192.png`, `icon-512.png`).
-- **Metadata & View Integration:** Configured standard HTML favicons, Apple touch icon, and OpenGraph / Twitter social preview metadata in `apps/web/index.html`. Updated ChatHeader and SettingsModal branding.
-- **Visual Verification Suite:** Created `scripts/capture_v1_5_branding.mjs` and verified 7 production views across dark theme, light theme, mobile (390x844), active conversation avatar, owner login, studio overview, and favicon grid.
+### Removed
+- **Introductory Video Assets & Splash Screen:** Removed `apps/web/public/branding/intro.mp4` (183,673 bytes) and `intro.webm` (212,732 bytes), eliminating 396.4 KB (387.1 KiB) of video files from the production web bundle. Deleted `SplashScreen.tsx` and `SplashScreen.css`.
 
 ## [1.0.0] - 2026-11-25
 

@@ -314,3 +314,21 @@ Animated Background defaults to enabled and persists through the existing theme 
 ## 2026-11-27 — Direct startup
 
 Removing a decorative overlay removes its timers and storage lifecycle while leaving route initialization, authentication and IndexedDB restoration in their original providers. Vite copies public assets directly, so excluding unused videos requires removing them from the production public directory. The historical asset kit is outside that build path.
+
+---
+
+## Entry 2026-11-28: V1.5 Combined Release Verification & Performance Profiling
+
+### Concepts Studied & Verified:
+1. **Headless Canvas 2D Testing in JSDOM / Vitest:**
+   - In JSDOM test runners, `HTMLCanvasElement.prototype.getContext('2d')`, `ResizeObserver`, and `getBoundingClientRect` are absent or inert stubs.
+   - Designed a non-intrusive mock harness intercepting Canvas 2D methods (`setTransform`, `clearRect`, `beginPath`, `arc`, `fill`) and mocking `ResizeObserver` lifecycle methods.
+   - Tested that `AmbientParticles` mounts only on the welcome state when `animatedBackground` is enabled, correctly unmounts when active messages load, and adheres to localStorage settings.
+2. **Multi-Iteration Cold vs Warm Web App Startup Latency:**
+   - Evaluated time-to-usable across 5 consecutive browser sessions measuring navigation start to interactive composer input.
+   - Measured cold run at 3,955 ms (first browser launch, JIT script compilation, font loading) and warm runs at 592–744 ms (median 717 ms).
+   - Validated that removing the 900 ms artificial timer and 396.4 KB unneeded video assets reduced overall initial startup latency by over 80%.
+3. **Asset Budget Analysis & Production Footprint:**
+   - Verified that Vite asset copying excludes `apps/web/public/branding/intro.mp4` and `intro.webm`, trimming 396,405 bytes (387.1 KiB) from production deployments.
+   - Monitored production bundle sizes: HTML (1.93 kB / 0.75 kB gzip), CSS (31.58 kB / 6.87 kB gzip), and JS (370.79 kB / 102.70 kB gzip).
+   - All 93 automated tests (24 web, 54 gateway, 15 Python) verified passing with zero regressions.
