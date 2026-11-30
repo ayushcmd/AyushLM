@@ -5,7 +5,7 @@ import { requireOwner } from '../middleware/scopes.js';
 import type { Env } from '../index.js';
 import { resolveInferenceConfig } from '../config/inferenceConfig.js';
 import { resolveVoiceConfig } from '../config/voiceConfig.js';
-import { getActiveVoiceSessionCount, getLastVoiceErrorCategory } from '../voice/sessionManager.js';
+import { getActiveVoiceSessionCount, getLastVoiceErrorCategory, getLastVoiceSuccessAt } from '../voice/sessionManager.js';
 import {
   getInferenceSettings,
   getProviderDayUsage,
@@ -96,15 +96,20 @@ adminInferenceRouter.get('/', async (c) => {
       configured: voiceConfig.configured,
       provider: voiceConfig.provider,
       model: voiceConfig.model,
+      live_free_tier_verified: voiceConfig.liveFreeTierVerified,
       eligible: voiceConfig.eligible,
       eligibility_reason: voiceConfig.eligibilityReason,
+      availability_checked: Boolean(getLastVoiceSuccessAt()),
+      last_success_at: getLastVoiceSuccessAt(),
       public_knowledge_allowed: voiceConfig.allowPublicKnowledge,
       private_data_allowed: voiceConfig.allowPrivateData,
       knowledge_only: voiceConfig.knowledgeOnly,
       max_session_seconds: voiceConfig.maxSessionSeconds,
       idle_timeout_seconds: voiceConfig.idleTimeoutSeconds,
       max_concurrent_per_visitor: voiceConfig.maxConcurrentPerVisitor,
+      max_concurrent_global: voiceConfig.maxConcurrentGlobal,
       limits: voiceConfig.limits,
+      effective_limits: voiceConfig.effectiveLimits,
       active_sessions: getActiveVoiceSessionCount(),
       day_usage: voiceDayUsage || null,
       last_error_category: getLastVoiceErrorCategory(),

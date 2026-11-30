@@ -362,6 +362,78 @@ export async function reconcileProviderUsage(
   }
 }
 
+/**
+ * Reserves additional token budget during an active voice session in the current minute/day windows.
+ * Fails closed when D1 is unavailable or when effective TPM/TPD ceilings would be exceeded.
+ */
+export async function reserveAdditionalVoiceTokens(
+  db: DatabaseQuerier | undefined | null,
+  params: {
+    additionalTokens: number;
+    limits: { tpm: number; tpd: number };
+    safetyMarginPct?: number;
+    now?: Date;
+  }
+): Promise<{ allowed: boolean; reason?: string; minuteKey: string; dayKey: string }> {
+  const { minuteKey, dayKey } = getWindowKeys(params.now, 'gemini_live');
+  if (!db) {
+    return { allowed: false, reason: 'quota_store_unavailable', minuteKey, dayKey };
+  }
+
+  const tokens = Math.max(1, Math.ceil(params.additionalTokens));
+  const margin = params.safetyMarginPct ?? 10;
+  const scale = (100 - margin) / 100;
+  const effectiveTpm = Math.max(100, Math.floor(params.limits.tpm * scale));
+  const effectiveTpd = Math.max(100, Math.floor(params.limits.tpd * scale));
+
+  const minCounterId = `gemini_live:all:minute:${minuteKey}`;
+  const dayCounterId = `gemini_live:all:day:${dayKey}`;
+
+  try {
+    await db.query(
+      `INSERT OR IGNORE INTO provider_usage_counters (id, provider_id, model_id, window_type, window_key, request_count, input_tokens, output_tokens, total_tokens) VALUES (?, 'gemini_live', 'all', 'minute', ?, 0, 0, 0, 0);`,
+      [minCounterId, minuteKey]
+    );
+    await db.query(
+      `INSERT OR IGNORE INTO provider_usage_counters (id, provider_id, model_id, window_type, window_key, request_count, input_tokens, output_tokens, total_tokens) VALUES (?, 'gemini_live', 'all', 'day', ?, 0, 0, 0, 0);`,
+      [dayCounterId, dayKey]
+    );
+
+    const updDay = await db.query<{ id: string }>(
+      `UPDATE provider_usage_counters SET total_tokens = total_tokens + ?, updated_at = datetime('now') WHERE id = ? AND total_tokens + ? <= ? RETURNING id;`,
+      [tokens, dayCounterId, tokens, effectiveTpd]
+    );
+    const updMin = await db.query<{ id: string }>(
+      `UPDATE provider_usage_counters SET total_tokens = total_tokens + ?, updated_at = datetime('now') WHERE id = ? AND total_tokens + ? <= ? RETURNING id;`,
+      [tokens, minCounterId, tokens, effectiveTpm]
+    );
+
+    if (updDay.length === 0 || updMin.length === 0) {
+      if (updDay.length > 0 && updMin.length === 0) {
+        await db.query(
+          `UPDATE provider_usage_counters SET total_tokens = MAX(0, total_tokens - ?) WHERE id = ?;`,
+          [tokens, dayCounterId]
+        ).catch(() => {});
+      } else if (updMin.length > 0 && updDay.length === 0) {
+        await db.query(
+          `UPDATE provider_usage_counters SET total_tokens = MAX(0, total_tokens - ?) WHERE id = ?;`,
+          [tokens, minCounterId]
+        ).catch(() => {});
+      }
+      return {
+        allowed: false,
+        reason: updDay.length === 0 ? 'daily_token_budget_exhausted' : 'minute_token_budget_exhausted',
+        minuteKey,
+        dayKey,
+      };
+    }
+
+    return { allowed: true, minuteKey, dayKey };
+  } catch {
+    return { allowed: false, reason: 'quota_store_unavailable', minuteKey, dayKey };
+  }
+}
+
 export async function recordInferenceTelemetry(
   db: DatabaseQuerier | undefined | null,
   event: TelemetryEventInput
