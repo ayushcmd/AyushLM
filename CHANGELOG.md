@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.0.0] — Unreleased (Production Deployed at `fe2dfb0`; Awaiting Owner Acceptance and Manual GitHub Release) — AyushLM v2.0.0 — Unified Intelligence & Live Voice
 
 ### Added
+- **Proposed Automatic Cloudflare CI/CD:** Main-push CI gates exact-SHA Worker/Pages deployment with target-specific cumulative change detection, a shared production slot, configuration checks, bounded smoke tests, sanitized evidence and controlled rollback. Owner activation and an actual automatic deployment remain pending.
 - **Unified Provider Architecture:** Added `ProviderRegistry` routing, `gemini-3.1-flash-lite` general-conversation fallback, and `provider_usage_counters` D1 quota ledger.
 - **Native Real-Time AyushLM Live Voice:** Server-mediated WebSocket relay (`/v1/voice/ws`) powered by `gemini-3.8-live` (`models/gemini-3.8-live`) with `16 kHz` PCM capture and `24 kHz` PCM playback.
 - **Public Knowledge-Grounded Voice Conversations:** Controlled `lookup_public_knowledge` tool strictly querying D1 `visibility = 'public'` records.

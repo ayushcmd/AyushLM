@@ -7,6 +7,12 @@
 > **Current Development Phase:** AyushLM V2.0 final production acceptance
 > **Current Milestone:** PR #25 merged at `fe2dfb0`; Worker and Pages redeployed and browser/API checks passed; owner device and Studio checks remain
 
+## Automatic Cloudflare CI/CD checkpoint — 2026-11-30
+
+- [x] Implemented exact-SHA, main-only CI-gated deployment workflow with cumulative Worker/Pages change detection, approved configuration checks, one shared deployment slot, bounded production smoke and tested recovery logic. See `plan-docs/53-automatic-cloudflare-cicd.md`.
+- [ ] Owner configures the protected GitHub `production` environment and Cloudflare deployment secrets, then merges the CI/CD PR.
+- [ ] Observe a successful actual automatic deployment and verify its SHA, target versions, smoke result and evidence artifact before marking automatic CD operational.
+
 ## V2.0 final deployment checkpoint — 2026-11-30
 
 - [x] PR #25 owner-merged into `main` at `fe2dfb0`; post-merge CI passed.

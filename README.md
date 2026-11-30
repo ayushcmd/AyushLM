@@ -286,6 +286,7 @@ npm run build --workspace=apps/web
 ## 16. Deployment, Free-Tier Model & Limitations
 
 - **Hosting:** Cloudflare Workers Free + Cloudflare Pages + Cloudflare D1 (`$0.00/month` target).
+- **CI/CD:** Branch pushes and PRs run tests, TypeScript and a production build. The proposed [automatic Cloudflare workflow](plan-docs/53-automatic-cloudflare-cicd.md) will deploy verified main commits after owner activation of the protected GitHub `production` environment. It retains a gated manual override; GitHub release publication remains manual. Automatic production deployment has not yet been observed.
 - **Known Limitations:** Free-tier provider quotas are shared per project; Gemini Free Tier may use submitted voice/text for product improvement; D1 lease recovery relies on `90s` bounded TTL if a Worker isolate terminates abruptly.
 
 ---

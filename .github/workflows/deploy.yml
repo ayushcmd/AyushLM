@@ -1,78 +1,111 @@
 name: Production Cloudflare Deployment
 
 on:
+  workflow_run:
+    workflows: ["AyushLM CI Pipeline"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       target:
-        description: 'Deployment Target'
+        description: 'Targets to deploy after successful main CI (required changes are always included)'
         required: true
-        default: 'all'
+        default: auto
         type: choice
-        options:
-          - all
-          - worker
-          - pages
+        options: [auto, all, worker, pages]
 
 permissions:
   contents: read
 
 jobs:
+  plan:
+    name: Verify main SHA and plan cumulative changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      deployments: read
+    outputs:
+      targets: ${{ steps.plan.outputs.targets }}
+      candidate: ${{ steps.plan.outputs.candidate }}
+    steps:
+      - name: Check out the exact CI-verified commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify CI, production configuration and cumulative change plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_TARGET: ${{ inputs.target || 'auto' }}
+        run: python scripts/cicd.py plan
+
   deploy:
-    name: Cloudflare Production Deployment
+    name: Serialized Cloudflare production deployment
+    needs: plan
+    if: needs.plan.result == 'success' && needs.plan.outputs.targets != 'none'
     runs-on: ubuntu-latest
     environment: production
-
+    concurrency:
+      group: ayushlm-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      deployments: write
     steps:
-      - name: Checkout Repository
+      - name: Check out the exact CI-verified commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.candidate }}
+          fetch-depth: 0
 
-      - name: Setup Node.js (v22)
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'npm'
+          cache: npm
 
-      - name: Install Node Dependencies
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install committed dependencies without production credentials
         run: npm ci
 
-      # 1. Deploy Cloudflare Workers Gateway (ayushlm-api)
-      - name: Deploy Worker Gateway (ayushlm-api)
-        if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == 'worker' }}
+      - name: Build Pages and verify Functions bundle without production credentials
+        run: |
+          npm run build --workspace=apps/web
+          test -f apps/web/functions/api/\[\[path\]\].ts
+          test -f apps/web/dist/index.html
+          test -f apps/web/wrangler.toml
+
+      - name: Recheck eligibility, deploy, smoke and recover if needed
         env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_TARGET: ${{ inputs.target || 'auto' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          npx wrangler deploy --env production --config apps/gateway/wrangler.toml
+        run: python scripts/cicd.py execute
 
-      # 2. Build and Deploy Cloudflare Pages SPA with Functions (ayushlm)
-      # MANDATORY SAFEGUARD: Deploys using --cwd apps/web to bundle apps/web/functions
-      - name: Build Web Application
-        if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == 'pages' }}
-        run: npm run build --workspace=apps/web
-
-      - name: Deploy Cloudflare Pages (with Functions & Service Binding)
-        if: ${{ github.event.inputs.target == 'all' || github.event.inputs.target == 'pages' }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          npm run deploy:pages --workspace=apps/web
-
-      # 3. Post-Deployment Smoke Verification
-      - name: Verify Live Endpoints Smoke Test
-        run: |
-          echo "Verifying Pages Service Binding Proxy..."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://ayushlm.pages.dev/api/health)
-          if [ "$STATUS" != "200" ]; then
-            echo "Smoke test failed: /api/health returned HTTP $STATUS (expected 200)"
-            exit 1
-          fi
-          echo "[OK] /api/health returned HTTP 200."
-
-          echo "Verifying POST /api/auth/login method routing..."
-          LOGIN_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST https://ayushlm.pages.dev/api/auth/login -H "Content-Type: application/json" -d '{"username":"probe","password":"invalid"}')
-          if [ "$LOGIN_STATUS" == "405" ]; then
-            echo "CRITICAL DEFECT: /api/auth/login returned HTTP 405 (Missing Pages Functions!)"
-            exit 1
-          fi
-          echo "[OK] /api/auth/login handled properly by Worker (HTTP $LOGIN_STATUS, not 405)."
+      - name: Upload sanitized production evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-deployment-${{ github.run_id }}
+          path: deployment-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
