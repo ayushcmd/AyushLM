@@ -8,7 +8,7 @@ This document distinguishes open-source software dependencies bundled or used by
 | Package | Version Range | License | Usage |
 | :--- | :--- | :--- | :--- |
 | `hono` | `^4.6.14` | MIT | Edge API gateway routing and middleware |
-| `zod` | `^3.23.8` | MIT | Request, tool, and configuration schema validation |
+| `zod` | `^4.6.7` | MIT | Request, tool, and configuration schema validation |
 | `react` / `react-dom` | `^19.0.0` | MIT | Web application and Studio UI |
 | `lucide-react` | `^0.468.0` | ISC | UI iconography |
 | `idb` | `^8.0.0` | ISC | IndexedDB browser-local chat storage wrapper |

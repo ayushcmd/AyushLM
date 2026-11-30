@@ -38,7 +38,7 @@
 
 ## Verification & Performance Summary
 
-- **Automated Tests:** `149 / 149` passing (`106` Gateway Vitest, `28` Web Vitest, `15` Python `unittest`).
+- **Automated Tests:** `150 / 150` passing (`107` Gateway Vitest, `28` Web Vitest, `15` Python `unittest`).
 - **Builds:** Both TypeScript checks (`tsc --noEmit`), Vite production build (`399.85 kB` JS / `110.87 kB` gzip), and Cloudflare Pages Functions bundle build passed.
 - **Known Limitations:** Free-tier provider quotas are shared per project; Gemini Free Tier may use submitted voice/text for product improvement; OpenRouter activation and multi-model collaboration remain disabled by default.
 

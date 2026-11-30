@@ -1,3 +1,18 @@
+# Session handoff — V2.0 Final Security & Release Integration, 2026-11-30
+
+**FINAL SECURITY VERIFIED — V2.0.0 PREPARED — READY FOR OWNER MERGE**
+
+Branch `feat/v2.0-final-release` (merged `origin/main` `d6605f9` after PR #22 merged; PR #23 retargeted to `main`).
+
+Completed:
+1. Resolved `GHSA-mrhx-c7xc-m3w5` by upgrading `zod` to `^4.6.7` in `apps/gateway`, migrating the 2 Zod v4 call sites (`chat.ts` `.issues`, `knowledge.ts` 2-arg `z.record`), and adding a focused oversized-collection regression test in `chat_api.test.ts`.
+2. Finalized `2.0.0` version metadata across `package.json`, `apps/gateway/package.json`, `apps/web/package.json`, `package-lock.json`, `CITATION.cff`, `CHANGELOG.md`, and `THIRD_PARTY_NOTICES.md` (preserving `ayushlm-v1`).
+3. Verified `150 / 150` automated tests (107 gateway, 28 web, 15 Python), both TypeScript checks, Vite production build, Pages Functions bundle, secret scan (`0` hits), and `npm audit --omit=dev` (`0` vulnerabilities; full dev audit `13` dev-only findings).
+
+Exact next action — owner reviews and merges PR #23 into `main`, executes controlled production deployment (`ayushlm-api` + `ayushlm.pages.dev`), verifies production `/api/v1/voice/ws`, and manually tags/publishes `v2.0.0`.
+
+---
+
 # Session handoff — V2.0 Phase 3 Release Preparation, 2026-11-30
 
 **PHASE 3 PREPARED — OWNER ACTION OR RELEASE VERIFICATION PENDING**

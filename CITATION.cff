@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/ayushcmd/AyushLM"
 url: "https://ayushlm.pages.dev"
 license: Apache-2.0
-version: "2.0.0-rc.1"
+version: "2.0.0"
 keywords:
   - personal-ai
   - rag

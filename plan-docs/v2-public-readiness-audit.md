@@ -11,10 +11,10 @@
 - **Git History Secret Scan (`git log --all -S`):** `0` real API keys or PEM private keys found in commit history. (The 7 historical commits matching `gsk_` contain only regex scrub patterns and short synthetic test fixtures such as `gsk_test_...`.)
 - **Screenshots & Fixtures:** `asset/public/previews/v2.0/*.webp` and `plan-docs/evaluation/*.json` contain zero credentials, session cookies, or private knowledge records.
 
-## 2. Dependency Security Audit (`npm audit --omit=dev`)
+## 2. Dependency Security Audit (`npm audit --omit=dev` & Full Audit)
 
-- **Finding:** `zod <4.6.6` (`GHSA-mrhx-c7xc-m3w5`, high severity — memory exhaustion on oversized constrained collections; fix requires breaking major upgrade to `zod@4.6.7`).
-- **Mitigation & Status:** All Gateway Zod schemas operate on bounded inputs (`max(200)`, `max(500)`, `16 KB` audio chunks). Major upgrade to `zod@4.x` is deferred to avoid breaking schema changes during release freeze; documented honestly for owner awareness.
+- **Production Dependencies (`npm audit --omit=dev`):** **`0` vulnerabilities** across all `12` production dependencies. Upgraded `zod` to `^4.6.7`, resolving `GHSA-mrhx-c7xc-m3w5` (`< 4.6.6`, memory exhaustion on oversized constrained collections) with focused regression tests in `apps/gateway/tests/chat_api.test.ts`.
+- **Full Audit Including Dev Tooling (`npm audit`):** `13` vulnerabilities (`3` moderate, `8` high, `2` critical) across `428` development/build packages (`wrangler`, `vitest`, `jsdom`, etc.), none of which are bundled into the Cloudflare Workers or Pages production runtime.
 
 ## 3. Licensing & Attribution Readiness
 

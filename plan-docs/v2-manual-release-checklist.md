@@ -1,8 +1,8 @@
 # AyushLM v2.0.0 — Manual Owner Release Checklist
 
-1. **Merge Pull Requests in Order:**
-   - Review and merge **PR #22** (`feat/v2.0-live-voice` → `main`) after confirming CI passes.
-   - Review and merge the **Phase 3 PR** (`feat/v2.0-final-release` → `main`) after confirming CI passes.
+1. **Merge Pull Request:**
+   - **PR #22** (`feat/v2.0-live-voice` → `main`) is already merged (`d6605f9`).
+   - Review and merge **PR #23** (`feat/v2.0-final-release` → `main`) after confirming CI passes.
 2. **Controlled Production Deployment (from clean `main`):**
    - Gateway Worker: `cd apps/gateway && npx wrangler deploy --env production`
    - Pages SPA + Functions: `npm run pages:deploy` (enforces `apps/web` working directory so `functions/api/[[path]].ts` is bundled!)
