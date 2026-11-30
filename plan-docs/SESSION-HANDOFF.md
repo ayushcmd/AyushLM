@@ -1,3 +1,17 @@
+# Session handoff — V2 Phase 2 Final Hardening, 2026-11-30
+
+**PHASE 2 HARDENING COMPLETE — READY FOR OWNER VOICE ACCEPTANCE**
+
+Branch `feat/v2.0-live-voice`, [PR #22](https://github.com/ayushcmd/AyushLM/pull/22).
+
+Hardened Phase 2 with: separate `GEMINI_LIVE_FREE_TIER_VERIFIED` eligibility, clamped `50,000` TPM / `100,000` TPD / `6` RPM / `100` RPD ceilings (`45,000` TPM / `90,000` TPD / `5` RPM / `90` RPD effective with 10% headroom, matching owner-confirmed `65,000` input TPM Free Tier), shared D1 atomic concurrency leases (`global=1`, `visitor=1`, `90s` bounded TTL, stale-release protection, fail-closed), ongoing cumulative `usageMetadata` + audio-step token reservations across minute/day windows, strict base64/PCM16/throughput (`240 KB / 5s`) validation, server-side PCM16 RMS speech inactivity detection (`30s`), updated Google Free Tier disclosure, and Studio eligibility vs connectivity distinction.
+
+Verification: `146/146` automated tests passed (103 gateway, 28 web, 15 Python), both TypeScript checks passed, production Vite build passed (`399.85 kB` / `110.87 kB` gzip), and full local `wrangler dev` + D1 + `gemini-3.8-live` audio E2E passed (`v2-phase2-gateway-e2e.json`).
+
+Exact next action — owner executes the physical-device acceptance checklist locally (`npm run dev` in `apps/gateway` and `apps/web`) and reviews PR #22. Do not merge or deploy automatically.
+
+---
+
 # Session handoff — V2 Phase 2 Live Voice, 2026-11-30
 
 **PHASE 2 IMPLEMENTED — LIVE VOICE ACCEPTANCE PENDING**

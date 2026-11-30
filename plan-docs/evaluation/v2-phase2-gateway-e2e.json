@@ -1,0 +1,30 @@
+{
+  "verifiedAt": "2026-11-30T11:46:09.093Z",
+  "gatewayStatus": {
+    "enabled": true,
+    "provider": "gemini",
+    "model": "gemini-3.8-live",
+    "live_free_tier_verified": true,
+    "eligible": true,
+    "eligibility_reason": "validated_configuration",
+    "public_knowledge_allowed": true,
+    "knowledge_only": true,
+    "max_session_seconds": 300,
+    "idle_timeout_seconds": 30,
+    "max_concurrent_per_visitor": 1,
+    "max_concurrent_global": 1,
+    "disclosure": "AyushLM Live uses Google Gemini Free Tier to process your voice and relevant public knowledge. Under Google Free Tier terms, submitted audio and context may be used by Google to improve its products. Please avoid sharing sensitive or private information."
+  },
+  "setupLatencyMs": 1287,
+  "concurrentBlockedStatus": null,
+  "toolStatusEvents": [
+    "searching",
+    "done"
+  ],
+  "firstAudioMs": 25,
+  "audioChunksReceived": 23,
+  "audioBytesReceived": 358080,
+  "assistantTranscript": "Ayush Raj studies at IIT Patna, where he is pursuing a four-year B.S. degree in Computer Science and Data Analytics.",
+  "sessionEndedReason": "user_stopped",
+  "reacquiredAfterClose": true
+}

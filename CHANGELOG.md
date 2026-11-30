@@ -5,13 +5,13 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased — V2.0 Phase 2 (AyushLM Live Voice — pending physical-device acceptance)
+## Unreleased — V2.0 Phase 2 (AyushLM Live Voice — ready for owner voice acceptance)
 
-- Added server-mediated Gemini Live WebSocket relay (`GET /v1/voice/ws`, `GET /v1/voice/status`) using verified `gemini-3.8-live` with permanent `GEMINI_API_KEY` kept server-side.
+- Added server-mediated Gemini Live WebSocket relay (`GET /v1/voice/ws`, `GET /v1/voice/status`) using verified `gemini-3.8-live` with permanent `GEMINI_API_KEY` kept server-side and separate `GEMINI_LIVE_FREE_TIER_VERIFIED` gate.
+- Implemented shared D1 atomic concurrency leases (`global=1`, `visitor=1`), ongoing token/audio budget enforcement (`45k` effective TPM / `90k` effective TPD), strict PCM16/base64/throughput validation (`240 KB / 5s`), and server-side RMS speech inactivity detection (`30s`).
 - Implemented controlled `lookup_public_knowledge` tool strictly querying D1 `visibility = 'public'` records, isolated `VOICE_ALLOW_PUBLIC_KNOWLEDGE` privacy flag, and forced `VOICE_ALLOW_PRIVATE_DATA=false`.
-- Added D1 `gemini_live` quota reservation/reconciliation, `300s` max / `30s` idle session timers, and `1` concurrent session per visitor limit.
-- Added Blue Glass `AyushLM Live` interface (`LiveVoiceView`, `VoiceOrb`, `LiveVoiceAudioEngine`), `AudioLines` composer entry, pre-session disclosure, optional ephemeral captions, barge-in playback clearing, and minimal Studio voice diagnostics.
-- Added 12 new automated tests (9 gateway, 3 frontend) bringing the suite to 143/143 passing.
+- Added Blue Glass `AyushLM Live` interface (`LiveVoiceView`, `VoiceOrb`, `LiveVoiceAudioEngine`), `AudioLines` composer entry, Free Tier disclosure, optional ephemeral captions, barge-in playback clearing, and minimal Studio voice diagnostics.
+- Added 15 new automated tests (11 gateway, 4 frontend) bringing the suite to 146/146 passing.
 
 ## Unreleased — V2.0 Phase 1 (owner-approved scope complete)
 

@@ -2,40 +2,54 @@
 
 **Date:** 2026-11-30  
 **Branch:** `feat/v2.0-live-voice` (based on `main` `da4dbdb`)  
+**Pull Request:** [#22](https://github.com/ayushcmd/AyushLM/pull/22)  
 **Tracking Issue:** [#10](https://github.com/ayushcmd/AyushLM/issues/10)  
-**Status:** `PHASE 2 IMPLEMENTED — LIVE VOICE ACCEPTANCE PENDING` (physical microphone/device acceptance & owner activation approval)
+**Status:** `PHASE 2 HARDENING COMPLETE — READY FOR OWNER VOICE ACCEPTANCE`
 
-## 1. Selected Model & Account Verification
+## 1. Selected Model & Owner-Confirmed Account Quotas
 
-- **Model ID:** `gemini-3.8-live` (`models/gemini-3.8-live`, Display Name: `Gemini 3.8 Live`)
-- **Account Eligibility:** Verified `HTTP 200` on `GET /v1beta/models/gemini-3.8-live` using existing `GEMINI_API_KEY`. Supported method: `bidiGenerateContent`. Token limits: `131,072` input / `65,536` output.
-- **Free Tier & Quotas:** Gemini Live (`gemini-3.8-live`) is Free of charge on the Gemini API Free Tier (`Used to improve our products: Yes`). Live API rate limits are not exposed via a billing API; owner should verify project-specific Live API limits in Google AI Studio (`https://aistudio.google.com/rate-limit`).
-- **Audio Specifications:** Input 16-bit PCM little-endian at `16 kHz` (`audio/pcm;rate=16000`); output 16-bit PCM little-endian at `24 kHz` (`audio/pcm;rate=24000`); native barge-in (`serverContent.interrupted`) and function calling (`lookup_public_knowledge`) supported.
+- **Exact Model ID:** `gemini-3.8-live` (`models/gemini-3.8-live`, Display Name: `Gemini 3.8 Live`)
+- **Account Eligibility:** Verified `HTTP 200` on `GET /v1beta/models/gemini-3.8-live` (`bidiGenerateContent`, `131,072` input / `65,536` output token limits).
+- **Owner-Confirmed Google AI Studio Dashboard Evidence (2026-11-30, Free Tier):**
+  - **RPM:** Unlimited (displayed peak: `1`)
+  - **Input TPM:** `65,000` (displayed usage: `51`)
+  - **RPD:** Unlimited (displayed peak: `2`)
+  - Daily token ceiling and concurrent session limit are not displayed on the dashboard.
+- **Note:** Unlimited RPM/RPD on the dashboard does not imply unlimited audio, tokens, or concurrent connections.
 
-## 2. Architecture & Privacy Boundaries
+## 2. Final Local Configuration & Effective Limits
 
-- **Server-Mediated WebSocket (`GET /v1/voice/ws`):** The Cloudflare Worker upgrades the browser connection (`WebSocketPair`) and opens an outbound WebSocket to Gemini Live (`BidiGenerateContent`).
-- **Why Server-Mediated:** Permanent `GEMINI_API_KEY` remains strictly server-side; REST `v1beta/auth_tokens` rejected `liveConnectConstraints` (`HTTP 400`). The Worker locks `model`, `systemInstruction`, and `tools` on setup, executes `lookup_public_knowledge` directly against D1 `visibility = 'public'` records, and enforces session timers (`300s` max, `30s` idle) and concurrency (`1` per visitor).
-- **Voice-Specific Privacy Isolation:** Controlled via `VOICE_ALLOW_PUBLIC_KNOWLEDGE`, completely separate from Phase 1 `GEMINI_ALLOW_PUBLIC_KNOWLEDGE`. `VOICE_ALLOW_PRIVATE_DATA` is unconditionally forced `false`. Visitors see an explicit audio-processing disclosure before activating their microphone.
-- **Zero Persistent Audio/Transcripts:** Raw microphone audio, generated audio, and captions are never persisted to D1, IndexedDB, or `localStorage`.
+```dotenv
+VOICE_ENABLED=true
+VOICE_PROVIDER=gemini
+GEMINI_LIVE_MODEL=gemini-3.8-live
+GEMINI_LIVE_FREE_TIER_VERIFIED=true
+VOICE_KNOWLEDGE_ONLY=true
+VOICE_ALLOW_PUBLIC_KNOWLEDGE=true
+VOICE_ALLOW_PRIVATE_DATA=false
+GEMINI_LIVE_MAX_RPM=6
+GEMINI_LIVE_MAX_RPD=100
+GEMINI_LIVE_MAX_TPM=50000
+GEMINI_LIVE_MAX_TPD=100000
+VOICE_MAX_SESSION_SECONDS=300
+VOICE_IDLE_TIMEOUT_SECONDS=30
+VOICE_MAX_CONCURRENT_SESSIONS_PER_VISITOR=1
+VOICE_MAX_CONCURRENT_SESSIONS_GLOBAL=1
+```
 
-## 3. Configuration Variables
+- **Effective Limits (after 10% safety headroom):** `5` RPM, `90` RPD, `45,000` TPM (safely below `65,000` input TPM), `90,000` TPD. Configuration overrides above approved ceilings are clamped in `resolveVoiceConfig()`.
+- **Separate Live Eligibility:** Requires `GEMINI_LIVE_FREE_TIER_VERIFIED=true` independently of Phase 1 `GEMINI_FREE_TIER_VERIFIED`, plus approved model, valid key, and `VOICE_ALLOW_PUBLIC_KNOWLEDGE=true`. Safe templates (`.env.example`) remain disabled by default.
 
-- `VOICE_ENABLED` (default `false` in `.env.example` and `.dev.vars`)
-- `VOICE_PROVIDER=gemini`, `GEMINI_LIVE_MODEL=gemini-3.8-live`, `VOICE_KNOWLEDGE_ONLY=true`
-- `VOICE_ALLOW_PUBLIC_KNOWLEDGE=false` (example) / `true` (owner-authorized local voice)
-- `VOICE_ALLOW_PRIVATE_DATA=false` (forced `false`)
-- `VOICE_MAX_SESSION_SECONDS=300`, `VOICE_IDLE_TIMEOUT_SECONDS=30`, `VOICE_MAX_CONCURRENT_SESSIONS_PER_VISITOR=1`
-- `GEMINI_LIVE_MAX_RPM=6`, `GEMINI_LIVE_MAX_RPD=100`, `GEMINI_LIVE_MAX_TPM=100000`, `GEMINI_LIVE_MAX_TPD=100000`
+## 3. Hardened Concurrency, Budget & Lifecycle Controls
 
-## 4. Verification & Measurements
+- **Shared D1 Concurrency Leases (`apps/gateway/src/voice/concurrency.ts`):** Reuses D1 `provider_usage_counters` (`provider_id = 'gemini_live_lock'`) with atomic conditional `UPDATE ... RETURNING id` for both global (`1` active) and per-visitor (`1` active) bounded leases (`90s` TTL, renewed on activity), session ownership (`model_id = sessionId`) to block stale releases, and fail-closed behavior if D1 is unavailable.
+- **Ongoing Token & Audio Budget Enforcement:** Tracks cumulative `usageMetadata` without double-counting, reserves additional capacity across minute-window transitions and Pacific daily resets (`reserveAdditionalVoiceTokens`), and retains conservative reservations when usage is unknown.
+- **Audio Throughput & Format Validation:** Validates strict base64, even-byte 16-bit PCM alignment, `<= 16,384` bytes/frame, `audio/pcm;rate=16000`, and a sliding 5-second ceiling of `240,000` bytes / `125` frames (`1.5x` real-time). Synthetic `text` injection is disabled on public sessions.
+- **Meaningful 30s Inactivity Detection:** Server-side PCM16 RMS energy (`SPEECH_RMS_THRESHOLD = 0.012`) resets the 30s idle timer only on genuine speech (or Gemini `inputTranscription` / `toolCall` / `interrupted`). Continuous silent microphone streaming expires at 30s; `300s` max duration is independently enforced.
+- **Visitor Disclosure:** Updated to explain Google Gemini Free Tier audio/context product-improvement terms before microphone activation.
 
-- **Live WebSocket E2E (`v2-phase2-live-voice-verification.json`):**
-  - `setupLatencyMs`: `1,419 ms`
-  - Turn 1 (English education + `lookup_public_knowledge`): `1,250 ms` first audio (`23` chunks, `356,642` bytes)
-  - Turn 2 (Follow-up projects): `581 ms` first audio (`21` chunks, `360,962` bytes)
-  - Turn 3 (Hinglish skills + `lookup_public_knowledge`): `1,456 ms` first audio (`36` chunks, `586,082` bytes)
-  - Turn 4 (Barge-in interruption): `interruptionObserved: true`, `interruptionLatencyMs: 142 ms`
-- **Automated Tests:** Gateway `101/101` (9 new voice tests), Web `27/27` (3 new voice UI tests), Python `15/15` = **`143/143`** passed. Both TypeScript checks and production Vite build passed.
-- **Visual Evidence:** 9 Playwright screenshots captured in `plan-docs/screenshots/v2-phase2/` (`01` through `09`).
-- **Known Limitations:** Physical microphone/speaker hardware testing on desktop and mobile devices requires owner local acceptance; in-memory visitor concurrency tracking is per-isolate (no new D1 migration added in Phase 2).
+## 4. Verification & Evidence
+
+- **Local Gateway End-to-End (`plan-docs/evaluation/v2-phase2-gateway-e2e.json`):** Streamed real synthesized 16kHz PCM speech (`"Where does Ayush Raj study and what is his degree?"`) through local `wrangler dev` (`/v1/voice/ws`) -> `gemini-3.8-live` -> local D1 `lookup_public_knowledge` (`tool_status: searching -> done`) -> `23` 24kHz PCM audio chunks (`358,080` bytes), transcript: `"Ayush Raj studies at IIT Patna, where he is pursuing a four-year B.S. degree in Computer Science and Data Analytics."`, clean stop & lease reacquisition (`reacquiredAfterClose: true`).
+- **Automated Tests:** Gateway `103/103` (11 hardened voice tests), Web `28/28` (4 voice UI/audio tests), Python `15/15` = **`146/146`** passed. Both TypeScript checks and production Vite build passed (`399.85 kB` JS / `110.87 kB` gzip).
+- **Cloudflare Pages Proxy:** `apps/web/functions/api/[[path]].ts` preserves `101` WebSocket upgrades directly; remote Cloudflare production-path verification remains scheduled for Phase 3.
