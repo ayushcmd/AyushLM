@@ -4,16 +4,18 @@ import type { Env } from '../index.js';
 import { resolveVoiceConfig } from '../config/voiceConfig.js';
 import { reserveProviderQuota } from '../inference/usage.js';
 import {
-  acquireVisitorSlot,
+  acquireSharedVoiceLease,
+  releaseSharedVoiceLease,
+} from '../voice/concurrency.js';
+import {
   recordVoiceErrorCategory,
-  releaseVisitorSlot,
   startGeminiLiveRelay,
 } from '../voice/sessionManager.js';
 
 export const voiceRouter = new Hono<{ Bindings: Env }>();
 
 export const VOICE_DISCLOSURE_TEXT =
-  'AyushLM Live uses Google Gemini to process your voice and relevant public knowledge. Please avoid sharing sensitive information.';
+  'AyushLM Live uses Google Gemini Free Tier to process your voice and relevant public knowledge. Under Google Free Tier terms, submitted audio and context may be used by Google to improve its products. Please avoid sharing sensitive or private information.';
 
 function getVisitorKey(c: any): string {
   const auth = c.get('authContext');
@@ -66,6 +68,7 @@ voiceRouter.get('/status', (c) => {
     enabled: voice.enabled,
     provider: voice.provider,
     model: voice.model,
+    live_free_tier_verified: voice.liveFreeTierVerified,
     eligible: voice.eligible,
     eligibility_reason: voice.eligibilityReason,
     public_knowledge_allowed: voice.allowPublicKnowledge,
@@ -73,6 +76,7 @@ voiceRouter.get('/status', (c) => {
     max_session_seconds: voice.maxSessionSeconds,
     idle_timeout_seconds: voice.idleTimeoutSeconds,
     max_concurrent_per_visitor: voice.maxConcurrentPerVisitor,
+    max_concurrent_global: voice.maxConcurrentGlobal,
     disclosure: VOICE_DISCLOSURE_TEXT,
   });
 });
@@ -120,22 +124,33 @@ voiceRouter.get('/ws', async (c) => {
     );
   }
 
+  const dbAdapter = createDbAdapter(c.env.DB);
   const visitorKey = getVisitorKey(c);
   const sessionId = randomUUID();
-  if (!acquireVisitorSlot(visitorKey, sessionId, voice.maxConcurrentPerVisitor)) {
-    recordVoiceErrorCategory('concurrent_session_limit');
+
+  // 1. Atomic shared concurrency enforcement (global + per-visitor, fail-closed if D1 unavailable)
+  const lease = await acquireSharedVoiceLease(dbAdapter, {
+    visitorKey,
+    sessionId,
+  });
+
+  if (!lease.acquired) {
+    recordVoiceErrorCategory(lease.reason || 'concurrent_session_limit');
+    const isStoreUnavailable = lease.reason === 'shared_concurrency_store_unavailable';
     return c.json(
       {
         error: {
-          code: 'concurrent_session_limit',
-          message: 'An active voice session is already open. Please close it before starting another.',
+          code: lease.reason || 'concurrent_session_limit',
+          message: isStoreUnavailable
+            ? 'Voice session coordination is temporarily unavailable.'
+            : 'An active voice session is already running. Please try again shortly.',
         },
       },
-      429
+      isStoreUnavailable ? 503 : 429
     );
   }
 
-  const dbAdapter = createDbAdapter(c.env.DB);
+  // 2. Atomic D1 quota reservation (fail-closed if D1 unavailable or ceilings reached)
   const quota = await reserveProviderQuota(dbAdapter, {
     providerId: 'gemini_live',
     modelId: voice.model,
@@ -145,7 +160,7 @@ voiceRouter.get('/ws', async (c) => {
   });
 
   if (!quota.allowed) {
-    releaseVisitorSlot(visitorKey, sessionId);
+    await releaseSharedVoiceLease(dbAdapter, { visitorKey, sessionId });
     recordVoiceErrorCategory(quota.reason || 'voice_quota_exhausted');
     return c.json(
       {
@@ -158,7 +173,23 @@ voiceRouter.get('/ws', async (c) => {
     );
   }
 
-  const pair = new (globalThis as any).WebSocketPair();
+  let pair: any;
+  try {
+    pair = new (globalThis as any).WebSocketPair();
+  } catch {
+    await releaseSharedVoiceLease(dbAdapter, { visitorKey, sessionId });
+    recordVoiceErrorCategory('websocket_pair_unavailable');
+    return c.json(
+      {
+        error: {
+          code: 'websocket_unavailable',
+          message: 'WebSocket upgrade is unavailable in this runtime.',
+        },
+      },
+      500
+    );
+  }
+
   const client = pair[0];
   const server = pair[1];
   server.accept();
@@ -170,6 +201,13 @@ voiceRouter.get('/ws', async (c) => {
     config: voice,
     db: dbAdapter,
     quotaWindow: { minuteKey: quota.minuteKey, dayKey: quota.dayKey },
+    waitUntil: (promise) => {
+      try {
+        c.executionCtx?.waitUntil?.(promise);
+      } catch {
+        // Ignore when ExecutionContext is absent in unit tests
+      }
+    },
   });
 
   return new Response(null, {

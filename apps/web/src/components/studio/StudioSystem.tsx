@@ -405,9 +405,25 @@ export const StudioSystem: React.FC = () => {
               </span>
             </div>
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
-              <span className="text-[var(--text-muted)]">Availability / Eligibility:</span>
+              <span className="text-[var(--text-muted)]">Configured Eligibility:</span>
               <span className="font-mono text-[var(--text-primary)]">
-                {inferenceData?.voice?.eligible ? 'Eligible' : inferenceData?.voice?.eligibility_reason || 'Unverified'}
+                {inferenceData?.voice?.eligible
+                  ? 'Eligible (Live Free Tier Verified)'
+                  : inferenceData?.voice?.eligibility_reason || 'Unverified'}
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+              <span className="text-[var(--text-muted)]">Observed Connectivity:</span>
+              <span className="font-mono text-[var(--text-primary)]">
+                {inferenceData?.voice?.availability_checked ? 'Verified Live Session' : 'Unverified (No Session Yet)'}
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+              <span className="text-[var(--text-muted)]">Effective Ceilings (10% Headroom):</span>
+              <span className="font-mono text-[var(--text-primary)]">
+                {inferenceData?.voice?.effective_limits
+                  ? `${inferenceData.voice.effective_limits.rpm} RPM • ${inferenceData.voice.effective_limits.rpd} RPD • ${inferenceData.voice.effective_limits.tpm.toLocaleString()} TPM • ${inferenceData.voice.effective_limits.tpd.toLocaleString()} TPD`
+                  : '5 RPM • 90 RPD • 45,000 TPM • 90,000 TPD'}
               </span>
             </div>
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">

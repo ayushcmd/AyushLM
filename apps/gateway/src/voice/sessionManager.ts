@@ -6,7 +6,15 @@ import {
   VOICE_TOOL_NAME,
   executePublicKnowledgeLookup,
 } from './knowledgeTool.js';
-import { reconcileProviderUsage } from '../inference/usage.js';
+import {
+  getWindowKeys,
+  reconcileProviderUsage,
+  reserveAdditionalVoiceTokens,
+} from '../inference/usage.js';
+import {
+  releaseSharedVoiceLease,
+  renewSharedVoiceLease,
+} from './concurrency.js';
 
 export interface RelayWebSocket {
   send(data: string): void;
@@ -18,15 +26,28 @@ export interface RelayWebSocket {
 export const GEMINI_LIVE_WS_ENDPOINT =
   'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 
-const MAX_AUDIO_BASE64_CHARS = 65536;
-const MAX_TEXT_INPUT_CHARS = 500;
-const ESTIMATED_SESSION_TOKENS = 2000;
+export const MAX_AUDIO_CHUNK_BYTES = 16384; // 0.5s of 16kHz 16-bit mono PCM (~16KB)
+export const AUDIO_RATE_WINDOW_MS = 5000;
+export const MAX_AUDIO_BYTES_PER_WINDOW = 240000; // 1.5x real-time (32 KB/s * 5s * 1.5)
+export const MAX_AUDIO_FRAMES_PER_WINDOW = 125; // 25 frames/sec max
+export const SPEECH_RMS_THRESHOLD = 0.012;
+const BYTES_PER_AUDIO_BUDGET_STEP = 320000; // ~10s of 16kHz 16-bit PCM
+const ADDITIONAL_AUDIO_TOKEN_STEP = 1000;
+const INITIAL_RESERVED_TOKENS = 2000;
+const SETUP_TIMEOUT_MS = 10000;
+const PROVIDER_TURN_WATCHDOG_MS = 25000;
+const LEASE_RENEW_INTERVAL_MS = 30000;
 
-const activeVisitorSessions = new Map<string, Set<string>>();
 let lastVoiceErrorCategory: string | null = null;
+let lastVoiceSuccessAt: number | null = null;
+let isolateActiveSessions = 0;
 
 export function getLastVoiceErrorCategory(): string | null {
   return lastVoiceErrorCategory;
+}
+
+export function getLastVoiceSuccessAt(): number | null {
+  return lastVoiceSuccessAt;
 }
 
 export function recordVoiceErrorCategory(category: string | null): void {
@@ -34,35 +55,44 @@ export function recordVoiceErrorCategory(category: string | null): void {
 }
 
 export function getActiveVoiceSessionCount(): number {
-  let total = 0;
-  for (const sessions of activeVisitorSessions.values()) {
-    total += sessions.size;
-  }
-  return total;
-}
-
-export function acquireVisitorSlot(visitorKey: string, sessionId: string, maxConcurrent: number): boolean {
-  const existing = activeVisitorSessions.get(visitorKey) || new Set<string>();
-  if (existing.size >= maxConcurrent) {
-    return false;
-  }
-  existing.add(sessionId);
-  activeVisitorSessions.set(visitorKey, existing);
-  return true;
-}
-
-export function releaseVisitorSlot(visitorKey: string, sessionId: string): void {
-  const existing = activeVisitorSessions.get(visitorKey);
-  if (!existing) return;
-  existing.delete(sessionId);
-  if (existing.size === 0) {
-    activeVisitorSessions.delete(visitorKey);
-  }
+  return isolateActiveSessions;
 }
 
 export function resetVoiceSessionsForTests(): void {
-  activeVisitorSessions.clear();
+  isolateActiveSessions = 0;
   lastVoiceErrorCategory = null;
+  lastVoiceSuccessAt = null;
+}
+
+/**
+ * Validates base64 encoding and decodes into raw bytes.
+ * Returns null if malformed.
+ */
+export function decodeStrictBase64(b64: string): Uint8Array | null {
+  if (!b64 || b64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) {
+    return null;
+  }
+  try {
+    const buf = Buffer.from(b64, 'base64');
+    return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Computes normalized RMS energy [0..1] for 16-bit little-endian signed PCM bytes.
+ */
+export function computePcm16Rms(bytes: Uint8Array): number {
+  const sampleCount = Math.floor(bytes.byteLength / 2);
+  if (sampleCount === 0) return 0;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let sumSq = 0;
+  for (let i = 0; i < sampleCount; i++) {
+    const sample = view.getInt16(i * 2, true) / 32768;
+    sumSq += sample * sample;
+  }
+  return Math.sqrt(sumSq / sampleCount);
 }
 
 export function buildVoiceSystemInstruction(knowledgeOnly: boolean): string {
@@ -88,6 +118,8 @@ export interface StartRelayOptions {
   config: ResolvedVoiceConfig;
   db?: DatabaseQuerier | null;
   quotaWindow?: { minuteKey: string; dayKey: string };
+  allowSyntheticTextForTest?: boolean;
+  waitUntil?: (promise: Promise<unknown>) => void;
   createUpstreamSocket?: (url: string) => RelayWebSocket;
   onSessionClosed?: () => void;
 }
@@ -116,7 +148,8 @@ async function decodeMessageText(data: unknown): Promise<string | null> {
 
 /**
  * Bridges a browser WebSocket to Gemini Live over a server-mediated session,
- * enforcing knowledge boundaries, server-side tool execution, and session timers.
+ * enforcing knowledge boundaries, audio throughput bounds, meaningful inactivity,
+ * ongoing token budgets, and shared D1 concurrency leases.
  */
 export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: string; close: (reason?: string) => void } {
   const sessionId = options.sessionId || randomUUID();
@@ -124,26 +157,56 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
   const startedAt = Date.now();
   let closed = false;
   let setupCompleted = false;
-  let latestUsage = { inputTokens: 0, outputTokens: 0 };
+  let assistantSpeaking = false;
+
+  // Cumulative usage tracking to prevent double-counting
+  let reportedInputTokens = 0;
+  let reportedOutputTokens = 0;
+  let reportedTotalTokens = 0;
+  let committedInputTokens = 0;
+  let committedOutputTokens = 0;
+  let totalReservedTokens = options.quotaWindow ? INITIAL_RESERVED_TOKENS : 0;
+  let unbudgetedAudioBytes = 0;
+  let totalInputAudioBytes = 0;
+  let lastLeaseRenewAt = startedAt;
+  let budgetCheckInFlight = false;
+
+  // Sliding 5-second window for audio throughput protection
+  const audioFrameHistory: Array<{ ts: number; bytes: number }> = [];
 
   let maxTimer: ReturnType<typeof setTimeout> | null = null;
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
+  let setupTimer: ReturnType<typeof setTimeout> | null = null;
+  let providerWatchdogTimer: ReturnType<typeof setTimeout> | null = null;
+
+  isolateActiveSessions += 1;
 
   const upstreamUrl = `${GEMINI_LIVE_WS_ENDPOINT}?key=${encodeURIComponent(config.apiKey || '')}`;
   const upstreamSocket = options.createUpstreamSocket
     ? options.createUpstreamSocket(upstreamUrl)
     : (new WebSocket(upstreamUrl) as unknown as RelayWebSocket);
 
+  const trackBg = (p: Promise<unknown>) => {
+    if (options.waitUntil) {
+      options.waitUntil(p);
+    } else {
+      void p;
+    }
+  };
+
   const cleanup = (reason: string, clientCode = 1000) => {
     if (closed) return;
     closed = true;
+    isolateActiveSessions = Math.max(0, isolateActiveSessions - 1);
 
     if (maxTimer) clearTimeout(maxTimer);
     if (idleTimer) clearTimeout(idleTimer);
+    if (setupTimer) clearTimeout(setupTimer);
+    if (providerWatchdogTimer) clearTimeout(providerWatchdogTimer);
     maxTimer = null;
     idleTimer = null;
-
-    releaseVisitorSlot(visitorKey, sessionId);
+    setupTimer = null;
+    providerWatchdogTimer = null;
 
     safeSend(clientSocket, { type: 'session_ended', reason });
     try {
@@ -157,54 +220,131 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
       // Ignore already closed upstream socket
     }
 
-    if (db && options.quotaWindow) {
-      void reconcileProviderUsage(db, {
-        providerId: 'gemini_live',
-        modelId: config.model,
-        minuteKey: options.quotaWindow.minuteKey,
-        dayKey: options.quotaWindow.dayKey,
-        estimatedTokens: ESTIMATED_SESSION_TOKENS,
-        actualInputTokens: latestUsage.inputTokens,
-        actualOutputTokens: latestUsage.outputTokens,
-        errorOccurred: reason.startsWith('error') || reason === 'upstream_error',
-      });
-    }
+    const finalizeAsync = async () => {
+      await releaseSharedVoiceLease(db, { visitorKey, sessionId });
 
-    if (db) {
-      const durationMs = Date.now() - startedAt;
-      void db
-        .query(
-          `INSERT INTO request_logs (id, client_type, route, scope, latency_ms, status_code, provider_id, foundation_model, input_tokens, output_tokens, error_category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
-          [
-            randomUUID(),
-            'public',
-            '/v1/voice/ws',
-            'public:read',
-            durationMs,
-            reason.startsWith('error') ? 502 : 200,
-            'gemini_live',
-            config.model,
-            latestUsage.inputTokens,
-            latestUsage.outputTokens,
-            reason.startsWith('error') ? reason : null,
-          ]
-        )
-        .catch(() => {});
-    }
+      if (db && options.quotaWindow) {
+        const remainingInput = Math.max(0, reportedInputTokens - committedInputTokens);
+        const remainingOutput = Math.max(0, reportedOutputTokens - committedOutputTokens);
+        const alreadyCommitted = committedInputTokens + committedOutputTokens;
+        const remainingEstimated = Math.max(0, totalReservedTokens - alreadyCommitted);
 
+        await reconcileProviderUsage(db, {
+          providerId: 'gemini_live',
+          modelId: config.model,
+          minuteKey: options.quotaWindow.minuteKey,
+          dayKey: options.quotaWindow.dayKey,
+          estimatedTokens: remainingEstimated,
+          actualInputTokens: reportedTotalTokens > 0 ? remainingInput : 0,
+          actualOutputTokens: reportedTotalTokens > 0 ? remainingOutput : 0,
+          rateLimitHit: reason === 'quota_exhausted',
+          errorOccurred: reason.startsWith('error') || reason === 'upstream_error',
+        });
+      }
+
+      if (db) {
+        const durationMs = Date.now() - startedAt;
+        await db
+          .query(
+            `INSERT INTO request_logs (id, client_type, route, scope, latency_ms, status_code, provider_id, foundation_model, input_tokens, output_tokens, error_category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+            [
+              randomUUID(),
+              'public',
+              '/v1/voice/ws',
+              'public:read',
+              durationMs,
+              reason.startsWith('error') ? 502 : 200,
+              'gemini_live',
+              config.model,
+              reportedInputTokens,
+              reportedOutputTokens,
+              reason.startsWith('error') ? reason : null,
+            ]
+          )
+          .catch(() => {});
+      }
+    };
+
+    trackBg(finalizeAsync());
     options.onSessionClosed?.();
   };
 
   const resetIdleTimer = () => {
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
+      if (assistantSpeaking) {
+        // Defer once while assistant is actively speaking; providerWatchdogTimer bounds hung turns
+        resetIdleTimer();
+        return;
+      }
       cleanup('idle_timeout', 1000);
     }, config.idleTimeoutSeconds * 1000);
+
+    const now = Date.now();
+    if (db && now - lastLeaseRenewAt >= LEASE_RENEW_INTERVAL_MS) {
+      lastLeaseRenewAt = now;
+      trackBg(renewSharedVoiceLease(db, { visitorKey, sessionId }));
+    }
+  };
+
+  const resetProviderWatchdog = () => {
+    if (providerWatchdogTimer) clearTimeout(providerWatchdogTimer);
+    providerWatchdogTimer = setTimeout(() => {
+      if (assistantSpeaking && !closed) {
+        assistantSpeaking = false;
+        recordVoiceErrorCategory('provider_turn_timeout');
+        cleanup('error_provider_timeout', 1011);
+      }
+    }, PROVIDER_TURN_WATCHDOG_MS);
+  };
+
+  const clearProviderWatchdog = () => {
+    if (providerWatchdogTimer) {
+      clearTimeout(providerWatchdogTimer);
+      providerWatchdogTimer = null;
+    }
+  };
+
+  const reserveAdditionalBudget = async (tokensNeeded: number) => {
+    if (closed || !db || !options.quotaWindow || budgetCheckInFlight) return;
+    budgetCheckInFlight = true;
+    try {
+      const res = await reserveAdditionalVoiceTokens(db, {
+        additionalTokens: tokensNeeded,
+        limits: config.limits,
+      });
+      if (!res.allowed) {
+        recordVoiceErrorCategory(res.reason || 'quota_exhausted');
+        safeSend(clientSocket, {
+          type: 'error',
+          code: 'voice_quota_exhausted',
+          message: 'Voice session token budget reached. Ending session safely.',
+        });
+        cleanup('quota_exhausted', 1000);
+        return;
+      }
+      totalReservedTokens += tokensNeeded;
+    } finally {
+      budgetCheckInFlight = false;
+    }
   };
 
   maxTimer = setTimeout(() => {
     cleanup('max_duration', 1000);
   }, config.maxSessionSeconds * 1000);
+
+  setupTimer = setTimeout(() => {
+    if (!setupCompleted && !closed) {
+      recordVoiceErrorCategory('setup_timeout');
+      safeSend(clientSocket, {
+        type: 'error',
+        code: 'setup_timeout',
+        message: 'Live voice session setup timed out.',
+      });
+      cleanup('error_setup_timeout', 1011);
+    }
+  }, SETUP_TIMEOUT_MS);
+
   resetIdleTimer();
 
   upstreamSocket.addEventListener('open', () => {
@@ -250,6 +390,11 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
 
     if (msg.setupComplete) {
       setupCompleted = true;
+      if (setupTimer) {
+        clearTimeout(setupTimer);
+        setupTimer = null;
+      }
+      lastVoiceSuccessAt = Date.now();
       safeSend(clientSocket, {
         type: 'session_ready',
         sessionId,
@@ -261,19 +406,33 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
     }
 
     if (msg.usageMetadata) {
-      latestUsage = {
-        inputTokens: Number(msg.usageMetadata.promptTokenCount || 0),
-        outputTokens: Number(msg.usageMetadata.responseTokenCount || 0),
-      };
+      const nextIn = Number(msg.usageMetadata.promptTokenCount || 0);
+      const nextOut = Number(msg.usageMetadata.responseTokenCount || 0);
+      const nextTotal = Number(msg.usageMetadata.totalTokenCount || nextIn + nextOut);
+
+      // Gemini Live usageMetadata is cumulative across the session
+      reportedInputTokens = Math.max(reportedInputTokens, nextIn);
+      reportedOutputTokens = Math.max(reportedOutputTokens, nextOut);
+      reportedTotalTokens = Math.max(reportedTotalTokens, nextTotal);
+
+      if (reportedTotalTokens > totalReservedTokens && db && options.quotaWindow) {
+        const deficit = reportedTotalTokens - totalReservedTokens;
+        committedInputTokens = reportedInputTokens;
+        committedOutputTokens = reportedOutputTokens;
+        await reserveAdditionalBudget(deficit);
+        if (closed) return;
+      }
     }
 
     if (msg.toolCall?.functionCalls && Array.isArray(msg.toolCall.functionCalls)) {
+      resetIdleTimer();
       const functionResponses: any[] = [];
       safeSend(clientSocket, { type: 'tool_status', status: 'searching' });
 
       for (const call of msg.toolCall.functionCalls) {
         if (call?.name === VOICE_TOOL_NAME) {
           const result = await executePublicKnowledgeLookup(db, call.args, config);
+          if (closed) return;
           functionResponses.push({
             id: call.id,
             name: call.name,
@@ -305,11 +464,17 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
     const sc = msg.serverContent;
     if (sc) {
       if (sc.interrupted) {
+        assistantSpeaking = false;
+        clearProviderWatchdog();
+        resetIdleTimer();
         safeSend(clientSocket, { type: 'interrupted' });
       }
       if (sc.modelTurn?.parts && Array.isArray(sc.modelTurn.parts)) {
         for (const part of sc.modelTurn.parts) {
           if (part?.inlineData?.data) {
+            assistantSpeaking = true;
+            resetProviderWatchdog();
+            lastVoiceSuccessAt = Date.now();
             safeSend(clientSocket, {
               type: 'audio',
               data: part.inlineData.data,
@@ -319,6 +484,7 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
         }
       }
       if (sc.inputTranscription?.text) {
+        resetIdleTimer();
         safeSend(clientSocket, {
           type: 'transcript',
           role: 'user',
@@ -333,6 +499,8 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
         });
       }
       if (sc.turnComplete) {
+        assistantSpeaking = false;
+        clearProviderWatchdog();
         safeSend(clientSocket, { type: 'turn_complete' });
       }
     }
@@ -384,6 +552,15 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
       return;
     }
 
+    if (!msg || typeof msg !== 'object') {
+      safeSend(clientSocket, {
+        type: 'error',
+        code: 'invalid_payload',
+        message: 'Invalid voice message payload.',
+      });
+      return;
+    }
+
     if (msg.type === 'stop') {
       cleanup('user_stopped', 1000);
       return;
@@ -394,15 +571,66 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
     }
 
     if (msg.type === 'audio') {
-      if (typeof msg.data !== 'string' || msg.data.length === 0 || msg.data.length > MAX_AUDIO_BASE64_CHARS) {
+      if (typeof msg.data !== 'string') {
         safeSend(clientSocket, {
           type: 'error',
           code: 'invalid_audio_chunk',
-          message: 'Audio chunk missing or exceeds size limit.',
+          message: 'Audio payload must be a base64 string.',
         });
         return;
       }
-      resetIdleTimer();
+
+      if (msg.mimeType !== undefined && msg.mimeType !== 'audio/pcm;rate=16000' && msg.mimeType !== 'audio/pcm') {
+        safeSend(clientSocket, {
+          type: 'error',
+          code: 'unsupported_audio_format',
+          message: 'Only 16kHz 16-bit PCM audio is supported.',
+        });
+        return;
+      }
+
+      const decoded = decodeStrictBase64(msg.data);
+      if (!decoded || decoded.byteLength === 0 || decoded.byteLength > MAX_AUDIO_CHUNK_BYTES || decoded.byteLength % 2 !== 0) {
+        safeSend(clientSocket, {
+          type: 'error',
+          code: 'invalid_audio_chunk',
+          message: 'Malformed or oversized 16-bit PCM audio chunk.',
+        });
+        return;
+      }
+
+      const now = Date.now();
+      audioFrameHistory.push({ ts: now, bytes: decoded.byteLength });
+      while (audioFrameHistory.length > 0 && now - audioFrameHistory[0].ts > AUDIO_RATE_WINDOW_MS) {
+        audioFrameHistory.shift();
+      }
+      const windowBytes = audioFrameHistory.reduce((acc, item) => acc + item.bytes, 0);
+      if (windowBytes > MAX_AUDIO_BYTES_PER_WINDOW || audioFrameHistory.length > MAX_AUDIO_FRAMES_PER_WINDOW) {
+        recordVoiceErrorCategory('audio_rate_exceeded');
+        safeSend(clientSocket, {
+          type: 'error',
+          code: 'audio_rate_exceeded',
+          message: 'Audio transmission rate exceeded real-time bounds.',
+        });
+        cleanup('error_audio_rate_exceeded', 1008);
+        return;
+      }
+
+      // Meaningful inactivity: only genuine speech energy resets the 30s idle timer
+      const rms = computePcm16Rms(decoded);
+      if (rms >= SPEECH_RMS_THRESHOLD) {
+        resetIdleTimer();
+      }
+
+      // Ongoing audio budget enforcement across minute/day windows
+      totalInputAudioBytes += decoded.byteLength;
+      unbudgetedAudioBytes += decoded.byteLength;
+      if (unbudgetedAudioBytes >= BYTES_PER_AUDIO_BUDGET_STEP && db && options.quotaWindow) {
+        unbudgetedAudioBytes -= BYTES_PER_AUDIO_BUDGET_STEP;
+        await reserveAdditionalBudget(ADDITIONAL_AUDIO_TOKEN_STEP);
+        if (closed) return;
+      }
+
       safeSend(upstreamSocket, {
         realtimeInput: {
           audio: {
@@ -415,7 +643,15 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
     }
 
     if (msg.type === 'text') {
-      if (typeof msg.text !== 'string' || !msg.text.trim() || msg.text.length > MAX_TEXT_INPUT_CHARS) {
+      if (!options.allowSyntheticTextForTest) {
+        safeSend(clientSocket, {
+          type: 'error',
+          code: 'unsupported_message_type',
+          message: 'Text injection is disabled on public live voice sessions.',
+        });
+        return;
+      }
+      if (typeof msg.text !== 'string' || !msg.text.trim() || msg.text.length > 500) {
         safeSend(clientSocket, {
           type: 'error',
           code: 'invalid_text_input',
@@ -430,7 +666,14 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
           turnComplete: true,
         },
       });
+      return;
     }
+
+    safeSend(clientSocket, {
+      type: 'error',
+      code: 'unsupported_message_type',
+      message: 'Unsupported voice control message.',
+    });
   });
 
   clientSocket.addEventListener('close', () => {

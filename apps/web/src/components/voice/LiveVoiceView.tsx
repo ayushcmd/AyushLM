@@ -10,7 +10,7 @@ interface LiveVoiceViewProps {
 }
 
 const DEFAULT_DISCLOSURE =
-  'AyushLM Live uses Google Gemini to process your voice and relevant public knowledge. Please avoid sharing sensitive information.';
+  'AyushLM Live uses Google Gemini Free Tier to process your voice and relevant public knowledge. Under Google Free Tier terms, submitted audio and context may be used by Google to improve its products. Please avoid sharing sensitive or private information.';
 
 const STATE_LABELS: Record<VoiceSessionState, string> = {
   idle: 'Idle...',
