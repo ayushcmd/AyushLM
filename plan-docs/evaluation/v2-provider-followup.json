@@ -1,0 +1,34 @@
+{
+  "gemini-native": {
+    "status": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+  },
+  "openrouter-endpoints": {
+    "status": 200,
+    "endpoints": [
+      {
+        "provider_name": "Nvidia",
+        "name": "Nvidia | nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
+        "tag": "nvidia",
+        "pricing": {
+          "prompt": "0",
+          "completion": "0",
+          "discount": 0
+        },
+        "context_length": 1000000,
+        "supports_implicit_caching": false,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "max_tokens",
+          "seed",
+          "top_p",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ]
+      }
+    ]
+  }
+}

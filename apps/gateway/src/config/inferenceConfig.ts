@@ -1,6 +1,22 @@
 export type RoutingStrategy = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only' | 'groq_only';
 
 export interface InferenceEnvBindings {
+  GEMINI_API_KEY?: string;
+  GEMINI_ENABLED?: string;
+  GEMINI_MODEL?: string;
+  GEMINI_FREE_TIER_VERIFIED?: string;
+  GEMINI_MAX_RPM?: string;
+  GEMINI_MAX_RPD?: string;
+  GEMINI_MAX_TPM?: string;
+  GEMINI_MAX_TPD?: string;
+  OPENROUTER_API_KEY?: string;
+  OPENROUTER_ENABLED?: string;
+  OPENROUTER_MODEL?: string;
+  OPENROUTER_BASE_URL?: string;
+  OPENROUTER_ALLOWED_PROVIDERS?: string;
+  OPENROUTER_MAX_RPM?: string;
+  OPENROUTER_MAX_RPD?: string;
+  INFERENCE_COLLABORATION?: string;
   ENVIRONMENT?: string;
   ALLOWED_ORIGINS?: string;
   OLLAMA_ENABLED?: string;
@@ -36,7 +52,20 @@ export interface InferenceSettingsRow {
   updated_at?: string;
 }
 
+export interface AdditionalProviderConfig {
+  apiKey?: string;
+  configured: boolean;
+  enabled: boolean;
+  model: string;
+  eligible: boolean;
+  eligibilityReason: string;
+  allowedProviders: string[];
+  limits: { rpm: number; rpd: number; tpm: number; tpd: number };
+}
+
 export interface ResolvedInferenceConfig {
+  additionalProviders?: Record<'gemini' | 'openrouter', AdditionalProviderConfig>;
+  collaborationEnabled?: boolean;
   isProduction: boolean;
   routingMode: RoutingStrategy;
   fallbackEnabled: boolean;
@@ -108,9 +137,7 @@ export function resolveInferenceConfig(
   const ollamaEnabled = !isProduction && envOllamaEnabled && dbOllamaEnabled;
 
   // Fail closed: private knowledge external processing remains disabled by default.
-  const envAllowPrivate = parseBoolEnv(env.GROQ_ALLOW_PRIVATE_DATA, false);
-  const dbAllowPrivate = dbSettings?.allow_private_external === 1;
-  const allowPrivateDataExternal = envAllowPrivate && dbAllowPrivate;
+  const allowPrivateDataExternal = false; // V2 Phase 1 locks private data off every external provider.
 
   // Public knowledge external processing can be explicitly approved via env or D1 settings.
   const envPublicSet = env.GROQ_ALLOW_PUBLIC_KNOWLEDGE !== undefined;
@@ -126,7 +153,33 @@ export function resolveInferenceConfig(
     routingMode = 'groq_only';
   }
 
+  const additional = (id: 'gemini' | 'openrouter'): AdditionalProviderConfig => {
+    const gemini = id === 'gemini';
+    const apiKey = gemini ? env.GEMINI_API_KEY : env.OPENROUTER_API_KEY;
+    const model = (gemini ? env.GEMINI_MODEL : env.OPENROUTER_MODEL) ||
+      (gemini ? 'gemini-3.1-flash-lite' : 'nvidia/nemotron-3-ultra-550b-a55b:free');
+    const allowedProviders = (env.OPENROUTER_ALLOWED_PROVIDERS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const eligible = gemini
+      ? model === 'gemini-3.1-flash-lite' && parseBoolEnv(env.GEMINI_FREE_TIER_VERIFIED, false)
+      : model === 'nvidia/nemotron-3-ultra-550b-a55b:free' &&
+        (!env.OPENROUTER_BASE_URL || env.OPENROUTER_BASE_URL === 'https://openrouter.ai/api/v1') &&
+        allowedProviders.length > 0;
+    return {
+      apiKey, configured: Boolean(apiKey), model, eligible, allowedProviders,
+      enabled: Boolean(apiKey) && eligible && parseBoolEnv(gemini ? env.GEMINI_ENABLED : env.OPENROUTER_ENABLED, false),
+      eligibilityReason: eligible ? 'validated_configuration' : gemini ? 'free_tier_verification_required_or_model_not_allowed' : 'approved_downstream_provider_and_free_model_required',
+      limits: {
+        rpm: Math.min(gemini ? 12 : 15, parsePositiveInt(gemini ? env.GEMINI_MAX_RPM : env.OPENROUTER_MAX_RPM, gemini ? 12 : 15)),
+        rpd: Math.min(gemini ? 400 : 45, parsePositiveInt(gemini ? env.GEMINI_MAX_RPD : env.OPENROUTER_MAX_RPD, gemini ? 400 : 45)),
+        tpm: gemini ? Math.min(200000, parsePositiveInt(env.GEMINI_MAX_TPM, 200000)) : 8000,
+        tpd: gemini ? Math.min(100000, parsePositiveInt(env.GEMINI_MAX_TPD, 100000)) : 50000,
+      },
+    };
+  };
+
   return {
+    additionalProviders: { gemini: additional('gemini'), openrouter: additional('openrouter') },
+    collaborationEnabled: parseBoolEnv(env.INFERENCE_COLLABORATION, false),
     isProduction,
     routingMode,
     fallbackEnabled:

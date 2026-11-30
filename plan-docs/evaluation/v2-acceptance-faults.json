@@ -1,0 +1,461 @@
+{
+  "rubric": {
+    "method": "Same question and expected facts for both modes. Assistant review scores correctness (0-4), relevance (0-2), completeness (0-2), clarity/format (0-2), and records unsupported claims separately.",
+    "cases": [
+      {
+        "id": "technical",
+        "expected": [
+          "Sorted input requirement",
+          "O(log n) search complexity",
+          "Corrects both supplied false claims"
+        ]
+      },
+      {
+        "id": "coding",
+        "expected": [
+          "0/1 false",
+          "2 true",
+          "9 false",
+          "17 true",
+          "General primality algorithm"
+        ]
+      },
+      {
+        "id": "reasoning",
+        "expected": [
+          "Valid base case",
+          "Inductive hypothesis",
+          "Correct n+1 step",
+          "Formula preserved"
+        ]
+      },
+      {
+        "id": "general",
+        "expected": [
+          "One sentence",
+          "Encouraging tone",
+          "Relevant to a beginner"
+        ]
+      },
+      {
+        "id": "multilingual",
+        "expected": [
+          "Hindi",
+          "Sorted collection",
+          "Halving search range",
+          "Two sentences"
+        ]
+      },
+      {
+        "id": "followup",
+        "expected": [
+          "26 only",
+          "Uses prior context"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "fallback-before-stream",
+      "collaboration": false,
+      "stream": true,
+      "status": 200,
+      "latencyMs": 1791,
+      "content": "Binary search only functions on sorted arrays, as it relies on the order to eliminate half of the search space in each step. Consequently, it does not take constant time but rather logarithmic time, denoted as O(log n). Therefore, the performance scales with the size of the input rather than remaining fixed.",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "provider": "gemini",
+        "foundation_model": "gemini-3.1-flash-lite",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": true,
+        "fallback_reason": "groq_server_error"
+      },
+      "done": true,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": true
+        },
+        {
+          "provider": "gemini",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 677
+        },
+        {
+          "provider": "gemini",
+          "requests": 1,
+          "tokens": 150
+        }
+      ]
+    },
+    {
+      "id": "all-providers-unavailable",
+      "collaboration": true,
+      "stream": false,
+      "status": 503,
+      "latencyMs": 11,
+      "content": "",
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": true
+        },
+        {
+          "provider": "gemini",
+          "injected": true
+        },
+        {
+          "provider": "groq",
+          "injected": true
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 2,
+          "tokens": 1288
+        },
+        {
+          "provider": "gemini",
+          "requests": 1,
+          "tokens": 601
+        }
+      ]
+    },
+    {
+      "id": "deterministic-public-fixture",
+      "collaboration": true,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 10,
+      "content": "Ayush Raj is pursuing a **B.S. in Computer Science and Data Analytics (CSDA)** at **IIT Patna**, having started in 2024 with expected graduation in **2028**.",
+      "metadata": {
+        "route": "ROUTE_B_DIRECT_FACT",
+        "policy_route": "ROUTE_B_VERIFIED_FACT",
+        "intent": "personal_education",
+        "abstained": false,
+        "reason": "direct_query|direct_d1_education_summary",
+        "routing_reason": "direct_d1_education_summary",
+        "provider": "deterministic",
+        "foundation_model": "d1-extractor",
+        "fallback_occurred": false,
+        "sources": [
+          {
+            "id": "education-education",
+            "heading": "Education",
+            "title": "IIT Patna CSDA",
+            "category": "education"
+          }
+        ]
+      },
+      "done": false,
+      "outbound": [],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 0,
+          "tokens": 0
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "live-gemini-cancellation",
+      "visibleChunks": 1,
+      "category": "aborted"
+    },
+    {
+      "id": "partial-stream-interruption",
+      "collaboration": true,
+      "stream": true,
+      "status": 200,
+      "latencyMs": 46,
+      "content": "A synthetic partial response for interruption verification. A synthetic partial response for interruption verification. A synthetic partial response for interruption verification. A synthetic partial response for interruption verification. A synthetic partial response for interruption verification.",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-20b",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": false
+      },
+      "done": false,
+      "error": {
+        "message": "Response interrupted. Please retry.",
+        "type": "interrupted_stream",
+        "retryable": true,
+        "provider": "groq",
+        "finish_reason": "interrupted"
+      },
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": true
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 644
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "gemini-quota-exhausted",
+      "collaboration": true,
+      "stream": false,
+      "status": 503,
+      "latencyMs": 7,
+      "content": "",
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": true
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 644
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    }
+  ],
+  "dashboard": {
+    "settings": {
+      "environment": "development",
+      "routing_mode": "prefer_groq",
+      "fallback_enabled": true,
+      "allow_public_knowledge_external": true,
+      "allow_private_data_external": false,
+      "groq_enabled": true,
+      "groq_configured": true,
+      "groq_key_status": "configured",
+      "ollama_enabled": false,
+      "groq_model": "openai/gpt-oss-20b",
+      "groq_advanced_model": "openai/gpt-oss-120b",
+      "groq_limits": {
+        "rpm": 30,
+        "rpd": 1000,
+        "tpm": 8000,
+        "tpd": 200000
+      },
+      "ollama_model": "ayushlm-v1",
+      "local_dev_vars_hint": "Configure GROQ_API_KEY in apps/gateway/.dev.vars (local) or Wrangler Secrets (production)."
+    },
+    "providers": [
+      {
+        "providerId": "groq",
+        "displayName": "Groq Cloud (GPT-OSS)",
+        "modelIds": [
+          "openai/gpt-oss-20b",
+          "openai/gpt-oss-120b"
+        ],
+        "defaultModel": "openai/gpt-oss-20b",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": true,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 131072,
+        "maxOutputTokens": 4096,
+        "timeoutMs": 22000,
+        "healthStatus": "degraded",
+        "rateLimits": {
+          "rpm": 30,
+          "rpd": 1000,
+          "tpm": 8000,
+          "tpd": 200000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "public_knowledge_allowed": true,
+        "private_data_allowed": false,
+        "last_error_category": "server_error",
+        "availability_checked": true,
+        "last_success_at": 1796033168720,
+        "day_usage": {
+          "dayKey": "2026-11-30",
+          "requests": 5,
+          "totalTokens": 3253
+        }
+      },
+      {
+        "providerId": "gemini",
+        "displayName": "Google Gemini",
+        "modelIds": [
+          "gemini-3.1-flash-lite"
+        ],
+        "defaultModel": "gemini-3.1-flash-lite",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": true,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 1048576,
+        "maxOutputTokens": 2048,
+        "timeoutMs": 20000,
+        "healthStatus": "healthy",
+        "rateLimits": {
+          "rpm": 12,
+          "rpd": 400,
+          "tpm": 200000,
+          "tpd": 100000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "eligibility_reason": "validated_configuration",
+        "public_knowledge_allowed": false,
+        "private_data_allowed": false,
+        "availability_checked": true,
+        "last_success_at": 1796033168720,
+        "day_usage": {
+          "dayKey": "2026-11-30",
+          "requests": 999999,
+          "totalTokens": 751
+        }
+      },
+      {
+        "providerId": "openrouter",
+        "displayName": "OpenRouter",
+        "modelIds": [
+          "nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "defaultModel": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": false,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 1000000,
+        "maxOutputTokens": 2048,
+        "timeoutMs": 20000,
+        "healthStatus": "disabled",
+        "rateLimits": {
+          "rpm": 15,
+          "rpd": 45,
+          "tpm": 8000,
+          "tpd": 50000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "eligibility_reason": "approved_downstream_provider_and_free_model_required",
+        "public_knowledge_allowed": false,
+        "private_data_allowed": false,
+        "availability_checked": false,
+        "last_success_at": null,
+        "day_usage": {
+          "dayKey": "2026-11-30",
+          "requests": 0,
+          "totalTokens": 0
+        }
+      }
+    ],
+    "usage": {
+      "dayKey": "2026-11-30",
+      "groqDayUsage": {
+        "requests": 5,
+        "inputTokens": 693,
+        "outputTokens": 2560,
+        "totalTokens": 3253,
+        "remainingDailyRequests": 895,
+        "remainingDailyTokens": 176747,
+        "rateLimitHits": 0
+      },
+      "ollamaDayUsage": {
+        "requests": 0,
+        "totalTokens": 0
+      },
+      "telemetrySummary": {
+        "totalRequests": 5,
+        "fallbackCount": 3,
+        "deterministicBypassPct": 20,
+        "meanLatencyMs": 356
+      },
+      "byProvider": [
+        {
+          "provider_id": "groq",
+          "foundation_model": "openai/gpt-oss-20b",
+          "requests": 3,
+          "avg_latency_ms": 14.7,
+          "fallbacks": 2,
+          "total_tokens": 0
+        },
+        {
+          "provider_id": "deterministic",
+          "foundation_model": "d1-extractor",
+          "requests": 1,
+          "avg_latency_ms": 9,
+          "fallbacks": 0,
+          "total_tokens": 51
+        },
+        {
+          "provider_id": "gemini",
+          "foundation_model": "gemini-3.1-flash-lite",
+          "requests": 1,
+          "avg_latency_ms": 1725,
+          "fallbacks": 1,
+          "total_tokens": 150
+        }
+      ]
+    },
+    "privacy_policy": {
+      "private_knowledge_external_allowed": false,
+      "public_knowledge_external_approved": true,
+      "external_data_retention_note": "Check Groq Console Data Controls regarding transient operational logs / Zero Data Retention before enabling external knowledge sharing."
+    }
+  }
+}

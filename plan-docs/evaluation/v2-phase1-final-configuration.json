@@ -1,0 +1,83 @@
+{
+  "verifiedAt": "2026-11-30T10:27:46.025Z",
+  "scope": "Owner-approved Phase 1 finalization; local configuration only; no provider investigation or live API calls repeated.",
+  "configuration": {
+    "GROQ_ENABLED": "true",
+    "GEMINI_ENABLED": "true",
+    "GEMINI_MODEL": "gemini-3.1-flash-lite",
+    "OPENROUTER_ENABLED": "false",
+    "INFERENCE_ROUTING": "prefer_groq",
+    "INFERENCE_FALLBACK": "true",
+    "INFERENCE_COLLABORATION": "false",
+    "GEMINI_ALLOW_PUBLIC_KNOWLEDGE": "false",
+    "GEMINI_ALLOW_PRIVATE_DATA": "false",
+    "OPENROUTER_ALLOW_PUBLIC_KNOWLEDGE": "false",
+    "OPENROUTER_ALLOW_PRIVATE_DATA": "false"
+  },
+  "credentialsPresent": {
+    "groq": true,
+    "gemini": true,
+    "openrouter": true
+  },
+  "geminiConfiguredLimits": {
+    "rpm": 12,
+    "rpd": 400,
+    "tpm": 200000,
+    "tpd": 100000
+  },
+  "geminiEffectiveLimits": {
+    "rpm": 10,
+    "rpd": 360,
+    "tpm": 180000,
+    "tpd": 90000
+  },
+  "groqConfiguredLimits": {
+    "rpm": 30,
+    "rpd": 1000,
+    "tpm": 8000,
+    "tpd": 200000
+  },
+  "openrouterConfiguredLimits": {
+    "rpm": 15,
+    "rpd": 45,
+    "tpm": 8000,
+    "tpd": 50000
+  },
+  "privacy": {
+    "privateExternalAllowed": false,
+    "geminiPersonalSharing": false,
+    "openrouterPersonalSharing": false
+  },
+  "safeTemplate": {
+    "geminiEnabled": false,
+    "openrouterEnabled": false,
+    "collaborationEnabled": false
+  },
+  "result": "passed",
+  "finalizationChecks": {
+    "gatewayVitest": {
+      "passed": 92,
+      "total": 92
+    },
+    "webVitest": {
+      "passed": 24,
+      "total": 24
+    },
+    "pythonUnittest": {
+      "passed": 15,
+      "total": 15
+    },
+    "totalTests": 131,
+    "gatewayTypeScript": "passed",
+    "webTypeScript": "passed",
+    "productionViteBuild": "passed",
+    "bundleKB": {
+      "javascript": 372.26,
+      "javascriptGzip": 103.09,
+      "css": 31.58,
+      "cssGzip": 6.87
+    },
+    "runtimeSourceChanges": false,
+    "liveProviderInvestigationsRepeated": false
+  }
+}

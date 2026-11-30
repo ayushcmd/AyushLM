@@ -1,0 +1,109 @@
+[
+  {
+    "service": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "stream": false,
+    "host": null,
+    "status": 200,
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "content": "42",
+            "extra_content": {
+              "google": {
+                "thought_signature": "EqkBCqYBAVjVB3sJP5xKJIMKgPuK9ST5V3VKn72s7rvKkiWWUJphT5tTVOVJox4yBYFVf7Xuwm2EBhM9CzwhZQCoiMoQMZOFI6lgyvFO3NX4ke2YQKnm13aPSjlVi9we81I3CpacGy4WHUlVTJsRoKBemGAx5pYR4VUWbsECONfqMr8k4N7Odnlj0sqxVsyRMQmxecuBhu60bRbzDh5iGbra0B9D2KnEE5DiSw=="
+              }
+            },
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1796032353,
+      "id": "X0cNa8K5Ir2L694Plr_CgA0",
+      "model": "gemini-3.1-flash-lite",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 14,
+        "total_tokens": 16
+      }
+    },
+    "latencyMs": 3141
+  },
+  {
+    "service": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "stream": true,
+    "host": null,
+    "status": 200,
+    "events": [
+      {
+        "choices": [
+          {
+            "delta": {
+              "content": "42",
+              "role": "assistant"
+            },
+            "index": 0
+          }
+        ],
+        "created": 1796032356,
+        "id": "YkcNa6zgGu7MmNMP5IOv8QE",
+        "model": "gemini-3.1-flash-lite",
+        "object": "chat.completion.chunk",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 14,
+          "total_tokens": 16
+        }
+      },
+      {
+        "choices": [
+          {
+            "delta": {
+              "extra_content": {
+                "google": {
+                  "thought_signature": "EqkBCqYBAVjVB3uWBH9ncb/E/zer7Xg8SY6FX958fwNd7alQDzCzpX1SN3/IpG8sI9G+g9oGBWln4+BNgNyJv0NWnTqd9GwLuwJUNIxYu73SJIliTxu5nZzJfe4aXGVT/RP2mLD5MOsIqdGsKv9+r7yGyYLPb17mRdr+EKsy00RPKifzDEMNhDP5isI8AP3MN+VDo5sAsB7Hw68h+rIv5m/XFOoL8vEyOKLv6w=="
+                }
+              },
+              "role": "assistant"
+            },
+            "finish_reason": "stop",
+            "index": 0
+          }
+        ],
+        "created": 1796032356,
+        "id": "YkcNa6zgGu7MmNMP5IOv8QE",
+        "model": "gemini-3.1-flash-lite",
+        "object": "chat.completion.chunk",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 14,
+          "total_tokens": 16
+        }
+      }
+    ],
+    "latencyMs": 2900
+  },
+  {
+    "service": "openrouter",
+    "model": "particle-ai/particle-1:free",
+    "stream": false,
+    "host": "particle-ai/us",
+    "status": 404,
+    "message": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+    "latencyMs": 714
+  },
+  {
+    "service": "openrouter",
+    "model": "particle-ai/particle-1:free",
+    "stream": true,
+    "host": "particle-ai/us",
+    "status": 404,
+    "message": "No endpoints found matching your data policy (Free model training). Configure: https://openrouter.ai/settings/privacy",
+    "latencyMs": 1542
+  }
+]

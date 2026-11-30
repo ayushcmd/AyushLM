@@ -219,15 +219,7 @@ export class GroqInferenceProvider implements InferenceProvider {
 
   private classifyHttpError(status: number, bodyText: string, headers: Headers): ProviderError {
     const rateLimitSnapshot = extractGroqRateLimitHeaders(headers);
-    let parsedMsg = `Groq API error (${status})`;
-    try {
-      const parsed = JSON.parse(bodyText);
-      if (parsed?.error?.message) {
-        parsedMsg = parsed.error.message;
-      }
-    } catch {
-      if (bodyText.trim()) parsedMsg = bodyText.slice(0, 220);
-    }
+    const parsedMsg = `Groq service error (${status}).`;
 
     if (status === 401 || status === 403) {
       return new ProviderError({
@@ -252,7 +244,7 @@ export class GroqInferenceProvider implements InferenceProvider {
       });
     }
 
-    if (status === 404 || (status === 400 && /model/i.test(parsedMsg))) {
+    if (status === 404 || (status === 400 && /model/i.test(bodyText))) {
       return new ProviderError({
         providerId: 'groq',
         category: 'model_unavailable',

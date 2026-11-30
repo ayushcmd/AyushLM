@@ -5,6 +5,17 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased — V2.0 Phase 1 (owner-approved scope complete)
+
+- Added Gemini/OpenRouter adapters, bounded draft/review/synthesis, provider-aware fallback and complete-request privacy checks.
+- Extended existing D1 accounting and Studio diagnostics without a migration or new dependency.
+- Added adapter, routing, quota, privacy, cancellation and API regression coverage.
+- Validated owner-approved Gemini 3.1 Flash-Lite completion, streaming, cancellation and bounded Groq/Gemini collaboration/fallback locally. The owner deferred OpenRouter activation outside Phase 1 acceptance; its adapter remains implemented and disabled under strict policy.
+- Added conservative confirmed-account Gemini ceilings, Pacific daily reset, retained unknown-failure reservations and observed-success/daily-usage Studio diagnostics.
+- Corrected general technical intent, general prompting, explicit Hindi and final synthesis reasoning budget after live evaluation. The paired sample showed no quality gain, so optional collaboration stays off locally.
+- Finalized the approved Groq-primary/Gemini-fallback scope with prefer_groq routing and collaboration disabled by default. Production remains unchanged pending owner merge and separate deployment approval.
+- Reconciled the published V1.5 release status and prepared the Issue #10 roadmap and provider approval proposal.
+
 ## [1.5.0] - 2026-11-28 — Blue Glass Experience
 
 ### Added

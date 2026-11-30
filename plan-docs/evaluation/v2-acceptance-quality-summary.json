@@ -1,0 +1,267 @@
+{
+  "method": {
+    "method": "Same question and expected facts for both modes. Assistant review scores correctness (0-4), relevance (0-2), completeness (0-2), clarity/format (0-2), and records unsupported claims separately.",
+    "cases": [
+      {
+        "id": "technical",
+        "expected": [
+          "Sorted input requirement",
+          "O(log n) search complexity",
+          "Corrects both supplied false claims"
+        ]
+      },
+      {
+        "id": "coding",
+        "expected": [
+          "0/1 false",
+          "2 true",
+          "9 false",
+          "17 true",
+          "General primality algorithm"
+        ]
+      },
+      {
+        "id": "reasoning",
+        "expected": [
+          "Valid base case",
+          "Inductive hypothesis",
+          "Correct n+1 step",
+          "Formula preserved"
+        ]
+      },
+      {
+        "id": "general",
+        "expected": [
+          "One sentence",
+          "Encouraging tone",
+          "Relevant to a beginner"
+        ]
+      },
+      {
+        "id": "multilingual",
+        "expected": [
+          "Hindi",
+          "Sorted collection",
+          "Halving search range",
+          "Two sentences"
+        ]
+      },
+      {
+        "id": "followup",
+        "expected": [
+          "26 only",
+          "Uses prior context"
+        ]
+      }
+    ]
+  },
+  "reviewer": "Assistant manual review against identical predeclared expected facts. No independent human or blind judging. Coding outputs inspected for listed inputs and general divisor loop.",
+  "limitations": [
+    "Six synthetic questions, one paired sample each. No statistical quality superiority claim.",
+    "Original paired follow-up calls both returned quota-blocked 503 with zero outbound requests. Supplemental successful pair is scored separately, originals retained in live evidence.",
+    "Coding collaborative path used review then safe final recovery; multilingual engine path used Gemini directly under Groq quota pressure. Simple queries do not necessarily collaborate.",
+    "Token totals are persisted quota-accounting deltas including internal calls and conservative failed-attempt reservations, not solely billed tokens.",
+    "Initial evidence retains pre-fix classification/language/synthesis failures and an imperfect initial baseline setup. Excluded from final comparison and retained for audit."
+  ],
+  "review": [
+    {
+      "id": "technical",
+      "mode": "groq_only",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 1441,
+      "provider_calls": 1,
+      "accounted_tokens": 402
+    },
+    {
+      "id": "technical",
+      "mode": "collaborative_engine",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 3856,
+      "provider_calls": 3,
+      "accounted_tokens": 1003
+    },
+    {
+      "id": "coding",
+      "mode": "groq_only",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 830,
+      "provider_calls": 1,
+      "accounted_tokens": 530
+    },
+    {
+      "id": "coding",
+      "mode": "collaborative_engine",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 9002,
+      "provider_calls": 3,
+      "accounted_tokens": 1666
+    },
+    {
+      "id": "reasoning",
+      "mode": "groq_only",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 1192,
+      "provider_calls": 1,
+      "accounted_tokens": 477
+    },
+    {
+      "id": "reasoning",
+      "mode": "collaborative_engine",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 5205,
+      "provider_calls": 3,
+      "accounted_tokens": 1776
+    },
+    {
+      "id": "general",
+      "mode": "groq_only",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 2604,
+      "provider_calls": 2,
+      "accounted_tokens": 932
+    },
+    {
+      "id": "general",
+      "mode": "collaborative_engine",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 7686,
+      "provider_calls": 2,
+      "accounted_tokens": 778
+    },
+    {
+      "id": "multilingual",
+      "mode": "groq_only",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 624,
+      "provider_calls": 1,
+      "accounted_tokens": 376
+    },
+    {
+      "id": "multilingual",
+      "mode": "collaborative_engine",
+      "source": "v2-acceptance-live.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 6041,
+      "provider_calls": 1,
+      "accounted_tokens": 124
+    },
+    {
+      "id": "followup",
+      "mode": "groq_only",
+      "source": "v2-acceptance-followup.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 1367,
+      "provider_calls": 1,
+      "accounted_tokens": 251
+    },
+    {
+      "id": "followup",
+      "mode": "collaborative_engine",
+      "source": "v2-acceptance-followup.json",
+      "scores": {
+        "correctness": 4,
+        "relevance": 2,
+        "completeness": 2,
+        "clarity_and_format": 2
+      },
+      "unsupported_claims_observed": 0,
+      "latency_ms": 634,
+      "provider_calls": 1,
+      "accounted_tokens": 251
+    }
+  ],
+  "summary": {
+    "groq_only": {
+      "answered_cases": 6,
+      "score": 60,
+      "possible_score": 60,
+      "median_latency_ms": 1279.5,
+      "provider_calls": 7,
+      "accounted_tokens": 2968
+    },
+    "collaborative_engine": {
+      "answered_cases": 6,
+      "score": 60,
+      "possible_score": 60,
+      "median_latency_ms": 5623.0,
+      "provider_calls": 13,
+      "accounted_tokens": 5598
+    }
+  },
+  "decision": "No observed quality gain. Keep INFERENCE_COLLABORATION=false locally, prefer_groq with verified Gemini fallback. Bounded optional collaboration remains implemented and verified."
+}

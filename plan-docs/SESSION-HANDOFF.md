@@ -1,3 +1,85 @@
+# Session handoff — Phase 1 finalization, 2026-11-30
+
+**PHASE 1 COMPLETE — OWNER-APPROVED SCOPE — READY FOR MERGE**
+
+Branch `feat/v2.0-unified-intelligence`, existing [PR #21](https://github.com/ayushcmd/AyushLM/pull/21). Application implementation commit `8d559d3`; latest commit before this finalization is `238e1f0`. The finalization commit is the branch HEAD shown by `git log -1` and the PR head. This session prepares that same PR for owner merge approval after the pushed commit passes CI.
+
+The owner explicitly approved Groq-primary/Gemini-fallback Phase 1 completion and deferred OpenRouter activation outside acceptance. Keep the implemented OpenRouter adapter disabled under strict policy. Retain optional collaboration disabled by default because the six-question sample showed equal quality with higher latency. Previous acceptance-pending handoffs below are historical and superseded by this decision.
+
+Verified the ignored local configuration and resolved runtime values. Groq enabled; Gemini enabled with gemini-3.1-flash-lite and verified Free-tier quotas; OpenRouter disabled. Routing prefer_groq; fallback true; collaboration false. Both new providers' public/private personal-knowledge permissions remain false. Credentials and quota limits were preserved. Safe environment templates keep new-provider activation disabled. No runtime source changes, repeated provider investigation, added features, voice, production deployment, migration, production secret update or merge.
+
+Changed files are the README, acceptance report, roadmap/Issue #10 prepared text, progress, backlog, known issues, provider proposal, routing design, changelog, this handoff, learning log and sanitized configuration/check evidence. Actual previous live provider and quality evidence is retained unchanged.
+
+Final verification passed — gateway 92/92, web 24/24 and Python 15/15, totaling 131/131; gateway/web TypeScript and production Vite build passed. JS 372.26 kB / 103.09 kB gzip; CSS 31.58 kB / 6.87 kB gzip. Privacy, fallback, quota, streaming and disabled-provider regression suites remain intact. See `evaluation/v2-phase1-final-configuration.json` and `v2-phase1-acceptance-report.md`. GitHub CI and readiness are verified on the pushed finalization commit before the final user report.
+
+Exact next action — owner reviews PR #21 and personally approves merge. Stop after marking it ready for review once CI passes. Do not merge, deploy, start Phase 2 or close Issue #10. Future OpenRouter activation still requires a compatible free endpoint plus explicit downstream-host approval; this deferred work does not block Phase 1 readiness. The three-phase Issue #10 update remains prepared locally and has not been posted.
+
+---
+
+# Session handoff — V2 Phase 1 provider acceptance, 2026-11-30
+
+**Verdict — PHASE 1 IMPLEMENTED — PROVIDER ACCEPTANCE STILL PENDING.**
+
+Branch `feat/v2.0-unified-intelligence`, existing draft [PR #21](https://github.com/ayushcmd/AyushLM/pull/21). Acceptance implementation commit `8d559d3`, following `ea9b4d9`. A documentation bookkeeping commit records this hash; `git log -1` identifies that final handoff commit. No merge, deployment, production migration/secrets change or voice work.
+
+The owner approved `gemini-3.1-flash-lite`, strict OpenRouter Option A and Gemini activation after account and generation/stream checks. Owner-confirmed Default Gemini Project Free tier is 15 RPM, 500 RPD and 250,000 input TPM, with TPD not displayed. Gemini passed compatibility generation/SSE, live cancellation, review/synthesis and fallback. Local ignored `.dev.vars` now enables verified Gemini, uses `prefer_groq`, and keeps personal sharing false. Existing key values were preserved. Effective Gemini safety limits are 10 RPM/360 RPD/180,000 total TPM/90,000 self-imposed TPD after headroom. The safe example stays disabled.
+
+OpenRouter shortlist probes failed strict-policy acceptance. Particle 1 via particle-ai/us returned 404 for completion/streaming citing the account Free model training policy. Free Gemma 4 26B via google-ai-studio returned 429. No new model/downstream host is authorized or activated, no policy was relaxed and OpenRouter stays disabled.
+
+Six successful paired questions scored 60/60 in both modes under assistant manual review. Median full-response latency was 1,279.5 ms Groq-only versus 5,623 ms engine enabled, with 7/13 attempts and 2,968/5,598 accounted tokens. Two original quota-blocked follow-ups remain recorded beside a successful supplemental pair. Optional collaboration stays off locally because this small sample showed no quality gain. It remains implemented and live-tested. A final separate actual Groq→Gemini→Groq SSE stream completed 200/[DONE] in 5,121 ms. Controlled outage, midstream failure, quota and deterministic fixture checks passed; actual Gemini cancellation normalized to aborted.
+
+Changed files include inference configuration/quota/calendar/health/duration/synthesis, scoped general intent/prompt/language fixes, Studio metadata and wording, focused tests, environment example, live harness, sanitized evidence and desktop/mobile screenshots. Planning, proposal, roadmap, known issues, changelog and learning tracks are updated. The report at `plan-docs/v2-phase1-acceptance-report.md` is the current source for detailed results. Historical sections below retain previous state and are superseded by this entry.
+
+Final checks — gateway 92/92, web 24/24, Python 15/15, total 131/131. Gateway/web TypeScript and production Vite build passed. JS 372.26 kB / 103.09 kB gzip; CSS 31.58 kB / 6.87 kB gzip. Desktop/mobile local renders replay actual local monitoring output from synthetic prompts with a preview auth fixture; no page errors. Credential scan found no configured secrets in publishable changes; `.dev.vars` remains ignored.
+
+Exact next action — owner can review the focused acceptance diff and report on draft PR #21. Keep OpenRouter disabled and PR draft until a compatible free endpoint passes strict-policy generation/streaming and its downstream host receives explicit approval. No further Gemini account confirmation is needed. Do not start Phase 2, deploy or merge without separate authorization. Issue #10 roadmap text remains prepared locally and the issue stays open.
+
+---
+
+# AyushLM V2.0 — Phase 1 Unified Intelligence Engine Completion Report
+
+**Review PR:** https://github.com/ayushcmd/AyushLM/pull/21 (draft). Implementation commit `e166079`.
+
+**2026-11-30.** Branch `feat/v2.0-unified-intelligence`, based on main `8e0a224` and published `v1.5.0`. Implementation is ready for owner code review. Live multi-provider acceptance remains pending. This session performs no production deployment, migration or release.
+
+## Implementation
+
+Additional Gemini/OpenRouter adapters use fixed official text endpoints and the existing provider interface. runtime.ts shares the existing registry/circuit state across chat and Studio. orchestrator.ts invokes the established privacy/quota/fallback executor for internal draft, optional review/independent candidate, and one final completion/SSE response. Every turn has at most three generation attempts and a 55-second deadline. Explicit groq_only/local_only policies retain their previous provider restrictions. Unified routing uses the existing auto/prefer_groq modes after separate activation review.
+
+New providers require enabled/eligible backend configuration, approved model IDs and complete-payload privacy checks. Gemini also requires confirmed free-tier eligibility. OpenRouter pins approved hosts, zero prices and a no-data-collection policy. Owner conversations, personal history, retrieved personal knowledge, private records, credential patterns and restricted drafts stay off these services. Their knowledge-sharing permissions remain locked off. The raw history is retained for privacy checks even when the inference context is trimmed.
+
+D1 provider counters support new services without schema changes. Missing/unavailable quota storage fails closed for them. Requests, failed attempts and internal calls count against ceilings. Cancellation retains conservative reservations where actual usage is unknown. After visible streaming begins, fallback is forbidden and the established interruption protocol applies. SSE disconnects propagate cancellation.
+
+Studio shows configured/enabled state, model, eligibility reason, limits, observed provider metrics and recent circuit error category. Live new-provider availability is explicitly unverified. The screenshot uses synthetic responses and records zero browser exceptions.
+
+## Actual provider evidence
+
+- Groq discovery and generation succeeded for the existing GPT-OSS models. Observed 20B headers include 1,000 requests/day and 8,000 tokens/minute. Existing safety limits remain.
+- Gemini 3.8 Flash discovery succeeded. Compatibility generation timed out and native generation returned HTTP 503 high demand. Published free pricing is verified, while project tier/quota ceilings and streaming remain unverified.
+- OpenRouter discovery/key inspection succeeded and reported a free-tier account. The selected free Nemotron model has zero token pricing and one listed Nvidia host. Generation under data_collection=deny returned HTTP 404. Account request ceilings are documented at 20 RPM/50 RPD for basic free use. Proposed 15/45 ceilings retain 10% additional headroom.
+- The owner requested an alternative-model/privacy proposal. Gemini 3.1 Flash-Lite discovery and a synthetic native generation succeeded (2,498 ms, 8 tokens). It is proposed, pending approval. Gemini 2.5 Flash returned HTTP 404 for this account.
+- No configured API key or new-provider enable flag was changed.
+
+Evidence is in evaluation/v2-*.json. The owner proposal is v2-provider-approval-proposal.md. Published provider policy references are in the routing design. Account-specific quotas remain distinct from public advertised ceilings.
+
+## Evaluation and verification
+
+- Gateway Vitest 85/85, including 31 new tests. Web Vitest 24/24. Python 15/15. Total 124/124.
+- Gateway TypeScript passed. Web TypeScript and production Vite build passed.
+- Gzipped frontend JavaScript is 103.00 kB versus V1.5's 102.70 kB. CSS remains 6.87 kB. No dependencies were added.
+- Six synthetic checks passed for both Groq models. 20B median latency was 814.5 ms over six calls/1,124 tokens. 120B median was 985 ms over six calls/954 tokens. These checks are a small baseline, not a general quality benchmark.
+- Local Hono completion/SSE routes ran with the existing migrations in ephemeral SQLite and live synthetic Groq inference. Both returned HTTP 200. Completion took 1,231 ms and full SSE completion took 759 ms. The SSE response included the existing completion marker.
+- Mocked tests cover selective collaboration, synthesis, restricted history/drafts, disabled providers, model/endpoint restrictions, quota exhaustion, shared attempt ceilings, cancellation/timeouts and fallback before/after visible output.
+- Live cross-provider collaboration quality/latency remains unverified. The conservative general-only detector can reject benign text. New-provider activation remains disabled locally.
+
+## Files and follow-up
+
+Application changes are inference configuration, Env bindings, additional provider adapter, shared runtime registry, orchestration, privacy/fallback/quota execution and minimal Studio diagnostics. Developer docs, environment example, progress/backlog/issues, learning log and release-status notes were updated. The three-phase Issue #10 update is prepared in v2-issue-10-update.md and has not been posted.
+
+Next action is owner review of the implementation PR and provider proposal. Obtain the model/downstream-policy decisions and Gemini tier/quota confirmation, then finish live multi-provider evaluation before Phase 1 acceptance or Phase 2 readiness.
+
+---
+
 # Session Handoff — V1.5 Production Deployment & Live Verification
 
 **Date:** 2026-11-28  

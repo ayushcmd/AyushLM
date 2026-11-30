@@ -132,7 +132,7 @@ describe('Phase 6 Same-Origin Pages Function Proxy & Groq-Only UI', () => {
     });
 
     const text = container.textContent || '';
-    expect(text).toContain('Cloud Inference Specification');
+    expect(text).toContain('Unified Inference Specification');
     expect(text).toContain('Cloudflare Pages + Workers Free');
     expect(text).not.toContain('Google Cloud Run');
     expect(text).not.toContain('Prefer Local Qwen3');

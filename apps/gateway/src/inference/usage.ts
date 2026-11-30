@@ -34,10 +34,12 @@ export interface TelemetryEventInput {
   errorCategory?: string;
 }
 
-export function getWindowKeys(now = new Date()): { minuteKey: string; dayKey: string } {
+export function getWindowKeys(now = new Date(), providerId = 'groq'): { minuteKey: string; dayKey: string } {
   const iso = now.toISOString();
   return {
-    dayKey: iso.slice(0, 10), // YYYY-MM-DD
+    dayKey: providerId === 'gemini'
+      ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+      : iso.slice(0, 10), // Gemini RPD resets at midnight Pacific.
     minuteKey: iso.slice(0, 16), // YYYY-MM-DDTHH:MM
   };
 }
@@ -143,7 +145,7 @@ export async function reserveProviderQuota(
     now?: Date;
   }
 ): Promise<QuotaCheckResult> {
-  const { minuteKey, dayKey } = getWindowKeys(params.now);
+  const { minuteKey, dayKey } = getWindowKeys(params.now, params.providerId);
   const margin = params.safetyMarginPct ?? 10; // Reserve 10% headroom cleanly
   const scale = (100 - margin) / 100;
 
@@ -152,6 +154,10 @@ export async function reserveProviderQuota(
   const effectiveTpm = Math.max(100, Math.floor(params.limits.tpm * scale));
   const effectiveTpd = Math.max(100, Math.floor(params.limits.tpd * scale));
 
+  if (!db && (params.providerId === 'gemini' || params.providerId === 'openrouter')) {
+    return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
+      minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
+  }
   // Self-hosted local Ollama is never externally billed
   if (params.providerId === 'ollama' || params.providerId === 'deterministic' || !db) {
     return {
@@ -278,6 +284,10 @@ export async function reserveProviderQuota(
       remainingDailyTokens: Math.max(0, effectiveTpd - (dayRow.total_tokens + estimatedTotal)),
     };
   } catch {
+    if (params.providerId === 'gemini' || params.providerId === 'openrouter') {
+      return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
+        minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
+    }
     // Allow execution smoothly when running against stripped unit-test mock DBs lacking migration 0003
     return {
       allowed: true,
@@ -314,7 +324,7 @@ export async function reconcileProviderUsage(
   const modelDayId = `${params.providerId}:${params.modelId}:day:${params.dayKey}`;
 
   try {
-    if (params.providerId === 'groq') {
+    if (params.providerId !== 'ollama' && params.providerId !== 'deterministic') {
       for (const id of [minCounterId, dayCounterId]) {
         await db.query(
           `UPDATE provider_usage_counters SET input_tokens = input_tokens + ?, output_tokens = output_tokens + ?, total_tokens = MAX(0, total_tokens + ?), rate_limit_hits = rate_limit_hits + ?, fallback_count = fallback_count + ?, error_count = error_count + ?, updated_at = datetime('now') WHERE id = ?;`,
@@ -502,4 +512,18 @@ export async function getInferenceUsageDashboard(
       byProvider: [],
     };
   }
+}
+
+
+export async function getProviderDayUsage(
+  db: DatabaseQuerier, providerId: string
+): Promise<{ dayKey: string; requests: number; totalTokens: number } | null> {
+  const { dayKey } = getWindowKeys(new Date(), providerId);
+  try {
+    const rows = await db.query<{ request_count: number; total_tokens: number }>(
+      "SELECT request_count, total_tokens FROM provider_usage_counters WHERE provider_id = ? AND model_id = 'all' AND window_type = 'day' AND window_key = ?;",
+      [providerId, dayKey]
+    );
+    return { dayKey, requests: rows[0]?.request_count || 0, totalTokens: rows[0]?.total_tokens || 0 };
+  } catch { return null; }
 }

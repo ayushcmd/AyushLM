@@ -332,3 +332,25 @@ Removing a decorative overlay removes its timers and storage lifecycle while lea
    - Verified that Vite asset copying excludes `apps/web/public/branding/intro.mp4` and `intro.webm`, trimming 396,405 bytes (387.1 KiB) from production deployments.
    - Monitored production bundle sizes: HTML (1.93 kB / 0.75 kB gzip), CSS (31.58 kB / 6.87 kB gzip), and JS (370.79 kB / 102.70 kB gzip).
    - All 93 automated tests (24 web, 54 gateway, 15 Python) verified passing with zero regressions.
+
+## 2026-11-30 — Bounded provider collaboration
+
+Provider normalization lets the same privacy, budget and fallback executor handle multiple text APIs. Intermediate drafts retain the original request's sensitivity. A shared attempt counter and deadline bound review/synthesis costs. Once a visible token has streamed, another provider cannot restart the answer. Account access and published model availability are separate observations, and mocked orchestration tests do not demonstrate live answer-quality improvement.
+
+## Entry 2026-11-30 — Phase 1 provider acceptance
+
+Distinguished published free pricing from owner-confirmed account eligibility and limits. Gemini input TPM is conservatively bounded with total token accounting; daily reset follows Pacific civil time, including daylight-saving changes. A missing dashboard TPD does not imply unlimited use, so a separate application cap is retained.
+
+Observed that an adapter supporting SSE does not prove the current model/account can stream. Verified actual generation, SSE and cancellation independently. OpenRouter catalogue pricing and published no-training/ZDR policies did not establish operational account routing eligibility. Strict policy probes failed without authorizing a different downstream host.
+
+Compared identical synthetic questions with fixed expected facts. Six assistant-reviewed successful pairs scored equally while collaboration consumed more calls/tokens and latency. Original quota-blocked follow-ups and initial failures remain auditable. Optional collaboration is therefore off locally; verified Gemini fallback remains available. Small non-blind samples cannot establish general superiority.
+
+Live failures exposed interactions between pronoun intent, empty personal-note prompts, language detection and reasoning/output budgets. Restricted-context guards remain active when correcting general technical classification. Unknown failed usage retains conservative reservations. Only final synthesis streams; interruption after visible output cannot append another provider answer. Recent-success monitoring is an observed in-memory signal, not a persistent availability guarantee.
+
+Practical evidence is in plan-docs/v2-phase1-acceptance-report.md and evaluation/v2-acceptance-*.json. Final automated verification totals 131 passing tests, both TypeScript checks and production build. OpenRouter acceptance remains pending.
+
+## Entry 2026-11-30 — Owner-approved Phase 1 finalization
+
+An owner-approved scope decision can defer an unavailable provider while preserving the integration for future validation. Phase 1 is complete with verified Groq/Gemini paths; OpenRouter stays disabled under the original privacy policy and is deferred outside acceptance. The preceding acceptance-pending entry records the earlier scope and is superseded by this decision.
+
+Feature availability and activation are distinct. Bounded collaboration remains implemented and tested, while the default stays disabled because the small paired sample showed increased latency without measurable quality improvement. Preserve the exact runtime flags, safe template defaults and verified quotas when finalizing documentation. Regression tests verify privacy, fallback, streaming and accounting without repeating completed provider investigations. Merge readiness is separate from owner merge approval and deployment authorization.

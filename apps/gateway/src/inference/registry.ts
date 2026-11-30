@@ -14,6 +14,7 @@ interface CircuitBreakerState {
  * Designed so future STT/TTS/vision/search providers register identically alongside text providers.
  */
 export class ProviderRegistry {
+  private lastSuccess = new Map<string, number>();
   private providers = new Map<string, InferenceProvider>();
   private circuitState = new Map<string, CircuitBreakerState>();
 
@@ -45,6 +46,7 @@ export class ProviderRegistry {
 
   markSuccess(providerId: string): void {
     this.circuitState.delete(providerId);
+    this.lastSuccess.set(providerId, Date.now());
   }
 
   markFailure(
@@ -89,6 +91,14 @@ export class ProviderRegistry {
     return !this.isCircuitOpen(providerId, nowMs);
   }
 
+  getLastSuccessAt(providerId: string): number | undefined {
+    return this.lastSuccess.get(providerId);
+  }
+
+  getLastErrorCategory(providerId: string): string | undefined {
+    return this.circuitState.get(providerId)?.lastErrorCategory;
+  }
+
   async inspectAllMetadata(): Promise<ProviderMetadata[]> {
     const out: ProviderMetadata[] = [];
     for (const provider of this.providers.values()) {
@@ -97,6 +107,8 @@ export class ProviderRegistry {
       let health: ProviderHealthState = meta.healthStatus;
       if (this.isCircuitOpen(provider.name)) {
         health = 'degraded';
+      } else if (meta.enabled && (provider.name === 'gemini' || provider.name === 'openrouter')) {
+        health = Date.now() - (this.lastSuccess.get(provider.name) || 0) < 300000 ? 'healthy' : 'degraded';
       } else if (meta.enabled) {
         const alive = await provider.isAvailable().catch(() => false);
         health = alive ? 'healthy' : 'unavailable';

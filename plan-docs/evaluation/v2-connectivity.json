@@ -1,0 +1,37 @@
+{
+  "groq": {
+    "status": 200,
+    "content": "42",
+    "usage": {
+      "queue_time": 0.368416863,
+      "prompt_tokens": 83,
+      "prompt_time": 0.004645326,
+      "completion_tokens": 40,
+      "completion_time": 0.040883318,
+      "total_tokens": 123,
+      "total_time": 0.045528644,
+      "completion_tokens_details": {
+        "reasoning_tokens": 30
+      }
+    },
+    "limits": {
+      "x-ratelimit-limit-requests": "1000",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "999",
+      "x-ratelimit-remaining-tokens": "7789",
+      "x-ratelimit-reset-requests": "1m26.4s",
+      "x-ratelimit-reset-tokens": "1.582s"
+    },
+    "provider": null,
+    "latencyMs": 4653
+  },
+  "gemini": {
+    "errorType": "TimeoutError",
+    "latencyMs": 35279
+  },
+  "openrouter": {
+    "status": 404,
+    "errorCode": 404,
+    "latencyMs": 1408
+  }
+}

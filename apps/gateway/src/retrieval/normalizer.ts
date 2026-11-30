@@ -159,6 +159,8 @@ export function detectDevanagari(text: string): boolean {
 }
 
 export function detectLanguage(text: string): SupportedLanguage {
+  if (/\b(?:in|into)\s+hinglish\b/i.test(text)) return 'hinglish';
+  if (/\b(?:in|into)\s+(?:hindi|devanagari)\b/i.test(text)) return 'hi';
   if (detectDevanagari(text)) {
     return 'hi';
   }

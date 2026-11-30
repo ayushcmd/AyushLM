@@ -91,6 +91,13 @@ export interface TelemetryOverview {
 export type RoutingMode = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only' | 'groq_only';
 
 export interface ProviderMetadataView {
+  last_success_at?: number | null;
+  day_usage?: {dayKey: string; requests: number; totalTokens: number} | null;
+  configured?: boolean;
+  eligibility_reason?: string;
+  last_error_category?: string;
+  availability_checked?: boolean;
+  public_knowledge_allowed?: boolean;
   providerId: string;
   displayName: string;
   isExternal?: boolean;

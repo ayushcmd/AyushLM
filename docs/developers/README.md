@@ -241,3 +241,8 @@ When rate-limited, the API returns:
 - `429 Too Many Requests`: Rate limit or daily quota reached.
 - `500 Internal Server Error`: Server-side processing failure.
 - `503 Service Unavailable`: Downstream inference provider temporarily unreachable.
+
+
+## V2 Phase 1 compatibility
+
+The public model identifier remains `ayushlm-v1`. Existing completion JSON, SSE deltas, citations and stop-generation behavior remain supported. The backend may perform bounded internal review before final delivery when configured eligible providers and request privacy permit. Internal candidates are excluded from visible messages. Errors after visible output use the established interruption protocol. Provider identities remain diagnostics in existing metadata. No provider credentials or caller-selected external destinations are accepted by the client API.

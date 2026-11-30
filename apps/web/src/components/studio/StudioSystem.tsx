@@ -117,7 +117,7 @@ export const StudioSystem: React.FC = () => {
               <Cloud size={16} /> Inference Routing &amp; External Privacy Policy
             </h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Private personal data is locked strictly off Groq. Public excerpts require explicit opt-in.
+              Private records stay within the authorized local knowledge boundary. Groq public excerpts require explicit opt-in.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -162,10 +162,10 @@ export const StudioSystem: React.FC = () => {
               />
               <div>
                 <span className="font-medium text-[var(--text-primary)] block">
-                  Enable Automatic Single-Hop Fallback
+                  Enable Bounded Automatic Fallback
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Switches between GPT-OSS 20B and GPT-OSS 120B before first visible token arrives on eligible model-specific failures.
+                  Uses eligible configured providers before the first visible token, within the per-turn call budget.
                 </span>
               </div>
             </label>
@@ -278,6 +278,12 @@ export const StudioSystem: React.FC = () => {
             </div>
 
             <div className="space-y-2 text-xs">
+              <p className="text-[var(--text-secondary)]">
+                {p.configured === undefined ? '' : p.configured ? 'Configured · ' : 'Unconfigured · '}
+                {p.eligibility_reason && <span>{p.eligibility_reason.replaceAll('_', ' ')} · </span>}
+                {p.last_error_category && <span>Recent error {p.last_error_category} · </span>}
+                {p.enabled ? 'Enabled' : 'Disabled'} · {p.providerId === 'groq' ? 'Approved knowledge policy' : 'General conversation only'}
+              </p>
               <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
                 <span className="text-[var(--text-muted)]">Privacy Class:</span>
                 <span className="font-mono text-[var(--text-primary)]">
@@ -294,6 +300,20 @@ export const StudioSystem: React.FC = () => {
                   {(p.capabilities || ['text_generation']).join(', ')}
                 </span>
               </div>
+              {p.rateLimits && <p className="text-[var(--text-secondary)]">
+                Request ceilings {p.rateLimits.rpm}/minute · {p.rateLimits.rpd}/day (10% safety margin)
+              </p>}
+              {(inferenceData?.usage.byProvider || []).filter(row => row.provider_id === p.providerId).map(row => (
+                <p key={row.foundation_model} className="text-[var(--text-secondary)]">
+                  {row.requests} calls · {row.total_tokens} tokens · {row.fallbacks} fallbacks · {row.avg_latency_ms} ms mean
+                </p>
+              ))}
+              {p.day_usage && <p className="text-[var(--text-secondary)]">
+                {p.day_usage.requests} requests · {p.day_usage.totalTokens} accounted tokens · {p.day_usage.dayKey}
+              </p>}
+              {p.day_usage === null && <p className="text-[var(--text-muted)]">Daily usage unavailable</p>}
+              {p.last_success_at && <p className="text-[var(--text-muted)]">Last live success {new Date(p.last_success_at).toLocaleString()}</p>}
+              {p.availability_checked === false && <p className="text-[var(--text-muted)]">Live availability unverified</p>}
               <div className="flex justify-between py-1">
                 <span className="text-[var(--text-muted)]">Available Models:</span>
                 <span className="font-mono text-[var(--text-secondary)] truncate max-w-[230px]">
@@ -308,7 +328,7 @@ export const StudioSystem: React.FC = () => {
         <div className="glass-card p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3">
             <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <Cpu size={16} /> Cloud Inference Specification
+              <Cpu size={16} /> Unified Inference Specification
             </h2>
             <Badge variant="success">Groq Cloud</Badge>
           </div>
@@ -331,7 +351,7 @@ export const StudioSystem: React.FC = () => {
             <div className="flex justify-between py-1">
               <span className="text-[var(--text-muted)]">Private Data Guarantee:</span>
               <span className="font-mono text-emerald-400 flex items-center gap-1">
-                <ShieldCheck size={12} /> Strictly D1 Only (Off Groq)
+                <ShieldCheck size={12} /> Authorized local knowledge boundary
               </span>
             </div>
           </div>

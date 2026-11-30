@@ -51,6 +51,11 @@ function getStyleInstruction(classification: IntentClassification): string {
   if (classification.detailPreference === 'concise') {
     return 'Give a direct, crisp 1 to 2 sentence answer following any exact formatting instruction.';
   }
+  if (classification.intent === 'general_non_personal') {
+    return classification.detailPreference === 'detailed'
+      ? 'Give a thorough, structured explanation of the requested topic using established knowledge. Follow the requested language and format.'
+      : 'Answer the requested topic directly and clearly using established knowledge. Follow the requested language and format.';
+  }
   if (classification.detailPreference === 'detailed') {
     return 'Provide a thorough, structured summary covering the relevant verified facts.';
   }
