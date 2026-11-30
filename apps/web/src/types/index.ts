@@ -173,4 +173,38 @@ export interface InferenceDashboardData {
     public_knowledge_external_approved: boolean;
     external_data_retention_note: string;
   };
+  voice?: VoiceDiagnosticsView;
+}
+
+export interface VoiceStatusResponse {
+  enabled: boolean;
+  provider: 'gemini';
+  model: string;
+  eligible: boolean;
+  eligibility_reason: string;
+  public_knowledge_allowed: boolean;
+  knowledge_only: boolean;
+  max_session_seconds: number;
+  idle_timeout_seconds: number;
+  max_concurrent_per_visitor: number;
+  disclosure: string;
+}
+
+export interface VoiceDiagnosticsView {
+  enabled: boolean;
+  configured: boolean;
+  provider: string;
+  model: string;
+  eligible: boolean;
+  eligibility_reason: string;
+  public_knowledge_allowed: boolean;
+  private_data_allowed: boolean;
+  knowledge_only: boolean;
+  max_session_seconds: number;
+  idle_timeout_seconds: number;
+  max_concurrent_per_visitor: number;
+  limits?: { rpm: number; rpd: number; tpm: number; tpd: number };
+  active_sessions: number;
+  day_usage: { dayKey: string; requests: number; totalTokens: number } | null;
+  last_error_category: string | null;
 }

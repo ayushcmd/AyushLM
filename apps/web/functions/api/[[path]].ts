@@ -78,6 +78,11 @@ export async function onRequest(context: { request: Request; env: PagesEnv }): P
     );
   }
 
+  // Preserve Cloudflare Workers WebSocket upgrade responses directly
+  if (upstreamRes.status === 101 || request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+    return upstreamRes;
+  }
+
   const responseHeaders = new Headers(upstreamRes.headers);
   if (targetUrl.pathname.startsWith('/auth/') || responseHeaders.get('Content-Type')?.includes('text/event-stream')) {
     responseHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate');

@@ -8,6 +8,7 @@ import {
   Cloud,
   RefreshCw,
   CheckCircle2,
+  AudioLines,
 } from 'lucide-react';
 import { api } from '../../api/client';
 import type { InferenceDashboardData, RoutingMode } from '../../types';
@@ -381,6 +382,59 @@ export const StudioSystem: React.FC = () => {
             <div className="flex justify-between py-1">
               <span className="text-[var(--text-muted)]">Production Hosting:</span>
               <span className="font-mono text-neutral-300">Cloudflare Pages + Workers Free</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Minimal AyushLM Live Voice Diagnostics */}
+        <div className="glass-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3">
+            <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
+              <AudioLines size={16} /> AyushLM Live Voice
+            </h2>
+            <Badge variant={inferenceData?.voice?.enabled ? 'success' : 'neutral'}>
+              {inferenceData?.voice?.enabled ? 'Enabled' : 'Disabled'}
+            </Badge>
+          </div>
+
+          <div className="space-y-2 text-xs">
+            <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+              <span className="text-[var(--text-muted)]">Configured Model:</span>
+              <span className="font-mono text-[var(--text-primary)]">
+                {inferenceData?.voice?.model || 'gemini-3.8-live'}
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+              <span className="text-[var(--text-muted)]">Availability / Eligibility:</span>
+              <span className="font-mono text-[var(--text-primary)]">
+                {inferenceData?.voice?.eligible ? 'Eligible' : inferenceData?.voice?.eligibility_reason || 'Unverified'}
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+              <span className="text-[var(--text-muted)]">Public Knowledge Voice:</span>
+              <span className={`font-mono ${inferenceData?.voice?.public_knowledge_allowed ? 'text-emerald-400' : 'text-[var(--text-secondary)]'}`}>
+                {inferenceData?.voice?.public_knowledge_allowed ? 'Authorized (Public Only)' : 'Locked Off'}
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+              <span className="text-[var(--text-muted)]">Session Limits:</span>
+              <span className="font-mono text-[var(--text-primary)]">
+                {inferenceData?.voice?.max_session_seconds ?? 300}s max • {inferenceData?.voice?.idle_timeout_seconds ?? 30}s idle • {inferenceData?.voice?.max_concurrent_per_visitor ?? 1} concurrent
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+              <span className="text-[var(--text-muted)]">Accounted Usage Today:</span>
+              <span className="font-mono text-[var(--text-primary)]">
+                {inferenceData?.voice?.day_usage
+                  ? `${inferenceData.voice.day_usage.requests} sessions • ${inferenceData.voice.day_usage.totalTokens} tokens`
+                  : '0 sessions (unavailable)'}
+              </span>
+            </div>
+            <div className="flex justify-between py-1">
+              <span className="text-[var(--text-muted)]">Recent Error Category:</span>
+              <span className="font-mono text-[var(--text-secondary)]">
+                {inferenceData?.voice?.last_error_category || 'None'}
+              </span>
             </div>
           </div>
         </div>

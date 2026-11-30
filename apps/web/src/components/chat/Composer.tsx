@@ -1,9 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowUp, Square, Lock, Globe } from 'lucide-react';
+import { ArrowUp, Square, Lock, Globe, AudioLines } from 'lucide-react';
 import { useChat } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
 
-export const Composer: React.FC = () => {
+interface ComposerProps {
+  onOpenVoice?: () => void;
+}
+
+export const Composer: React.FC<ComposerProps> = ({ onOpenVoice }) => {
   const { sendMessage, isStreaming, stopGeneration } = useChat();
   const { authenticated } = useAuth();
   const [text, setText] = useState('');
@@ -65,6 +69,18 @@ export const Composer: React.FC = () => {
             <span className="text-[10px] text-[var(--text-muted)]">
               {text.length > 0 && `${text.length} chars`}
             </span>
+
+            {onOpenVoice && !isStreaming && (
+              <button
+                type="button"
+                onClick={onOpenVoice}
+                className="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--border-glass)] bg-[var(--bg-glass)] text-[var(--text-primary)] hover:border-[var(--border-glass-hover)] hover:bg-[var(--bg-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] transition-all"
+                title="AyushLM Live Voice"
+                aria-label="Open AyushLM Live voice"
+              >
+                <AudioLines size={16} />
+              </button>
+            )}
 
             {isStreaming ? (
               <button
