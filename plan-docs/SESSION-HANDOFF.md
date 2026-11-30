@@ -1,3 +1,17 @@
+# Session handoff — V2 Phase 2 Live Voice, 2026-11-30
+
+**PHASE 2 IMPLEMENTED — LIVE VOICE ACCEPTANCE PENDING**
+
+Branch `feat/v2.0-live-voice`, branched from `main` (`da4dbdb`). No production deployment, migration, or merge occurred.
+
+Implemented server-mediated Gemini Live voice sessions (`GET /v1/voice/ws`, `GET /v1/voice/status`) using verified `gemini-3.8-live` (`models/gemini-3.8-live`) with permanent `GEMINI_API_KEY` kept server-side, `lookup_public_knowledge` public-only D1 tool execution, isolated `VOICE_ALLOW_PUBLIC_KNOWLEDGE` privacy flag, `VOICE_ALLOW_PRIVATE_DATA=false`, D1 quota accounting (`gemini_live`), 300s max / 30s idle timers, 1 concurrent session per visitor, Blue Glass `AyushLM Live` UI with reactive Canvas 2D orb, AudioWorklet 16kHz PCM capture + 24kHz PCM playback queue, native barge-in interruption clearing, and minimal Studio voice diagnostics.
+
+Verification: Gateway `101/101`, Web `27/27`, Python `15/15` = `143/143` passed. Both TypeScript checks and production Vite build passed. Live `gemini-3.8-live` WebSocket E2E verified `setupComplete` (`1,419 ms`), English/Hinglish `lookup_public_knowledge` tool calls (`581–1,456 ms` first audio), and barge-in interruption (`142 ms`). 9 Playwright screenshots captured in `plan-docs/screenshots/v2-phase2/`.
+
+Exact next action — owner performs local physical microphone/speaker acceptance checklist, reviews `v2-phase2-live-voice-report.md` and the Phase 2 PR, and decides when to enable `VOICE_ENABLED=true`.
+
+---
+
 # Session handoff — Phase 1 finalization, 2026-11-30
 
 **PHASE 1 COMPLETE — OWNER-APPROVED SCOPE — READY FOR MERGE**

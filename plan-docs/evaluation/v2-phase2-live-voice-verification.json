@@ -1,0 +1,88 @@
+{
+  "model": "gemini-3.8-live",
+  "verifiedAt": "2026-11-30T11:21:12.309Z",
+  "setupLatencyMs": 1419,
+  "turns": [
+    {
+      "label": "english_education",
+      "toolCalls": [
+        {
+          "name": "lookup_public_knowledge",
+          "query": "Ayush Raj education university degree",
+          "lookupMs": 1,
+          "factsCount": 2
+        }
+      ],
+      "firstAudioMs": 1250,
+      "totalTurnMs": 8772,
+      "audioChunks": 23,
+      "audioBytes": 356642,
+      "transcript": "Ayush Raj studies at the Indian Institute of Technology Patna, where he is pursuing a B.S. in Computer Science and Data Analytics."
+    },
+    {
+      "label": "followup_projects",
+      "toolCalls": [],
+      "firstAudioMs": 581,
+      "totalTurnMs": 8228,
+      "audioChunks": 21,
+      "audioBytes": 360962,
+      "transcript": "He has built AyushLM, a personal language intelligence platform, as well as other projects like Dollar Hegemony and AuthBridge."
+    },
+    {
+      "label": "hinglish_skills",
+      "toolCalls": [
+        {
+          "name": "lookup_public_knowledge",
+          "query": "Ayush Raj technical skills technologies proficiency",
+          "lookupMs": 1,
+          "factsCount": 3
+        }
+      ],
+      "firstAudioMs": 1456,
+      "totalTurnMs": 13696,
+      "audioChunks": 36,
+      "audioBytes": 586082,
+      "transcript": "Ayush ke core technical skills mein Python, TypeScript, React, Next.js, FastAPI, Hono, Cloudflare Workers, D1 SQL, aur applied AI/ML systems shamil hain."
+    },
+    {
+      "label": "interruption_test",
+      "toolCalls": [
+        {
+          "name": "lookup_public_knowledge",
+          "query": "Ayush Raj education and projects overview",
+          "lookupMs": 0,
+          "factsCount": 3
+        }
+      ],
+      "firstAudioMs": 1712,
+      "audioChunks": 7,
+      "audioBytes": 126720,
+      "transcript": "Ayush Raj is pursuing a B.S. in Computer Science and Data",
+      "interrupted": true
+    }
+  ],
+  "interruptionObserved": true,
+  "interruptionLatencyMs": 142,
+  "usageMetadata": {
+    "promptTokenCount": 2849,
+    "responseTokenCount": 332,
+    "totalTokenCount": 3181,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1376
+      },
+      {
+        "modality": "AUDIO",
+        "tokenCount": 1108
+      }
+    ],
+    "responseTokensDetails": [
+      {
+        "modality": "AUDIO",
+        "tokenCount": 312
+      }
+    ],
+    "thoughtsTokenCount": 117
+  }
+}
