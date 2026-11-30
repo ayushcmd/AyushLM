@@ -31,7 +31,7 @@ export const KnowledgeRecordSchema = z.object({
   content_hash: z.string().length(64),
   version: z.number().int().positive().default(1),
   status: StatusSchema.default('active'),
-  metadata: z.record(z.unknown()).default({}),
+  metadata: z.record(z.string(), z.unknown()).default({}),
   created_at: z.string().optional(),
   updated_at: z.string().optional(),
   tags: z.array(z.string()).default([]),
