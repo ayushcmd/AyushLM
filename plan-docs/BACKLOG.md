@@ -28,6 +28,6 @@ V1.5.0 Blue Glass Experience was published on 2026-11-28. Branding, theme, parti
 - **BL-09: Multi-Modal Capability Providers (Post-Phase 6 Roadmap):** Register `speech_to_text`, `text_to_speech`, `vision`, and controlled `search` providers inside `ProviderRegistry` cleanly behind typed `ProviderCapability` gates (`33-future-multimodal-architecture-roadmap.md`).
 
 
-## V2 Phase 1 acceptance
+## V2 Phase 1 complete — owner-approved scope
 
-Gemini 3.1 Flash-Lite is locally enabled after owner Free-tier/quota confirmation and successful generation/streaming. Live Groq/Gemini collaboration and fallback passed. The paired sample found no quality gain, so optional collaboration stays off locally. All 131 automated tests passed. Keep draft PR #21 pending a free OpenRouter endpoint that works under strict privacy and explicit downstream-host approval. See v2-phase1-acceptance-report.md. Revised three-phase issue text remains prepared in v2-issue-10-update.md.
+Gemini 3.1 Flash-Lite is locally enabled after owner Free-tier/quota confirmation and successful generation/streaming. Live Groq/Gemini collaboration and fallback passed. The paired sample found no quality gain, so optional collaboration stays off locally. All 131 automated tests passed. Phase 1 is accepted with Groq and Gemini. Prepare PR #21 for owner merge approval after final verification. OpenRouter activation is deferred outside Phase 1 acceptance; retain its adapter until a free endpoint works under strict privacy and its downstream host is explicitly approved. See v2-phase1-acceptance-report.md. Revised three-phase issue text remains prepared in v2-issue-10-update.md.

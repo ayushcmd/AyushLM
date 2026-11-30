@@ -1,3 +1,21 @@
+# Session handoff — Phase 1 finalization, 2026-11-30
+
+**PHASE 1 COMPLETE — OWNER-APPROVED SCOPE — READY FOR MERGE**
+
+Branch `feat/v2.0-unified-intelligence`, existing [PR #21](https://github.com/ayushcmd/AyushLM/pull/21). Application implementation commit `8d559d3`; latest commit before this finalization is `238e1f0`. The finalization commit is the branch HEAD shown by `git log -1` and the PR head. This session prepares that same PR for owner merge approval after the pushed commit passes CI.
+
+The owner explicitly approved Groq-primary/Gemini-fallback Phase 1 completion and deferred OpenRouter activation outside acceptance. Keep the implemented OpenRouter adapter disabled under strict policy. Retain optional collaboration disabled by default because the six-question sample showed equal quality with higher latency. Previous acceptance-pending handoffs below are historical and superseded by this decision.
+
+Verified the ignored local configuration and resolved runtime values. Groq enabled; Gemini enabled with gemini-3.1-flash-lite and verified Free-tier quotas; OpenRouter disabled. Routing prefer_groq; fallback true; collaboration false. Both new providers' public/private personal-knowledge permissions remain false. Credentials and quota limits were preserved. Safe environment templates keep new-provider activation disabled. No runtime source changes, repeated provider investigation, added features, voice, production deployment, migration, production secret update or merge.
+
+Changed files are the README, acceptance report, roadmap/Issue #10 prepared text, progress, backlog, known issues, provider proposal, routing design, changelog, this handoff, learning log and sanitized configuration/check evidence. Actual previous live provider and quality evidence is retained unchanged.
+
+Final verification passed — gateway 92/92, web 24/24 and Python 15/15, totaling 131/131; gateway/web TypeScript and production Vite build passed. JS 372.26 kB / 103.09 kB gzip; CSS 31.58 kB / 6.87 kB gzip. Privacy, fallback, quota, streaming and disabled-provider regression suites remain intact. See `evaluation/v2-phase1-final-configuration.json` and `v2-phase1-acceptance-report.md`. GitHub CI and readiness are verified on the pushed finalization commit before the final user report.
+
+Exact next action — owner reviews PR #21 and personally approves merge. Stop after marking it ready for review once CI passes. Do not merge, deploy, start Phase 2 or close Issue #10. Future OpenRouter activation still requires a compatible free endpoint plus explicit downstream-host approval; this deferred work does not block Phase 1 readiness. The three-phase Issue #10 update remains prepared locally and has not been posted.
+
+---
+
 # Session handoff — V2 Phase 1 provider acceptance, 2026-11-30
 
 **Verdict — PHASE 1 IMPLEMENTED — PROVIDER ACCEPTANCE STILL PENDING.**

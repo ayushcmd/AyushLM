@@ -1,5 +1,7 @@
 # V2 Phase 1 provider approval proposal
 
+**Final scope update 2026-11-30** — The owner approved Phase 1 completion with Groq and Gemini. OpenRouter activation is deferred outside acceptance, with its disabled adapter retained. Optional collaboration remains disabled by default. This proposal is historical; PR #21 can proceed to owner merge review after final checks.
+
 **Decision update 2026-11-30** — Owner approved Gemini 3.1 Flash-Lite and OpenRouter strict Option A. The owner confirmed the Gemini Free tier and actual limits. Gemini passed generation/streaming and is enabled locally for general-only fallback. OpenRouter remains disabled after unsuccessful strict-policy shortlist probes. The decisions requested below are historical and resolved. Current evidence, quota margins and remaining endpoint limitation are in [the acceptance report](v2-phase1-acceptance-report.md).
 
 Historical proposal prepared 2026-11-30 following the owner's request. Existing .dev.vars values are intact.

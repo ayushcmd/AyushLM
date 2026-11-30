@@ -4,8 +4,8 @@
 > **Last Updated:** 2026-11-30
 > **Current Semantic Version:** `1.5.0-rc.2`  
 > **Current Official Release:** `v1.5.0` (Tagged & Published)
-> **Current Development Phase:** AyushLM V1.5 Enhancement Roadmap  
-> **Current Milestone:** V1.5.0 published; V2 Phase 1 implementation under review
+> **Current Development Phase:** AyushLM V2.0 Phase 1 — owner-approved scope complete
+> **Current Milestone:** V1.5.0 published; V2 Phase 1 complete within owner-approved scope, awaiting merge approval
 > **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 Complete (`5/5` tasks = 100.0%)  
 
 ---
@@ -214,7 +214,9 @@
 - [x] Owner-confirmed Gemini Free tier and conservative quotas; approved 3.1 Flash-Lite completion/streaming activation locally.
 - [x] Paired six-question evaluation and controlled fault/cancellation checks. No observed quality gain; optional collaboration remains off locally.
 - [x] Acceptance regression suite 131/131, both TypeScript checks and production build. See v2-phase1-acceptance-report.md.
-- [ ] Phase 1 full provider acceptance. Groq/Gemini live review, synthesis, streaming and fallback passed; OpenRouter remains disabled pending a compatible authorized free endpoint.
+- [x] Phase 1 owner-approved Groq/Gemini scope complete. Groq/Gemini live review, synthesis, streaming and fallback passed; optional collaboration remains disabled by default.
+- [x] Record OpenRouter activation as deferred work outside Phase 1 acceptance; retain its adapter and strict privacy controls.
+- [ ] Owner merge approval for PR #21 after final checks; no deployment is authorized.
 - [ ] Phase 2 Live Voice under its separate specification.
 - [ ] Phase 3 combined verification, authorized deployment and release.
 

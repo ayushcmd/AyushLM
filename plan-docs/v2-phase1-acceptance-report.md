@@ -1,8 +1,28 @@
 # V2 Phase 1 acceptance report — 2026-11-30
 
-**PHASE 1 IMPLEMENTED — PROVIDER ACCEPTANCE STILL PENDING**
+**PHASE 1 COMPLETE — OWNER-APPROVED SCOPE — READY FOR MERGE**
 
-Implementation commit `8d559d3` on branch `feat/v2.0-unified-intelligence`, existing draft [PR #21](https://github.com/ayushcmd/AyushLM/pull/21), tracking [Issue #10](https://github.com/ayushcmd/AyushLM/issues/10). Groq and approved Gemini are operational in local tests. OpenRouter has no successfully verified eligible free endpoint and stays disabled. No production configuration, deployment, migration, release or merge occurred. No dependencies or schema changes were added.
+The owner approved finalizing Phase 1 with Groq and Gemini on 2026-11-30. OpenRouter activation is deferred outside this acceptance scope. This decision supersedes the earlier requirement to keep PR #21 draft pending OpenRouter activation. Optional multi-model collaboration remains implemented and disabled by default. No privacy permission was expanded.
+
+Implementation commit `8d559d3` on branch `feat/v2.0-unified-intelligence`, existing [PR #21](https://github.com/ayushcmd/AyushLM/pull/21), tracking [Issue #10](https://github.com/ayushcmd/AyushLM/issues/10). Groq and approved Gemini are operational in local tests. OpenRouter activation is deferred by owner approval; the existing adapter remains disabled and available for future activation after its strict eligibility requirements are met. No production configuration, deployment, migration, release or merge occurred. No dependencies or schema changes were added.
+
+## Final approved local configuration
+
+```dotenv
+GROQ_ENABLED=true
+GEMINI_ENABLED=true
+GEMINI_MODEL=gemini-3.1-flash-lite
+OPENROUTER_ENABLED=false
+INFERENCE_ROUTING=prefer_groq
+INFERENCE_FALLBACK=true
+INFERENCE_COLLABORATION=false
+GEMINI_ALLOW_PUBLIC_KNOWLEDGE=false
+GEMINI_ALLOW_PRIVATE_DATA=false
+OPENROUTER_ALLOW_PUBLIC_KNOWLEDGE=false
+OPENROUTER_ALLOW_PRIVATE_DATA=false
+```
+
+Finalization verified these values against ignored local configuration and the resolved runtime configuration. Existing credentials and all verified quota ceilings were preserved. The safe template retains disabled Gemini/OpenRouter activation and collaboration for unverified installations. Sanitized evidence is in `evaluation/v2-phase1-final-configuration.json`. No production settings were changed.
 
 ## Provider acceptance
 
@@ -10,7 +30,7 @@ Implementation commit `8d559d3` on branch `feat/v2.0-unified-intelligence`, exis
 | --- | --- | --- | --- |
 | Groq | `openai/gpt-oss-20b`, `openai/gpt-oss-120b` | Live general, advanced, completion and SSE succeeded | Primary, existing limits retained |
 | Gemini | `gemini-3.1-flash-lite` | Authentication, exact returned model, compatibility completion and SSE HTTP 200; both synthetic connectivity calls reported 14 input + 2 output tokens | Enabled after owner account confirmation and generation/stream verification; general conversation only |
-| OpenRouter | Existing `nvidia/nemotron-3-ultra-550b-a55b:free` remains configured | Original Nvidia route failed strict policy; shortlist probes below also failed acceptance | Disabled, no new model or downstream host activated |
+| OpenRouter | Existing `nvidia/nemotron-3-ultra-550b-a55b:free` remains configured | Original Nvidia route failed strict policy; shortlist probes below also failed acceptance | Deferred, disabled; adapter retained, no new model or downstream host activated |
 
 The owner confirmed Default Gemini Project is Free tier with 15 RPM, 500 RPD and 250,000 input TPM. TPD was not displayed. Configured ceilings are 12 RPM, 400 RPD, 200,000 TPM and a self-imposed 100,000 TPD. Existing 10% headroom makes enforcement 10 RPM, 360 RPD, 180,000 TPM and 90,000 TPD. Counting total tokens against the input TPM ceiling is conservative. Gemini daily counters now reset on the Pacific calendar, including DST. Limits apply per project, so unrelated clients can still consume shared allowance. Account values are owner-confirmed, not retrieved through a billing API. No further Gemini account action is required.
 
@@ -56,4 +76,8 @@ Unknown failed-request usage now retains conservative quota reservations. End-to
 
 Final checks passed on 2026-11-30. Gateway 92/92, web 24/24 and Python 15/15, totaling **131/131**. Both TypeScript checks and production Vite build passed. Build output is 372.26 kB JS, 103.09 kB gzip, and 31.58 kB CSS, 6.87 kB gzip. No browser exceptions were observed. Desktop/mobile screenshots replay the recorded local live gateway monitoring response with synthetic prompts; authentication is a preview fixture. They are local UI renders, not production screenshots. The prior screenshot is retained as `studio-providers-before.png`.
 
-The remaining acceptance blocker is OpenRouter free endpoint availability under strict policy and downstream approval. Keep PR #21 draft, leave Issue #10 open and defer Phase 2. No owner privacy relaxation is requested. When a candidate becomes operational under the existing restrictions, verify it and obtain explicit downstream-host approval before application activation. No further implementation work can establish that external eligibility today.
+The approved Phase 1 scope is complete with Groq and Gemini. OpenRouter activation is deferred outside release acceptance and its adapter remains intact. Future activation still requires a compatible free endpoint, generation/streaming verification and explicit downstream-host approval under the existing privacy restrictions. No further provider investigation was repeated during finalization.
+
+Finalization reran gateway Vitest (92/92), web Vitest (24/24), Python unittest (15/15), both TypeScript checks and the production build on 2026-11-30. All passed, preserving the 131-test baseline. The production assets remain 372.26 kB JS / 103.09 kB gzip and 31.58 kB CSS / 6.87 kB gzip. No runtime source or credential changes were necessary because the verified local settings already matched the approved configuration. Existing privacy, quota, fallback and streaming regression suites remain intact. Final configuration and check results are recorded in `evaluation/v2-phase1-final-configuration.json`.
+
+Leave Issue #10 open for the remaining three-phase lifecycle. Mark PR #21 ready for review after final checks pass, then stop for owner merge approval. Voice and production deployment remain separately authorized future work. No new features, paid inference or permission changes are included.

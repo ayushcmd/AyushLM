@@ -348,3 +348,9 @@ Compared identical synthetic questions with fixed expected facts. Six assistant-
 Live failures exposed interactions between pronoun intent, empty personal-note prompts, language detection and reasoning/output budgets. Restricted-context guards remain active when correcting general technical classification. Unknown failed usage retains conservative reservations. Only final synthesis streams; interruption after visible output cannot append another provider answer. Recent-success monitoring is an observed in-memory signal, not a persistent availability guarantee.
 
 Practical evidence is in plan-docs/v2-phase1-acceptance-report.md and evaluation/v2-acceptance-*.json. Final automated verification totals 131 passing tests, both TypeScript checks and production build. OpenRouter acceptance remains pending.
+
+## Entry 2026-11-30 — Owner-approved Phase 1 finalization
+
+An owner-approved scope decision can defer an unavailable provider while preserving the integration for future validation. Phase 1 is complete with verified Groq/Gemini paths; OpenRouter stays disabled under the original privacy policy and is deferred outside acceptance. The preceding acceptance-pending entry records the earlier scope and is superseded by this decision.
+
+Feature availability and activation are distinct. Bounded collaboration remains implemented and tested, while the default stays disabled because the small paired sample showed increased latency without measurable quality improvement. Preserve the exact runtime flags, safe template defaults and verified quotas when finalizing documentation. Regression tests verify privacy, fallback, streaming and accounting without repeating completed provider investigations. Merge readiness is separate from owner merge approval and deployment authorization.
