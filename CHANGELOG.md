@@ -5,7 +5,7 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] — Unreleased (Production Deployed & Verified at `f68e079`; Awaiting Manual GitHub Release) — AyushLM v2.0.0 — Unified Intelligence & Live Voice
+## [2.0.0] — Unreleased (Production Deployed at `fe2dfb0`; Awaiting Owner Acceptance and Manual GitHub Release) — AyushLM v2.0.0 — Unified Intelligence & Live Voice
 
 ### Added
 - **Unified Provider Architecture:** Added `ProviderRegistry` routing, `gemini-3.1-flash-lite` general-conversation fallback, and `provider_usage_counters` D1 quota ledger.
@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redesigned `README.md` with V2.0 architecture diagrams (Mermaid) and optimized WebP application previews (`asset/public/previews/v2.0/`).
 
 ### Fixed
+- Corrected V2.0.0 assistant identity in English, Hindi and Hinglish; removed the obsolete chat header version badge and improved voice, Studio, modal and composer scrolling/focus behavior.
+- Persisted the owner-approved nonsecret production provider and voice bindings in `wrangler.toml` after a redeploy exposed Wrangler's replacement of omitted dashboard-managed variables.
 - Resolved shared D1 lease renewal (requiring both global and visitor leases with non-expired check and independent `25s` renewal terminating on failure).
 - Fixed per-window token reservation reconciliation across minute and Pacific daily boundaries without subtracting unrelated sessions' usage.
 - Serialized concurrent voice budget checks to prevent unchecked audio forwarding while reservations are pending.
@@ -184,14 +186,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial repository foundation, planning architecture (`plan-docs/`), and study curriculum (`study-lm/`).
 - Verified local environment (Git 2.45, Python 3.14, Node 24, Ollama 0.40).
 - Offline keyword retrieval and inference lab (`labs/chat.py`) with initial unit tests (`tests/test_chat.py`).
-
-
-## Final identity and layout correction — pending owner merge
-
-A focused correction changes deterministic AyushLM identity in English, Hindi and Hinglish, handles explicit V2.0.0 version/model questions, and removes obsolete V1.0 persona text from active prompts. The `ayushlm-v1` developer API identifier remains stable. Voice availability in deterministic introductions follows the `VOICE_ENABLED` binding. The chat header correction from PR #24 is present on the latest main.
-
-The shared Live Voice stage scrolls vertically with a sticky control bar and an orb sized to viewport height. Studio uses a constrained `100dvh` shell with independent main/sidebar scrolling. The rounded composer receives the visible focus ring; dialog content scrolls inside a `100dvh` limit. Settings reports v2.0.0. No voice protocol or database changes are included.
-
-Local gateway tests: 110/110; web tests: 28/28; Python: 15/15, total 153/153. Both TypeScript checks and Vite production build passed. Chromium emulation covered 11 desktop/tablet/mobile/landscape sizes; initial voice heading, Back to Chat and Start Voice Session remained reachable with no horizontal overflow or page errors. `npm audit --omit=dev --audit-level=high` found zero vulnerabilities. This matrix does not replace authenticated Studio or physical-device microphone acceptance.
-
-The corrective PR must be merged by the owner before any production redeployment. The official release and Issue #10 closure remain pending the staged production and owner acceptance steps.

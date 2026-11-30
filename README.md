@@ -24,7 +24,7 @@
   <a href="https://github.com/ayushcmd/AyushLM/releases"><strong>Releases</strong></a>
 </p>
 
-> **Release Status:** Current published GitHub release is **[v1.5.0 — Blue Glass Experience](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0)** (`2026-11-28`). **V2.0 (`v2.0.0` — Unified Intelligence & Live Voice)** is **deployed and verified in production** (`f68e079`) and awaits manual `v2.0.0` GitHub release publication ([Issue #10](https://github.com/ayushcmd/AyushLM/issues/10)).
+> **Release Status:** Current published GitHub release is **[v1.5.0 — Blue Glass Experience](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0)** (`2026-11-28`). **V2.0 (`v2.0.0` — Unified Intelligence & Live Voice)** is **deployed and verified in production** (`fe2dfb0`) and awaits owner device/Studio acceptance and manual GitHub release publication ([Issue #10](https://github.com/ayushcmd/AyushLM/issues/10)).
 
 ---
 
@@ -297,7 +297,7 @@ npm run build --workspace=apps/web
 - **Author:** **Ayush Raj (`ayushcmd`)** — B.S. in Computer Science and Data Analytics, IIT Patna &bull; [GitHub](https://github.com/ayushcmd) &bull; [LinkedIn](https://linkedin.com/in/ayushcmd) &bull; [Portfolio](https://www.ayushcmd.me) &bull; [Contact](https://www.ayushcmd.me/contact) &bull; `ayush_24a12res897@iitp.ac.in`
 
 
-## Final identity and layout correction — pending owner merge
+## Final identity and layout correction — deployed
 
 A focused correction changes deterministic AyushLM identity in English, Hindi and Hinglish, handles explicit V2.0.0 version/model questions, and removes obsolete V1.0 persona text from active prompts. The `ayushlm-v1` developer API identifier remains stable. Voice availability in deterministic introductions follows the `VOICE_ENABLED` binding. The chat header correction from PR #24 is present on the latest main.
 
@@ -305,4 +305,4 @@ The shared Live Voice stage scrolls vertically with a sticky control bar and an 
 
 Local gateway tests: 110/110; web tests: 28/28; Python: 15/15, total 153/153. Both TypeScript checks and Vite production build passed. Chromium emulation covered 11 desktop/tablet/mobile/landscape sizes; initial voice heading, Back to Chat and Start Voice Session remained reachable with no horizontal overflow or page errors. `npm audit --omit=dev --audit-level=high` found zero vulnerabilities. This matrix does not replace authenticated Studio or physical-device microphone acceptance.
 
-The corrective PR must be merged by the owner before any production redeployment. The official release and Issue #10 closure remain pending the staged production and owner acceptance steps.
+PR #25 was owner-merged at `fe2dfb0`; Worker and Pages are redeployed. Production evidence and refreshed screenshots are in [the final acceptance report](plan-docs/v2-final-production-acceptance.md). The official release and Issue #10 closure remain pending owner Studio, physical-device and manual publication steps.

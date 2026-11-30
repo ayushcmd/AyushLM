@@ -4,6 +4,12 @@
 
 ---
 
+## Entry 2026-11-30: Durable Cloudflare Worker production bindings
+
+Wrangler deployment replaces variables omitted from `wrangler.toml` by default. A successful Worker upload can therefore change runtime eligibility without changing code or secrets. Comparing `wrangler versions view` output before and after deployment exposed the missing nonsecret Gemini/voice flags; recording the owner-approved values in the production environment and redeploying restored `voice/status` eligibility and `prefer_groq` routing. Release checks must inspect version bindings and application status, not only deployment success.
+
+---
+
 ## Entry 2026-11-30: V2.0 Phase 2 — Real-Time Bidirectional Voice & Gemini Live
 
 1. **Server-Mediated Bidirectional WebSocket Architecture:**

@@ -1,0 +1,20 @@
+# AyushLM V2.0 final production acceptance — 2026-11-30
+
+## Deployment
+
+Owner-merged PR #25 is `main` commit `fe2dfb092687f6f2df4458d84f2f9d6fb8e9c617`. Its post-merge [CI run](https://github.com/ayushcmd/AyushLM/actions/runs/46436339657) passed all jobs, including tests, TypeScript, production build, Pages Functions structure and tracked-secret audit. The merged source passed 110 gateway, 28 web and 15 Python tests locally (153/153), both TypeScript checks and the Vite production build (399.87 kB JS / 110.93 kB gzip).
+
+- Pages production deployment: `b6c5318f-4ec0-42b1-ad72-19e17e52b168` at `https://ayushlm.pages.dev` (Cloudflare lists source `fe2dfb0`, Functions bundle uploaded). Previous rollback deployment: `4360a1bc-c56c-4154-8e93-9693529b72d1`.
+- Worker production version: `add1af1c-538b-4044-b26b-446e338e532c`. Previous rollback version: `63496e65-5ae9-4a98-a87d-98d251333f30`. D1 remains bound to `ayushlm-production`; the existing `GEMINI_API_KEY`, `GROQ_API_KEY` and owner password secret names remain present. No secret values were read or changed.
+- The first Worker redeploy (`49b9bae0-6ff6-4d5f-baac-01e532197053`) removed dashboard-managed variables because Wrangler replaces omitted vars by default. The public voice status became disabled (`live_free_tier_verification_required`). Comparing the prior and new Worker version bindings identified the exact missing approved values. `apps/gateway/wrangler.toml` now records those nonsecret V2 production values; the Worker was redeployed to `add1af1c` and voice status recovered to `enabled=true`, `eligible=true`, `public_knowledge_allowed=true`, `gemini-3.8-live`. Routing recovered to `prefer_groq`; Gemini text fallback remains enabled only for eligible general conversations, personal knowledge permissions stay false, OpenRouter and collaboration stay disabled. No paid model was enabled.
+
+## Production verification
+
+- `GET /api/health`: 200, `AyushLM Gateway V2.0.0`; `GET /api/v1/models`: 200, public identifier `ayushlm-v1` and `prefer_groq` routing.
+- Invalid `POST /api/auth/login`: 401; unauthenticated `GET /api/v1/admin/inference`: 401.
+- Fresh public chat requests returned correct English, Hindi and Hinglish AyushLM identity, V2.0.0 version and provider descriptions. The old V1.0 persona is absent from these answers. SSE returned `ayushlm-v1` chunks and `[DONE]`. The public knowledge answer about Ayush Raj's IIT Patna degree completed with one grounded reference.
+- Production Playwright captured dark/light chat, completed conversation, Live Voice consent/listening, mobile chat/voice, short mobile voice and fresh identity screenshots in `plan-docs/screenshots/v2-production/`. The Live Voice listening screenshot used a real production browser WebSocket with fake local microphone input; it is not a physical-device acceptance test. Cold/warm page loads in this run were 2,117/1,125 ms, with zero page errors.
+- Deployed voice layout passed 7 viewport sizes (1440×900 through 320×568 and 844×390): initial heading, Start Voice Session and sticky Back to Chat remained reachable with zero horizontal overflow and zero page errors. The obsolete chat header version badge was absent at every size.
+- Deployed composer focus/reachability passed 6 mobile/desktop/zoom cases, including 125%, 150% and 200% CSS zoom. Settings dialog scrolled internally at 1440×480 with no horizontal overflow. The deployed Studio frontend shell rendered all 9 routes at 1440×900 and 390×480 with zero page errors or horizontal overflow using a preview owner authentication fixture. This does not verify actual owner data or long table interactions.
+
+Evidence: `plan-docs/evaluation/v2-final-production.json`, `plan-docs/evaluation/v2-final-production-layout.json`, `scripts/verify_v2_final_production.mjs`, `scripts/verify_v2_final_production_layout.mjs` and refreshed screenshots. Physical microphone/mobile and real owner-authenticated Studio acceptance remain for the owner. Do not publish `v2.0.0` or close Issue #10 until those checks and manual release steps are complete.

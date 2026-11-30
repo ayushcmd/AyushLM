@@ -1,11 +1,20 @@
-# AyushLM V1.5 — Development Progress Tracker
+# AyushLM Development Progress Tracker
 
 > **Single Source of Truth for Project Status**  
 > **Last Updated:** 2026-11-30
-> **Current Semantic Version:** `1.5.0-rc.2`  
+> **Current Semantic Version:** `2.0.0` (production deployed, GitHub release pending)
 > **Current Official Release:** `v1.5.0` (Tagged & Published)
-> **Current Development Phase:** AyushLM V2.0 Phase 1 — owner-approved scope complete
-> **Current Milestone:** V1.5.0 published; V2 Phase 1 complete within owner-approved scope, awaiting merge approval
+> **Current Development Phase:** AyushLM V2.0 final production acceptance
+> **Current Milestone:** PR #25 merged at `fe2dfb0`; Worker and Pages redeployed and browser/API checks passed; owner device and Studio checks remain
+
+## V2.0 final deployment checkpoint — 2026-11-30
+
+- [x] PR #25 owner-merged into `main` at `fe2dfb0`; post-merge CI passed.
+- [x] Local gateway 110/110, web 28/28 and Python 15/15 tests; both TypeScript checks and production build passed.
+- [x] Pages `b6c5318f` and Worker `add1af1c` deployed. Production voice and Gemini fallback configuration restored from the previous approved Worker version and made durable in `wrangler.toml`.
+- [x] Public identity, V2 version/model answers, SSE, API identifier, auth boundaries, voice session UI, responsive voice scrolling, composer, settings and preview-auth Studio shell verified on production. Evidence: `plan-docs/v2-final-production-acceptance.md`.
+- [ ] Owner physical-device microphone/mobile and real authenticated Studio acceptance.
+- [ ] Owner manually publishes GitHub release `v2.0.0`, then closes Issue #10.
 > **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 Complete (`5/5` tasks = 100.0%)  
 
 ---

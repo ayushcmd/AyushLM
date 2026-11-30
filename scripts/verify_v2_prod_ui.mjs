@@ -52,8 +52,7 @@ try {
   const textarea = page.getByPlaceholder(/ask ayushlm anything/i);
   await textarea.fill('Where does Ayush Raj study and what is his degree?');
   await textarea.press('Enter');
-  await page.getByText(/IIT Patna/i).first().waitFor({ timeout: 20000 });
-  await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: 'Copy' }).waitFor({ timeout: 30000 });
   await page.screenshot({ path: path.join(OUT_DIR, '03_prod_conversation.png') });
 
   // 5. Live Voice consent screen

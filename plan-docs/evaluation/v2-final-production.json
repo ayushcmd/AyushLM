@@ -1,0 +1,133 @@
+{
+  "timestamp": "2026-11-30T14:28:44.079Z",
+  "base": "https://ayushlm.pages.dev",
+  "api": [
+    {
+      "question": "Who are you?",
+      "stream": false,
+      "status": 200,
+      "model": "ayushlm-v1",
+      "route": "ROUTE_A_ASSISTANT_IDENTITY",
+      "answer": "I'm AyushLM, a personal AI assistant created by Ayush Raj (ayushcmd). I provide verified information about his education, skills and projects, while also helping with general conversation, coding and reasoning. I am not Ayush Raj himself. You can also talk to me naturally using AyushLM Live."
+    },
+    {
+      "question": "आप कौन हैं?",
+      "stream": false,
+      "status": 200,
+      "model": "ayushlm-v1",
+      "route": "ROUTE_A_ASSISTANT_IDENTITY",
+      "answer": "मैं AyushLM हूँ, आयुष राज (ayushcmd) द्वारा बनाया गया एक निजी AI असिस्टेंट। मैं उनकी शिक्षा, कौशल और परियोजनाओं के बारे में सत्यापित जानकारी देता हूँ और सामान्य बातचीत, कोडिंग व तर्क में मदद करता हूँ। AyushLM Live पर आप मुझसे बात भी कर सकते हैं।"
+    },
+    {
+      "question": "Tum kaun ho?",
+      "stream": false,
+      "status": 200,
+      "model": "ayushlm-v1",
+      "route": "ROUTE_A_ASSISTANT_IDENTITY",
+      "answer": "Main AyushLM hoon, Ayush Raj (ayushcmd) ka banaya hua personal AI assistant. Main unki education, skills aur projects ki verified jaankari deta hoon aur general conversation, coding aur reasoning mein help karta hoon. AyushLM Live par mujhse baat bhi kar sakte hain."
+    },
+    {
+      "question": "What version are you?",
+      "stream": false,
+      "status": 200,
+      "model": "ayushlm-v1",
+      "route": "ROUTE_A_ASSISTANT_IDENTITY",
+      "answer": "AyushLM version V2.0.0."
+    },
+    {
+      "question": "Which AI models power you?",
+      "stream": false,
+      "status": 200,
+      "model": "ayushlm-v1",
+      "route": "ROUTE_A_ASSISTANT_IDENTITY",
+      "answer": "AyushLM uses Groq GPT-OSS 20B as the primary text model and GPT-OSS 120B for advanced requests. Eligible general text requests can fall back to Gemini 3.1 Flash-Lite. AyushLM Live uses Gemini 3.8 Live for voice. OpenRouter is deferred, and optional multi-model collaboration is off by default. The developer API keeps the identifier `ayushlm-v1`."
+    },
+    {
+      "question": "Who are you?",
+      "stream": true,
+      "status": 200,
+      "model": "ayushlm-v1",
+      "done": true,
+      "answer": "I'm AyushLM, a personal AI assistant created by Ayush Raj (ayushcmd). I provide verified information about his education, skills and projects, while also helping with general conversation, coding and reasoning. I am not Ayush Raj himself. You can also talk to me naturally using AyushLM Live."
+    }
+  ],
+  "browser": [
+    {
+      "width": 1440,
+      "height": 900,
+      "headerBadgeAbsent": true,
+      "initialHeadingVisible": true,
+      "startEnabled": true,
+      "startReachable": true,
+      "backReachable": true,
+      "horizontalOverflow": false,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "headerBadgeAbsent": true,
+      "initialHeadingVisible": true,
+      "startEnabled": true,
+      "startReachable": true,
+      "backReachable": true,
+      "horizontalOverflow": false,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "headerBadgeAbsent": true,
+      "initialHeadingVisible": true,
+      "startEnabled": true,
+      "startReachable": true,
+      "backReachable": true,
+      "horizontalOverflow": false,
+      "errors": []
+    },
+    {
+      "width": 360,
+      "height": 760,
+      "headerBadgeAbsent": true,
+      "initialHeadingVisible": true,
+      "startEnabled": true,
+      "startReachable": true,
+      "backReachable": true,
+      "horizontalOverflow": false,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "headerBadgeAbsent": true,
+      "initialHeadingVisible": true,
+      "startEnabled": true,
+      "startReachable": true,
+      "backReachable": true,
+      "horizontalOverflow": false,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 480,
+      "headerBadgeAbsent": true,
+      "initialHeadingVisible": true,
+      "startEnabled": true,
+      "startReachable": true,
+      "backReachable": true,
+      "horizontalOverflow": false,
+      "errors": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "headerBadgeAbsent": true,
+      "initialHeadingVisible": true,
+      "startEnabled": true,
+      "startReachable": true,
+      "backReachable": true,
+      "horizontalOverflow": false,
+      "errors": []
+    }
+  ]
+}
