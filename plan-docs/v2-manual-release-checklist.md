@@ -1,14 +1,13 @@
 # AyushLM v2.0.0 — Manual Owner Release Checklist
 
-1. **Merge Pull Request:**
-   - **PR #22** (`feat/v2.0-live-voice` → `main`) is already merged (`d6605f9`).
-   - Review and merge **PR #23** (`feat/v2.0-final-release` → `main`) after confirming CI passes.
-2. **Controlled Production Deployment (from clean `main`):**
-   - Gateway Worker: `cd apps/gateway && npx wrangler deploy --env production`
-   - Pages SPA + Functions: `npm run pages:deploy` (enforces `apps/web` working directory so `functions/api/[[path]].ts` is bundled!)
-   - Production Secrets (`wrangler secret put ... --env production`): Keep `VOICE_ENABLED="false"` until you verify production WebSocket upgrades and Live API quotas, or set `VOICE_ENABLED="true"`, `GEMINI_LIVE_FREE_TIER_VERIFIED="true"`, `VOICE_ALLOW_PUBLIC_KNOWLEDGE="true"` when ready.
-3. **Production Acceptance Checks:**
-   - Verify `https://ayushlm.pages.dev`, `/api/health`, `/studio`, public text chat, and same-origin WebSocket `/api/v1/voice/ws` upgrade.
+1. **Pull Requests & Production Deployment (Completed on `f68e079`):**
+   - **PR #21**, **PR #22**, and **PR #23** are merged into `main` (`f68e079`).
+   - **Gateway Worker (`ayushlm-api`):** Deployed Version ID `63496e65-5ae9-4a98-a87d-98d251333f30` (`VOICE_ENABLED=true`, `GEMINI_API_KEY` secret uploaded).
+   - **Cloudflare Pages (`ayushlm`):** Deployed ID `4360a1bc` (`https://4360a1bc.ayushlm.pages.dev` / `https://ayushlm.pages.dev`, Functions bundle included).
+   - **Rollback Targets (V1.5.0):** Worker `df2ad76f-7351-4a6b-87bd-46eb116c8156`, Pages `dde93570-432b-4476-9cb1-9bd32be96263`.
+2. **Merge Docs PR & Verify Physical Device:**
+   - Review and merge the `docs/v2.0-production-acceptance` PR (documentation-only; zero runtime changes vs `f68e079`).
+   - Perform physical microphone/mobile checks on `https://ayushlm.pages.dev`.
 4. **Manual GitHub Release Publication:**
    - Tag `main` at the verified merge commit:
      `git tag -a v2.0.0 -m "AyushLM v2.0.0 — Unified Intelligence & Live Voice"`

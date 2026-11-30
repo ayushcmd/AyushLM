@@ -1,3 +1,18 @@
+# Session handoff — V2.0 Production Deployment & Acceptance, 2026-11-30
+
+**PRODUCTION VERIFIED — AYUSHLM V2.0.0 READY FOR MANUAL RELEASE (pending owner Studio & physical-device checks)**
+
+Deployed application commit: `f68e079854864b06bafba95a2bc0405657877061` (`main`).
+
+- **Worker (`ayushlm-api`):** Deployed Version ID `63496e65-5ae9-4a98-a87d-98d251333f30` (`18 ms` startup, `GEMINI_API_KEY` secret uploaded, `VOICE_ENABLED=true`, `ayushlm-production` D1 bound). Rollback baseline: `df2ad76f-7351-4a6b-87bd-46eb116c8156`.
+- **Pages (`ayushlm`):** Deployed ID `4360a1bc` (`https://4360a1bc.ayushlm.pages.dev` / `https://ayushlm.pages.dev`, Functions bundle included). Rollback baseline: `dde93570-432b-4476-9cb1-9bd32be96263`.
+- **Production Acceptance:** `/api/health` (`200`), `/api/auth/login` invalid (`401`), `/api/v1/admin/inference` unauth (`401`), `/api/v1/models` (`200`), deterministic/RAG/SSE/Hinglish/private-abstention chat (`330–1531 ms`), and live same-origin WebSocket `wss://ayushlm.pages.dev/api/v1/voice/ws` (`1,738 ms` setup, `lookup_public_knowledge` D1 tool, `334,080` bytes 24kHz PCM, `reacquiredAfterClose: true`) all passed.
+- **Playwright Production UI:** `6,400 ms` cold / `965 ms` warm, `0` page errors; 7 production screenshots in `plan-docs/screenshots/v2-production/` + updated `.webp` previews in `asset/public/previews/v2.0/`.
+
+Exact next action — owner merges `docs/v2.0-production-acceptance` PR, verifies authenticated `/studio` + physical mobile microphone on `https://ayushlm.pages.dev`, and manually publishes `v2.0.0` using `RELEASE_NOTES_v2.0.0.md`.
+
+---
+
 # Session handoff — V2.0 Final Security & Release Integration, 2026-11-30
 
 **FINAL SECURITY VERIFIED — V2.0.0 PREPARED — READY FOR OWNER MERGE**
