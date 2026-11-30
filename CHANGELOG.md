@@ -5,7 +5,7 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] — Unreleased (Awaiting Production Verification & Manual Publication) — AyushLM v2.0.0 — Unified Intelligence & Live Voice
+## [2.0.0] — Unreleased (Production Deployed & Verified at `f68e079`; Awaiting Manual GitHub Release) — AyushLM v2.0.0 — Unified Intelligence & Live Voice
 
 ### Added
 - **Unified Provider Architecture:** Added `ProviderRegistry` routing, `gemini-3.1-flash-lite` general-conversation fallback, and `provider_usage_counters` D1 quota ledger.

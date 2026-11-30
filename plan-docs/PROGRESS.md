@@ -218,6 +218,6 @@
 - [x] Record OpenRouter activation as deferred work outside Phase 1 acceptance; retain its adapter and strict privacy controls.
 - [x] Owner merge approval for PR #21 (`da4dbdb`); Phase 1 integrated on `main`.
 - [x] Phase 2 Live Voice hardened and locally verified (`feat/v2.0-live-voice`, PR #22, `gemini-3.8-live`, 149/149 tests, local `wrangler dev` + D1 E2E verified).
-- [x] Phase 3 licensing (Apache-2.0), community docs, README redesign, security audit, and release notes prepared (`feat/v2.0-final-release`); awaiting owner merge of PR #22 & Phase 3 PR, production deployment, and manual `v2.0.0` release.
+- [x] Phase 3 controlled production deployment (`ayushlm-api` `63496e65-5ae9-4a98-a87d-98d251333f30`, `ayushlm.pages.dev` `4360a1bc` on `f68e079`) and production text/API/WebSocket acceptance verified; awaiting owner Studio/physical-device checks and manual `v2.0.0` GitHub release.
 
 The historical V1.0 lifecycle remains 49 tasks.

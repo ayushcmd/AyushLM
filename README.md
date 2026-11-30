@@ -24,7 +24,7 @@
   <a href="https://github.com/ayushcmd/AyushLM/releases"><strong>Releases</strong></a>
 </p>
 
-> **Release Status:** Current stable release is **[v1.5.0 — Blue Glass Experience](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0)** (`2026-11-28`). **V2.0 (`v2.0.0` — Unified Intelligence & Live Voice)** is in final release preparation ([Issue #10](https://github.com/ayushcmd/AyushLM/issues/10)) pending owner merge, deployment, and manual release publication.
+> **Release Status:** Current published GitHub release is **[v1.5.0 — Blue Glass Experience](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0)** (`2026-11-28`). **V2.0 (`v2.0.0` — Unified Intelligence & Live Voice)** is **deployed and verified in production** (`f68e079`) and awaits manual `v2.0.0` GitHub release publication ([Issue #10](https://github.com/ayushcmd/AyushLM/issues/10)).
 
 ---
 
@@ -98,7 +98,7 @@ Visitors, recruiters, and collaborators frequently ask questions across portfoli
 
 ## 6. Application Previews
 
-> *Note: Previews below are local V2.0 application captures (`asset/public/previews/v2.0/`) using sanitized demonstration/preview fixtures; mobile views are Chromium-emulated (`390×844`).*
+> *Note: Application previews below (`asset/public/previews/v2.0/`) include live production captures from `https://ayushlm.pages.dev` (dark/light welcome, active conversation, Live Voice consent/listening, and Chromium-emulated `390×844` mobile views) plus sanitized Studio/speaking demonstration views.*
 
 | Blue Glass Welcome (with Live Voice Entry) | Pearl Glass Light Welcome |
 | :---: | :---: |
