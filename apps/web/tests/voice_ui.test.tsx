@@ -5,6 +5,7 @@ import App from '../src/App';
 import { LiveVoiceView } from '../src/components/voice/LiveVoiceView';
 import { ThemeProvider } from '../src/context/ThemeContext';
 import { StudioSystem } from '../src/components/studio/StudioSystem';
+import { LiveVoiceAudioEngine } from '../src/voice/audioEngine';
 import { api } from '../src/api/client';
 
 async function flush() {
@@ -246,5 +247,55 @@ describe('Phase 2 AyushLM Live Voice Frontend', () => {
       root.unmount();
     });
     container.remove();
+  });
+
+  it('stops all scheduled playback nodes immediately on interruption and dispose', () => {
+    const stopFns = [vi.fn(), vi.fn()];
+    let idx = 0;
+    (window as any).AudioContext = vi.fn().mockImplementation(() => ({
+      state: 'running',
+      currentTime: 0,
+      destination: {},
+      createAnalyser: () => ({
+        fftSize: 256,
+        frequencyBinCount: 128,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn(),
+      }),
+      createBuffer: () => ({
+        duration: 0.5,
+        getChannelData: () => new Float32Array(12000),
+      }),
+      createBufferSource: () => ({
+        buffer: null,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        start: vi.fn(),
+        stop: stopFns[idx++],
+        onended: null,
+      }),
+      close: vi.fn().mockResolvedValue(undefined),
+    }));
+
+    const onOutputStateChange = vi.fn();
+    const engine = new LiveVoiceAudioEngine({
+      onAudioChunk: vi.fn(),
+      onOutputStateChange,
+    });
+
+    const pcmB64 = btoa(String.fromCharCode(0, 0, 10, 0));
+    engine.enqueueOutputAudio(pcmB64);
+    engine.enqueueOutputAudio(pcmB64);
+    expect(engine.isPlaying()).toBe(true);
+
+    // Interruption clears queue immediately so stale audio cannot resume
+    engine.clearPlaybackQueue();
+    expect(engine.isPlaying()).toBe(false);
+    expect(stopFns[0]).toHaveBeenCalledTimes(1);
+    expect(stopFns[1]).toHaveBeenCalledTimes(1);
+    expect(onOutputStateChange).toHaveBeenLastCalledWith(false);
+
+    engine.dispose();
   });
 });
