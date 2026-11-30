@@ -208,7 +208,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         <div className="pt-4 border-t border-[var(--border-glass)] text-xs text-[var(--text-muted)] space-y-1">
           <div className="flex items-center gap-2 text-[var(--text-secondary)] font-medium">
             <img src="/branding/logo.webp" alt="AyushLM" className="w-4 h-4 rounded object-contain" />
-            <span>AyushLM Platform v1.0.0</span>
+            <span>AyushLM Platform v2.0.0</span>
           </div>
           <p>Model: ayushlm-v1 (Groq GPT-OSS 20B / 120B)</p>
           <p>Database: Cloudflare D1 + Workers Edge Gateway</p>

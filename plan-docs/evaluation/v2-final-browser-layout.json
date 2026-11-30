@@ -1,0 +1,123 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 338.5,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 248.5,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 199.625,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 183.296875,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 310.5,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 199.625,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 308.34375,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 360,
+    "height": 760,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 268.34375,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 91.234375,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 480,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": 47,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "horizontal": false,
+    "scrolls": 1,
+    "initialHeadingVisible": true,
+    "headingTopAfterScroll": -107,
+    "startReachable": true,
+    "backReachable": true,
+    "errors": []
+  }
+]

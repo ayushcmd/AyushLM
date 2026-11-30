@@ -89,6 +89,7 @@ const ROUTE_A_INTENTS = new Set<AssistantDeterministicIntent>([
   'assistant_creator',
   'assistant_capabilities',
   'assistant_model',
+  'assistant_version',
 ]);
 
 const GENERAL_CONVERSATIONAL_INTENTS = new Set([
@@ -358,6 +359,7 @@ export async function planHybridResponse(params: {
     const text = getDeterministicAssistantResponse(resolvedIntent as AssistantDeterministicIntent, language, {
       requireQuotes: classification.requiresQuotes,
       oneWordOrConcise: classification.detailPreference === 'concise',
+      voiceEnabled: params.env?.VOICE_ENABLED === 'true',
     });
 
     return {

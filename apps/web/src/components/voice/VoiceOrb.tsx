@@ -239,7 +239,7 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({ state, audioLevel = 0 }) => 
       data-voice-orb-state={state}
       aria-hidden="true"
     >
-      <canvas ref={canvasRef} className="w-[240px] h-[240px] sm:w-[280px] sm:h-[280px]" />
+      <canvas ref={canvasRef} className="w-[clamp(140px,28dvh,240px)] h-[clamp(140px,28dvh,240px)] sm:w-[clamp(160px,32dvh,280px)] sm:h-[clamp(160px,32dvh,280px)]" />
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import type { ChatMessage, InferenceOptions } from '../inference/provider.js';
-import type { SupportedLanguage } from '../identity/config.js';
+import { APPLICATION_IDENTITY, type SupportedLanguage } from '../identity/config.js';
 import type { IntentClassification } from './intent.js';
 import type { ContextPayload } from '../retrieval/context.js';
 import { selectAdaptiveInferenceOptions } from './responsePolicy.js';
@@ -108,12 +108,12 @@ export function buildGroundedInferenceMessages(params: {
   if (isGeneral) {
     const personaHeader =
       classification.intent === 'casual_chat'
-        ? 'You are AyushLM V1.0, a friendly, warm, sharp conversational AI assistant created by Ayush Raj.'
+        ? `You are ${APPLICATION_IDENTITY.name}, a friendly, warm, sharp conversational AI assistant created by Ayush Raj.`
         : classification.intent === 'humor_request'
-          ? 'You are AyushLM V1.0, a witty and playful AI assistant created by Ayush Raj.'
+          ? `You are ${APPLICATION_IDENTITY.name}, a witty and playful AI assistant created by Ayush Raj.`
           : classification.intent === 'creative_hypothetical'
-            ? 'You are AyushLM V1.0, a creative, imaginative AI assistant built by Ayush Raj.'
-            : 'You are AyushLM V1.0, an intelligent, helpful general-purpose AI assistant created by Ayush Raj.';
+            ? `You are ${APPLICATION_IDENTITY.name}, a creative, imaginative AI assistant built by Ayush Raj.`
+            : `You are ${APPLICATION_IDENTITY.name}, an intelligent, helpful general-purpose AI assistant created by Ayush Raj.`;
 
     const safetyBoundary =
       classification.intent === 'creative_hypothetical'
@@ -138,7 +138,7 @@ export function buildGroundedInferenceMessages(params: {
       .trim();
 
     systemContent = [
-      `You are AyushLM V1.0, an AI assistant built by Ayush Raj (${modeNote}).`,
+      `You are ${APPLICATION_IDENTITY.name}, an AI assistant built by Ayush Raj (${modeNote}).`,
       'You are NOT Ayush Raj. Always write in the third person ("Ayush Raj", "he", "his"). Never say "I am Ayush Raj".',
       styleRule,
       langRule,

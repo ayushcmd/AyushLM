@@ -93,7 +93,7 @@ app.use('*', rateLimitMiddleware);
 app.get('/health', (c) => {
   return c.json({
     status: 'healthy',
-    project: 'AyushLM Gateway V1.0',
+    project: 'AyushLM Gateway V2.0.0',
     timestamp: new Date().toISOString(),
   });
 });
