@@ -2,7 +2,7 @@
 
 **Verdict — PHASE 1 IMPLEMENTED — PROVIDER ACCEPTANCE STILL PENDING.**
 
-Branch `feat/v2.0-unified-intelligence`, existing draft [PR #21](https://github.com/ayushcmd/AyushLM/pull/21). Starting commit `ea9b4d9`; the acceptance changes are the next focused commit on this branch, identifiable with `git log -1`. No merge, deployment, production migration/secrets change or voice work.
+Branch `feat/v2.0-unified-intelligence`, existing draft [PR #21](https://github.com/ayushcmd/AyushLM/pull/21). Acceptance implementation commit `8d559d3`, following `ea9b4d9`. A documentation bookkeeping commit records this hash; `git log -1` identifies that final handoff commit. No merge, deployment, production migration/secrets change or voice work.
 
 The owner approved `gemini-3.1-flash-lite`, strict OpenRouter Option A and Gemini activation after account and generation/stream checks. Owner-confirmed Default Gemini Project Free tier is 15 RPM, 500 RPD and 250,000 input TPM, with TPD not displayed. Gemini passed compatibility generation/SSE, live cancellation, review/synthesis and fallback. Local ignored `.dev.vars` now enables verified Gemini, uses `prefer_groq`, and keeps personal sharing false. Existing key values were preserved. Effective Gemini safety limits are 10 RPM/360 RPD/180,000 total TPM/90,000 self-imposed TPD after headroom. The safe example stays disabled.
 

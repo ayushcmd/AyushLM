@@ -2,7 +2,7 @@
 
 **PHASE 1 IMPLEMENTED — PROVIDER ACCEPTANCE STILL PENDING**
 
-Branch `feat/v2.0-unified-intelligence`, existing draft [PR #21](https://github.com/ayushcmd/AyushLM/pull/21), tracking [Issue #10](https://github.com/ayushcmd/AyushLM/issues/10). Groq and approved Gemini are operational in local tests. OpenRouter has no successfully verified eligible free endpoint and stays disabled. No production configuration, deployment, migration, release or merge occurred. No dependencies or schema changes were added.
+Implementation commit `8d559d3` on branch `feat/v2.0-unified-intelligence`, existing draft [PR #21](https://github.com/ayushcmd/AyushLM/pull/21), tracking [Issue #10](https://github.com/ayushcmd/AyushLM/issues/10). Groq and approved Gemini are operational in local tests. OpenRouter has no successfully verified eligible free endpoint and stays disabled. No production configuration, deployment, migration, release or merge occurred. No dependencies or schema changes were added.
 
 ## Provider acceptance
 
