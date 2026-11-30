@@ -434,6 +434,95 @@ export async function reserveAdditionalVoiceTokens(
   }
 }
 
+export interface VoiceWindowReservation {
+  minuteKey: string;
+  dayKey: string;
+  reservedTokens: number;
+}
+
+/**
+ * Reconciles per-window voice token reservations without ever subtracting
+ * unrelated sessions' accounted usage or double-counting across minute/day boundaries.
+ */
+export async function reconcileVoiceWindowReservations(
+  db: DatabaseQuerier | undefined | null,
+  params: {
+    modelId: string;
+    reservations: VoiceWindowReservation[];
+    actualInputTokens: number;
+    actualOutputTokens: number;
+    usageKnown: boolean;
+    rateLimitHit?: boolean;
+    errorOccurred?: boolean;
+  }
+): Promise<void> {
+  if (!db || params.reservations.length === 0) return;
+
+  const actualTotal = Math.max(0, params.actualInputTokens + params.actualOutputTokens);
+  const lastRes = params.reservations[params.reservations.length - 1];
+  const primaryDayKey = lastRes.dayKey;
+
+  try {
+    if (params.usageKnown) {
+      let remainingActual = actualTotal;
+      let remainingIn = params.actualInputTokens;
+      let remainingOut = params.actualOutputTokens;
+
+      for (let i = 0; i < params.reservations.length; i++) {
+        const entry = params.reservations[i];
+        const isLast = i === params.reservations.length - 1;
+        const allocatedTotal = isLast ? remainingActual : Math.min(remainingActual, entry.reservedTokens);
+        remainingActual -= allocatedTotal;
+
+        // Clamp delta so we never subtract more than this session reserved in this window
+        const deltaTotal = Math.max(-entry.reservedTokens, allocatedTotal - entry.reservedTokens);
+        const entryIn = isLast ? remainingIn : Math.min(remainingIn, allocatedTotal);
+        remainingIn -= entryIn;
+        const entryOut = isLast ? remainingOut : Math.max(0, allocatedTotal - entryIn);
+        remainingOut -= entryOut;
+
+        const minCounterId = `gemini_live:all:minute:${entry.minuteKey}`;
+        const dayCounterId = `gemini_live:all:day:${entry.dayKey}`;
+        for (const id of [minCounterId, dayCounterId]) {
+          await db.query(
+            `UPDATE provider_usage_counters SET input_tokens = input_tokens + ?, output_tokens = output_tokens + ?, total_tokens = MAX(0, total_tokens + ?), rate_limit_hits = rate_limit_hits + ?, error_count = error_count + ?, updated_at = datetime('now') WHERE id = ?;`,
+            [entryIn, entryOut, deltaTotal, params.rateLimitHit ? 1 : 0, params.errorOccurred ? 1 : 0, id]
+          );
+        }
+      }
+    } else {
+      // Usage unknown: retain conservative reservations in every window; record error/rate-limit flags once
+      const minCounterId = `gemini_live:all:minute:${lastRes.minuteKey}`;
+      const dayCounterId = `gemini_live:all:day:${primaryDayKey}`;
+      for (const id of [minCounterId, dayCounterId]) {
+        await db.query(
+          `UPDATE provider_usage_counters SET rate_limit_hits = rate_limit_hits + ?, error_count = error_count + ?, updated_at = datetime('now') WHERE id = ?;`,
+          [params.rateLimitHit ? 1 : 0, params.errorOccurred ? 1 : 0, id]
+        );
+      }
+    }
+
+    const modelDayId = `gemini_live:${params.modelId}:day:${primaryDayKey}`;
+    const totalReserved = params.reservations.reduce((s, r) => s + r.reservedTokens, 0);
+    const modelTotal = params.usageKnown ? actualTotal : totalReserved;
+    await db.query(
+      `INSERT INTO provider_usage_counters (id, provider_id, model_id, window_type, window_key, request_count, input_tokens, output_tokens, total_tokens, rate_limit_hits, fallback_count, error_count, updated_at) VALUES (?, 'gemini_live', ?, 'day', ?, 1, ?, ?, ?, ?, 0, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET request_count = request_count + 1, input_tokens = input_tokens + excluded.input_tokens, output_tokens = output_tokens + excluded.output_tokens, total_tokens = total_tokens + excluded.total_tokens, rate_limit_hits = rate_limit_hits + excluded.rate_limit_hits, error_count = error_count + excluded.error_count, updated_at = datetime('now');`,
+      [
+        modelDayId,
+        params.modelId,
+        primaryDayKey,
+        params.usageKnown ? params.actualInputTokens : 0,
+        params.usageKnown ? params.actualOutputTokens : 0,
+        modelTotal,
+        params.rateLimitHit ? 1 : 0,
+        params.errorOccurred ? 1 : 0,
+      ]
+    );
+  } catch {
+    // Ignore when mock DB omits migration 0003 tables
+  }
+}
+
 export async function recordInferenceTelemetry(
   db: DatabaseQuerier | undefined | null,
   event: TelemetryEventInput

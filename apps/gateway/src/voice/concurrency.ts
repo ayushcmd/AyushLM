@@ -78,7 +78,8 @@ export async function acquireSharedVoiceLease(
 }
 
 /**
- * Renews active shared leases only if still owned by `sessionId`.
+ * Renews active shared leases only if BOTH global and visitor leases are still
+ * owned by `sessionId` and have not expired. Expired leases cannot be silently reclaimed.
  */
 export async function renewSharedVoiceLease(
   db: DatabaseQuerier | undefined | null,
@@ -96,10 +97,10 @@ export async function renewSharedVoiceLease(
 
   try {
     const res = await db.query<{ id: string }>(
-      `UPDATE provider_usage_counters SET window_key = ?, updated_at = datetime('now') WHERE id IN (?, ?) AND model_id = ? AND request_count = 1 RETURNING id;`,
-      [String(expiresAtMs), GLOBAL_VOICE_LOCK_ID, visitorLockId, params.sessionId]
+      `UPDATE provider_usage_counters SET window_key = ?, updated_at = datetime('now') WHERE id IN (?, ?) AND model_id = ? AND request_count = 1 AND CAST(window_key AS INTEGER) > ? RETURNING id;`,
+      [String(expiresAtMs), GLOBAL_VOICE_LOCK_ID, visitorLockId, params.sessionId, nowMs]
     );
-    return res.length > 0;
+    return res.length === 2;
   } catch {
     return false;
   }
