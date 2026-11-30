@@ -224,3 +224,5 @@ The historical V1.0 lifecycle remains 49 tasks.
 
 - [x] V2 final identity and local responsive correction verified on fix/v2.0-final-identity-and-layout (153 tests, typechecks/build, 11 emulated viewports).
 - [ ] Owner merge, controlled redeployment, authenticated Studio/physical-device acceptance, manual release and Issue #10 closure.
+
+- [x] Nine Studio routes rendered under preview owner session at 1440×900 and 390×480 with bounded main area, zero horizontal overflow and no page exceptions. Long real-data tables await authenticated owner acceptance.

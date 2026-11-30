@@ -1,0 +1,182 @@
+[
+  {
+    "path": "/studio",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 814,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/knowledge",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 814,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/datasets",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 814,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/api-keys",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 814,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/playground",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 814,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/analytics",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 814,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/evaluations",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 814,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/system",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 1738,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/settings",
+    "width": 1440,
+    "height": 900,
+    "mainHeight": 814,
+    "mainScrollHeight": 814,
+    "navHeight": 812,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 1118,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/knowledge",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 447,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/datasets",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 782,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/api-keys",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 357,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/playground",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 982,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/analytics",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 977,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/evaluations",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 1511,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/system",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 3540,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "path": "/studio/settings",
+    "width": 390,
+    "height": 480,
+    "mainHeight": 343,
+    "mainScrollHeight": 691,
+    "navHeight": 0,
+    "horizontal": false,
+    "errors": []
+  }
+]
