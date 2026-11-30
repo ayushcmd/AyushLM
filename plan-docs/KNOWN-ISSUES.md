@@ -82,3 +82,11 @@ This document tracks unresolved edge cases, upstream bugs, runtime discrepancies
 - **Observed Behavior:** In headless Chromium environments without hardware GPU acceleration, synthetic frame rates for Canvas 2D ambient stardust particles measure 15–24 FPS during simultaneous software video recording, whereas real desktop and mobile browsers render smoothly at 60 FPS.
 - **Root Cause & Verification:** Backing resolution is capped at `min(devicePixelRatio, 1.5)` to optimize draw performance. Frame delta `dt` is clamped to 32 ms to prevent particle warping during frame drops. Particle animation automatically halts under `prefers-reduced-motion: reduce` and pauses under `document.hidden`.
 - **Status:** **VERIFIED & FUNCTIONING AS DESIGNED**. Real hardware renders at native 60 FPS.
+
+## V2 Phase 1 activation limitations — 2026-11-30
+
+Gemini 3.8 Flash discovery works, while generation encountered timeout/HTTP 503 high demand. Project quota ceilings and billing tier remain unknown. Gemini 3.1 Flash-Lite is an accessible free alternative requiring owner model-change approval.
+
+OpenRouter's free Nemotron model is listed but the no-data-collection generation request returned HTTP 404. Nvidia is the only listed host. The owner requested a proposal, which is prepared. No policy or activation change has occurred.
+
+Live multi-provider quality improvement is unverified. The conservative general-only classifier can reject benign conversations. Unit tests cover mocked collaboration, while local live completion/SSE evidence currently covers Groq.

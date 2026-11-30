@@ -89,6 +89,10 @@ export class ProviderRegistry {
     return !this.isCircuitOpen(providerId, nowMs);
   }
 
+  getLastErrorCategory(providerId: string): string | undefined {
+    return this.circuitState.get(providerId)?.lastErrorCategory;
+  }
+
   async inspectAllMetadata(): Promise<ProviderMetadata[]> {
     const out: ProviderMetadata[] = [];
     for (const provider of this.providers.values()) {
@@ -97,6 +101,8 @@ export class ProviderRegistry {
       let health: ProviderHealthState = meta.healthStatus;
       if (this.isCircuitOpen(provider.name)) {
         health = 'degraded';
+      } else if (meta.enabled && (provider.name === 'gemini' || provider.name === 'openrouter')) {
+        health = 'degraded'; // No network health probe: configured status is not live availability.
       } else if (meta.enabled) {
         const alive = await provider.isAvailable().catch(() => false);
         health = alive ? 'healthy' : 'unavailable';

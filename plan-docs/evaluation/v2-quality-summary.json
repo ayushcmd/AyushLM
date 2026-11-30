@@ -1,0 +1,16 @@
+{
+  "openai/gpt-oss-120b": {
+    "cases": 6,
+    "checksPassed": 6,
+    "medianLatencyMs": 985.0,
+    "totalTokens": 954,
+    "calls": 6
+  },
+  "openai/gpt-oss-20b": {
+    "cases": 6,
+    "checksPassed": 6,
+    "medianLatencyMs": 814.5,
+    "totalTokens": 1124,
+    "calls": 6
+  }
+}

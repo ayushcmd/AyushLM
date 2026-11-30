@@ -1,4 +1,4 @@
-# AyushLM V1.0
+# AyushLM
 
 <p align="center">
   <img src="asset/public/branding/ayushlm_logo.png" alt="AyushLM Logo" width="128" />
@@ -18,6 +18,14 @@
 [![Cost](https://img.shields.io/badge/Operating_Cost-$0.00%2Fmonth_Free_Tier-brightgreen)]()
 
 ---
+
+## Current release and V2 development
+
+The stable release is [v1.5.0 — Blue Glass Experience](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0), published on 2026-11-28. Historical records below describe the foundation.
+
+V2 has three phases. Phase 1 adds unified text inference with eligible Groq, Gemini and OpenRouter providers. Phase 2 covers separately authorized Live Voice. Phase 3 covers combined acceptance, controlled deployment and release.
+
+Phase 1 extends the existing registry, privacy gate, quota ledger, fallback executor and Studio. New services default to disabled and their knowledge permissions are locked off. See [routing design](plan-docs/27-intelligent-routing-and-fallback-design.md), [provider approval proposal](plan-docs/v2-provider-approval-proposal.md) and [.env.example](.env.example).
 
 ## 1. What is AyushLM?
 

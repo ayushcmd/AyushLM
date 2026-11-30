@@ -1,11 +1,9 @@
+import { getOrUpdateRegistry } from '../inference/runtime.js';
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { OllamaProvider } from '../inference/ollama.js';
-import { GroqInferenceProvider } from '../inference/groq.js';
-import { ProviderRegistry } from '../inference/registry.js';
-import { executeWithFallback, streamWithFallback } from '../inference/fallback.js';
+import { executeUnified as executeWithFallback, streamUnified as streamWithFallback } from '../inference/orchestrator.js';
 import { getInferenceSettings, recordInferenceTelemetry } from '../inference/usage.js';
 import { resolveInferenceConfig, type ResolvedInferenceConfig } from '../config/inferenceConfig.js';
 import { requireOwner } from '../middleware/scopes.js';
@@ -37,39 +35,6 @@ const ChatCompletionRequestSchema = z.object({
   temperature: z.number().min(0).max(2).optional(),
   max_tokens: z.number().int().positive().max(2048).optional(),
 });
-
-// Preserve runtime circuit-breaker cooldowns cleanly within isolate while refreshing settings dynamically
-let cachedRegistry: ProviderRegistry | null = null;
-let cachedEnvSignature = '';
-
-function getOrUpdateRegistry(config: ResolvedInferenceConfig): ProviderRegistry {
-  const sig = `${config.ollamaEnabled}|${config.ollamaBaseUrl}|${config.groqConfigured}|${config.groqEnabled}`;
-  if (!cachedRegistry || cachedEnvSignature !== sig) {
-    cachedRegistry = new ProviderRegistry();
-    cachedEnvSignature = sig;
-  }
-
-  if (config.ollamaEnabled) {
-    cachedRegistry.register(
-      new OllamaProvider({
-        baseUrl: config.ollamaBaseUrl,
-        defaultModel: config.ollamaModel,
-      })
-    );
-  }
-
-  cachedRegistry.register(
-    new GroqInferenceProvider({
-      apiKey: config.groqApiKey,
-      defaultModel: config.groqModel,
-      advancedModel: config.groqAdvancedModel,
-      enabled: config.groqEnabled && config.groqConfigured,
-      rateLimits: config.groqLimits,
-    })
-  );
-
-  return cachedRegistry;
-}
 
 function createDbAdapter(db: D1Database): DatabaseQuerier {
   return {
@@ -322,6 +287,9 @@ chatRouter.post('/chat/completions', async (c) => {
 
   if (stream) {
     return streamSSE(c, async (sseStream) => {
+      const controller = new AbortController();
+      sseStream.onAbort(() => controller.abort());
+      const signal = AbortSignal.any([controller.signal, c.req.raw.signal]);
       const sanitizer = new StreamingResponseSanitizer({
         userQuery: plan.userQuery,
         language: plan.language,
@@ -342,10 +310,11 @@ chatRouter.post('/chat/completions', async (c) => {
           primary,
           fallback: plan.fallbackTarget,
           messages: inferenceMessages,
+          privacyMessages: messages,
           privacyContext,
           route: plan.route,
           policyRoute: plan.policyRoute,
-          signal: c.req.raw?.signal,
+          signal,
         });
 
         for await (const ev of events) {
@@ -487,6 +456,7 @@ chatRouter.post('/chat/completions', async (c) => {
       primary,
       fallback: plan.fallbackTarget,
       messages: inferenceMessages,
+      privacyMessages: messages,
       privacyContext,
       route: plan.route,
       policyRoute: plan.policyRoute,
@@ -623,6 +593,7 @@ chatRouter.post('/public/chat', async (c) => {
       primary,
       fallback: plan.fallbackTarget,
       messages: plan.inferenceMessages || messages,
+      privacyMessages: messages,
       privacyContext,
       route: plan.route,
       policyRoute: plan.policyRoute,
@@ -733,6 +704,7 @@ chatRouter.post('/owner/chat', requireOwner(), async (c) => {
       primary,
       fallback: plan.fallbackTarget,
       messages: plan.inferenceMessages || messages,
+      privacyMessages: messages,
       privacyContext,
       route: plan.route,
       policyRoute: plan.policyRoute,

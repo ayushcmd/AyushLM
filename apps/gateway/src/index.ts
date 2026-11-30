@@ -1,3 +1,4 @@
+import type { InferenceEnvBindings } from './config/inferenceConfig.js';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { authMiddleware } from './middleware/auth.js';
@@ -13,7 +14,7 @@ import { adminInferenceRouter } from './routes/adminInference.js';
 import { RetrievalEngine } from './retrieval/engine.js';
 import type { Visibility } from './types/knowledge.js';
 
-export interface Env {
+export interface Env extends InferenceEnvBindings {
   DB: D1Database;
   ENVIRONMENT?: string;
   ALLOWED_ORIGINS?: string;

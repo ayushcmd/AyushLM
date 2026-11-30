@@ -491,11 +491,12 @@ export async function planHybridResponse(params: {
       containsPrivateKnowledge: false,
       containsApprovedPublicKnowledge: false,
       isOwnerConversation: Boolean(isOwnerMode),
-      hasPrivateOrPersonalHistory: false,
+      hasPrivateOrPersonalHistory: conversationState.hasPersonalHistory,
       isGeneralConversation: true,
     };
 
-    if (!effectiveConfig.ollamaEnabled && (!effectiveConfig.groqEnabled || !effectiveConfig.groqConfigured)) {
+    if (!effectiveConfig.ollamaEnabled && (!effectiveConfig.groqEnabled || !effectiveConfig.groqConfigured) &&
+        !Object.values(effectiveConfig.additionalProviders || {}).some(p => p.enabled)) {
       const offlineMsg =
         language === 'hi'
           ? 'क्लाउड AI सेवा अभी अस्थायी रूप से कॉन्फ़िगर नहीं है। कृपया थोड़ी देर बाद पुनः प्रयास करें।'

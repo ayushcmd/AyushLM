@@ -1,11 +1,9 @@
+import { getOrUpdateRegistry } from '../inference/runtime.js';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { requireOwner } from '../middleware/scopes.js';
 import type { Env } from '../index.js';
 import { resolveInferenceConfig } from '../config/inferenceConfig.js';
-import { ProviderRegistry } from '../inference/registry.js';
-import { OllamaProvider } from '../inference/ollama.js';
-import { GroqInferenceProvider } from '../inference/groq.js';
 import {
   getInferenceSettings,
   getInferenceUsageDashboard,
@@ -42,34 +40,12 @@ function createDbAdapter(db: D1Database) {
   };
 }
 
-function buildRuntimeRegistry(env: Env, config: ReturnType<typeof resolveInferenceConfig>): ProviderRegistry {
-  const registry = new ProviderRegistry();
-  if (config.ollamaEnabled) {
-    registry.register(
-      new OllamaProvider({
-        baseUrl: config.ollamaBaseUrl,
-        defaultModel: config.ollamaModel,
-      })
-    );
-  }
-  registry.register(
-    new GroqInferenceProvider({
-      apiKey: config.groqApiKey,
-      defaultModel: config.groqModel,
-      advancedModel: config.groqAdvancedModel,
-      enabled: config.groqEnabled && config.groqConfigured,
-      rateLimits: config.groqLimits,
-    })
-  );
-  return registry;
-}
-
 // GET /v1/admin/inference — Owner-only view of provider health, quotas, privacy posture & telemetry
 adminInferenceRouter.get('/', async (c) => {
   const dbAdapter = createDbAdapter(c.env.DB);
   const dbSettings = await getInferenceSettings(dbAdapter);
   const config = resolveInferenceConfig(c.env, dbSettings);
-  const registry = buildRuntimeRegistry(c.env, config);
+  const registry = getOrUpdateRegistry(config);
 
   const [providers, dashboard] = await Promise.all([
     registry.inspectAllMetadata(),
@@ -94,7 +70,16 @@ adminInferenceRouter.get('/', async (c) => {
       // Never return raw secret or endpoint credentials
       local_dev_vars_hint: 'Configure GROQ_API_KEY in apps/gateway/.dev.vars (local) or Wrangler Secrets (production).',
     },
-    providers,
+    providers: providers.map(provider => {
+      const additional = config.additionalProviders?.[provider.providerId as 'gemini' | 'openrouter'];
+      return { ...provider, configured: additional?.configured ?? (provider.providerId === 'groq' ? config.groqConfigured : true),
+        eligibility_reason: additional?.eligibilityReason,
+        public_knowledge_allowed: provider.providerId === 'groq' && config.allowPublicKnowledgeExternal,
+        private_data_allowed: false,
+        last_error_category: registry.getLastErrorCategory(provider.providerId),
+        availability_checked: provider.providerId === 'groq',
+      };
+    }),
     usage: dashboard,
     privacy_policy: {
       private_knowledge_external_allowed: config.allowPrivateDataExternal,

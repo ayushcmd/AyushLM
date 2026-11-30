@@ -1,3 +1,4 @@
+import { classifyIntent } from './intent.js';
 import type { ChatMessage } from '../inference/provider.js';
 import type { ResolvedInferenceConfig } from '../config/inferenceConfig.js';
 
@@ -18,6 +19,8 @@ const SECRET_SCRUB_PATTERNS = [
   /\baylm_(?:live|test|dev)_[a-zA-Z0-9_]{8,}\b/g,
   /\bgsk_[a-zA-Z0-9]{16,}\b/g,
   /\bayush_sess_[a-zA-Z0-9_-]{12,}\b/g,
+  /\bAIza[a-zA-Z0-9_-]{20,}\b/g,
+  /\bsk-or-[a-zA-Z0-9_-]{12,}\b/g,
   /Bearer\s+[a-zA-Z0-9._-]{12,}/gi,
 ];
 
@@ -36,12 +39,19 @@ export function evaluateProviderPrivacyPolicy(
     return { allowed: true, reason: 'self_hosted_local' };
   }
 
+  if (providerId === 'gemini' || providerId === 'openrouter') {
+    if (!config.additionalProviders?.[providerId]?.enabled) return { allowed: false, reason: 'provider_disabled' };
+    if (context.containsPrivateKnowledge || context.containsApprovedPublicKnowledge ||
+        context.hasPrivateOrPersonalHistory || context.isOwnerConversation || !context.isGeneralConversation) {
+      return { allowed: false, reason: 'new_provider_general_only' };
+    }
+  }
   // External providers (e.g. Groq) are strictly gated
-  if (context.containsPrivateKnowledge && !config.allowPrivateDataExternal) {
+  if (context.containsPrivateKnowledge) {
     return { allowed: false, reason: 'private_knowledge_external_forbidden' };
   }
 
-  if (context.isOwnerConversation && context.hasPrivateOrPersonalHistory && !config.allowPrivateDataExternal) {
+  if (context.isOwnerConversation && context.hasPrivateOrPersonalHistory) {
     return { allowed: false, reason: 'owner_personal_history_local_only' };
   }
 
@@ -87,4 +97,13 @@ export function sanitizeMessagesForExternalProvider(
         content: clean,
       };
     });
+}
+
+// Ambiguous or personal payloads remain on the existing approved processing path.
+export function isGeneralPayload(messages: ChatMessage[], requireGeneralIntent = true): boolean {
+  const restricted = /(?:ayush|iit\s*patna|private|confidential|medical record|diagnosis|credit card|account number|date of birth|home address|full name|password|secret|api.?key|bearer|gsk_|AIza|sk-or-|aylm_|@|\+?\d[\d -]{8,}|\b(?:my|mine|me|our|his|her|their)\b|मेरा|मेरी|निजी)/i;
+  return messages.length > 0 && messages.every(message => {
+    if (message.role === 'system' || restricted.test(message.content)) return false;
+    return !requireGeneralIntent || message.role !== 'user' || classifyIntent(message.content).subject === 'general';
+  });
 }

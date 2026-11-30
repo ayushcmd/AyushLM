@@ -332,3 +332,7 @@ Removing a decorative overlay removes its timers and storage lifecycle while lea
    - Verified that Vite asset copying excludes `apps/web/public/branding/intro.mp4` and `intro.webm`, trimming 396,405 bytes (387.1 KiB) from production deployments.
    - Monitored production bundle sizes: HTML (1.93 kB / 0.75 kB gzip), CSS (31.58 kB / 6.87 kB gzip), and JS (370.79 kB / 102.70 kB gzip).
    - All 93 automated tests (24 web, 54 gateway, 15 Python) verified passing with zero regressions.
+
+## 2026-11-30 — Bounded provider collaboration
+
+Provider normalization lets the same privacy, budget and fallback executor handle multiple text APIs. Intermediate drafts retain the original request's sensitivity. A shared attempt counter and deadline bound review/synthesis costs. Once a visible token has streamed, another provider cannot restart the answer. Account access and published model availability are separate observations, and mocked orchestration tests do not demonstrate live answer-quality improvement.

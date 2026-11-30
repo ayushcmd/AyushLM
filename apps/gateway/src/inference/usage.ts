@@ -152,6 +152,10 @@ export async function reserveProviderQuota(
   const effectiveTpm = Math.max(100, Math.floor(params.limits.tpm * scale));
   const effectiveTpd = Math.max(100, Math.floor(params.limits.tpd * scale));
 
+  if (!db && (params.providerId === 'gemini' || params.providerId === 'openrouter')) {
+    return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
+      minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
+  }
   // Self-hosted local Ollama is never externally billed
   if (params.providerId === 'ollama' || params.providerId === 'deterministic' || !db) {
     return {
@@ -278,6 +282,10 @@ export async function reserveProviderQuota(
       remainingDailyTokens: Math.max(0, effectiveTpd - (dayRow.total_tokens + estimatedTotal)),
     };
   } catch {
+    if (params.providerId === 'gemini' || params.providerId === 'openrouter') {
+      return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
+        minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
+    }
     // Allow execution smoothly when running against stripped unit-test mock DBs lacking migration 0003
     return {
       allowed: true,
@@ -314,7 +322,7 @@ export async function reconcileProviderUsage(
   const modelDayId = `${params.providerId}:${params.modelId}:day:${params.dayKey}`;
 
   try {
-    if (params.providerId === 'groq') {
+    if (params.providerId !== 'ollama' && params.providerId !== 'deterministic') {
       for (const id of [minCounterId, dayCounterId]) {
         await db.query(
           `UPDATE provider_usage_counters SET input_tokens = input_tokens + ?, output_tokens = output_tokens + ?, total_tokens = MAX(0, total_tokens + ?), rate_limit_hits = rate_limit_hits + ?, fallback_count = fallback_count + ?, error_count = error_count + ?, updated_at = datetime('now') WHERE id = ?;`,

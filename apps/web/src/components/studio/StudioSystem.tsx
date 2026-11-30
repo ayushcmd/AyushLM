@@ -162,10 +162,10 @@ export const StudioSystem: React.FC = () => {
               />
               <div>
                 <span className="font-medium text-[var(--text-primary)] block">
-                  Enable Automatic Single-Hop Fallback
+                  Enable Bounded Automatic Fallback
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Switches between GPT-OSS 20B and GPT-OSS 120B before first visible token arrives on eligible model-specific failures.
+                  Uses eligible configured providers before the first visible token, within the per-turn call budget.
                 </span>
               </div>
             </label>
@@ -278,6 +278,12 @@ export const StudioSystem: React.FC = () => {
             </div>
 
             <div className="space-y-2 text-xs">
+              <p className="text-[var(--text-secondary)]">
+                {p.configured === undefined ? '' : p.configured ? 'Configured · ' : 'Unconfigured · '}
+                {p.eligibility_reason && <span>{p.eligibility_reason.replaceAll('_', ' ')} · </span>}
+                {p.last_error_category && <span>Recent error {p.last_error_category} · </span>}
+                {p.enabled ? 'Enabled' : 'Disabled'} · {p.providerId === 'groq' ? 'Approved knowledge policy' : 'General conversation only'}
+              </p>
               <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
                 <span className="text-[var(--text-muted)]">Privacy Class:</span>
                 <span className="font-mono text-[var(--text-primary)]">
@@ -294,6 +300,15 @@ export const StudioSystem: React.FC = () => {
                   {(p.capabilities || ['text_generation']).join(', ')}
                 </span>
               </div>
+              {p.rateLimits && <p className="text-[var(--text-secondary)]">
+                Request ceilings {p.rateLimits.rpm}/minute · {p.rateLimits.rpd}/day (10% safety margin)
+              </p>}
+              {(inferenceData?.usage.byProvider || []).filter(row => row.provider_id === p.providerId).map(row => (
+                <p key={row.foundation_model} className="text-[var(--text-secondary)]">
+                  {row.requests} calls · {row.total_tokens} tokens · {row.fallbacks} fallbacks · {row.avg_latency_ms} ms mean
+                </p>
+              ))}
+              {p.availability_checked === false && <p className="text-[var(--text-muted)]">Live availability unverified</p>}
               <div className="flex justify-between py-1">
                 <span className="text-[var(--text-muted)]">Available Models:</span>
                 <span className="font-mono text-[var(--text-secondary)] truncate max-w-[230px]">

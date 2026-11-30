@@ -1,0 +1,22 @@
+{
+  "gemini-3.1-flash-lite": {
+    "status": 200,
+    "methods": [
+      "generateContent",
+      "countTokens",
+      "createCachedContent",
+      "batchGenerateContent"
+    ],
+    "inputTokenLimit": 1048576
+  },
+  "gemini-3.1-flash-lite-preview": {
+    "status": 200,
+    "methods": [
+      "generateContent",
+      "countTokens",
+      "createCachedContent",
+      "batchGenerateContent"
+    ],
+    "inputTokenLimit": 1048576
+  }
+}

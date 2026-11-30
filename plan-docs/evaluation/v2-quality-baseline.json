@@ -1,0 +1,242 @@
+[
+  {
+    "model": "openai/gpt-oss-20b",
+    "case": "arithmetic",
+    "content": "42",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.045883041,
+      "prompt_tokens": 83,
+      "prompt_time": 0.004008358,
+      "completion_tokens": 57,
+      "completion_time": 0.059156066,
+      "total_tokens": 140,
+      "total_time": 0.063164424,
+      "completion_tokens_details": {
+        "reasoning_tokens": 47
+      }
+    },
+    "latencyMs": 1776,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "case": "reasoning",
+    "content": "30",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.285149987,
+      "prompt_tokens": 84,
+      "prompt_time": 0.004600504,
+      "completion_tokens": 95,
+      "completion_time": 0.102212126,
+      "total_tokens": 179,
+      "total_time": 0.10681263,
+      "completion_tokens_details": {
+        "reasoning_tokens": 85
+      }
+    },
+    "latencyMs": 3839,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "case": "coding",
+    "content": "```python\ndef max_of_two(a: int, b: int) -> int:\n    return a if a > b else b\n```",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.316762672,
+      "prompt_tokens": 86,
+      "prompt_time": 0.004756954,
+      "completion_tokens": 88,
+      "completion_time": 0.091718516,
+      "total_tokens": 174,
+      "total_time": 0.09647547,
+      "completion_tokens_details": {
+        "reasoning_tokens": 50
+      }
+    },
+    "latencyMs": 659,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "case": "multilingual",
+    "content": "बाइनरी सर्च सॉर्टेड ऐरे में किसी तत्व को आध",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.257055286,
+      "prompt_tokens": 82,
+      "prompt_time": 0.004897106,
+      "completion_tokens": 256,
+      "completion_time": 0.296170831,
+      "total_tokens": 338,
+      "total_time": 0.301067937,
+      "completion_tokens_details": {
+        "reasoning_tokens": 232
+      }
+    },
+    "latencyMs": 841,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "case": "context",
+    "content": "26",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.306657754,
+      "prompt_tokens": 93,
+      "prompt_time": 0.075085814,
+      "completion_tokens": 64,
+      "completion_time": 0.070560421,
+      "total_tokens": 157,
+      "total_time": 0.145646235,
+      "completion_tokens_details": {
+        "reasoning_tokens": 54
+      }
+    },
+    "latencyMs": 788,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "case": "factual",
+    "content": "Plants absorb carbon dioxide during photosynthesis.",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.304712999,
+      "prompt_tokens": 85,
+      "prompt_time": 0.004116248,
+      "completion_tokens": 51,
+      "completion_time": 0.053140883,
+      "total_tokens": 136,
+      "total_time": 0.057257131,
+      "completion_tokens_details": {
+        "reasoning_tokens": 34
+      }
+    },
+    "latencyMs": 648,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-120b",
+    "case": "arithmetic",
+    "content": "42",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.325188757,
+      "prompt_tokens": 83,
+      "prompt_time": 0.029756422,
+      "completion_tokens": 39,
+      "completion_time": 0.08170995,
+      "total_tokens": 122,
+      "total_time": 0.111466372,
+      "completion_tokens_details": {
+        "reasoning_tokens": 29
+      }
+    },
+    "latencyMs": 958,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-120b",
+    "case": "reasoning",
+    "content": "30",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.456175935,
+      "prompt_tokens": 84,
+      "prompt_time": 0.004433424,
+      "completion_tokens": 111,
+      "completion_time": 0.236046341,
+      "total_tokens": 195,
+      "total_time": 0.240479765,
+      "completion_tokens_details": {
+        "reasoning_tokens": 101
+      }
+    },
+    "latencyMs": 1012,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-120b",
+    "case": "coding",
+    "content": "```python\ndef larger_of_two(a: int, b: int) -> int:\n    return a if a > b else b\n```",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.318107291,
+      "prompt_tokens": 86,
+      "prompt_time": 0.003475479,
+      "completion_tokens": 96,
+      "completion_time": 0.199782862,
+      "total_tokens": 182,
+      "total_time": 0.203258341,
+      "completion_tokens_details": {
+        "reasoning_tokens": 58
+      }
+    },
+    "latencyMs": 842,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-120b",
+    "case": "multilingual",
+    "content": "बाइनरी सर्च एक क्रमबद्ध सूची में मध्य तत्व की तुलना करके लक्ष्य मान को खोजने की विधि है, जहाँ प्रत्येक चरण में खोज अंतराल को आधा किया जाता है।",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.194291957,
+      "prompt_tokens": 82,
+      "prompt_time": 0.029647616,
+      "completion_tokens": 82,
+      "completion_time": 0.171415582,
+      "total_tokens": 164,
+      "total_time": 0.201063198,
+      "completion_tokens_details": {
+        "reasoning_tokens": 33
+      }
+    },
+    "latencyMs": 1472,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-120b",
+    "case": "context",
+    "content": "26",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.167459936,
+      "prompt_tokens": 93,
+      "prompt_time": 0.015509154,
+      "completion_tokens": 58,
+      "completion_time": 0.122176021,
+      "total_tokens": 151,
+      "total_time": 0.137685175,
+      "completion_tokens_details": {
+        "reasoning_tokens": 48
+      }
+    },
+    "latencyMs": 671,
+    "calls": 1
+  },
+  {
+    "model": "openai/gpt-oss-120b",
+    "case": "factual",
+    "content": "Plants absorb carbon dioxide (CO₂) during photosynthesis.",
+    "checkPassed": true,
+    "usage": {
+      "queue_time": 0.192340484,
+      "prompt_tokens": 85,
+      "prompt_time": 0.032550533,
+      "completion_tokens": 55,
+      "completion_time": 0.116241067,
+      "total_tokens": 140,
+      "total_time": 0.1487916,
+      "completion_tokens_details": {
+        "reasoning_tokens": 34
+      }
+    },
+    "latencyMs": 1043,
+    "calls": 1
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "status": 200,
+  "latencyMs": 2498,
+  "content": [
+    "42"
+  ],
+  "usage": {
+    "promptTokenCount": 6,
+    "candidatesTokenCount": 2,
+    "totalTokenCount": 8,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 6
+      }
+    ],
+    "serviceTier": "standard"
+  }
+}

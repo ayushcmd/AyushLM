@@ -1,11 +1,11 @@
 # AyushLM V1.5 — Development Progress Tracker
 
 > **Single Source of Truth for Project Status**  
-> **Last Updated:** 2026-11-28  
+> **Last Updated:** 2026-11-30
 > **Current Semantic Version:** `1.5.0-rc.2`  
-> **Current Official Release:** `v1.0.0` (Tagged & Published)  
+> **Current Official Release:** `v1.5.0` (Tagged & Published)
 > **Current Development Phase:** AyushLM V1.5 Enhancement Roadmap  
-> **Current Milestone:** V1.5 Production Deployed to Cloudflare Pages & Verified Live; Awaiting Owner Acceptance  
+> **Current Milestone:** V1.5.0 published; V2 Phase 1 implementation under review
 > **Overall Progress:** V1.0 Complete (`49/49` tasks = 100.0%); V1.5 Complete (`5/5` tasks = 100.0%)  
 
 ---
@@ -204,3 +204,15 @@
 - [x] **V1.5 Change 05: Combined Verification, Performance Benchmarking & Release Readiness**  
   *Acceptance Criteria:* Execute 5-iteration time-to-usable benchmark; capture 11 visual acceptance screenshots across desktop and mobile; verify all four V1.5 features combined; verify 93/93 automated tests passing; synchronize documentation and author V1.5 release notes.  
   *Evidence:* Executed `scripts/verify_v1_5_release.mjs`; benchmarked 665.5 ms warm-cache median startup (mean 666.75 ms, 592–744 ms range) vs 3,955 ms cold; verified **93 / 93** automated tests passed (24 web Vitest, 54 gateway Vitest, 15 Python unit tests, 0 typecheck errors); captured all 11 visual screenshots in `plan-docs/screenshots/v1.5-release/`; authored final release readiness report. Merged in PR #18; awaiting owner release authorization.
+
+
+## V2.0 lifecycle
+
+- [x] Preserve published V1.5.0.
+- [x] Phase 1 adapters, bounded orchestration, privacy/fallback/quota gates and Studio diagnostics.
+- [x] Authenticated model discovery and local live Groq API-path verification.
+- [ ] Phase 1 live multi-provider collaboration acceptance after access and policy decisions.
+- [ ] Phase 2 Live Voice under its separate specification.
+- [ ] Phase 3 combined verification, authorized deployment and release.
+
+The historical V1.0 lifecycle remains 49 tasks.
