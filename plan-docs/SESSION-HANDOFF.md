@@ -1,3 +1,39 @@
+# Session handoff — V2.0 Final Security & Release Integration, 2026-11-30
+
+**FINAL SECURITY VERIFIED — V2.0.0 PREPARED — READY FOR OWNER MERGE**
+
+Branch `feat/v2.0-final-release` (merged `origin/main` `d6605f9` after PR #22 merged; PR #23 retargeted to `main`).
+
+Completed:
+1. Resolved `GHSA-mrhx-c7xc-m3w5` by upgrading `zod` to `^4.6.7` in `apps/gateway`, migrating the 2 Zod v4 call sites (`chat.ts` `.issues`, `knowledge.ts` 2-arg `z.record`), and adding a focused oversized-collection regression test in `chat_api.test.ts`.
+2. Finalized `2.0.0` version metadata across `package.json`, `apps/gateway/package.json`, `apps/web/package.json`, `package-lock.json`, `CITATION.cff`, `CHANGELOG.md`, and `THIRD_PARTY_NOTICES.md` (preserving `ayushlm-v1`).
+3. Verified `150 / 150` automated tests (107 gateway, 28 web, 15 Python), both TypeScript checks, Vite production build, Pages Functions bundle, secret scan (`0` hits), and `npm audit --omit=dev` (`0` vulnerabilities; full dev audit `13` dev-only findings).
+
+Exact next action — owner reviews and merges PR #23 into `main`, executes controlled production deployment (`ayushlm-api` + `ayushlm.pages.dev`), verifies production `/api/v1/voice/ws`, and manually tags/publishes `v2.0.0`.
+
+---
+
+# Session handoff — V2.0 Phase 3 Release Preparation, 2026-11-30
+
+**PHASE 3 PREPARED — OWNER ACTION OR RELEASE VERIFICATION PENDING**
+
+Branch `feat/v2.0-final-release` (branched from `feat/v2.0-live-voice` `f66a951` while PR #22 awaits owner merge).
+
+Completed:
+1. Resolved all three release-blocking voice safeguards on `feat/v2.0-live-voice` (PR #22, `f66a951`): independent 25s shared D1 lease renewal terminating on failure (`error_lease_lost`), per-window `(minuteKey, dayKey)` token reconciliation preventing cross-session subtraction, and serialized concurrent budget enforcement blocking unchecked audio forwarding.
+2. Added Apache-2.0 licensing (`LICENSE`, `NOTICE`, `BRANDING.md`, `THIRD_PARTY_NOTICES.md`) and aligned `package.json` metadata (`2.0.0-rc.1`).
+3. Added complete community documentation (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `PRIVACY.md`, `CITATION.cff`, `ROADMAP.md`) and `.github/` issue/PR templates.
+4. Generated 10 optimized V2.0 WebP previews (`asset/public/previews/v2.0/*.webp`) and redesigned `README.md` with 4 Mermaid diagrams and complete V2.0 documentation.
+5. Updated `docs/developers/README.md` with V2.0 Live Voice scope and `ayushcmd/portfolio` integration readiness.
+6. Completed public-readiness & secret audit (`v2-public-readiness-audit.md`: 0 tracked forbidden files, 0 secret leaks in working tree or git history; documented `zod <4.6.6` advisory).
+7. Prepared `CHANGELOG.md`, `RELEASE_NOTES_v2.0.0.md`, and `plan-docs/v2-manual-release-checklist.md`.
+
+Verification: `149/149` automated tests passed (106 gateway, 28 web, 15 Python), both TypeScript checks passed, Vite production build passed (`399.85 kB` JS / `110.87 kB` gzip), and Pages Functions bundle compiled cleanly.
+
+Exact next action — owner reviews and merges PR #22 and the Phase 3 PR, executes controlled production deployment (`ayushlm-api` + `ayushlm.pages.dev`), verifies production same-origin WebSocket `/api/v1/voice/ws`, and manually tags/publishes `v2.0.0`.
+
+---
+
 # Session handoff — V2 Phase 2 Final Hardening, 2026-11-30
 
 **PHASE 2 HARDENING COMPLETE — READY FOR OWNER VOICE ACCEPTANCE**

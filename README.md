@@ -1,191 +1,297 @@
-# AyushLM
-
 <p align="center">
-  <img src="asset/public/branding/ayushlm_logo.png" alt="AyushLM Logo" width="128" />
+  <img src="asset/public/branding/ayushlm_logo.png" alt="AyushLM Blue Glass Logo" width="120" />
 </p>
 
-> **Centralized Personal Language Intelligence Platform**  
-> *Owner & Author:* **Ayush Raj** (`ayushcmd`) &bull; *Contact:* `ayush_24a12res897@iitp.ac.in`  
-> *Production Website:* **[https://ayushlm.pages.dev](https://ayushlm.pages.dev)** &bull; *Owner Studio:* **[https://ayushlm.pages.dev/studio](https://ayushlm.pages.dev/studio)**  
-> *Centralized API Gateway:* `https://ayushlm-api.ayushcmd08.workers.dev` &bull; *Same-Origin API:* `https://ayushlm.pages.dev/api`  
-> *Model Identifier:* `ayushlm-v1` (`Groq GPT-OSS 20B / 120B`) &bull; *License:* Apache License 2.0  
+<h1 align="center">AyushLM</h1>
 
-[![Repository](https://img.shields.io/badge/GitHub-ayushcmd%2FAyushLM-blue?logo=github)](https://github.com/ayushcmd/AyushLM.git)
-[![Status](https://img.shields.io/badge/Phase_7-Official_V1.0_Release_Candidate-success)]()
-[![Model](https://img.shields.io/badge/Inference-Groq_GPT--OSS_20B%2F120B-purple)]()
-[![Backend](https://img.shields.io/badge/Gateway-Hono_%2F_Cloudflare_Workers-orange)]()
-[![Storage](https://img.shields.io/badge/Database-Cloudflare_D1-yellow)]()
-[![Cost](https://img.shields.io/badge/Operating_Cost-$0.00%2Fmonth_Free_Tier-brightgreen)]()
+<p align="center">
+  <strong>Centralized Personal Language Intelligence Platform</strong><br />
+  <em>One identity. Unified intelligence. Verified knowledge. Natural conversations.</em>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ayushcmd/AyushLM/actions/workflows/ci.yml"><img src="https://github.com/ayushcmd/AyushLM/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-39658A.svg" alt="License: Apache-2.0" /></a>
+  <img src="https://img.shields.io/badge/Cloudflare-Workers_%7C_Pages_%7C_D1-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare" />
+  <img src="https://img.shields.io/badge/Frontend-React_19_%2B_TypeScript-61DAFB?logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/Voice-Gemini_3.8_Live-4285F4?logo=google&logoColor=white" alt="Gemini 3.8 Live" />
+</p>
+
+<p align="center">
+  <a href="https://ayushlm.pages.dev"><strong>Live Application</strong></a> &bull;
+  <a href="docs/developers/README.md"><strong>Developer API</strong></a> &bull;
+  <a href="PRIVACY.md"><strong>Privacy Policy</strong></a> &bull;
+  <a href="https://github.com/ayushcmd/AyushLM/releases"><strong>Releases</strong></a>
+</p>
+
+> **Release Status:** Current stable release is **[v1.5.0 — Blue Glass Experience](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0)** (`2026-11-28`). **V2.0 (`v2.0.0` — Unified Intelligence & Live Voice)** is in final release preparation ([Issue #10](https://github.com/ayushcmd/AyushLM/issues/10)) pending owner merge, deployment, and manual release publication.
 
 ---
 
-## Current release and V2 development
+## Table of Contents
 
-The stable release is [v1.5.0 — Blue Glass Experience](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0), published on 2026-11-28. Historical records below describe the foundation.
+- [1. What is AyushLM?](#1-what-is-ayushlm)
+- [2. Why AyushLM Was Built](#2-why-ayushlm-was-built)
+- [3. Live Application & Links](#3-live-application--links)
+- [4. What's New in V2.0](#4-whats-new-in-v20)
+- [5. Complete Feature Overview](#5-complete-feature-overview)
+- [6. Application Previews](#6-application-previews)
+- [7. How AyushLM Works & System Architecture](#7-how-ayushlm-works--system-architecture)
+- [8. Unified Intelligence Engine & Foundation Models](#8-unified-intelligence-engine--foundation-models)
+- [9. Verified Personal Knowledge & Deterministic Retrieval](#9-verified-personal-knowledge--deterministic-retrieval)
+- [10. AyushLM Live Real-Time Voice](#10-ayushlm-live-real-time-voice)
+- [11. Blue Glass UI & Owner Studio](#11-blue-glass-ui--owner-studio)
+- [12. Privacy & Security](#12-privacy--security)
+- [13. Developer API & Portfolio Integration](#13-developer-api--portfolio-integration)
+- [14. Technology Stack & Repository Structure](#14-technology-stack--repository-structure)
+- [15. Local Development, Testing & Benchmarks](#15-local-development-testing--benchmarks)
+- [16. Deployment, Free-Tier Model & Limitations](#16-deployment-free-tier-model--limitations)
+- [17. Roadmap, Community, License & Author](#17-roadmap-community-license--author)
 
-V2 has three owner-approved phases. Phase 1 completes unified text inference with Groq primary and verified Gemini 3.1 Flash-Lite for eligible general conversation and automatic fallback. OpenRouter activation is deferred; its adapter is retained. Optional collaboration is implemented and disabled by default after evaluation showed increased latency without measurable quality improvement. Phase 2 covers separately authorized Live Voice. Phase 3 covers combined verification, controlled deployment and release.
-
-Phase 1 extends the existing registry, privacy gate, quota ledger, fallback executor and Studio. New services default to disabled and their knowledge permissions are locked off. Phase 1 is complete within this approved scope and awaits owner merge approval in PR #21; production remains unchanged. See [acceptance report](plan-docs/v2-phase1-acceptance-report.md), [routing design](plan-docs/27-intelligent-routing-and-fallback-design.md), [provider approval proposal](plan-docs/v2-provider-approval-proposal.md) and [.env.example](.env.example).
+---
 
 ## 1. What is AyushLM?
 
-AyushLM is a centralized, privacy-first personal language intelligence platform engineered from first principles by Ayush Raj. It serves as an intelligent conversational interface with verified knowledge about Ayush Raj's education at IIT Patna, technical projects, engineering skills, and background, while simultaneously delivering general-purpose technical and conversational reasoning.
+**AyushLM** is a centralized, privacy-first personal language intelligence platform engineered by **Ayush Raj (`ayushcmd`)**. Rather than training a custom foundation model from scratch, AyushLM combines:
 
-AyushLM powers:
-1. **Public Conversational Web App:** Hosted on Cloudflare Pages at [https://ayushlm.pages.dev](https://ayushlm.pages.dev) with dark/light theme support, suggested query chips, and real-time SSE streaming.
-2. **Owner Administration Studio:** Hosted at [https://ayushlm.pages.dev/studio](https://ayushlm.pages.dev/studio) with PBKDF2 edge authentication, D1 dataset synchronizer, API key lifecycle manager, inference playground, and developer telemetry.
-3. **Embeddable Conversational Widget:** A zero-dependency `< 15 kB` vanilla JavaScript component (`integrations/widget/ayushlm-widget.js`) embeddable into any personal portfolio or external website with two lines of HTML.
-4. **OpenAI-Compatible Developer API:** Edge-hosted API gateway at `https://ayushlm-api.ayushcmd08.workers.dev/v1/chat/completions` conforming to OpenAPI 3.1.0 specifications for programmatic machine access.
+- A **verified personal knowledge engine** backed by Cloudflare D1 (99 structured records, 699 indexed tags, 1,160 multilingual aliases),
+- A **deterministic neuro-symbolic intent router** (`< 25 ms` fast-paths for identity, education, skills, projects, and abstention),
+- A **unified multi-provider inference orchestrator** (Groq primary + verified Gemini text fallback), and
+- **AyushLM Live**, a native real-time bidirectional voice interface powered by `gemini-3.8-live`.
 
 ---
 
-## 2. Production Architecture
+## 2. Why AyushLM Was Built
 
-```text
-  [Personal Portfolio / External Sites]        [Public Visitors / Mobile Browsers]
-                    │                                          │
-                    │ (ayushlm-widget.js / SDK)                │ (React 19 Graphite UI)
-                    ▼                                          ▼
-     ┌────────────────────────────────────────────────────────────────────────┐
-     │ Cloudflare Pages Edge (ayushlm.pages.dev)                              │
-     │ ├── Static Assets (101.28 kB gzip SPA)                                │
-     │ └── Edge Functions Proxy (/api/* via Service Binding AYUSHLM_API)     │
-     └───────────────────────────────────┬────────────────────────────────────┘
-                                         │
-                                         ▼ (Zero-Egress Edge RPC)
-     ┌────────────────────────────────────────────────────────────────────────┐
-     │ Cloudflare Workers Centralized API Gateway (ayushlm-api)               │
-     │ ├── Edge Security: CSRF (X-Forwarded-Host), PBKDF2 (100k iters), Auth │
-     │ ├── Sliding-Window Edge Rate Limiting: 20 req/min (IP), 60 (Key), 120  │
-     │ └── Hybrid Intent Router (Routes A–F): Deterministic Fast-Paths vs LLM │
-     └─────────────┬────────────────────────────────────────────┬─────────────┘
-                   │                                            │
-                   ▼                                            ▼
-     ┌──────────────────────────────┐             ┌───────────────────────────┐
-     │ Cloudflare D1 Relational DB  │             │ Groq Cloud Free Tier      │
-     │ (ayushlm-production)         │             │ ├── openai/gpt-oss-20b    │
-     │ ├── 99 Verified Records      │             │ └── openai/gpt-oss-120b   │
-     │ ├── 699 Indexed Tags         │             │ (Approved Public Excerpts │
-     │ └── 1,160 Multilingual Alias │             │  & General Reasoning)     │
-     └──────────────────────────────┘             └───────────────────────────┘
+Visitors, recruiters, and collaborators frequently ask questions across portfolios, GitHub, and resumes. General-purpose chatbots hallucinate personal facts, while static resumes lack interactive depth. AyushLM solves both problems with **one canonical identity (`ayushlm-v1`)**, strict SQL-level public/private boundaries, and a `$0.00/month` free-tier edge architecture.
+
+---
+
+## 3. Live Application & Links
+
+| Surface | URL | Purpose |
+| :--- | :--- | :--- |
+| **Public Web App** | [https://ayushlm.pages.dev](https://ayushlm.pages.dev) | Public chat & Blue Glass experience |
+| **Owner Studio** | [https://ayushlm.pages.dev/studio](https://ayushlm.pages.dev/studio) | PBKDF2-protected admin control plane |
+| **Central API Gateway** | `https://ayushlm-api.ayushcmd08.workers.dev` | OpenAI-compatible Hono Worker |
+| **Same-Origin Proxy** | `https://ayushlm.pages.dev/api` | Cloudflare Pages Service Binding (`AYUSHLM_API`) |
+| **OpenAPI 3.1.0 Contract** | [docs/developers/openapi.yaml](docs/developers/openapi.yaml) | Machine-readable API specification |
+
+---
+
+## 4. What's New in V2.0
+
+- **Phase 1 — Unified Intelligence Engine:** Added verified `gemini-3.1-flash-lite` general-conversation fallback, D1 atomic quota accounting (`provider_usage_counters`), and Studio provider diagnostics. (Optional collaboration is implemented and disabled by default; OpenRouter activation is deferred.)
+- **Phase 2 — AyushLM Live Voice:** Native real-time voice conversation via `gemini-3.8-live` over server-mediated WebSockets (`/v1/voice/ws`), `lookup_public_knowledge` D1 tool, shared D1 concurrency leases (`global=1`, `visitor=1`), ongoing token/audio budgets (`45,000` effective TPM / `90,000` effective TPD), `30s` RMS speech inactivity detection, and a reactive Blue Glass orb UI.
+- **Phase 3 — Public-Readiness & Release Engineering:** Official Apache-2.0 licensing (`LICENSE`, `NOTICE`, `BRANDING.md`, `THIRD_PARTY_NOTICES.md`), community health templates, `PRIVACY.md`, `SECURITY.md`, and complete V2.0 verification.
+
+---
+
+## 5. Complete Feature Overview
+
+- **Text & Knowledge:** Hybrid Routes A–F, sub-25ms deterministic answers, 38-repository non-repeating project tracker, English/Hindi/Hinglish fluency, and SSE streaming with `AbortController` cancellation.
+- **Real-Time Voice:** Native 16kHz PCM input / 24kHz PCM output, barge-in interruption clearing, mute/unmute, ephemeral captions toggle, and zero persistent audio/transcript storage.
+- **Blue Glass & Pearl Glass UI:** Dark/light themes, Canvas 2D ambient stardust particles (`prefers-reduced-motion` aware), and browser-local IndexedDB persistence (`ayushlm_chat_v1`).
+- **Owner Studio:** 9 management views (Overview, Knowledge CRUD, Datasets Sync, API Keys, Playground, Analytics, Evaluations, System & Voice Diagnostics, Settings).
+
+---
+
+## 6. Application Previews
+
+> *Note: Previews below are local V2.0 application captures (`asset/public/previews/v2.0/`) using sanitized demonstration/preview fixtures; mobile views are Chromium-emulated (`390×844`).*
+
+| Blue Glass Welcome (with Live Voice Entry) | Pearl Glass Light Welcome |
+| :---: | :---: |
+| ![Blue Glass Welcome](asset/public/previews/v2.0/chat-dark.webp) | ![Pearl Glass Welcome](asset/public/previews/v2.0/chat-light.webp) |
+
+| AyushLM Live — Consent & Idle Orb | AyushLM Live — Speaking & Captions |
+| :---: | :---: |
+| ![Live Voice Idle](asset/public/previews/v2.0/live-voice-idle.webp) | ![Live Voice Speaking](asset/public/previews/v2.0/live-voice-speaking.webp) |
+
+| Mobile Text UI (`390×844`) | Mobile Live Voice (`390×844`) |
+| :---: | :---: |
+| ![Mobile Chat](asset/public/previews/v2.0/mobile-chat.webp) | ![Mobile Voice](asset/public/previews/v2.0/mobile-voice.webp) |
+
+| Owner Studio Overview | Studio Multi-Provider & Voice Diagnostics |
+| :---: | :---: |
+| ![Studio Overview](asset/public/previews/v2.0/studio-overview.webp) | ![Studio Voice Diagnostics](asset/public/previews/v2.0/studio-voice.webp) |
+
+---
+
+## 7. How AyushLM Works & System Architecture
+
+### Overall System Architecture
+
+```mermaid
+flowchart TB
+  Visitor["Public Visitor / Mobile Browser (React 19 Blue Glass UI)"]
+  External["External Website / Portfolio (Server-Side Proxy)"]
+  Pages["Cloudflare Pages Edge (ayushlm.pages.dev)"]
+  Proxy["Pages Functions Proxy (/api/* via AYUSHLM_API)"]
+  Gateway["Cloudflare Workers API Gateway (Hono)"]
+  Auth["Auth, CSRF, Rate Limit & Privacy Gates"]
+  D1["Cloudflare D1 (Knowledge, Quotas, Shared Leases)"]
+  Orch["Unified Intelligence & Voice Orchestrator"]
+  Groq["Groq Cloud (GPT-OSS 20B / 120B)"]
+  GemText["Gemini 3.1 Flash-Lite (General Fallback)"]
+  GemLive["Gemini 3.8 Live (Native Audio WSS)"]
+  Studio["Owner Studio (/studio)"]
+
+  Visitor --> Pages --> Proxy --> Gateway
+  External -->|"Bearer aylm_*"| Gateway
+  Visitor --> Studio --> Proxy
+  Gateway --> Auth --> Orch
+  Orch --> D1
+  Orch --> Groq
+  Orch --> GemText
+  Orch --> GemLive
+```
+
+### Text Inference Flow
+
+```mermaid
+flowchart LR
+  Req["Incoming Chat Request"] --> Intent["Intent & Privacy Classifier"]
+  Intent -->|"Fast-Path / Unknown Personal"| Det["Deterministic D1 Answer / Abstention (<25ms)"]
+  Intent -->|"Public Knowledge RAG"| D1["D1 Public Retrieval (visibility='public')"]
+  Intent -->|"General Conversation"| Select["Provider Selection (prefer_groq)"]
+  D1 --> Groq["Groq Primary (20B / 120B)"]
+  Select --> Groq
+  Groq -->|"Eligible Pre-Stream Fallback"| Gem["Gemini 3.1 Flash-Lite"]
+  Groq --> SSE["OpenAI-Compatible SSE Stream"]
+  Gem --> SSE
+```
+
+*(Optional multi-model collaboration is implemented behind `INFERENCE_COLLABORATION=false`; OpenRouter remains deferred and disabled.)*
+
+### Live Voice Flow
+
+```mermaid
+flowchart LR
+  Mic["Browser Mic (AudioWorklet 16kHz PCM)"] -->|"WSS /v1/voice/ws"| Lease["Shared D1 Leases & Quota Gate"]
+  Lease --> Relay["Server-Mediated Gateway Relay"]
+  Relay <-->|"BidiGenerateContent"| Live["Gemini 3.8 Live"]
+  Live -->|"toolCall: lookup_public_knowledge"| Tool["Public-Only D1 Retrieval"]
+  Tool -->|"toolResponse"| Live
+  Live -->|"24kHz PCM + Interrupted"| Speaker["Browser Audio Queue & Orb"]
+```
+
+### Secure External Integration
+
+```mermaid
+flowchart LR
+  Site["Portfolio / External Site Browser"] -->|"Same-Origin /api/chat"| HostProxy["Host Server-Side Proxy"]
+  HostProxy -->|"Authorization: Bearer aylm_live_..."| GW["AyushLM Gateway (/v1/chat/completions)"]
+  GW -->|"visibility = 'public'"| D1["Cloudflare D1 Public Knowledge"]
 ```
 
 ---
 
-## 3. Core Architectural Highlights
+## 8. Unified Intelligence Engine & Foundation Models
 
-- **100% Free-Tier Operation ($0.00 / month):** Engineered entirely on free-tier infrastructure (Cloudflare Workers, Cloudflare Pages, Cloudflare D1, and Groq Cloud Free Tier). Zero Google Cloud, Docker, or GPU costs.
-- **Fail-Closed Privacy Boundaries:** Private knowledge records (`visibility = 'private'`) are isolated at the database level and structurally forbidden from reaching external generative AI providers.
-- **Sub-25ms Deterministic Fast-Paths:** Greetings, identity questions, and direct factual lookups bypass LLM inference completely, returning direct verified facts in $< 25\text{ ms}$ with $0$ token consumption.
-- **Dynamic 38-Repository Tracking:** In-memory catalog analysis scans all 38 repositories, tracking mentioned projects across dialogue turns to prevent repetition on `"what about other projects"` queries.
-- **Bilingual Hindi & Hinglish Fluency:** NFKC normalization, phonetic transliteration, and Devanagari script awareness.
-
----
-
-## 4. Multi-Site Integration: Embed the AyushLM Widget
-
-Any website (such as Ayush Raj's portfolio, blog, or resume site) can embed the AyushLM conversational assistant using the zero-dependency widget:
-
-```html
-<!-- Secure Widget Integration via Application Backend Proxy -->
-<!-- 1. Include the lightweight, zero-dependency widget script -->
-<script src="https://ayushlm.pages.dev/widget/ayushlm-widget.js" defer></script>
-
-<!-- 2. Initialize the widget pointing to your server-side proxy route (/api/chat) -->
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    AyushLMWidget.init({
-      endpoint: '/api/chat', // Your server-side proxy endpoint
-      title: 'AyushLM Assistant',
-      theme: 'dark'
-    });
-  });
-</script>
-```
-
-> [!IMPORTANT]
-> **Server-Side Credential Policy:** Permanent Developer API keys (`aylm_*`) must **NEVER** be placed in client-side HTML or browser JavaScript (`data-api-key` is strictly prohibited). External websites communicate through a lightweight server-side proxy (e.g. Next.js API route, Express backend, or Cloudflare Worker) that injects `AYUSHLM_API_KEY` from server environment secrets.
-
-For server-side proxy implementations, reference templates are provided in `integrations/`:
-- **Node.js / Express Proxy:** `integrations/examples/nodejs/server-proxy.ts` (with built-in abuse rate limiting & validation)
-- **Cloudflare Worker Serverless Forwarder:** `integrations/examples/serverless-proxy/worker.ts` (for static Jamstack sites)
-- **Python Client:** `integrations/examples/python/client.py`
-- **OpenAPI 3.1.0 Contract:** `docs/developers/openapi.yaml`
-- **Developer Guide:** `docs/developers/README.md`
+| Role | Provider & Exact Model | Scope & Status |
+| :--- | :--- | :--- |
+| **Primary Text** | Groq (`openai/gpt-oss-20b`, `openai/gpt-oss-120b`) | Active: General reasoning & authorized public knowledge synthesis |
+| **Text Fallback** | Google Gemini (`gemini-3.1-flash-lite`) | Active: Eligible general conversation & fallback (`GEMINI_ALLOW_PUBLIC_KNOWLEDGE=false`) |
+| **Live Voice** | Google Gemini (`gemini-3.8-live`) | Active (Local) / Gated (Prod): Native audio + public knowledge tool |
+| **Deferred** | OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`) | Disabled (`OPENROUTER_ENABLED=false`) |
 
 ---
 
-## 5. Repository Structure
+## 9. Verified Personal Knowledge & Deterministic Retrieval
+
+- **Heading-Aware Markdown Sync:** Parses owner knowledge sources into Cloudflare D1 with SHA-256 content hashing.
+- **Topical Discrimination Filtering:** Prevents single-subject anchor collisions ("Ayush Raj") and returns deterministic abstention when no verified public record matches.
+- **Multilingual Normalization:** Supports English, Devanagari Hindi, and Romanized Hinglish.
+
+---
+
+## 10. AyushLM Live Real-Time Voice
+
+- **Server-Mediated Security:** Permanent `GEMINI_API_KEY`, system prompt, and `lookup_public_knowledge` tool declarations never leave the Worker.
+- **Shared Concurrency & Budgets:** Atomic D1 leases enforce `1` global / `1` per-visitor active session (`90s` bounded TTL with `25s` independent renewal). Approved Free Tier safeguards: `5` RPM / `90` RPD / `45,000` TPM / `90,000` TPD effective (10% headroom below `6` / `100` / `50,000` / `100,000`), `300s` max duration, and `30s` RMS speech inactivity timeout.
+- **Consent & Ephemerality:** Explicit Free Tier disclosure before microphone access; zero permanent audio or transcript storage.
+
+---
+
+## 11. Blue Glass UI & Owner Studio
+
+- Built with React 19, Tailwind CSS, Lucide icons, and GPU-promoted glassmorphism (`backdrop-filter: blur(14px)`).
+- Accessible keyboard navigation, `prefers-reduced-motion` support, mobile safe-area handling, and Studio diagnostics distinguishing configured eligibility from observed connectivity.
+
+---
+
+## 12. Privacy & Security
+
+- **Default Private:** `visibility = 'private'` records are isolated at the SQL layer and never sent to external providers.
+- **Zero Secrets in Repo:** Credentials live exclusively in Wrangler Secrets (production) and gitignored `.dev.vars` (local).
+- **Cryptography:** PBKDF2-HMAC-SHA512 (100,000 iterations) owner auth, `SHA-256` hashed API keys with `timingSafeEqual`, and CSRF origin verification. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+
+---
+
+## 13. Developer API & Portfolio Integration
+
+- **Canonical Endpoint:** `POST /v1/chat/completions` (`model: "ayushlm-v1"`, JSON & SSE streaming).
+- **Guides & Examples:** [docs/developers/README.md](docs/developers/README.md), [integrations/widget/ayushlm-widget.js](integrations/widget/ayushlm-widget.js), and proxy templates in [integrations/examples/](integrations/examples/).
+- **Portfolio Integration (`ayushcmd/portfolio`):** Ready for server-side proxy integration via `AYUSHLM_API_BASE_URL`, `AYUSHLM_API_KEY` (`public:read` scope), and `AYUSHLM_MODEL=ayushlm-v1`.
+
+---
+
+## 14. Technology Stack & Repository Structure
+
+- **Backend:** Hono, TypeScript, Zod, Cloudflare Workers, Cloudflare D1
+- **Frontend:** React 19, Vite 6, Tailwind CSS, IndexedDB (`idb`), Web Audio API (`AudioWorklet`)
+- **Testing:** Vitest, `jsdom`, `fake-indexeddb`, Python `unittest`, Playwright
 
 ```text
 AyushLM/
-├── .agents/              # Workspace rules for AI coding assistants
-├── .github/workflows/    # CI/CD pipelines (ci.yml, deploy.yml)
 ├── apps/
-│   ├── gateway/          # Hono.js Cloudflare Worker API gateway (54 Vitest tests)
-│   └── web/              # React 19 + Vite frontend & Studio UI (15 Vitest tests)
-│       └── functions/    # Cloudflare Pages Functions edge proxy (/api/[[path]].ts)
-├── ayush_datasets/       # Approved Markdown knowledge sources (gitignored)
+│   ├── gateway/          # Hono Cloudflare Worker API gateway & voice relay
+│   └── web/              # React 19 Blue Glass UI, Studio & Pages Functions proxy
+├── asset/                # Branding assets (excluded from Apache-2.0) & V2.0 previews
 ├── data/                 # Public evaluation schemas and fixtures
-├── docs/developers/      # OpenAPI 3.1.0 contract & Developer Integration Guide
-├── integrations/         # Multi-site embeddable widget, demo, and client examples
-│   ├── widget/           # Vanilla JS zero-dependency widget (ayushlm-widget.js)
-│   └── examples/         # Node.js, Python, and Serverless proxy examples
-├── labs/                 # Benchmarks, evaluators, and empirical evaluation suites
-├── models/               # Historical Ollama Modelfile for ayushlm-v1
-├── plan-docs/            # Architecture Decision Records (ADRs), reports 01–50, tracking
-├── scripts/              # Secure masked password setup CLI & automation
-├── study-lm/             # Complete AI engineering study curriculum (Chapters 00–36)
-└── tests/                # Python evaluation unit test suites (15 tests)
+├── docs/developers/      # OpenAPI 3.1.0 spec & Developer Integration Guide
+├── integrations/         # Embeddable widget & Node/Python/Worker proxy examples
+├── labs/                 # Evaluation scripts & benchmarks
+├── plan-docs/            # ADRs, evaluation reports, progress & handoff docs
+├── scripts/              # Setup & visual verification tooling
+├── study-lm/             # AI engineering curriculum & learning log
+└── tests/                # Python unit test suite
 ```
 
 ---
 
-## 6. Local Development & Verification
+## 15. Local Development, Testing & Benchmarks
 
-### Prerequisites
-- Node.js 22+ (verified on Node 24) & npm 11+
-- Python 3.11+ (verified on Python 3.14)
-- Git 2.45+
-
-### Run Automated Tests
 ```powershell
-# Run Gateway Vitest Suite (54 tests)
+# 1. Install dependencies & apply local D1 migrations
+npm install
+cp .env.example apps/gateway/.dev.vars
+npm run d1:migrate:local
+
+# 2. Run all automated test suites & builds
 npm test --workspace=apps/gateway
-
-# Run Web Vitest Suite (15 tests)
 npm test --workspace=apps/web
-
-# Run Python Unit Tests (15 tests)
 python -m unittest discover -s tests -v
-
-# Total: 84 / 84 tests passing (100%)
-```
-
-### Build Web Application
-```powershell
+npm run typecheck --workspace=apps/gateway
+npm run typecheck --workspace=apps/web
 npm run build --workspace=apps/web
 ```
 
----
-
-## 7. Project Lifecycle Status
-
-| Phase | Description | Status | Verification Summary |
-| :--- | :--- | :---: | :--- |
-| **Phase 0** | Environment & Foundation | **COMPLETED** | Verified local tooling, repo initialization, living architecture |
-| **Phase 1** | Local LLM Foundation | **COMPLETED** | Custom Modelfile, `think: false` tuning, baseline evaluation |
-| **Phase 2** | Knowledge Engine & D1 RAG | **COMPLETED** | D1 schema migrations, hybrid sync engine, 99 records |
-| **Phase 3** | Central API Gateway | **COMPLETED** | Hono Worker, OpenAI-compatible completions, API keys, rate limits |
-| **Phase 4** | Web Application & Studio | **COMPLETED** | React 19 Graphite UI, IndexedDB persistence, AyushLM Studio |
-| **Phase 5** | Hybrid Intelligence & Guardrails | **COMPLETED** | Routes A–F, streaming sanitizers, multi-provider Groq routing |
-| **Phase 6** | Cloud Production & Free-Tier Deployment | **COMPLETED** | Deployed `ayushlm-api` Worker, Pages, D1, zero operating cost |
-| **Phase 7** | Multi-Site Integration, CI/CD & V1.0 Release | **RELEASE CANDIDATE** | Widget, OpenAPI 3.1, CI/CD, 84/84 tests passed |
+- **Production Web Bundle (Local Vite Build):** `399.85 kB` JS (`110.87 kB` gzip), `34.05 kB` CSS (`7.28 kB` gzip).
+- **Text & Voice Latency (Observed Local):** Deterministic fast-paths `< 25 ms`; Groq `gpt-oss-20b` median `814.5 ms` (6-call baseline); Gemini `3.8` Live setup `1,287–1,419 ms`, first audio `581–1,456 ms` (synthetic text turns) / `25 ms` post-VAD (synthesized speech), barge-in interruption `142 ms`. *(Sample-limited observations; not guaranteed SLAs.)*
 
 ---
 
-## 8. License & Authorship
+## 16. Deployment, Free-Tier Model & Limitations
 
-- **Author & Architect:** Ayush Raj (`ayushcmd`)
-- **Institution:** Indian Institute of Technology Patna (IIT Patna), B.S. in Computer Science & Data Analytics
-- **License:** Apache License 2.0 &bull; Copyright &copy; 2026 Ayush Raj. All rights reserved.
+- **Hosting:** Cloudflare Workers Free + Cloudflare Pages + Cloudflare D1 (`$0.00/month` target).
+- **Known Limitations:** Free-tier provider quotas are shared per project; Gemini Free Tier may use submitted voice/text for product improvement; D1 lease recovery relies on `90s` bounded TTL if a Worker isolate terminates abruptly.
+
+---
+
+## 17. Roadmap, Community, License & Author
+
+- **Community Docs:** [CONTRIBUTING.md](CONTRIBUTING.md) &bull; [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) &bull; [SECURITY.md](SECURITY.md) &bull; [SUPPORT.md](SUPPORT.md) &bull; [ROADMAP.md](ROADMAP.md) &bull; [CITATION.cff](CITATION.cff)
+- **License:** Original source code and documentation are licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)). Branding artwork, personal likeness, and personal datasets are excluded ([BRANDING.md](BRANDING.md)). Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Author:** **Ayush Raj (`ayushcmd`)** — B.S. in Computer Science and Data Analytics, IIT Patna &bull; [GitHub](https://github.com/ayushcmd) &bull; [LinkedIn](https://linkedin.com/in/ayushcmd) &bull; [Portfolio](https://www.ayushcmd.me) &bull; [Contact](https://www.ayushcmd.me/contact) &bull; `ayush_24a12res897@iitp.ac.in`

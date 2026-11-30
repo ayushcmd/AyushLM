@@ -1,0 +1,24 @@
+AyushLM
+Copyright 2026 Ayush Raj (ayushcmd)
+
+This product includes original software developed by Ayush Raj
+(https://github.com/ayushcmd/AyushLM), licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+Scope and Exclusions:
+The Apache License, Version 2.0 applies to original AyushLM source code
+(apps/gateway, apps/web/src, apps/web/functions, integrations/, scripts/,
+labs/, tests/), original technical documentation (plan-docs/, study-lm/,
+docs/), and evaluation schemas/fixtures (data/evaluation_prompts.json,
+data/knowledge.eval.json).
+
+The following assets are NOT licensed under the Apache License, Version 2.0
+and remain the exclusive property of Ayush Raj or their respective owners:
+- Official AyushLM logo, wordmark, favicons, and branding media in
+  asset/public/branding/, apps/web/public/branding/,
+  apps/web/public/favicon.ico, and apps/web/public/apple-touch-icon.png
+  (see BRANDING.md).
+- Personal knowledge datasets (ayush_datasets/, gitignored) and any
+  private or restricted personal information.
+- Third-party software dependencies and external hosted model APIs governed
+  by their respective licenses and terms (see THIRD_PARTY_NOTICES.md).

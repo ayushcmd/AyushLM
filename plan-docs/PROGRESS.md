@@ -217,7 +217,7 @@
 - [x] Phase 1 owner-approved Groq/Gemini scope complete. Groq/Gemini live review, synthesis, streaming and fallback passed; optional collaboration remains disabled by default.
 - [x] Record OpenRouter activation as deferred work outside Phase 1 acceptance; retain its adapter and strict privacy controls.
 - [x] Owner merge approval for PR #21 (`da4dbdb`); Phase 1 integrated on `main`.
-- [x] Phase 2 Live Voice hardened and locally verified (`feat/v2.0-live-voice`, PR #22, `gemini-3.8-live`, 146/146 tests, local `wrangler dev` + D1 E2E verified); ready for owner physical-device voice acceptance.
-- [ ] Phase 3 combined verification, authorized deployment and release.
+- [x] Phase 2 Live Voice hardened and locally verified (`feat/v2.0-live-voice`, PR #22, `gemini-3.8-live`, 149/149 tests, local `wrangler dev` + D1 E2E verified).
+- [x] Phase 3 licensing (Apache-2.0), community docs, README redesign, security audit, and release notes prepared (`feat/v2.0-final-release`); awaiting owner merge of PR #22 & Phase 3 PR, production deployment, and manual `v2.0.0` release.
 
 The historical V1.0 lifecycle remains 49 tasks.

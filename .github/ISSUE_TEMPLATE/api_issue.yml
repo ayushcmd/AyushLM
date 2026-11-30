@@ -1,0 +1,28 @@
+name: API / Integration Issue
+description: Report an issue with the OpenAI-compatible Developer API, OpenAPI contract, or embeddable widget.
+title: "[API]: "
+labels: ["api"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never** include real `aylm_*` API keys or `Authorization` headers in your report.
+  - type: input
+    id: endpoint
+    attributes:
+      label: Endpoint or Integration
+      placeholder: "e.g., POST /v1/chat/completions, ayushlm-widget.js"
+    validations:
+      required: true
+  - type: textarea
+    id: request_shape
+    attributes:
+      label: Sanitized Request / Expected Contract
+    validations:
+      required: true
+  - type: textarea
+    id: actual_response
+    attributes:
+      label: Actual HTTP Status & Error Code
+    validations:
+      required: true

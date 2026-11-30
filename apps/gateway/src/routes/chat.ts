@@ -128,7 +128,7 @@ chatRouter.post('/chat/completions', async (c) => {
         error: {
           message: 'Invalid request schema.',
           type: 'invalid_request_error',
-          param: parseResult.error.errors[0]?.path.join('.'),
+          param: parseResult.error.issues[0]?.path.join('.'),
           code: 'invalid_value',
         },
       },

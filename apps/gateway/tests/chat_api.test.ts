@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
+import app from '../src/index.js';
 import { RetrievalEngine } from '../src/retrieval/engine.js';
 import { buildRetrievalContext, CANONICAL_ABSTENTION } from '../src/retrieval/context.js';
 import type { KnowledgeRecord } from '../src/types/knowledge.js';
@@ -85,5 +87,43 @@ describe('ChatAPI and Scope Authorization Invariants', () => {
     });
 
     expect(results.some(r => r.record.id === 'identity-canary-secret')).toBe(true);
+  });
+
+  it('rejects oversized constrained collections cleanly under patched Zod (GHSA-mrhx-c7xc-m3w5)', async () => {
+    const boundedSchema = z.array(z.string()).max(10);
+    const oversized = Array.from({ length: 10000 }, (_, i) => `item-${i}`);
+    const t0 = Date.now();
+    const parsed = boundedSchema.safeParse(oversized);
+    expect(parsed.success).toBe(false);
+    expect(Date.now() - t0).toBeLessThan(200);
+
+    const mockD1 = {
+      prepare: () => ({
+        bind: () => ({
+          all: async () => ({ results: [{ count: 1, oldest: Date.now() }] }),
+          run: async () => ({ success: true }),
+        }),
+        all: async () => ({ results: [{ count: 1, oldest: Date.now() }] }),
+        run: async () => ({ success: true }),
+      }),
+      batch: async (stmts: any[]) => stmts.map(() => ({ results: [{ count: 1, oldest: Date.now() }] })),
+    } as unknown as D1Database;
+
+    const oversizedMessages = Array.from({ length: 5000 }, (_, i) => ({ role: 'user', content: `hi ${i}` }));
+    const execCtx = { waitUntil: () => {}, passThroughOnException: () => {} } as any;
+    const res = await app.request(
+      '/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'ayushlm-v1', messages: oversizedMessages }),
+      },
+      { DB: mockD1, ENVIRONMENT: 'development' } as any,
+      execCtx
+    );
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error?: { type?: string; param?: string } };
+    expect(body.error?.type).toBe('invalid_request_error');
+    expect(body.error?.param).toBe('messages');
   });
 });

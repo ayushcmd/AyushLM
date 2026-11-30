@@ -5,24 +5,35 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased — V2.0 Phase 2 (AyushLM Live Voice — ready for owner voice acceptance)
+## [2.0.0] — Unreleased (Awaiting Production Verification & Manual Publication) — AyushLM v2.0.0 — Unified Intelligence & Live Voice
 
-- Added server-mediated Gemini Live WebSocket relay (`GET /v1/voice/ws`, `GET /v1/voice/status`) using verified `gemini-3.8-live` with permanent `GEMINI_API_KEY` kept server-side and separate `GEMINI_LIVE_FREE_TIER_VERIFIED` gate.
-- Implemented shared D1 atomic concurrency leases (`global=1`, `visitor=1`), ongoing token/audio budget enforcement (`45k` effective TPM / `90k` effective TPD), strict PCM16/base64/throughput validation (`240 KB / 5s`), and server-side RMS speech inactivity detection (`30s`).
-- Implemented controlled `lookup_public_knowledge` tool strictly querying D1 `visibility = 'public'` records, isolated `VOICE_ALLOW_PUBLIC_KNOWLEDGE` privacy flag, and forced `VOICE_ALLOW_PRIVATE_DATA=false`.
-- Added Blue Glass `AyushLM Live` interface (`LiveVoiceView`, `VoiceOrb`, `LiveVoiceAudioEngine`), `AudioLines` composer entry, Free Tier disclosure, optional ephemeral captions, barge-in playback clearing, and minimal Studio voice diagnostics.
-- Added 15 new automated tests (11 gateway, 4 frontend) bringing the suite to 146/146 passing.
+### Added
+- **Unified Provider Architecture:** Added `ProviderRegistry` routing, `gemini-3.1-flash-lite` general-conversation fallback, and `provider_usage_counters` D1 quota ledger.
+- **Native Real-Time AyushLM Live Voice:** Server-mediated WebSocket relay (`/v1/voice/ws`) powered by `gemini-3.8-live` (`models/gemini-3.8-live`) with `16 kHz` PCM capture and `24 kHz` PCM playback.
+- **Public Knowledge-Grounded Voice Conversations:** Controlled `lookup_public_knowledge` tool strictly querying D1 `visibility = 'public'` records.
+- **Reactive Blue Glass Voice Orb:** Canvas 2D orbital glass sphere (`VoiceOrb`) with real RMS input/output metering, `prefers-reduced-motion`, and Pearl Glass light-mode adaptation.
+- **Voice-Specific Eligibility & Privacy Controls:** Separate `GEMINI_LIVE_FREE_TIER_VERIFIED` gate, isolated `VOICE_ALLOW_PUBLIC_KNOWLEDGE`, forced `VOICE_ALLOW_PRIVATE_DATA=false`, and explicit Free Tier visitor disclosure.
+- **Shared Session Enforcement & Diagnostics:** Atomic D1 concurrency leases (`global=1`, `visitor=1`), ongoing token/audio budgets (`45,000` effective TPM / `90,000` effective TPD), and minimal Studio voice diagnostics.
+- **Apache-2.0 Licensing & Community Documentation:** Added `LICENSE`, `NOTICE`, `BRANDING.md`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `PRIVACY.md`, `CITATION.cff`, `ROADMAP.md`, and `.github/` issue/PR templates.
 
-## Unreleased — V2.0 Phase 1 (owner-approved scope complete)
+### Changed
+- Updated provider routing (`prefer_groq`) and Pacific-reset D1 quota accounting.
+- Updated `docs/developers/README.md` with V2.0 Live Voice scope notes and `ayushcmd/portfolio` integration readiness contract.
+- Redesigned `README.md` with V2.0 architecture diagrams (Mermaid) and optimized WebP application previews (`asset/public/previews/v2.0/`).
 
-- Added Gemini/OpenRouter adapters, bounded draft/review/synthesis, provider-aware fallback and complete-request privacy checks.
-- Extended existing D1 accounting and Studio diagnostics without a migration or new dependency.
-- Added adapter, routing, quota, privacy, cancellation and API regression coverage.
-- Validated owner-approved Gemini 3.1 Flash-Lite completion, streaming, cancellation and bounded Groq/Gemini collaboration/fallback locally. The owner deferred OpenRouter activation outside Phase 1 acceptance; its adapter remains implemented and disabled under strict policy.
-- Added conservative confirmed-account Gemini ceilings, Pacific daily reset, retained unknown-failure reservations and observed-success/daily-usage Studio diagnostics.
-- Corrected general technical intent, general prompting, explicit Hindi and final synthesis reasoning budget after live evaluation. The paired sample showed no quality gain, so optional collaboration stays off locally.
-- Finalized the approved Groq-primary/Gemini-fallback scope with prefer_groq routing and collaboration disabled by default. Production remains unchanged pending owner merge and separate deployment approval.
-- Reconciled the published V1.5 release status and prepared the Issue #10 roadmap and provider approval proposal.
+### Fixed
+- Resolved shared D1 lease renewal (requiring both global and visitor leases with non-expired check and independent `25s` renewal terminating on failure).
+- Fixed per-window token reservation reconciliation across minute and Pacific daily boundaries without subtracting unrelated sessions' usage.
+- Serialized concurrent voice budget checks to prevent unchecked audio forwarding while reservations are pending.
+- Hardened audio throughput (`240 KB / 5s`), strict base64/PCM16 alignment, and `30s` RMS speech inactivity detection.
+
+### Security
+- Enforced server-side `GEMINI_API_KEY` isolation, public-only D1 tool execution, and credential-pattern filtering.
+- Completed repository-wide secret scan across tracked files and Git history (`0` real secret leaks).
+
+### Deferred
+- **OpenRouter Activation:** Adapter and privacy gates retained (`OPENROUTER_ENABLED=false`) pending a strict-policy compatible free endpoint.
+- **Optional Multi-Model Collaboration:** Implemented behind `INFERENCE_COLLABORATION=false` (disabled by default after paired evaluation showed higher latency without measurable quality gain).
 
 ## [1.5.0] - 2026-11-28 — Blue Glass Experience
 
