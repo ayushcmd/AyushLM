@@ -99,6 +99,13 @@ export function sanitizeMessagesForExternalProvider(
     });
 }
 
+export function containsCredentialPattern(text: string): boolean {
+  return SECRET_SCRUB_PATTERNS.some((pat) => {
+    pat.lastIndex = 0;
+    return pat.test(text);
+  });
+}
+
 // Ambiguous or personal payloads remain on the existing approved processing path.
 export function isGeneralPayload(messages: ChatMessage[], requireGeneralIntent = true): boolean {
   const restricted = /(?:ayush|iit\s*patna|private|confidential|medical record|diagnosis|credit card|account number|date of birth|home address|full name|password|secret|api.?key|bearer|gsk_|AIza|sk-or-|aylm_|@|\+?\d[\d -]{8,}|\b(?:my|mine|me|our|his|her|their)\b|मेरा|मेरी|निजी)/i;

@@ -37,7 +37,7 @@ export interface TelemetryEventInput {
 export function getWindowKeys(now = new Date(), providerId = 'groq'): { minuteKey: string; dayKey: string } {
   const iso = now.toISOString();
   return {
-    dayKey: providerId === 'gemini'
+    dayKey: providerId === 'gemini' || providerId === 'gemini_live'
       ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
       : iso.slice(0, 10), // Gemini RPD resets at midnight Pacific.
     minuteKey: iso.slice(0, 16), // YYYY-MM-DDTHH:MM
@@ -154,7 +154,7 @@ export async function reserveProviderQuota(
   const effectiveTpm = Math.max(100, Math.floor(params.limits.tpm * scale));
   const effectiveTpd = Math.max(100, Math.floor(params.limits.tpd * scale));
 
-  if (!db && (params.providerId === 'gemini' || params.providerId === 'openrouter')) {
+  if (!db && (params.providerId === 'gemini' || params.providerId === 'gemini_live' || params.providerId === 'openrouter')) {
     return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
       minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
   }
@@ -284,7 +284,7 @@ export async function reserveProviderQuota(
       remainingDailyTokens: Math.max(0, effectiveTpd - (dayRow.total_tokens + estimatedTotal)),
     };
   } catch {
-    if (params.providerId === 'gemini' || params.providerId === 'openrouter') {
+    if (params.providerId === 'gemini' || params.providerId === 'gemini_live' || params.providerId === 'openrouter') {
       return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
         minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
     }

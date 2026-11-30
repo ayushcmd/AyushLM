@@ -1,4 +1,5 @@
 import type { InferenceEnvBindings } from './config/inferenceConfig.js';
+import type { VoiceEnvBindings } from './config/voiceConfig.js';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { authMiddleware } from './middleware/auth.js';
@@ -11,10 +12,11 @@ import { adminKeysRouter } from './routes/adminKeys.js';
 import { adminKnowledgeRouter } from './routes/adminKnowledge.js';
 import { adminAnalyticsRouter } from './routes/adminAnalytics.js';
 import { adminInferenceRouter } from './routes/adminInference.js';
+import { voiceRouter } from './routes/voice.js';
 import { RetrievalEngine } from './retrieval/engine.js';
 import type { Visibility } from './types/knowledge.js';
 
-export interface Env extends InferenceEnvBindings {
+export interface Env extends InferenceEnvBindings, VoiceEnvBindings {
   DB: D1Database;
   ENVIRONMENT?: string;
   ALLOWED_ORIGINS?: string;
@@ -99,6 +101,7 @@ app.get('/health', (c) => {
 // Mount Routes
 app.route('/auth', authRouter);
 app.route('/v1', chatRouter);
+app.route('/v1/voice', voiceRouter);
 app.route('/v1/admin/api-keys', adminKeysRouter);
 app.route('/v1/admin/knowledge', adminKnowledgeRouter);
 app.route('/v1/admin/analytics', adminAnalyticsRouter);
