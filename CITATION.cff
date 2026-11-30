@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use AyushLM in your work or research, please cite it using the metadata below."
+title: "AyushLM: Centralized Personal Language Intelligence Platform"
+type: software
+authors:
+  - family-names: Raj
+    given-names: Ayush
+    alias: ayushcmd
+    email: ayush_24a12res897@iitp.ac.in
+repository-code: "https://github.com/ayushcmd/AyushLM"
+url: "https://ayushlm.pages.dev"
+license: Apache-2.0
+version: "2.0.0-rc.1"
+keywords:
+  - personal-ai
+  - rag
+  - cloudflare-workers
+  - gemini-live
+  - hono
+  - react
