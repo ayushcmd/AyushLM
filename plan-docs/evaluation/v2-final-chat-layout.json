@@ -1,0 +1,62 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "zoom": 1,
+    "composerReachable": true,
+    "focusContainer": true,
+    "textareaOutline": "none",
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "zoom": 1,
+    "composerReachable": true,
+    "focusContainer": true,
+    "textareaOutline": "none",
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 480,
+    "zoom": 1,
+    "composerReachable": true,
+    "focusContainer": true,
+    "textareaOutline": "none",
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "zoom": 1.25,
+    "composerReachable": true,
+    "focusContainer": true,
+    "textareaOutline": "none",
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "zoom": 1.5,
+    "composerReachable": true,
+    "focusContainer": true,
+    "textareaOutline": "none",
+    "horizontal": false,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "zoom": 2,
+    "composerReachable": true,
+    "focusContainer": true,
+    "textareaOutline": "none",
+    "horizontal": false,
+    "errors": []
+  }
+]
