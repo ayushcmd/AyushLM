@@ -19,6 +19,7 @@ import {
 import {
   reserveProviderQuota,
   reserveAdditionalVoiceTokens,
+  reconcileVoiceWindowReservations,
 } from '../src/inference/usage.js';
 import app from '../src/index.js';
 
@@ -109,11 +110,11 @@ function createStatefulCounterDb() {
       }
 
       if (sql.includes('UPDATE provider_usage_counters SET window_key = ?')) {
-        const [expiresAt, gId, vId, sessionId] = params;
+        const [expiresAt, gId, vId, sessionId, nowMs] = params;
         const updated: any[] = [];
         for (const id of [gId, vId]) {
           const row = rows.get(id);
-          if (row && row.model_id === sessionId && row.request_count === 1) {
+          if (row && row.model_id === sessionId && row.request_count === 1 && Number(row.window_key) > nowMs) {
             row.window_key = expiresAt;
             updated.push({ id });
           }
@@ -189,15 +190,27 @@ function createStatefulCounterDb() {
       }
 
       if (sql.includes('SET input_tokens = input_tokens + ?')) {
-        const [inTok, outTok, delta, rl, fb, err, id] = params;
-        const row = rows.get(id);
-        if (row) {
-          row.input_tokens += inTok;
-          row.output_tokens += outTok;
-          row.total_tokens = Math.max(0, row.total_tokens + delta);
-          row.rate_limit_hits += rl;
-          row.fallback_count += fb;
-          row.error_count += err;
+        if (params.length === 6) {
+          const [inTok, outTok, delta, rl, err, id] = params;
+          const row = rows.get(id);
+          if (row) {
+            row.input_tokens += inTok;
+            row.output_tokens += outTok;
+            row.total_tokens = Math.max(0, row.total_tokens + delta);
+            row.rate_limit_hits += rl;
+            row.error_count += err;
+          }
+        } else {
+          const [inTok, outTok, delta, rl, fb, err, id] = params;
+          const row = rows.get(id);
+          if (row) {
+            row.input_tokens += inTok;
+            row.output_tokens += outTok;
+            row.total_tokens = Math.max(0, row.total_tokens + delta);
+            row.rate_limit_hits += rl;
+            row.fallback_count += fb;
+            row.error_count += err;
+          }
         }
         return [] as T[];
       }
@@ -624,6 +637,166 @@ describe('Phase 2 Hardening: Audio Throughput, Silence Inactivity & Relay Lifecy
     const dayRow = db.rows.get(`gemini_live:all:day:${quota.dayKey}`);
     expect(dayRow?.total_tokens).toBe(1350);
     expect(await getSharedActiveVoiceSessionCount(db)).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('terminates active session when independent lease renewal fails and blocks expired lease reclaim', async () => {
+    vi.useFakeTimers();
+    const db = createStatefulCounterDb();
+    const client = new MockWebSocket();
+    const upstream = new MockWebSocket();
+
+    const cfg = resolveVoiceConfig({
+      VOICE_ENABLED: 'true',
+      GEMINI_LIVE_FREE_TIER_VERIFIED: 'true',
+      VOICE_ALLOW_PUBLIC_KNOWLEDGE: 'true',
+      GEMINI_API_KEY: 'AIzaTestKey1234567890',
+    });
+
+    await acquireSharedVoiceLease(db, { visitorKey: 'ip:v4', sessionId: 's-renew', leaseDurationMs: 20000 });
+    startGeminiLiveRelay({
+      sessionId: 's-renew',
+      visitorKey: 'ip:v4',
+      clientSocket: client,
+      config: cfg,
+      db,
+      createUpstreamSocket: () => upstream,
+    });
+
+    upstream.emit('open', {});
+    upstream.emit('message', { data: JSON.stringify({ setupComplete: {} }) });
+    await vi.advanceTimersByTimeAsync(10);
+
+    // Simulate lease expiry before 25s renewal interval fires
+    await vi.advanceTimersByTimeAsync(25500);
+    expect(client.sent.some((s) => JSON.parse(s).code === 'session_lease_lost')).toBe(true);
+    expect(getActiveVoiceSessionCount()).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('reconciles per-window reservations across minute boundaries without subtracting unrelated session tokens', async () => {
+    const db = createStatefulCounterDb();
+    // Unrelated session already accounted 5,000 tokens in min1
+    db.rows.set('gemini_live:all:minute:2026-11-30T10:00', {
+      id: 'gemini_live:all:minute:2026-11-30T10:00',
+      provider_id: 'gemini_live',
+      model_id: 'all',
+      window_type: 'minute',
+      window_key: '2026-11-30T10:00',
+      request_count: 2,
+      input_tokens: 4000,
+      output_tokens: 1000,
+      total_tokens: 7000, // 5,000 unrelated + 2,000 this session reserved
+      rate_limit_hits: 0,
+      fallback_count: 0,
+      error_count: 0,
+    });
+    db.rows.set('gemini_live:all:day:2026-11-30', {
+      id: 'gemini_live:all:day:2026-11-30',
+      provider_id: 'gemini_live',
+      model_id: 'all',
+      window_type: 'day',
+      window_key: '2026-11-30',
+      request_count: 2,
+      input_tokens: 4000,
+      output_tokens: 1000,
+      total_tokens: 7000,
+      rate_limit_hits: 0,
+      fallback_count: 0,
+      error_count: 0,
+    });
+    db.rows.set('gemini_live:all:minute:2026-11-30T10:01', {
+      id: 'gemini_live:all:minute:2026-11-30T10:01',
+      provider_id: 'gemini_live',
+      model_id: 'all',
+      window_type: 'minute',
+      window_key: '2026-11-30T10:01',
+      request_count: 0,
+      input_tokens: 0,
+      output_tokens: 0,
+      total_tokens: 1000, // 1,000 additional reserved in min2
+      rate_limit_hits: 0,
+      fallback_count: 0,
+      error_count: 0,
+    });
+
+    await reconcileVoiceWindowReservations(db, {
+      modelId: 'gemini-3.8-live',
+      reservations: [
+        { minuteKey: '2026-11-30T10:00', dayKey: '2026-11-30', reservedTokens: 2000 },
+        { minuteKey: '2026-11-30T10:01', dayKey: '2026-11-30', reservedTokens: 1000 },
+      ],
+      actualInputTokens: 1800,
+      actualOutputTokens: 400,
+      usageKnown: true,
+    });
+
+    // min1 keeps 5,000 unrelated + 2,000 = 7,000; min2 adjusts 1,000 -> 200 (total 2,200 actual)
+    expect(db.rows.get('gemini_live:all:minute:2026-11-30T10:00')?.total_tokens).toBe(7000);
+    expect(db.rows.get('gemini_live:all:minute:2026-11-30T10:01')?.total_tokens).toBe(200);
+    expect(db.rows.get('gemini_live:all:day:2026-11-30')?.total_tokens).toBe(6200);
+  });
+
+  it('serializes concurrent budget checks and blocks unchecked audio forwarding during pending reservation', async () => {
+    vi.useFakeTimers();
+    const baseDb = createStatefulCounterDb();
+    let releaseFirstReserve!: () => void;
+    const gate = new Promise<void>((r) => {
+      releaseFirstReserve = r;
+    });
+
+    const slowDb = {
+      ...baseDb,
+      async query<T = any>(sql: string, params: any[] = []): Promise<T[]> {
+        if (sql.includes('SET total_tokens = total_tokens + ?')) {
+          await gate;
+          return [] as T[]; // Simulate quota exhaustion
+        }
+        return baseDb.query<T>(sql, params);
+      },
+    };
+
+    const client = new MockWebSocket();
+    const upstream = new MockWebSocket();
+    const cfg = resolveVoiceConfig({
+      VOICE_ENABLED: 'true',
+      GEMINI_LIVE_FREE_TIER_VERIFIED: 'true',
+      VOICE_ALLOW_PUBLIC_KNOWLEDGE: 'true',
+      GEMINI_API_KEY: 'AIzaTestKey1234567890',
+    });
+
+    await acquireSharedVoiceLease(baseDb, { visitorKey: 'ip:v5', sessionId: 's-conc' });
+    startGeminiLiveRelay({
+      sessionId: 's-conc',
+      visitorKey: 'ip:v5',
+      clientSocket: client,
+      config: cfg,
+      db: slowDb,
+      quotaWindow: { minuteKey: '2026-11-30T10:00', dayKey: '2026-11-30' },
+      createUpstreamSocket: () => upstream,
+    });
+
+    upstream.emit('open', {});
+    upstream.emit('message', { data: JSON.stringify({ setupComplete: {} }) });
+    await vi.advanceTimersByTimeAsync(10);
+
+    // Send 21 x 16,000-byte chunks spaced 1s apart -> crosses 320KB step, triggers pending reservation
+    const chunk = makePcm16Base64(0.1, 8000);
+    for (let i = 0; i < 20; i++) {
+      await vi.advanceTimersByTimeAsync(1000);
+      client.emit('message', { data: JSON.stringify({ type: 'audio', data: chunk }) });
+    }
+    const sentBeforeGate = upstream.sent.length;
+    // Chunk 21 arrives while reservation is pending
+    client.emit('message', { data: JSON.stringify({ type: 'audio', data: chunk }) });
+    await vi.advanceTimersByTimeAsync(10);
+    // Must NOT forward chunk 21 while reservation is pending!
+    expect(upstream.sent.length).toBe(sentBeforeGate);
+
+    releaseFirstReserve();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(client.sent.some((s) => JSON.parse(s).code === 'voice_quota_exhausted')).toBe(true);
+    expect(upstream.sent.length).toBe(sentBeforeGate);
     vi.useRealTimers();
   });
 });
