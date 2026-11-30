@@ -312,10 +312,10 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) =>
   return (
     <section
       aria-label="AyushLM Live Voice"
-      className="flex-1 flex flex-col min-h-0 h-full w-full px-4 py-4 sm:px-8 sm:py-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+      className="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain px-4 py-4 sm:px-8 sm:py-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
       {/* Top Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 max-w-4xl w-full mx-auto">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 max-w-4xl w-full mx-auto py-1 bg-[var(--bg-primary)]">
         <button
           type="button"
           onClick={handleBack}
@@ -352,7 +352,7 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) =>
       </header>
 
       {/* Main Centered Stage */}
-      <div className="flex-1 flex flex-col items-center justify-center max-w-2xl w-full mx-auto text-center gap-5 py-4 min-h-0">
+      <div className="flex flex-col items-center justify-center max-w-2xl w-full min-h-full mx-auto text-center gap-3 sm:gap-5 py-4">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
             AyushLM Live

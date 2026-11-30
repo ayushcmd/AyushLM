@@ -54,7 +54,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({ children, activeTab 
   ];
 
   return (
-    <div className="app-canvas studio-shell min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
+    <div className="app-canvas studio-shell h-[100dvh] min-h-0 flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       {/* 1. Studio Header */}
       <header className="glass-panel h-14 border-b border-[var(--border-glass)] px-6 flex items-center justify-between  shrink-0">
         <div className="flex items-center gap-4">
@@ -86,7 +86,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({ children, activeTab 
       </header>
 
       {/* 2. Studio Body with Nav Sidebar */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
         {/* Mobile Quick Tabs */}
         <div className="flex md:hidden overflow-x-auto gap-1.5 px-4 py-2 border-b border-[var(--border-glass)] bg-[var(--sidebar-bg)] shrink-0">
           {navItems.map((item) => {
@@ -109,7 +109,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({ children, activeTab 
           })}
         </div>
 
-        <nav className="glass-panel w-60 shrink-0 p-3 space-y-1 overflow-y-auto hidden md:block">
+        <nav className="glass-panel w-60 shrink-0 min-h-0 p-3 space-y-1 overflow-y-auto hidden md:block">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -131,7 +131,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({ children, activeTab 
         </nav>
 
         {/* 3. Main Workspace */}
-        <main className="flex-1 min-w-0 overflow-y-auto p-6 md:p-8 max-w-7xl mx-auto w-full">
+        <main className="flex-1 min-h-0 min-w-0 overflow-y-auto p-6 md:p-8 max-w-7xl mx-auto w-full">
           {children}
         </main>
       </div>

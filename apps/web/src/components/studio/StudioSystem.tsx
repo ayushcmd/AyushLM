@@ -347,7 +347,7 @@ export const StudioSystem: React.FC = () => {
             </div>
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
               <span className="text-[var(--text-muted)]">Context / Self-Hosted:</span>
-              <span className="font-mono text-emerald-400">131,072 tokens • Qwen3 retired V1.0</span>
+              <span className="font-mono text-emerald-400">131,072 tokens • Qwen3 retired from active production</span>
             </div>
             <div className="flex justify-between py-1">
               <span className="text-[var(--text-muted)]">Private Data Guarantee:</span>

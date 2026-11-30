@@ -52,9 +52,9 @@ export const Modal: React.FC<ModalProps> = ({
     >
       <div
         ref={modalRef}
-        className={`w-full ${maxWidthClass} glass-overlay border border-[var(--border-glass)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]`}
+        className={`w-full ${maxWidthClass} glass-overlay border border-[var(--border-glass)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]`}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-glass)]">
+        <div className="flex shrink-0 items-center justify-between px-6 py-4 border-b border-[var(--border-glass)]">
           <div>
             <h2 id="modal-title" className="text-base font-semibold text-[var(--text-primary)]">
               {title}
@@ -71,7 +71,7 @@ export const Modal: React.FC<ModalProps> = ({
             <X size={18} />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto space-y-4">{children}</div>
+        <div className="min-h-0 p-6 overflow-y-auto space-y-4">{children}</div>
       </div>
     </div>
   );

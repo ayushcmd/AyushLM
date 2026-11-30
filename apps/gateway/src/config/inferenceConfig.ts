@@ -1,6 +1,7 @@
 export type RoutingStrategy = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only' | 'groq_only';
 
 export interface InferenceEnvBindings {
+  VOICE_ENABLED?: string;
   GEMINI_API_KEY?: string;
   GEMINI_ENABLED?: string;
   GEMINI_MODEL?: string;

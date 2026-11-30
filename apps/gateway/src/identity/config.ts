@@ -1,11 +1,11 @@
 export const APPLICATION_IDENTITY = {
   name: 'AyushLM',
-  version: 'V1.0',
+  version: 'V2.0.0',
   creator: 'Ayush Raj',
   creatorHandle: 'ayushcmd',
   role: 'Personal AI assistant representing Ayush Raj',
   primarySubject: 'Ayush Raj',
-  foundationModel: 'Groq GPT-OSS 20B / 120B',
+  foundationModel: 'Groq GPT-OSS 20B / 120B primary; Gemini 3.1 Flash-Lite eligible text fallback; Gemini 3.8 Live voice; OpenRouter deferred',
   modelIdentifier: 'ayushlm-v1',
 } as const;
 
@@ -18,7 +18,8 @@ export type AssistantDeterministicIntent =
   | 'assistant_identity'
   | 'assistant_creator'
   | 'assistant_capabilities'
-  | 'assistant_model';
+  | 'assistant_model'
+  | 'assistant_version';
 
 /**
  * Generates deterministic, LLM-free responses for unambiguous assistant
@@ -28,13 +29,13 @@ export type AssistantDeterministicIntent =
 export function getDeterministicAssistantResponse(
   intent: AssistantDeterministicIntent,
   language: SupportedLanguage = 'en',
-  customInstruction?: { requireQuotes?: boolean; oneWordOrConcise?: boolean }
+  customInstruction?: { requireQuotes?: boolean; oneWordOrConcise?: boolean; voiceEnabled?: boolean }
 ): string {
   if (intent === 'assistant_model' && customInstruction?.requireQuotes) {
     return `"${APPLICATION_IDENTITY.foundationModel}"`;
   }
   if (intent === 'assistant_creator' && customInstruction?.oneWordOrConcise) {
-    return `${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} was created and is owned by ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}).`;
+    return `${APPLICATION_IDENTITY.name} was created and is owned by ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}).`;
   }
 
   const responses: Record<AssistantDeterministicIntent, Record<SupportedLanguage, string>> = {
@@ -54,26 +55,34 @@ export function getDeterministicAssistantResponse(
       hinglish: `Goodbye! Jab bhi aapko ${APPLICATION_IDENTITY.primarySubject} ke baare mein kuch jaanna ho, aap wapas pooch sakte hain.`,
     },
     assistant_identity: {
-      en: `I am ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version}, a personal language intelligence assistant created by ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}) and powered by ${APPLICATION_IDENTITY.foundationModel}. I provide verified information about ${APPLICATION_IDENTITY.primarySubject}—I am an AI assistant, not ${APPLICATION_IDENTITY.creator} himself.`,
-      hi: `मैं ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} हूँ, एक पर्सनल AI असिस्टेंट जिसे आयुष राज (${APPLICATION_IDENTITY.creatorHandle}) ने बनाया है। मैं आयुष राज नहीं हूँ, बल्कि उनके बारे में सत्यापित जानकारी देने वाला AI सिस्टम हूँ।`,
-      hinglish: `Main ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} hoon, ek personal AI assistant jise ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}) ne banaya hai. Main khud ${APPLICATION_IDENTITY.creator} nahi hoon, balki unke baare mein verified jaankari dene wala AI assistant hoon.`,
+      en: `I'm ${APPLICATION_IDENTITY.name}, a personal AI assistant created by ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}). I provide verified information about his education, skills and projects, while also helping with general conversation, coding and reasoning. I am not Ayush Raj himself. You can also talk to me naturally using AyushLM Live.`,
+      hi: `मैं ${APPLICATION_IDENTITY.name} हूँ, आयुष राज (${APPLICATION_IDENTITY.creatorHandle}) द्वारा बनाया गया एक निजी AI असिस्टेंट। मैं उनकी शिक्षा, कौशल और परियोजनाओं के बारे में सत्यापित जानकारी देता हूँ और सामान्य बातचीत, कोडिंग व तर्क में मदद करता हूँ। AyushLM Live पर आप मुझसे बात भी कर सकते हैं।`,
+      hinglish: `Main ${APPLICATION_IDENTITY.name} hoon, ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}) ka banaya hua personal AI assistant. Main unki education, skills aur projects ki verified jaankari deta hoon aur general conversation, coding aur reasoning mein help karta hoon. AyushLM Live par mujhse baat bhi kar sakte hain.`,
     },
     assistant_creator: {
-      en: `I was created and developed by ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}). ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} is his personal language intelligence platform powered by verified knowledge retrieval and ${APPLICATION_IDENTITY.foundationModel}.`,
-      hi: `मुझे आयुष राज (${APPLICATION_IDENTITY.creatorHandle}) ने बनाया और विकसित किया है। ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} उनका व्यक्तिगत AI प्लेटफ़ॉर्म है।`,
-      hinglish: `Mujhe ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}) ne create aur develop kiya hai. ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} unka personal language intelligence platform hai.`,
+      en: `I was created by ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}). I'm ${APPLICATION_IDENTITY.name}, his personal AI assistant.`,
+      hi: `मुझे आयुष राज (${APPLICATION_IDENTITY.creatorHandle}) ने बनाया है। मैं ${APPLICATION_IDENTITY.name}, उनका AI असिस्टेंट हूँ।`,
+      hinglish: `Mujhe ${APPLICATION_IDENTITY.creator} (${APPLICATION_IDENTITY.creatorHandle}) ne banaya hai. Main ${APPLICATION_IDENTITY.name}, unka AI assistant hoon.`,
     },
     assistant_capabilities: {
-      en: `I am ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version}, built to answer verified questions about ${APPLICATION_IDENTITY.creator}'s identity, education at IIT Patna, technical skills, internship, and portfolio projects—and I can also chat naturally, explain technical concepts, write code, brainstorm ideas, or joke around!`,
-      hi: `मैं ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} हूँ। मैं आयुष राज की पहचान, IIT पटना में शिक्षा, तकनीकी कौशल और प्रोजेक्ट्स से जुड़े सत्यापित सवालों का जवाब दे सकता हूँ—साथ ही सामान्य तकनीकी विषय, कोडिंग, बातचीत और रचनात्मक चर्चा में भी आपकी मदद कर सकता हूँ!`,
-      hinglish: `Main ${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} hoon. Main ${APPLICATION_IDENTITY.creator} ki identity, IIT Patna ki education, technical skills aur portfolio projects ke baare mein verified facts bata sakta hoon—aur saath hi normal chat, coding, technical concepts aur creative ideas par bhi help kar sakta hoon!`,
+      en: `I'm ${APPLICATION_IDENTITY.name}. I can answer verified questions about ${APPLICATION_IDENTITY.creator}'s education, skills and projects, and help with conversation, coding and reasoning. AyushLM Live supports natural voice conversations.`,
+      hi: `मैं ${APPLICATION_IDENTITY.name} हूँ। मैं आयुष राज की शिक्षा, कौशल और परियोजनाओं के सत्यापित सवालों के जवाब देता हूँ और बातचीत, कोडिंग तथा तर्क में मदद करता हूँ। AyushLM Live पर आवाज़ से बातचीत भी कर सकते हैं।`,
+      hinglish: `Main ${APPLICATION_IDENTITY.name} hoon. Main ${APPLICATION_IDENTITY.creator} ki education, skills aur projects ke verified sawaalon ka jawab deta hoon aur conversation, coding aur reasoning mein help karta hoon. AyushLM Live par voice chat bhi kar sakte hain.`,
+    },
+    assistant_version: {
+      en: `${APPLICATION_IDENTITY.name} version ${APPLICATION_IDENTITY.version}.`,
+      hi: `${APPLICATION_IDENTITY.name} का संस्करण ${APPLICATION_IDENTITY.version} है।`,
+      hinglish: `${APPLICATION_IDENTITY.name} ka version ${APPLICATION_IDENTITY.version} hai.`,
     },
     assistant_model: {
-      en: `${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} runs the custom application model identifier \`${APPLICATION_IDENTITY.modelIdentifier}\`, built on top of the \`${APPLICATION_IDENTITY.foundationModel}\` foundation model paired with Cloudflare D1 retrieval and strict privacy scoping.`,
-      hi: `${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} में \`${APPLICATION_IDENTITY.modelIdentifier}\` मॉडल का उपयोग होता है, जो \`${APPLICATION_IDENTITY.foundationModel}\` फाउंडेशन मॉडल और Cloudflare D1 आधारित सत्यापित रिट्रीवल पर चलता है।`,
-      hinglish: `${APPLICATION_IDENTITY.name} ${APPLICATION_IDENTITY.version} custom model \`${APPLICATION_IDENTITY.modelIdentifier}\` use karta hai, jo \`${APPLICATION_IDENTITY.foundationModel}\` foundation model aur Cloudflare D1 verified retrieval par based hai.`,
+      en: `${APPLICATION_IDENTITY.name} uses Groq GPT-OSS 20B as the primary text model and GPT-OSS 120B for advanced requests. Eligible general text requests can fall back to Gemini 3.1 Flash-Lite. AyushLM Live uses Gemini 3.8 Live for voice. OpenRouter is deferred, and optional multi-model collaboration is off by default. The developer API keeps the identifier \`${APPLICATION_IDENTITY.modelIdentifier}\`.`,
+      hi: `${APPLICATION_IDENTITY.name} में सामान्य टेक्स्ट के लिए Groq GPT-OSS 20B और उन्नत अनुरोधों के लिए 120B उपयोग होता है। योग्य सामान्य अनुरोध Gemini 3.1 Flash-Lite पर फ़ॉलबैक कर सकते हैं। AyushLM Live आवाज़ के लिए Gemini 3.8 Live उपयोग करता है। OpenRouter अभी स्थगित है और सहयोग डिफ़ॉल्ट रूप से बंद है।`,
+      hinglish: `${APPLICATION_IDENTITY.name} text ke liye Groq GPT-OSS 20B primary aur advanced requests ke liye 120B use karta hai. Eligible general text requests Gemini 3.1 Flash-Lite par fallback kar sakti hain. AyushLM Live voice ke liye Gemini 3.8 Live use karta hai. OpenRouter deferred hai aur collaboration default se off hai.`,
     },
   };
 
-  return responses[intent][language];
+  const response = responses[intent][language];
+  return customInstruction?.voiceEnabled === false
+    ? response.replace(/ You can also talk to me naturally using AyushLM Live\.| AyushLM Live supports natural voice conversations\.| AyushLM Live पर आप मुझसे बात भी कर सकते हैं।| AyushLM Live पर आवाज़ से बातचीत भी कर सकते हैं।| AyushLM Live par mujhse baat bhi kar sakte hain\.| AyushLM Live par voice chat bhi kar sakte hain\./g, '')
+    : response;
 }

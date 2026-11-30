@@ -46,3 +46,14 @@
 
 - **License:** Apache License 2.0 ([LICENSE](LICENSE)) — Branding and personal datasets excluded ([BRANDING.md](BRANDING.md)).
 - **Author:** **Ayush Raj (`ayushcmd`)** — B.S. CSDA, IIT Patna &bull; [Portfolio](https://www.ayushcmd.me) &bull; `ayush_24a12res897@iitp.ac.in`
+
+
+## Final identity and layout correction — pending owner merge
+
+A focused correction changes deterministic AyushLM identity in English, Hindi and Hinglish, handles explicit V2.0.0 version/model questions, and removes obsolete V1.0 persona text from active prompts. The `ayushlm-v1` developer API identifier remains stable. Voice availability in deterministic introductions follows the `VOICE_ENABLED` binding. The chat header correction from PR #24 is present on the latest main.
+
+The shared Live Voice stage scrolls vertically with a sticky control bar and an orb sized to viewport height. Studio uses a constrained `100dvh` shell with independent main/sidebar scrolling. The rounded composer receives the visible focus ring; dialog content scrolls inside a `100dvh` limit. Settings reports v2.0.0. No voice protocol or database changes are included.
+
+Local gateway tests: 110/110; web tests: 28/28; Python: 15/15, total 153/153. Both TypeScript checks and Vite production build passed. Chromium emulation covered 11 desktop/tablet/mobile/landscape sizes; initial voice heading, Back to Chat and Start Voice Session remained reachable with no horizontal overflow or page errors. `npm audit --omit=dev --audit-level=high` found zero vulnerabilities. This matrix does not replace authenticated Studio or physical-device microphone acceptance.
+
+The corrective PR must be merged by the owner before any production redeployment. The official release and Issue #10 closure remain pending the staged production and owner acceptance steps.

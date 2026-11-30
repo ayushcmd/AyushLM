@@ -1,3 +1,9 @@
+# V2 final identity and layout correction — 2026-11-30
+
+Branch `fix/v2.0-final-identity-and-layout` from `origin/main` `0cc1e4e`. Working correction and local evidence are prepared; final commit is the branch HEAD after validation. Changed areas are deterministic identity, prompt persona, shared voice/Studio/dialog layout, composer focus, version labels, tests, local browser harness and release documentation. Gateway 110/110, web 28/28 and Python 15/15 tests passed; TypeScript checks and Vite production build passed. Chromium emulation passed 11 viewports for voice heading, navigation, consent action and horizontal overflow. Production dependency audit found zero vulnerabilities. Owner authenticated Studio and physical-device acceptance are outstanding. Exact next action: review corrective PR, obtain owner merge approval, then redeploy and verify production before manual v2.0.0 publication and Issue #10 closure. No production deployment or release publication occurs on this branch.
+
+---
+
 # Session handoff — V2.0 Production Deployment & Acceptance, 2026-11-30
 
 **PRODUCTION VERIFIED — AYUSHLM V2.0.0 READY FOR MANUAL RELEASE (pending owner Studio & physical-device checks)**

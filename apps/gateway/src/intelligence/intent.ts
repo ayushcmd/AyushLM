@@ -15,6 +15,7 @@ export type IntentType =
   | 'assistant_creator'
   | 'assistant_capabilities'
   | 'assistant_model'
+  | 'assistant_version'
   // Route B / C / D: Personal Knowledge Intents (Subject: Ayush Raj)
   | 'personal_overview'
   | 'personal_identity_fact'
@@ -252,11 +253,16 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     /\b(ayush|raj|ayushcmd)(?:'s)?\b/i.test(norm) || norm.includes('आयुष');
   const hasAyushLMName = /\bayushlm(?:'s)?\b/i.test(norm);
 
+  if (/\b(what|which)\s+(?:app(?:lication)?\s+)?version\s+(?:are you|is (?:ayushlm|this)|do you run)\b|\b(?:your|ayushlm)\s+version\b/i.test(norm)) {
+    matchedRules.push('assistant:version');
+    return makeResult('assistant_version', 0.97, 'assistant');
+  }
+
   // Model & technical stack of AyushLM itself
   if (
     /\b(which|what)\s+(ai\s+)?(open source\s+|base\s+|foundation\s+)?model\s+(?:is\s+)?(powers|powering|does ayushlm use|used|is ayushlm|behind you|do you use|under the hood)\b/i.test(norm) ||
     /\b(base model of ayushlm|what powers ayushlm|ayushlm kis model|list the base model of ayushlm)\b/i.test(norm) ||
-    /\b(which model|kaun sa model|किस मॉडल)\b/i.test(norm)
+    /\b(which model|which ai models|kaun sa model|किस मॉडल)\b/i.test(norm)
   ) {
     matchedRules.push('assistant:model');
     return makeResult('assistant_model', 0.96, 'assistant');

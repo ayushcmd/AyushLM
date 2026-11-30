@@ -365,3 +365,7 @@ Practical evidence is in plan-docs/v2-phase1-acceptance-report.md and evaluation
 An owner-approved scope decision can defer an unavailable provider while preserving the integration for future validation. Phase 1 is complete with verified Groq/Gemini paths; OpenRouter stays disabled under the original privacy policy and is deferred outside acceptance. The preceding acceptance-pending entry records the earlier scope and is superseded by this decision.
 
 Feature availability and activation are distinct. Bounded collaboration remains implemented and tested, while the default stays disabled because the small paired sample showed increased latency without measurable quality improvement. Preserve the exact runtime flags, safe template defaults and verified quotas when finalizing documentation. Regression tests verify privacy, fallback, streaming and accounting without repeating completed provider investigations. Merge readiness is separate from owner merge approval and deployment authorization.
+
+## V2 final correction — 2026-11-30
+
+A fixed-height flex child needs `min-height: 0` and an explicit scroll container to keep controls reachable in short viewports. A sticky voice control bar preserves navigation while the stage scrolls. Focus styling on the rounded composer container avoids a rectangular textarea outline while maintaining keyboard visibility. Deterministic identity and generative prompts must share current product naming, while the stable API model identifier stays independent of release version.

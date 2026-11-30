@@ -221,3 +221,6 @@
 - [x] Phase 3 controlled production deployment (`ayushlm-api` `63496e65-5ae9-4a98-a87d-98d251333f30`, `ayushlm.pages.dev` `4360a1bc` on `f68e079`) and production text/API/WebSocket acceptance verified; awaiting owner Studio/physical-device checks and manual `v2.0.0` GitHub release.
 
 The historical V1.0 lifecycle remains 49 tasks.
+
+- [x] V2 final identity and local responsive correction verified on fix/v2.0-final-identity-and-layout (153 tests, typechecks/build, 11 emulated viewports).
+- [ ] Owner merge, controlled redeployment, authenticated Studio/physical-device acceptance, manual release and Issue #10 closure.
