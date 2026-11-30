@@ -1,5 +1,7 @@
 # AyushLM V2.0 — Phase 1 Unified Intelligence Engine Completion Report
 
+**Review PR:** https://github.com/ayushcmd/AyushLM/pull/21 (draft). Implementation commit `e166079`.
+
 **2026-11-30.** Branch `feat/v2.0-unified-intelligence`, based on main `8e0a224` and published `v1.5.0`. Implementation is ready for owner code review. Live multi-provider acceptance remains pending. This session performs no production deployment, migration or release.
 
 ## Implementation
