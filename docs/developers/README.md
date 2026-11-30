@@ -246,3 +246,23 @@ When rate-limited, the API returns:
 ## V2 Phase 1 compatibility
 
 The public model identifier remains `ayushlm-v1`. Existing completion JSON, SSE deltas, citations and stop-generation behavior remain supported. The backend may perform bounded internal review before final delivery when configured eligible providers and request privacy permit. Internal candidates are excluded from visible messages. Errors after visible output use the established interruption protocol. Provider identities remain diagnostics in existing metadata. No provider credentials or caller-selected external destinations are accepted by the client API.
+
+---
+
+## 7. V2.0 Live Voice & Portfolio Integration Readiness
+
+### 7.1 AyushLM Live Voice Scope
+The `/v1/voice/status` and `/v1/voice/ws` endpoints are **application-specific features** built for the official AyushLM web interface (`https://ayushlm.pages.dev`). They are governed by strict origin allowlists, 1-global-session concurrency, and Free Tier audio limits, and are **not** a general public developer API promise.
+
+### 7.2 Portfolio Integration Contract (`ayushcmd/portfolio` -> `ayushcmd.me/ai`)
+External portfolio sites integrate via a **server-side proxy** (`integrations/examples/nodejs/server-proxy.ts` or `integrations/examples/serverless-proxy/worker.ts`) using a dedicated `public:read` API key:
+
+1. **Create a Restricted Key in Studio:** Open `https://ayushlm.pages.dev/studio` → **API Keys** → create a key named `portfolio-ai-proxy` with **only** the `public:read` scope (never `private:read` or `admin:write`).
+2. **Server-Side Environment Variables (Portfolio Host):**
+   - `AYUSHLM_API_BASE_URL="https://ayushlm-api.ayushcmd08.workers.dev"`
+   - `AYUSHLM_API_KEY="aylm_live_..."` *(server-only secret, never `VITE_*` or `NEXT_PUBLIC_*`)*
+   - `AYUSHLM_MODEL="ayushlm-v1"`
+3. **Contract Guarantees:**
+   - Strictly enforces `visibility = 'public'` at the central D1 gateway; private queries return deterministic abstention.
+   - OpenAI-compatible SSE streaming (`POST /v1/chat/completions`, `stream: true`) with `AbortController` client cancellation propagation and `60 req/min` key rate limiting.
+   - Owner-only routes (`/v1/admin/*`, `/v1/owner/chat`) reject `public:read` keys with `HTTP 403`.
