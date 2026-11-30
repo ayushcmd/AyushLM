@@ -38,8 +38,8 @@
 
 ## Verification & Performance Summary
 
-- **Automated Tests:** `150 / 150` passing (`107` Gateway Vitest, `28` Web Vitest, `15` Python `unittest`).
-- **Builds:** Both TypeScript checks (`tsc --noEmit`), Vite production build (`399.85 kB` JS / `110.87 kB` gzip), and Cloudflare Pages Functions bundle build passed.
+- **Automated Tests:** `153 / 153` passing (`110` Gateway Vitest, `28` Web Vitest, `15` Python `unittest`).
+- **Builds:** Both TypeScript checks (`tsc --noEmit`), Vite production build (`399.87 kB` JS / `110.93 kB` gzip), and Cloudflare Pages Functions bundle build passed.
 - **Known Limitations:** Free-tier provider quotas are shared per project; Gemini Free Tier may use submitted voice/text for product improvement; OpenRouter activation and multi-model collaboration remain disabled by default.
 
 ## License & Author
@@ -48,7 +48,7 @@
 - **Author:** **Ayush Raj (`ayushcmd`)** — B.S. CSDA, IIT Patna &bull; [Portfolio](https://www.ayushcmd.me) &bull; `ayush_24a12res897@iitp.ac.in`
 
 
-## Final identity and layout correction — pending owner merge
+## Final identity and layout correction — deployed
 
 A focused correction changes deterministic AyushLM identity in English, Hindi and Hinglish, handles explicit V2.0.0 version/model questions, and removes obsolete V1.0 persona text from active prompts. The `ayushlm-v1` developer API identifier remains stable. Voice availability in deterministic introductions follows the `VOICE_ENABLED` binding. The chat header correction from PR #24 is present on the latest main.
 
@@ -56,4 +56,4 @@ The shared Live Voice stage scrolls vertically with a sticky control bar and an 
 
 Local gateway tests: 110/110; web tests: 28/28; Python: 15/15, total 153/153. Both TypeScript checks and Vite production build passed. Chromium emulation covered 11 desktop/tablet/mobile/landscape sizes; initial voice heading, Back to Chat and Start Voice Session remained reachable with no horizontal overflow or page errors. `npm audit --omit=dev --audit-level=high` found zero vulnerabilities. This matrix does not replace authenticated Studio or physical-device microphone acceptance.
 
-The corrective PR must be merged by the owner before any production redeployment. The official release and Issue #10 closure remain pending the staged production and owner acceptance steps.
+PR #25 was owner-merged at `fe2dfb0`; the corrected Worker and Pages are deployed and production identity/scrolling checks passed. See `plan-docs/v2-final-production-acceptance.md` for screenshots and evidence. Real owner Studio and physical-device acceptance, manual GitHub release publication and Issue #10 closure remain pending.
