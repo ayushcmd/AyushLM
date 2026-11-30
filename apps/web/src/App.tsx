@@ -9,6 +9,7 @@ import { AppSidebar } from './components/chat/AppSidebar';
 import { ChatHeader } from './components/chat/ChatHeader';
 import { MessageList } from './components/chat/MessageList';
 import { Composer } from './components/chat/Composer';
+import { LiveVoiceView } from './components/voice/LiveVoiceView';
 import { SettingsModal } from './components/settings/SettingsModal';
 
 // Auth & Studio Components
@@ -29,6 +30,7 @@ const MainAppContent: React.FC = () => {
   const { loadConversation, sendMessage } = useChat();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [voiceMode, setVoiceMode] = useState(false);
   // Handle URL route changes for /chat/:id
   useEffect(() => {
     if (params.id) {
@@ -93,13 +95,19 @@ const MainAppContent: React.FC = () => {
         />
       )}
 
-      {/* 2. Main Chat Area */}
+      {/* 2. Main Chat / Live Voice Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full relative">
         <ChatHeader onToggleSidebar={() => setSidebarOpen(true)} />
 
-        <MessageList onSelectPrompt={(prompt) => sendMessage(prompt)} />
+        {voiceMode ? (
+          <LiveVoiceView onBackToChat={() => setVoiceMode(false)} />
+        ) : (
+          <>
+            <MessageList onSelectPrompt={(prompt) => sendMessage(prompt)} />
 
-        <Composer />
+            <Composer onOpenVoice={() => setVoiceMode(true)} />
+          </>
+        )}
       </div>
 
       {/* 3. Settings Modal */}

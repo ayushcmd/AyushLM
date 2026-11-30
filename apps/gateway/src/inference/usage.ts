@@ -37,7 +37,7 @@ export interface TelemetryEventInput {
 export function getWindowKeys(now = new Date(), providerId = 'groq'): { minuteKey: string; dayKey: string } {
   const iso = now.toISOString();
   return {
-    dayKey: providerId === 'gemini'
+    dayKey: providerId === 'gemini' || providerId === 'gemini_live'
       ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
       : iso.slice(0, 10), // Gemini RPD resets at midnight Pacific.
     minuteKey: iso.slice(0, 16), // YYYY-MM-DDTHH:MM
@@ -154,7 +154,7 @@ export async function reserveProviderQuota(
   const effectiveTpm = Math.max(100, Math.floor(params.limits.tpm * scale));
   const effectiveTpd = Math.max(100, Math.floor(params.limits.tpd * scale));
 
-  if (!db && (params.providerId === 'gemini' || params.providerId === 'openrouter')) {
+  if (!db && (params.providerId === 'gemini' || params.providerId === 'gemini_live' || params.providerId === 'openrouter')) {
     return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
       minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
   }
@@ -284,7 +284,7 @@ export async function reserveProviderQuota(
       remainingDailyTokens: Math.max(0, effectiveTpd - (dayRow.total_tokens + estimatedTotal)),
     };
   } catch {
-    if (params.providerId === 'gemini' || params.providerId === 'openrouter') {
+    if (params.providerId === 'gemini' || params.providerId === 'gemini_live' || params.providerId === 'openrouter') {
       return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
         minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
     }
@@ -354,6 +354,167 @@ export async function reconcileProviderUsage(
         actualTotal,
         params.rateLimitHit ? 1 : 0,
         params.fallbackOccurred ? 1 : 0,
+        params.errorOccurred ? 1 : 0,
+      ]
+    );
+  } catch {
+    // Ignore when mock DB omits migration 0003 tables
+  }
+}
+
+/**
+ * Reserves additional token budget during an active voice session in the current minute/day windows.
+ * Fails closed when D1 is unavailable or when effective TPM/TPD ceilings would be exceeded.
+ */
+export async function reserveAdditionalVoiceTokens(
+  db: DatabaseQuerier | undefined | null,
+  params: {
+    additionalTokens: number;
+    limits: { tpm: number; tpd: number };
+    safetyMarginPct?: number;
+    now?: Date;
+  }
+): Promise<{ allowed: boolean; reason?: string; minuteKey: string; dayKey: string }> {
+  const { minuteKey, dayKey } = getWindowKeys(params.now, 'gemini_live');
+  if (!db) {
+    return { allowed: false, reason: 'quota_store_unavailable', minuteKey, dayKey };
+  }
+
+  const tokens = Math.max(1, Math.ceil(params.additionalTokens));
+  const margin = params.safetyMarginPct ?? 10;
+  const scale = (100 - margin) / 100;
+  const effectiveTpm = Math.max(100, Math.floor(params.limits.tpm * scale));
+  const effectiveTpd = Math.max(100, Math.floor(params.limits.tpd * scale));
+
+  const minCounterId = `gemini_live:all:minute:${minuteKey}`;
+  const dayCounterId = `gemini_live:all:day:${dayKey}`;
+
+  try {
+    await db.query(
+      `INSERT OR IGNORE INTO provider_usage_counters (id, provider_id, model_id, window_type, window_key, request_count, input_tokens, output_tokens, total_tokens) VALUES (?, 'gemini_live', 'all', 'minute', ?, 0, 0, 0, 0);`,
+      [minCounterId, minuteKey]
+    );
+    await db.query(
+      `INSERT OR IGNORE INTO provider_usage_counters (id, provider_id, model_id, window_type, window_key, request_count, input_tokens, output_tokens, total_tokens) VALUES (?, 'gemini_live', 'all', 'day', ?, 0, 0, 0, 0);`,
+      [dayCounterId, dayKey]
+    );
+
+    const updDay = await db.query<{ id: string }>(
+      `UPDATE provider_usage_counters SET total_tokens = total_tokens + ?, updated_at = datetime('now') WHERE id = ? AND total_tokens + ? <= ? RETURNING id;`,
+      [tokens, dayCounterId, tokens, effectiveTpd]
+    );
+    const updMin = await db.query<{ id: string }>(
+      `UPDATE provider_usage_counters SET total_tokens = total_tokens + ?, updated_at = datetime('now') WHERE id = ? AND total_tokens + ? <= ? RETURNING id;`,
+      [tokens, minCounterId, tokens, effectiveTpm]
+    );
+
+    if (updDay.length === 0 || updMin.length === 0) {
+      if (updDay.length > 0 && updMin.length === 0) {
+        await db.query(
+          `UPDATE provider_usage_counters SET total_tokens = MAX(0, total_tokens - ?) WHERE id = ?;`,
+          [tokens, dayCounterId]
+        ).catch(() => {});
+      } else if (updMin.length > 0 && updDay.length === 0) {
+        await db.query(
+          `UPDATE provider_usage_counters SET total_tokens = MAX(0, total_tokens - ?) WHERE id = ?;`,
+          [tokens, minCounterId]
+        ).catch(() => {});
+      }
+      return {
+        allowed: false,
+        reason: updDay.length === 0 ? 'daily_token_budget_exhausted' : 'minute_token_budget_exhausted',
+        minuteKey,
+        dayKey,
+      };
+    }
+
+    return { allowed: true, minuteKey, dayKey };
+  } catch {
+    return { allowed: false, reason: 'quota_store_unavailable', minuteKey, dayKey };
+  }
+}
+
+export interface VoiceWindowReservation {
+  minuteKey: string;
+  dayKey: string;
+  reservedTokens: number;
+}
+
+/**
+ * Reconciles per-window voice token reservations without ever subtracting
+ * unrelated sessions' accounted usage or double-counting across minute/day boundaries.
+ */
+export async function reconcileVoiceWindowReservations(
+  db: DatabaseQuerier | undefined | null,
+  params: {
+    modelId: string;
+    reservations: VoiceWindowReservation[];
+    actualInputTokens: number;
+    actualOutputTokens: number;
+    usageKnown: boolean;
+    rateLimitHit?: boolean;
+    errorOccurred?: boolean;
+  }
+): Promise<void> {
+  if (!db || params.reservations.length === 0) return;
+
+  const actualTotal = Math.max(0, params.actualInputTokens + params.actualOutputTokens);
+  const lastRes = params.reservations[params.reservations.length - 1];
+  const primaryDayKey = lastRes.dayKey;
+
+  try {
+    if (params.usageKnown) {
+      let remainingActual = actualTotal;
+      let remainingIn = params.actualInputTokens;
+      let remainingOut = params.actualOutputTokens;
+
+      for (let i = 0; i < params.reservations.length; i++) {
+        const entry = params.reservations[i];
+        const isLast = i === params.reservations.length - 1;
+        const allocatedTotal = isLast ? remainingActual : Math.min(remainingActual, entry.reservedTokens);
+        remainingActual -= allocatedTotal;
+
+        // Clamp delta so we never subtract more than this session reserved in this window
+        const deltaTotal = Math.max(-entry.reservedTokens, allocatedTotal - entry.reservedTokens);
+        const entryIn = isLast ? remainingIn : Math.min(remainingIn, allocatedTotal);
+        remainingIn -= entryIn;
+        const entryOut = isLast ? remainingOut : Math.max(0, allocatedTotal - entryIn);
+        remainingOut -= entryOut;
+
+        const minCounterId = `gemini_live:all:minute:${entry.minuteKey}`;
+        const dayCounterId = `gemini_live:all:day:${entry.dayKey}`;
+        for (const id of [minCounterId, dayCounterId]) {
+          await db.query(
+            `UPDATE provider_usage_counters SET input_tokens = input_tokens + ?, output_tokens = output_tokens + ?, total_tokens = MAX(0, total_tokens + ?), rate_limit_hits = rate_limit_hits + ?, error_count = error_count + ?, updated_at = datetime('now') WHERE id = ?;`,
+            [entryIn, entryOut, deltaTotal, params.rateLimitHit ? 1 : 0, params.errorOccurred ? 1 : 0, id]
+          );
+        }
+      }
+    } else {
+      // Usage unknown: retain conservative reservations in every window; record error/rate-limit flags once
+      const minCounterId = `gemini_live:all:minute:${lastRes.minuteKey}`;
+      const dayCounterId = `gemini_live:all:day:${primaryDayKey}`;
+      for (const id of [minCounterId, dayCounterId]) {
+        await db.query(
+          `UPDATE provider_usage_counters SET rate_limit_hits = rate_limit_hits + ?, error_count = error_count + ?, updated_at = datetime('now') WHERE id = ?;`,
+          [params.rateLimitHit ? 1 : 0, params.errorOccurred ? 1 : 0, id]
+        );
+      }
+    }
+
+    const modelDayId = `gemini_live:${params.modelId}:day:${primaryDayKey}`;
+    const totalReserved = params.reservations.reduce((s, r) => s + r.reservedTokens, 0);
+    const modelTotal = params.usageKnown ? actualTotal : totalReserved;
+    await db.query(
+      `INSERT INTO provider_usage_counters (id, provider_id, model_id, window_type, window_key, request_count, input_tokens, output_tokens, total_tokens, rate_limit_hits, fallback_count, error_count, updated_at) VALUES (?, 'gemini_live', ?, 'day', ?, 1, ?, ?, ?, ?, 0, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET request_count = request_count + 1, input_tokens = input_tokens + excluded.input_tokens, output_tokens = output_tokens + excluded.output_tokens, total_tokens = total_tokens + excluded.total_tokens, rate_limit_hits = rate_limit_hits + excluded.rate_limit_hits, error_count = error_count + excluded.error_count, updated_at = datetime('now');`,
+      [
+        modelDayId,
+        params.modelId,
+        primaryDayKey,
+        params.usageKnown ? params.actualInputTokens : 0,
+        params.usageKnown ? params.actualOutputTokens : 0,
+        modelTotal,
+        params.rateLimitHit ? 1 : 0,
         params.errorOccurred ? 1 : 0,
       ]
     );

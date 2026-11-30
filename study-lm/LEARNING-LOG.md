@@ -4,6 +4,17 @@
 
 ---
 
+## Entry 2026-11-30: V2.0 Phase 2 — Real-Time Bidirectional Voice & Gemini Live
+
+1. **Server-Mediated Bidirectional WebSocket Architecture:**
+   - Implemented Cloudflare Workers `WebSocketPair` relay (`GET /v1/voice/ws`) bridging browser audio to Gemini Live (`BidiGenerateContent`) so permanent API keys, system instructions, tool declarations, and `300s`/`30s` session timers remain strictly server-enforced.
+2. **Real-Time Browser PCM Audio Pipeline (`AudioWorklet` + `AudioBufferSourceNode`):**
+   - Built 16kHz little-endian 16-bit PCM microphone capture with resampling and 24kHz queued `AudioBuffer` playback with `AnalyserNode` RMS metering and instant queue cancellation on `serverContent.interrupted` barge-in events.
+3. **Voice-Specific Privacy & Tool Grounding:**
+   - Separated `VOICE_ALLOW_PUBLIC_KNOWLEDGE` from Phase 1 text permissions and enforced `lookup_public_knowledge` against `visibility = 'public'` D1 records only.
+
+---
+
 ## Entry 2026-11-24: Phase 0 Bootstrap & Phase 1 Local LLM Initialization
 
 ### Concepts Studied & Verified:

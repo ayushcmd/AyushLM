@@ -5,6 +5,7 @@ import type {
   Citation,
   InferenceDashboardData,
   RoutingMode,
+  VoiceStatusResponse,
 } from '../types';
 
 export interface StreamMetadata {
@@ -405,6 +406,27 @@ export class AyushLMApiClient {
     const res = await fetch(`${this.baseUrl}/health`);
     if (!res.ok) throw new Error('Service unhealthy');
     return res.json();
+  }
+
+  async getVoiceStatus(): Promise<VoiceStatusResponse> {
+    const res = await fetch(`${this.baseUrl}/v1/voice/status`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`Failed to load voice status (${res.status})`);
+    return res.json();
+  }
+
+  getVoiceWsUrl(): string {
+    const path = `${this.baseUrl}/v1/voice/ws`;
+    if (path.startsWith('ws://') || path.startsWith('wss://')) {
+      return path;
+    }
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return path.replace(/^http/, 'ws');
+    }
+    const proto = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const host = typeof window !== 'undefined' ? window.location.host : 'localhost:5173';
+    return `${proto}//${host}${path.startsWith('/') ? path : `/${path}`}`;
   }
 }
 

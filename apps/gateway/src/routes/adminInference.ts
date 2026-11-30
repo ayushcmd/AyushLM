@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { requireOwner } from '../middleware/scopes.js';
 import type { Env } from '../index.js';
 import { resolveInferenceConfig } from '../config/inferenceConfig.js';
+import { resolveVoiceConfig } from '../config/voiceConfig.js';
+import { getActiveVoiceSessionCount, getLastVoiceErrorCategory, getLastVoiceSuccessAt } from '../voice/sessionManager.js';
 import {
   getInferenceSettings,
   getProviderDayUsage,
@@ -48,10 +50,12 @@ adminInferenceRouter.get('/', async (c) => {
   const config = resolveInferenceConfig(c.env, dbSettings);
   const registry = getOrUpdateRegistry(config);
 
-  const [providers, dashboard] = await Promise.all([
+  const [providers, dashboard, voiceDayUsage] = await Promise.all([
     registry.inspectAllMetadata(),
     getInferenceUsageDashboard(dbAdapter, config),
+    getProviderDayUsage(dbAdapter, 'gemini_live'),
   ]);
+  const voiceConfig = resolveVoiceConfig(c.env);
 
   const providerUsage = new Map(await Promise.all(providers.map(async provider =>
     [provider.providerId, await getProviderDayUsage(dbAdapter, provider.providerId)] as const)));
@@ -87,6 +91,29 @@ adminInferenceRouter.get('/', async (c) => {
       };
     }),
     usage: dashboard,
+    voice: {
+      enabled: voiceConfig.enabled,
+      configured: voiceConfig.configured,
+      provider: voiceConfig.provider,
+      model: voiceConfig.model,
+      live_free_tier_verified: voiceConfig.liveFreeTierVerified,
+      eligible: voiceConfig.eligible,
+      eligibility_reason: voiceConfig.eligibilityReason,
+      availability_checked: Boolean(getLastVoiceSuccessAt()),
+      last_success_at: getLastVoiceSuccessAt(),
+      public_knowledge_allowed: voiceConfig.allowPublicKnowledge,
+      private_data_allowed: voiceConfig.allowPrivateData,
+      knowledge_only: voiceConfig.knowledgeOnly,
+      max_session_seconds: voiceConfig.maxSessionSeconds,
+      idle_timeout_seconds: voiceConfig.idleTimeoutSeconds,
+      max_concurrent_per_visitor: voiceConfig.maxConcurrentPerVisitor,
+      max_concurrent_global: voiceConfig.maxConcurrentGlobal,
+      limits: voiceConfig.limits,
+      effective_limits: voiceConfig.effectiveLimits,
+      active_sessions: getActiveVoiceSessionCount(),
+      day_usage: voiceDayUsage || null,
+      last_error_category: getLastVoiceErrorCategory(),
+    },
     privacy_policy: {
       private_knowledge_external_allowed: config.allowPrivateDataExternal,
       public_knowledge_external_approved: config.allowPublicKnowledgeExternal,
