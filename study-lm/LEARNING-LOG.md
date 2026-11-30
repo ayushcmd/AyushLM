@@ -1,5 +1,11 @@
 # Learning Log — Chronological Study Record
 
+## Entry 2026-11-30: CI-gated edge deployment and cumulative change detection
+
+GitHub `workflow_run` can start deployment only after a successful main-push CI run. The deployment job must still verify the run's head SHA, check out that exact commit and reject it if main advanced while it waited for the shared production slot. Per-target GitHub Deployment statuses form a durable successful-SHA ledger; diffing each target from its own last successful SHA includes skipped commits and failed attempts. Cloudflare Worker rollback uses a version ID; Pages rollback uses the production deployment API. Recovery restores Pages before Worker so a failed Pages rollback does not deliberately create an incompatible pair. These failure paths were exercised with controlled mocks; live rollback remains untested.
+
+---
+
 > **Log Purpose:** Permanent record of every concept, technology, and experiment mastered during AyushLM development.
 
 ---

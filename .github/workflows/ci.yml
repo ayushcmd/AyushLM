@@ -3,7 +3,7 @@ name: AyushLM CI Pipeline
 on:
   push:
     branches:
-      - main
+      - '**'
   pull_request:
     branches:
       - main
@@ -11,9 +11,40 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  dedupe:
+    name: Select branch or PR validation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run_validation: ${{ steps.select.outputs.run_validation }}
+    steps:
+      - name: Prefer the PR run for an already-open internal PR
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" != "refs/heads/main" ]]; then
+            if OPEN=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[] | select(.state == "open" and .head.repo.full_name == env.GITHUB_REPOSITORY)] | length'); then
+              if [[ "$OPEN" -gt 0 ]]; then
+                echo "run_validation=false" >> "$GITHUB_OUTPUT"
+                echo "Open PR validates this SHA; skipping duplicate branch suite." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+          fi
+          echo "run_validation=true" >> "$GITHUB_OUTPUT"
+
   validate:
     name: Test & Build Validation
+    needs: dedupe
+    if: needs.dedupe.outputs.run_validation == 'true'
     runs-on: ubuntu-latest
 
     steps:
