@@ -6,6 +6,7 @@ import type { Env } from '../index.js';
 import { resolveInferenceConfig } from '../config/inferenceConfig.js';
 import {
   getInferenceSettings,
+  getProviderDayUsage,
   getInferenceUsageDashboard,
   updateInferenceSettings,
 } from '../inference/usage.js';
@@ -52,6 +53,9 @@ adminInferenceRouter.get('/', async (c) => {
     getInferenceUsageDashboard(dbAdapter, config),
   ]);
 
+  const providerUsage = new Map(await Promise.all(providers.map(async provider =>
+    [provider.providerId, await getProviderDayUsage(dbAdapter, provider.providerId)] as const)));
+
   return c.json({
     settings: {
       environment: config.isProduction ? 'production' : 'development',
@@ -77,7 +81,9 @@ adminInferenceRouter.get('/', async (c) => {
         public_knowledge_allowed: provider.providerId === 'groq' && config.allowPublicKnowledgeExternal,
         private_data_allowed: false,
         last_error_category: registry.getLastErrorCategory(provider.providerId),
-        availability_checked: provider.providerId === 'groq',
+        availability_checked: provider.providerId === 'groq' || Boolean(registry.getLastSuccessAt(provider.providerId)),
+        last_success_at: registry.getLastSuccessAt(provider.providerId) || null,
+        day_usage: providerUsage.get(provider.providerId) || null,
       };
     }),
     usage: dashboard,

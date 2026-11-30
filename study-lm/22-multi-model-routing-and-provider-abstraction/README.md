@@ -65,3 +65,11 @@ flowchart TD
 1. **Q:** Why enforce hard privacy constraints *before* evaluating provider latency or quality utility?  
    **A:** Soft weights allow a fast remote model to "outscore" local inference on latency, potentially leaking confidential records. Hard lexicographic constraint pruning (`privacyDecision.allowed === false`) mathematically removes external candidates from the feasible set.
 2. **Exercise:** Trace `selectMultiProviderExecutionTargets()` when `routingMode = 'prefer_groq'` on an owner query asking for CBSE school marks. Verify both `primaryTarget.providerId` and `fallbackTarget` resolve strictly to Ollama (`fallbackTarget === undefined`).
+
+## 7. Phase 1 acceptance lab
+
+Trace one explicit review through primary draft, eligible Gemini correction and final Groq synthesis. All three calls reserve quota and share the same three-attempt/55-second budget. Compare to the identical Groq-only question using correctness, relevance, completeness and clarity criteria defined before reading responses. Include latency, failed attempts and quota reservations in the comparison.
+
+The recorded six-question experiment found equal scores with 7 versus 13 generation attempts and median full-response times of 1,279.5 versus 5,623 ms. It supports leaving optional collaboration off locally, not a broad conclusion that either architecture always wins. Two initially quota-blocked follow-ups are retained alongside the successful supplemental pair. See plan-docs/v2-phase1-acceptance-report.md.
+
+Exercise — explain why a free model listed with a no-training host can still fail strict OpenRouter account routing, and why data_collection=deny alone does not promise zero retention. Never activate a new downstream host based solely on catalogue metadata.

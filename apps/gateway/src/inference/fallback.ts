@@ -298,8 +298,8 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
         minuteKey: gate.quota!.minuteKey,
         dayKey: gate.quota!.dayKey,
         estimatedTokens: estimatedTotal,
-        actualInputTokens: 0,
-        actualOutputTokens: 0,
+        actualInputTokens: estInput,
+        actualOutputTokens: target.options.maxTokens || 256,
         rateLimitHit: pErr.category === 'rate_limit',
         errorOccurred: true,
       });
@@ -539,8 +539,8 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
         minuteKey: gate.quota!.minuteKey,
         dayKey: gate.quota!.dayKey,
         estimatedTokens: estimatedTotal,
-        actualInputTokens: 0,
-        actualOutputTokens: 0,
+        actualInputTokens: estInput,
+        actualOutputTokens: target.options.maxTokens || 256,
         rateLimitHit: pErr.category === 'rate_limit',
         errorOccurred: true,
       });

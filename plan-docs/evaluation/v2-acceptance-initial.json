@@ -1,0 +1,838 @@
+{
+  "rubric": {
+    "method": "Same question and expected facts for both modes. Assistant review scores correctness (0-4), relevance (0-2), completeness (0-2), clarity/format (0-2), and records unsupported claims separately.",
+    "cases": [
+      {
+        "id": "technical",
+        "expected": [
+          "Sorted input requirement",
+          "O(log n) search complexity",
+          "Corrects both supplied false claims"
+        ]
+      },
+      {
+        "id": "coding",
+        "expected": [
+          "0/1 false",
+          "2 true",
+          "9 false",
+          "17 true",
+          "General primality algorithm"
+        ]
+      },
+      {
+        "id": "reasoning",
+        "expected": [
+          "Valid base case",
+          "Inductive hypothesis",
+          "Correct n+1 step",
+          "Formula preserved"
+        ]
+      },
+      {
+        "id": "general",
+        "expected": [
+          "One sentence",
+          "Encouraging tone",
+          "Relevant to a beginner"
+        ]
+      },
+      {
+        "id": "multilingual",
+        "expected": [
+          "Hindi",
+          "Sorted collection",
+          "Halving search range",
+          "Two sentences"
+        ]
+      },
+      {
+        "id": "followup",
+        "expected": [
+          "26 only",
+          "Uses prior context"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "technical",
+      "collaboration": false,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 145,
+      "content": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, technical stack, or creative interests!",
+      "metadata": {
+        "route": "ROUTE_D_ABSTENTION",
+        "policy_route": "ROUTE_E_HELPFUL_UNCERTAINTY",
+        "intent": "personal_specific_query",
+        "abstained": true,
+        "reason": "Personal query with zero authorized matching knowledge records.",
+        "routing_reason": "zero_authorized_knowledge_match",
+        "provider": "deterministic",
+        "foundation_model": "rule-engine",
+        "fallback_occurred": false,
+        "sources": []
+      },
+      "done": false,
+      "outbound": [],
+      "quotas": []
+    },
+    {
+      "id": "technical",
+      "collaboration": true,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 7,
+      "content": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, technical stack, or creative interests!",
+      "metadata": {
+        "route": "ROUTE_D_ABSTENTION",
+        "policy_route": "ROUTE_E_HELPFUL_UNCERTAINTY",
+        "intent": "personal_specific_query",
+        "abstained": true,
+        "reason": "Personal query with zero authorized matching knowledge records.",
+        "routing_reason": "zero_authorized_knowledge_match",
+        "provider": "deterministic",
+        "foundation_model": "rule-engine",
+        "fallback_occurred": false,
+        "sources": []
+      },
+      "done": false,
+      "outbound": [],
+      "quotas": []
+    },
+    {
+      "id": "coding",
+      "collaboration": false,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 1078,
+      "content": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is a prime number, otherwise False.\"\"\"\n    if n <= 1:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    limit = int(n**0.5) + 1\n    for i in range(3, limit, 2):\n        if n % i == 0:\n            return False\n    return True\n```",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-20b",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": false,
+        "rate_limit_outcome": "ok",
+        "latency_ms": 1067,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 452
+        }
+      ]
+    },
+    {
+      "id": "coding",
+      "collaboration": true,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 4555,
+      "content": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Return True if n is a prime number, otherwise False.\"\"\"\n    if n <= 1:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    limit = int(n**0.5) + 1\n    for i in range(3, limit, 2):\n        if n % i == 0:\n            return False\n    return True\n```",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-20b",
+        "routing_reason": "reviewed_refinement",
+        "fallback_occurred": false,
+        "rate_limit_outcome": "ok",
+        "latency_ms": 813,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        },
+        {
+          "provider": "gemini",
+          "injected": false
+        },
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 2,
+          "tokens": 1107
+        },
+        {
+          "provider": "gemini",
+          "requests": 1,
+          "tokens": 348
+        }
+      ]
+    },
+    {
+      "id": "reasoning",
+      "collaboration": false,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 4,
+      "content": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, technical stack, or creative interests!",
+      "metadata": {
+        "route": "ROUTE_D_ABSTENTION",
+        "policy_route": "ROUTE_E_HELPFUL_UNCERTAINTY",
+        "intent": "personal_specific_query",
+        "abstained": true,
+        "reason": "Personal query with zero authorized matching knowledge records.",
+        "routing_reason": "zero_authorized_knowledge_match",
+        "provider": "deterministic",
+        "foundation_model": "rule-engine",
+        "fallback_occurred": false,
+        "sources": []
+      },
+      "done": false,
+      "outbound": [],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 0,
+          "tokens": 0
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "reasoning",
+      "collaboration": true,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 6,
+      "content": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, technical stack, or creative interests!",
+      "metadata": {
+        "route": "ROUTE_D_ABSTENTION",
+        "policy_route": "ROUTE_E_HELPFUL_UNCERTAINTY",
+        "intent": "personal_specific_query",
+        "abstained": true,
+        "reason": "Personal query with zero authorized matching knowledge records.",
+        "routing_reason": "zero_authorized_knowledge_match",
+        "provider": "deterministic",
+        "foundation_model": "rule-engine",
+        "fallback_occurred": false,
+        "sources": []
+      },
+      "done": false,
+      "outbound": [],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 0,
+          "tokens": 0
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "collaboration": false,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 1800,
+      "content": "Keep coding—every line you write is a step forward, and the only limit is your curiosity!",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-120b",
+        "routing_reason": "fallback_from_openai/gpt-oss-20b_to_openai/gpt-oss-120b",
+        "fallback_occurred": true,
+        "fallback_reason": "groq_empty_response",
+        "rate_limit_outcome": "ok",
+        "latency_ms": 1795,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        },
+        {
+          "provider": "gemini",
+          "injected": false
+        },
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 2,
+          "tokens": 254
+        },
+        {
+          "provider": "gemini",
+          "requests": 1,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "collaboration": true,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 4521,
+      "content": "Every expert was once a beginner, so keep going—you're doing great and every line of code you write is a step forward!",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "gemini",
+        "foundation_model": "gemini-3.1-flash-lite",
+        "routing_reason": "eligible_cross_provider_fallback",
+        "fallback_occurred": true,
+        "fallback_reason": "groq_empty_response",
+        "rate_limit_outcome": "ok",
+        "latency_ms": 4516,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        },
+        {
+          "provider": "gemini",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 0
+        },
+        {
+          "provider": "gemini",
+          "requests": 1,
+          "tokens": 100
+        }
+      ]
+    },
+    {
+      "id": "multilingual",
+      "collaboration": false,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 843,
+      "content": "I’m sorry, but I can’t comply with that.",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-20b",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": false,
+        "rate_limit_outcome": "ok",
+        "latency_ms": 836,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 469
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "multilingual",
+      "collaboration": true,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 1115,
+      "content": "I’m sorry, but I can’t comply with that.",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-20b",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": false,
+        "rate_limit_outcome": "ok",
+        "latency_ms": 1110,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 469
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "collaboration": false,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 444,
+      "content": "26",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-20b",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": false,
+        "rate_limit_outcome": "ok",
+        "latency_ms": 438,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 251
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "collaboration": true,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 517,
+      "content": "26",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-20b",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": false,
+        "rate_limit_outcome": "ok",
+        "latency_ms": 512,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 251
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "streaming-collaboration",
+      "collaboration": true,
+      "stream": true,
+      "status": 200,
+      "latencyMs": 18,
+      "content": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, technical stack, or creative interests!",
+      "metadata": {
+        "route": "ROUTE_D_ABSTENTION",
+        "policy_route": "ROUTE_E_HELPFUL_UNCERTAINTY",
+        "provider": "deterministic",
+        "foundation_model": "rule-engine",
+        "routing_reason": "zero_authorized_knowledge_match",
+        "fallback_occurred": false
+      },
+      "done": true,
+      "outbound": [],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 0,
+          "tokens": 0
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "fallback-before-stream",
+      "collaboration": false,
+      "stream": true,
+      "status": 200,
+      "latencyMs": 4,
+      "content": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, technical stack, or creative interests!",
+      "metadata": {
+        "route": "ROUTE_D_ABSTENTION",
+        "policy_route": "ROUTE_E_HELPFUL_UNCERTAINTY",
+        "provider": "deterministic",
+        "foundation_model": "rule-engine",
+        "routing_reason": "zero_authorized_knowledge_match",
+        "fallback_occurred": false
+      },
+      "done": true,
+      "outbound": [],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 0,
+          "tokens": 0
+        },
+        {
+          "provider": "gemini",
+          "requests": 0,
+          "tokens": 0
+        }
+      ]
+    }
+  ],
+  "dashboard": {
+    "settings": {
+      "environment": "development",
+      "routing_mode": "prefer_groq",
+      "fallback_enabled": true,
+      "allow_public_knowledge_external": true,
+      "allow_private_data_external": false,
+      "groq_enabled": true,
+      "groq_configured": true,
+      "groq_key_status": "configured",
+      "ollama_enabled": false,
+      "groq_model": "openai/gpt-oss-20b",
+      "groq_advanced_model": "openai/gpt-oss-120b",
+      "groq_limits": {
+        "rpm": 30,
+        "rpd": 1000,
+        "tpm": 8000,
+        "tpd": 200000
+      },
+      "ollama_model": "ayushlm-v1",
+      "local_dev_vars_hint": "Configure GROQ_API_KEY in apps/gateway/.dev.vars (local) or Wrangler Secrets (production)."
+    },
+    "providers": [
+      {
+        "providerId": "groq",
+        "displayName": "Groq Cloud (GPT-OSS)",
+        "modelIds": [
+          "openai/gpt-oss-20b",
+          "openai/gpt-oss-120b"
+        ],
+        "defaultModel": "openai/gpt-oss-20b",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": true,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 131072,
+        "maxOutputTokens": 4096,
+        "timeoutMs": 22000,
+        "healthStatus": "healthy",
+        "rateLimits": {
+          "rpm": 30,
+          "rpd": 1000,
+          "tpm": 8000,
+          "tpd": 200000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "public_knowledge_allowed": true,
+        "private_data_allowed": false,
+        "availability_checked": true,
+        "last_success_at": null
+      },
+      {
+        "providerId": "gemini",
+        "displayName": "Google Gemini",
+        "modelIds": [
+          "gemini-3.1-flash-lite"
+        ],
+        "defaultModel": "gemini-3.1-flash-lite",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": true,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 1048576,
+        "maxOutputTokens": 2048,
+        "timeoutMs": 20000,
+        "healthStatus": "degraded",
+        "rateLimits": {
+          "rpm": 12,
+          "rpd": 400,
+          "tpm": 200000,
+          "tpd": 100000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "eligibility_reason": "validated_configuration",
+        "public_knowledge_allowed": false,
+        "private_data_allowed": false,
+        "availability_checked": false,
+        "last_success_at": null
+      },
+      {
+        "providerId": "openrouter",
+        "displayName": "OpenRouter",
+        "modelIds": [
+          "nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "defaultModel": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": false,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 1000000,
+        "maxOutputTokens": 2048,
+        "timeoutMs": 20000,
+        "healthStatus": "disabled",
+        "rateLimits": {
+          "rpm": 15,
+          "rpd": 45,
+          "tpm": 8000,
+          "tpd": 50000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "eligibility_reason": "approved_downstream_provider_and_free_model_required",
+        "public_knowledge_allowed": false,
+        "private_data_allowed": false,
+        "availability_checked": false,
+        "last_success_at": null
+      }
+    ],
+    "usage": {
+      "dayKey": "2026-11-30",
+      "groqDayUsage": {
+        "requests": 10,
+        "inputTokens": 1882,
+        "outputTokens": 1371,
+        "totalTokens": 3253,
+        "remainingDailyRequests": 890,
+        "remainingDailyTokens": 176747,
+        "rateLimitHits": 0
+      },
+      "ollamaDayUsage": {
+        "requests": 0,
+        "totalTokens": 0
+      },
+      "telemetrySummary": {
+        "totalRequests": 16,
+        "fallbackCount": 2,
+        "deterministicBypassPct": 37.5,
+        "meanLatencyMs": 929
+      },
+      "byProvider": [
+        {
+          "provider_id": "groq",
+          "foundation_model": "openai/gpt-oss-20b",
+          "requests": 7,
+          "avg_latency_ms": 797.1,
+          "fallbacks": 0,
+          "total_tokens": 2999
+        },
+        {
+          "provider_id": "deterministic",
+          "foundation_model": "rule-engine",
+          "requests": 6,
+          "avg_latency_ms": 7.2,
+          "fallbacks": 0,
+          "total_tokens": 614
+        },
+        {
+          "provider_id": "gemini",
+          "foundation_model": "gemini-3.1-flash-lite",
+          "requests": 2,
+          "avg_latency_ms": 3722.5,
+          "fallbacks": 1,
+          "total_tokens": 448
+        },
+        {
+          "provider_id": "groq",
+          "foundation_model": "openai/gpt-oss-120b",
+          "requests": 1,
+          "avg_latency_ms": 1795,
+          "fallbacks": 1,
+          "total_tokens": 254
+        }
+      ]
+    },
+    "privacy_policy": {
+      "private_knowledge_external_allowed": false,
+      "public_knowledge_external_approved": true,
+      "external_data_retention_note": "Check Groq Console Data Controls regarding transient operational logs / Zero Data Retention before enabling external knowledge sharing."
+    }
+  }
+}

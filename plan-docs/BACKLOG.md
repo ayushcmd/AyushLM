@@ -30,4 +30,4 @@ V1.5.0 Blue Glass Experience was published on 2026-11-28. Branding, theme, parti
 
 ## V2 Phase 1 acceptance
 
-Review the provider approval proposal and PR. Confirm Gemini free-tier status/quotas, resolve selected-model capacity and OpenRouter downstream eligibility, then run the pending live collaboration comparison. Revised three-phase issue text is prepared in v2-issue-10-update.md.
+Gemini 3.1 Flash-Lite is locally enabled after owner Free-tier/quota confirmation and successful generation/streaming. Live Groq/Gemini collaboration and fallback passed. The paired sample found no quality gain, so optional collaboration stays off locally. All 131 automated tests passed. Keep draft PR #21 pending a free OpenRouter endpoint that works under strict privacy and explicit downstream-host approval. See v2-phase1-acceptance-report.md. Revised three-phase issue text remains prepared in v2-issue-10-update.md.

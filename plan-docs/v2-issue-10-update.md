@@ -12,7 +12,7 @@ V1.5.0 Blue Glass Experience is published. Branding, Blue/Pearl Glass, ambient s
 - Apply privacy checks to complete history, retrieval, drafts and fallback. New-provider knowledge sharing remains disabled.
 - Validate account access, free allowances, approved downstream hosts and persistent quota accounting.
 - Record quality/latency evaluations, regression evidence and minimal Studio diagnostics.
-- Current status is implementation for review. Gemini live generation and OpenRouter policy-compatible access remain unresolved.
+- Current status is implementation with partial provider acceptance in draft PR #21. Owner-confirmed Gemini 3.1 Flash-Lite completion, SSE, collaboration and fallback passed locally; strict-policy OpenRouter access remains unresolved and disabled. All 131 tests, both TypeScript checks and production build passed. A six-question comparison showed no quality gain from collaboration, which remains optional and off locally. Gemini general-only fallback is active in local prefer_groq routing. See v2-phase1-acceptance-report.md.
 
 ### Phase 2 — AyushLM Live Voice
 

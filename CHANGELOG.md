@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Gemini/OpenRouter adapters, bounded draft/review/synthesis, provider-aware fallback and complete-request privacy checks.
 - Extended existing D1 accounting and Studio diagnostics without a migration or new dependency.
 - Added adapter, routing, quota, privacy, cancellation and API regression coverage.
-- Recorded authenticated discovery, local live Groq integration and synthetic quality checks. New-provider activation and live collaboration acceptance remain pending.
+- Validated owner-approved Gemini 3.1 Flash-Lite completion, streaming, cancellation and bounded Groq/Gemini collaboration/fallback locally. OpenRouter strict-policy endpoint acceptance remains pending and disabled.
+- Added conservative confirmed-account Gemini ceilings, Pacific daily reset, retained unknown-failure reservations and observed-success/daily-usage Studio diagnostics.
+- Corrected general technical intent, general prompting, explicit Hindi and final synthesis reasoning budget after live evaluation. The paired sample showed no quality gain, so optional collaboration stays off locally.
 - Reconciled the published V1.5 release status and prepared the Issue #10 roadmap and provider approval proposal.
 
 ## [1.5.0] - 2026-11-28 — Blue Glass Experience

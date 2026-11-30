@@ -336,3 +336,15 @@ Removing a decorative overlay removes its timers and storage lifecycle while lea
 ## 2026-11-30 — Bounded provider collaboration
 
 Provider normalization lets the same privacy, budget and fallback executor handle multiple text APIs. Intermediate drafts retain the original request's sensitivity. A shared attempt counter and deadline bound review/synthesis costs. Once a visible token has streamed, another provider cannot restart the answer. Account access and published model availability are separate observations, and mocked orchestration tests do not demonstrate live answer-quality improvement.
+
+## Entry 2026-11-30 — Phase 1 provider acceptance
+
+Distinguished published free pricing from owner-confirmed account eligibility and limits. Gemini input TPM is conservatively bounded with total token accounting; daily reset follows Pacific civil time, including daylight-saving changes. A missing dashboard TPD does not imply unlimited use, so a separate application cap is retained.
+
+Observed that an adapter supporting SSE does not prove the current model/account can stream. Verified actual generation, SSE and cancellation independently. OpenRouter catalogue pricing and published no-training/ZDR policies did not establish operational account routing eligibility. Strict policy probes failed without authorizing a different downstream host.
+
+Compared identical synthetic questions with fixed expected facts. Six assistant-reviewed successful pairs scored equally while collaboration consumed more calls/tokens and latency. Original quota-blocked follow-ups and initial failures remain auditable. Optional collaboration is therefore off locally; verified Gemini fallback remains available. Small non-blind samples cannot establish general superiority.
+
+Live failures exposed interactions between pronoun intent, empty personal-note prompts, language detection and reasoning/output budgets. Restricted-context guards remain active when correcting general technical classification. Unknown failed usage retains conservative reservations. Only final synthesis streams; interruption after visible output cannot append another provider answer. Recent-success monitoring is an observed in-memory signal, not a persistent availability guarantee.
+
+Practical evidence is in plan-docs/v2-phase1-acceptance-report.md and evaluation/v2-acceptance-*.json. Final automated verification totals 131 passing tests, both TypeScript checks and production build. OpenRouter acceptance remains pending.

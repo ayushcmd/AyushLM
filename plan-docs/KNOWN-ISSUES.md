@@ -85,8 +85,8 @@ This document tracks unresolved edge cases, upstream bugs, runtime discrepancies
 
 ## V2 Phase 1 activation limitations — 2026-11-30
 
-Gemini 3.8 Flash discovery works, while generation encountered timeout/HTTP 503 high demand. Project quota ceilings and billing tier remain unknown. Gemini 3.1 Flash-Lite is an accessible free alternative requiring owner model-change approval.
+The superseded Gemini 3.8 Flash capacity issue is avoided by the owner-approved gemini-3.1-flash-lite model. Owner-confirmed Free tier is 15 RPM/500 RPD/250,000 input TPM. Generation, streaming, cancellation, collaboration and fallback now pass locally with lower configured ceilings. No account TPD is displayed; the application imposes its own daily token cap.
 
-OpenRouter's free Nemotron model is listed but the no-data-collection generation request returned HTTP 404. Nvidia is the only listed host. The owner requested a proposal, which is prepared. No policy or activation change has occurred.
+OpenRouter remains disabled. Particle 1 generation/streaming returned HTTP 404 under strict policy, citing account Free model training policy. Free Gemma 4 26B via Google AI Studio returned HTTP 429. Published downstream policies and zero pricing do not establish an eligible operational route or downstream authorization. No restrictions were relaxed.
 
-Live multi-provider quality improvement is unverified. The conservative general-only classifier can reject benign conversations. Unit tests cover mocked collaboration, while local live completion/SSE evidence currently covers Groq.
+The six-question assistant-scored comparison showed no quality gain and higher latency. Optional collaboration stays off locally. Two quota-blocked follow-up attempts are preserved alongside a successful supplemental pair. Generic self-contained technical intent, empty-note general prompting, explicit Hindi and final synthesis reasoning-budget issues found in live testing were corrected. The conservative payload privacy detector can still reject benign ambiguous text. Availability observations are per registry instance, not a persistent health history. See v2-phase1-acceptance-report.md for evidence and scope.

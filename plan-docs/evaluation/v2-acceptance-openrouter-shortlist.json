@@ -1,0 +1,113 @@
+{
+  "freeModelCount": 10,
+  "shortlist": [
+    {
+      "model": "google/gemma-4-26b-a4b-it:free",
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "context_length": 262144,
+      "endpoints": [
+        {
+          "name": "Google AI Studio | google/gemma-4-26b-a4b-it-20260403:free",
+          "context_length": 262144,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          },
+          "provider_name": "Google AI Studio",
+          "tag": "google-ai-studio",
+          "quantization": "unknown",
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "seed",
+            "response_format",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "supports_implicit_caching": false
+        }
+      ]
+    },
+    {
+      "model": "google/gemma-4-31b-it:free",
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      },
+      "context_length": 262144,
+      "endpoints": [
+        {
+          "name": "Google AI Studio | google/gemma-4-31b-it-20260402:free",
+          "context_length": 262144,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          },
+          "provider_name": "Google AI Studio",
+          "tag": "google-ai-studio",
+          "quantization": "unknown",
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "seed",
+            "response_format",
+            "tools",
+            "tool_choice"
+          ],
+          "status": 0,
+          "supports_implicit_caching": false
+        }
+      ]
+    },
+    {
+      "model": "particle-ai/particle-1:free",
+      "endpoints": [
+        {
+          "name": "Particle AI | particle-ai/particle-1-20261027:free",
+          "context_length": 1048576,
+          "pricing": {
+            "prompt": "0",
+            "completion": "0",
+            "discount": 0
+          },
+          "provider_name": "Particle AI",
+          "tag": "particle-ai/us",
+          "supported_parameters": [
+            "reasoning",
+            "include_reasoning",
+            "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "max_tokens",
+            "stop",
+            "seed",
+            "frequency_penalty",
+            "presence_penalty",
+            "repetition_penalty",
+            "response_format",
+            "structured_outputs",
+            "tools",
+            "tool_choice",
+            "logprobs",
+            "top_logprobs",
+            "reasoning_effort"
+          ],
+          "status": 0
+        }
+      ]
+    }
+  ]
+}

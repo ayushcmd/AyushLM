@@ -1,3 +1,5 @@
+import { classifyIntent } from '../src/intelligence/intent.js';
+import { detectLanguage } from '../src/retrieval/normalizer.js';
 import { Hono } from 'hono';
 import { chatRouter } from '../src/routes/chat.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +10,7 @@ import { ProviderError, type ChatMessage, type InferenceProvider } from '../src/
 import { executeWithFallback, streamWithFallback, type FallbackExecutionParams } from '../src/inference/fallback.js';
 import { executeUnified, streamUnified, intelligenceLevel } from '../src/inference/orchestrator.js';
 import { isGeneralPayload } from '../src/intelligence/privacyPolicy.js';
-import { reserveProviderQuota } from '../src/inference/usage.js';
+import { getWindowKeys, reserveProviderQuota } from '../src/inference/usage.js';
 
 const messages: ChatMessage[] = [{ role: 'user', content: 'Explain binary search.' }];
 const privacy = { containsPrivateKnowledge: false, containsApprovedPublicKnowledge: false,
@@ -264,4 +266,42 @@ it('preserves explicit Groq-only routing even when additional providers are conf
   await expect(executeUnified(params)).rejects.toBeDefined();
   expect(gemini.chat).not.toHaveBeenCalled();
   expect(openrouter.chat).not.toHaveBeenCalled();
+});
+
+
+describe('Provider acceptance refinements', () => {
+  it('accepts the approved Gemini model and rejects its superseded candidate', () => {
+    expect(config().additionalProviders!.gemini.enabled).toBe(true);
+    const superseded = resolveInferenceConfig({GEMINI_API_KEY:'fake-test-key',GEMINI_ENABLED:'true',
+      GEMINI_FREE_TIER_VERIFIED:'true',GEMINI_MODEL:'gemini-3.8-flash'});
+    expect(superseded.additionalProviders!.gemini.enabled).toBe(false);
+  });
+  it('caps Gemini limits below the owner-confirmed account ceilings', () => {
+    const cfg=resolveInferenceConfig({GEMINI_MAX_RPM:'9999',GEMINI_MAX_RPD:'9999',
+      GEMINI_MAX_TPM:'9999999',GEMINI_MAX_TPD:'9999999'}).additionalProviders!.gemini;
+    expect(cfg.limits).toEqual({rpm:12,rpd:400,tpm:200000,tpd:100000});
+  });
+  it('uses the Gemini Pacific day boundary without changing other provider windows', () => {
+    const time=new Date('2026-11-30T07:30:00Z');
+    expect(getWindowKeys(time,'gemini').dayKey).toBe('2026-11-29');
+    expect(getWindowKeys(time,'groq').dayKey).toBe('2026-11-30');
+  });
+  it.each([
+    'Review binary search: it works on any array. Correct that claim.',
+    'Design a proof of the claim that the sum of integers is n*(n+1)/2 using induction.',
+  ])('keeps self-contained technical questions general: %s', query => {
+    expect(classifyIntent(query).subject).toBe('general');
+    expect(classifyIntent('Explain how Ayush Raj used binary search in his project.').subject).toBe('ayush_raj');
+  });
+  it('respects an explicit Hindi request written in English',()=>{
+    expect(detectLanguage('Explain binary search in Hindi.')).toBe('hi');
+  });
+  it('distinguishes configuration from an observed successful provider call', async()=>{
+    const registry=new ProviderRegistry().register(new ExternalTextProvider('gemini',config().additionalProviders!.gemini));
+    expect(registry.getLastSuccessAt('gemini')).toBeUndefined();
+    expect((await registry.inspectAllMetadata())[0].healthStatus).toBe('degraded');
+    registry.markSuccess('gemini');
+    expect(registry.getLastSuccessAt('gemini')).toBeTypeOf('number');
+    expect((await registry.inspectAllMetadata())[0].healthStatus).toBe('healthy');
+  });
 });

@@ -1,3 +1,23 @@
+# Session handoff — V2 Phase 1 provider acceptance, 2026-11-30
+
+**Verdict — PHASE 1 IMPLEMENTED — PROVIDER ACCEPTANCE STILL PENDING.**
+
+Branch `feat/v2.0-unified-intelligence`, existing draft [PR #21](https://github.com/ayushcmd/AyushLM/pull/21). Starting commit `ea9b4d9`; the acceptance changes are the next focused commit on this branch, identifiable with `git log -1`. No merge, deployment, production migration/secrets change or voice work.
+
+The owner approved `gemini-3.1-flash-lite`, strict OpenRouter Option A and Gemini activation after account and generation/stream checks. Owner-confirmed Default Gemini Project Free tier is 15 RPM, 500 RPD and 250,000 input TPM, with TPD not displayed. Gemini passed compatibility generation/SSE, live cancellation, review/synthesis and fallback. Local ignored `.dev.vars` now enables verified Gemini, uses `prefer_groq`, and keeps personal sharing false. Existing key values were preserved. Effective Gemini safety limits are 10 RPM/360 RPD/180,000 total TPM/90,000 self-imposed TPD after headroom. The safe example stays disabled.
+
+OpenRouter shortlist probes failed strict-policy acceptance. Particle 1 via particle-ai/us returned 404 for completion/streaming citing the account Free model training policy. Free Gemma 4 26B via google-ai-studio returned 429. No new model/downstream host is authorized or activated, no policy was relaxed and OpenRouter stays disabled.
+
+Six successful paired questions scored 60/60 in both modes under assistant manual review. Median full-response latency was 1,279.5 ms Groq-only versus 5,623 ms engine enabled, with 7/13 attempts and 2,968/5,598 accounted tokens. Two original quota-blocked follow-ups remain recorded beside a successful supplemental pair. Optional collaboration stays off locally because this small sample showed no quality gain. It remains implemented and live-tested. A final separate actual Groq→Gemini→Groq SSE stream completed 200/[DONE] in 5,121 ms. Controlled outage, midstream failure, quota and deterministic fixture checks passed; actual Gemini cancellation normalized to aborted.
+
+Changed files include inference configuration/quota/calendar/health/duration/synthesis, scoped general intent/prompt/language fixes, Studio metadata and wording, focused tests, environment example, live harness, sanitized evidence and desktop/mobile screenshots. Planning, proposal, roadmap, known issues, changelog and learning tracks are updated. The report at `plan-docs/v2-phase1-acceptance-report.md` is the current source for detailed results. Historical sections below retain previous state and are superseded by this entry.
+
+Final checks — gateway 92/92, web 24/24, Python 15/15, total 131/131. Gateway/web TypeScript and production Vite build passed. JS 372.26 kB / 103.09 kB gzip; CSS 31.58 kB / 6.87 kB gzip. Desktop/mobile local renders replay actual local monitoring output from synthetic prompts with a preview auth fixture; no page errors. Credential scan found no configured secrets in publishable changes; `.dev.vars` remains ignored.
+
+Exact next action — owner can review the focused acceptance diff and report on draft PR #21. Keep OpenRouter disabled and PR draft until a compatible free endpoint passes strict-policy generation/streaming and its downstream host receives explicit approval. No further Gemini account confirmation is needed. Do not start Phase 2, deploy or merge without separate authorization. Issue #10 roadmap text remains prepared locally and the issue stays open.
+
+---
+
 # AyushLM V2.0 — Phase 1 Unified Intelligence Engine Completion Report
 
 **Review PR:** https://github.com/ayushcmd/AyushLM/pull/21 (draft). Implementation commit `e166079`.

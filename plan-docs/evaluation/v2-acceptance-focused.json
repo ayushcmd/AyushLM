@@ -1,0 +1,437 @@
+{
+  "rubric": {
+    "method": "Same question and expected facts for both modes. Assistant review scores correctness (0-4), relevance (0-2), completeness (0-2), clarity/format (0-2), and records unsupported claims separately.",
+    "cases": [
+      {
+        "id": "technical",
+        "expected": [
+          "Sorted input requirement",
+          "O(log n) search complexity",
+          "Corrects both supplied false claims"
+        ]
+      },
+      {
+        "id": "coding",
+        "expected": [
+          "0/1 false",
+          "2 true",
+          "9 false",
+          "17 true",
+          "General primality algorithm"
+        ]
+      },
+      {
+        "id": "reasoning",
+        "expected": [
+          "Valid base case",
+          "Inductive hypothesis",
+          "Correct n+1 step",
+          "Formula preserved"
+        ]
+      },
+      {
+        "id": "general",
+        "expected": [
+          "One sentence",
+          "Encouraging tone",
+          "Relevant to a beginner"
+        ]
+      },
+      {
+        "id": "multilingual",
+        "expected": [
+          "Hindi",
+          "Sorted collection",
+          "Halving search range",
+          "Two sentences"
+        ]
+      },
+      {
+        "id": "followup",
+        "expected": [
+          "26 only",
+          "Uses prior context"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "reasoning",
+      "collaboration": false,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 1746,
+      "content": "**Proof by induction (≤ 4 sentences).**  \n*Base case:* For \\(n=1\\), \\(\\sum_{k=1}^{1}k =1\\) and \\(1\\cdot(1+1)/2 =1\\); thus the formula holds.  \n*Inductive hypothesis:* Assume \\(\\sum_{k=1}^{m}k = m(m+1)/2\\) for some \\(m\\ge1\\).  \n*Inductive step:* Then  \n\\[\n\\sum_{k=1}^{m+1}k =\\Big(\\sum_{k=1}^{m}k\\Big)+(m+1)=\\frac{m(m+1)}{2}+ (m+1)=\\frac{(m+1)(m+2)}{2},\n\\]  \nwhich is the claimed formula with \\(n=m+1\\).  \nSince the base case is true and the inductive step proves the statement for \\(m+1\\) whenever it holds for \\(m\\), the formula \\(\\sum_{k=1}^{n}k = n(n+1)/2\\) is correct for all positive integers \\(n\\).",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-120b",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-120b",
+        "fallback_occurred": false,
+        "rate_limit_outcome": "ok",
+        "latency_ms": 1664,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 528
+        }
+      ]
+    },
+    {
+      "id": "reasoning",
+      "collaboration": true,
+      "stream": false,
+      "status": 200,
+      "latencyMs": 5101,
+      "content": "**Inductive proof (≤ 4 sentences).**  \n*Base case:* For \\(n=1\\), the left‑hand side is \\(1\\) and the right‑hand side is \\(1\\cdot(1+1)/2=1\\); thus the formula holds.  \n*Inductive hypothesis:* Assume \\(\\sum_{k=1}^{m}k = m(m+1)/2\\) for some integer \\(m\\ge1\\).  \n*Inductive step:* Then \\(\\sum_{k=1}^{m+1}k = \\bigl(\\sum_{k=1}^{m}k\\bigr)+(m+1) = \\frac{m(m+1)}{2}+ (m+1)=\\frac{(m+1)(m+2)}{2}\\), which is the formula with \\(n=m+1\\).  \nSince the base case holds and the inductive step is valid, the claim is true for all positive integers \\(n\\).",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "intent": "general_non_personal",
+        "abstained": false,
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-120b",
+        "routing_reason": "advanced_synthesis",
+        "fallback_occurred": false,
+        "rate_limit_outcome": "ok",
+        "latency_ms": 5094,
+        "sources": [],
+        "guardrails": {
+          "wasEmpty": false,
+          "impersonationFixed": false,
+          "promptLeakRemoved": false,
+          "thinkingRemoved": false,
+          "repetitionFixed": false,
+          "truncatedTrimmed": false
+        }
+      },
+      "done": false,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        },
+        {
+          "provider": "gemini",
+          "injected": false
+        },
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 2,
+          "tokens": 1380
+        },
+        {
+          "provider": "gemini",
+          "requests": 1,
+          "tokens": 302
+        }
+      ]
+    },
+    {
+      "id": "streaming-collaboration",
+      "collaboration": true,
+      "stream": true,
+      "status": 200,
+      "latencyMs": 4289,
+      "content": "Binary search only works on sorted arrays; it cannot be applied to arbitrary unsorted arrays. Its time complexity is logarithmic in the size of the array, \\(O(\\log n)\\), not constant time.",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "provider": "groq",
+        "foundation_model": "openai/gpt-oss-20b",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": false
+      },
+      "done": true,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": false
+        },
+        {
+          "provider": "gemini",
+          "injected": false
+        },
+        {
+          "provider": "groq",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 2,
+          "tokens": 825
+        },
+        {
+          "provider": "gemini",
+          "requests": 1,
+          "tokens": 178
+        }
+      ]
+    },
+    {
+      "id": "fallback-before-stream",
+      "collaboration": false,
+      "stream": true,
+      "status": 200,
+      "latencyMs": 1673,
+      "content": "Binary search only functions on sorted arrays, as it relies on the order to eliminate half of the search space in each step. Consequently, it does not take constant time but rather logarithmic time, denoted as O(log n). Therefore, the performance scales with the size of the input rather than remaining fixed.",
+      "metadata": {
+        "route": "ROUTE_F_GENERAL_LLM",
+        "policy_route": "ROUTE_F_GENERAL_CONVERSATION",
+        "provider": "gemini",
+        "foundation_model": "gemini-3.1-flash-lite",
+        "routing_reason": "general_conversation_groq_openai/gpt-oss-20b",
+        "fallback_occurred": true,
+        "fallback_reason": "groq_server_error"
+      },
+      "done": true,
+      "outbound": [
+        {
+          "provider": "groq",
+          "injected": true
+        },
+        {
+          "provider": "gemini",
+          "injected": false
+        }
+      ],
+      "quotas": [
+        {
+          "provider": "groq",
+          "requests": 1,
+          "tokens": 0
+        },
+        {
+          "provider": "gemini",
+          "requests": 1,
+          "tokens": 150
+        }
+      ]
+    }
+  ],
+  "dashboard": {
+    "settings": {
+      "environment": "development",
+      "routing_mode": "prefer_groq",
+      "fallback_enabled": true,
+      "allow_public_knowledge_external": true,
+      "allow_private_data_external": false,
+      "groq_enabled": true,
+      "groq_configured": true,
+      "groq_key_status": "configured",
+      "ollama_enabled": false,
+      "groq_model": "openai/gpt-oss-20b",
+      "groq_advanced_model": "openai/gpt-oss-120b",
+      "groq_limits": {
+        "rpm": 30,
+        "rpd": 1000,
+        "tpm": 8000,
+        "tpd": 200000
+      },
+      "ollama_model": "ayushlm-v1",
+      "local_dev_vars_hint": "Configure GROQ_API_KEY in apps/gateway/.dev.vars (local) or Wrangler Secrets (production)."
+    },
+    "providers": [
+      {
+        "providerId": "groq",
+        "displayName": "Groq Cloud (GPT-OSS)",
+        "modelIds": [
+          "openai/gpt-oss-20b",
+          "openai/gpt-oss-120b"
+        ],
+        "defaultModel": "openai/gpt-oss-20b",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": true,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 131072,
+        "maxOutputTokens": 4096,
+        "timeoutMs": 22000,
+        "healthStatus": "healthy",
+        "rateLimits": {
+          "rpm": 30,
+          "rpd": 1000,
+          "tpm": 8000,
+          "tpd": 200000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "public_knowledge_allowed": true,
+        "private_data_allowed": false,
+        "availability_checked": true,
+        "last_success_at": null
+      },
+      {
+        "providerId": "gemini",
+        "displayName": "Google Gemini",
+        "modelIds": [
+          "gemini-3.1-flash-lite"
+        ],
+        "defaultModel": "gemini-3.1-flash-lite",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": true,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 1048576,
+        "maxOutputTokens": 2048,
+        "timeoutMs": 20000,
+        "healthStatus": "degraded",
+        "rateLimits": {
+          "rpm": 12,
+          "rpd": 400,
+          "tpm": 200000,
+          "tpd": 100000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "eligibility_reason": "validated_configuration",
+        "public_knowledge_allowed": false,
+        "private_data_allowed": false,
+        "availability_checked": false,
+        "last_success_at": null
+      },
+      {
+        "providerId": "openrouter",
+        "displayName": "OpenRouter",
+        "modelIds": [
+          "nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "defaultModel": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "capabilities": [
+          "text_generation"
+        ],
+        "implementedCapabilities": [
+          "text_generation"
+        ],
+        "enabled": false,
+        "executionMode": "remote",
+        "streamingSupported": true,
+        "privacyClassification": "external_restricted",
+        "contextLimitTokens": 1000000,
+        "maxOutputTokens": 2048,
+        "timeoutMs": 20000,
+        "healthStatus": "disabled",
+        "rateLimits": {
+          "rpm": 15,
+          "rpd": 45,
+          "tpm": 8000,
+          "tpd": 50000
+        },
+        "costPolicy": {
+          "tier": "external_free_tier",
+          "paidUsageEnabled": false,
+          "budgetSafetyMarginPct": 10
+        },
+        "configured": true,
+        "eligibility_reason": "approved_downstream_provider_and_free_model_required",
+        "public_knowledge_allowed": false,
+        "private_data_allowed": false,
+        "availability_checked": false,
+        "last_success_at": null
+      }
+    ],
+    "usage": {
+      "dayKey": "2026-11-30",
+      "groqDayUsage": {
+        "requests": 6,
+        "inputTokens": 1636,
+        "outputTokens": 1097,
+        "totalTokens": 2733,
+        "remainingDailyRequests": 894,
+        "remainingDailyTokens": 177267,
+        "rateLimitHits": 0
+      },
+      "ollamaDayUsage": {
+        "requests": 0,
+        "totalTokens": 0
+      },
+      "telemetrySummary": {
+        "totalRequests": 8,
+        "fallbackCount": 1,
+        "deterministicBypassPct": 0,
+        "meanLatencyMs": 1586
+      },
+      "byProvider": [
+        {
+          "provider_id": "gemini",
+          "foundation_model": "gemini-3.1-flash-lite",
+          "requests": 3,
+          "avg_latency_ms": 2603.7,
+          "fallbacks": 1,
+          "total_tokens": 630
+        },
+        {
+          "provider_id": "groq",
+          "foundation_model": "openai/gpt-oss-120b",
+          "requests": 3,
+          "avg_latency_ms": 1176,
+          "fallbacks": 0,
+          "total_tokens": 1908
+        },
+        {
+          "provider_id": "groq",
+          "foundation_model": "openai/gpt-oss-20b",
+          "requests": 2,
+          "avg_latency_ms": 676,
+          "fallbacks": 0,
+          "total_tokens": 825
+        }
+      ]
+    },
+    "privacy_policy": {
+      "private_knowledge_external_allowed": false,
+      "public_knowledge_external_approved": true,
+      "external_data_retention_note": "Check Groq Console Data Controls regarding transient operational logs / Zero Data Retention before enabling external knowledge sharing."
+    }
+  }
+}

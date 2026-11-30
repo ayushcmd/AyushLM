@@ -7,6 +7,8 @@ export interface InferenceEnvBindings {
   GEMINI_FREE_TIER_VERIFIED?: string;
   GEMINI_MAX_RPM?: string;
   GEMINI_MAX_RPD?: string;
+  GEMINI_MAX_TPM?: string;
+  GEMINI_MAX_TPD?: string;
   OPENROUTER_API_KEY?: string;
   OPENROUTER_ENABLED?: string;
   OPENROUTER_MODEL?: string;
@@ -155,10 +157,10 @@ export function resolveInferenceConfig(
     const gemini = id === 'gemini';
     const apiKey = gemini ? env.GEMINI_API_KEY : env.OPENROUTER_API_KEY;
     const model = (gemini ? env.GEMINI_MODEL : env.OPENROUTER_MODEL) ||
-      (gemini ? 'gemini-3.8-flash' : 'nvidia/nemotron-3-ultra-550b-a55b:free');
+      (gemini ? 'gemini-3.1-flash-lite' : 'nvidia/nemotron-3-ultra-550b-a55b:free');
     const allowedProviders = (env.OPENROUTER_ALLOWED_PROVIDERS || '').split(',').map(s => s.trim()).filter(Boolean);
     const eligible = gemini
-      ? model === 'gemini-3.8-flash' && parseBoolEnv(env.GEMINI_FREE_TIER_VERIFIED, false)
+      ? model === 'gemini-3.1-flash-lite' && parseBoolEnv(env.GEMINI_FREE_TIER_VERIFIED, false)
       : model === 'nvidia/nemotron-3-ultra-550b-a55b:free' &&
         (!env.OPENROUTER_BASE_URL || env.OPENROUTER_BASE_URL === 'https://openrouter.ai/api/v1') &&
         allowedProviders.length > 0;
@@ -167,9 +169,10 @@ export function resolveInferenceConfig(
       enabled: Boolean(apiKey) && eligible && parseBoolEnv(gemini ? env.GEMINI_ENABLED : env.OPENROUTER_ENABLED, false),
       eligibilityReason: eligible ? 'validated_configuration' : gemini ? 'free_tier_verification_required_or_model_not_allowed' : 'approved_downstream_provider_and_free_model_required',
       limits: {
-        rpm: Math.min(gemini ? 10 : 15, parsePositiveInt(gemini ? env.GEMINI_MAX_RPM : env.OPENROUTER_MAX_RPM, gemini ? 5 : 15)),
-        rpd: Math.min(gemini ? 100 : 45, parsePositiveInt(gemini ? env.GEMINI_MAX_RPD : env.OPENROUTER_MAX_RPD, gemini ? 20 : 45)),
-        tpm: 8000, tpd: 50000,
+        rpm: Math.min(gemini ? 12 : 15, parsePositiveInt(gemini ? env.GEMINI_MAX_RPM : env.OPENROUTER_MAX_RPM, gemini ? 12 : 15)),
+        rpd: Math.min(gemini ? 400 : 45, parsePositiveInt(gemini ? env.GEMINI_MAX_RPD : env.OPENROUTER_MAX_RPD, gemini ? 400 : 45)),
+        tpm: gemini ? Math.min(200000, parsePositiveInt(env.GEMINI_MAX_TPM, 200000)) : 8000,
+        tpd: gemini ? Math.min(100000, parsePositiveInt(env.GEMINI_MAX_TPD, 100000)) : 50000,
       },
     };
   };

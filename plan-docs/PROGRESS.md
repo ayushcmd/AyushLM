@@ -211,7 +211,10 @@
 - [x] Preserve published V1.5.0.
 - [x] Phase 1 adapters, bounded orchestration, privacy/fallback/quota gates and Studio diagnostics.
 - [x] Authenticated model discovery and local live Groq API-path verification.
-- [ ] Phase 1 live multi-provider collaboration acceptance after access and policy decisions.
+- [x] Owner-confirmed Gemini Free tier and conservative quotas; approved 3.1 Flash-Lite completion/streaming activation locally.
+- [x] Paired six-question evaluation and controlled fault/cancellation checks. No observed quality gain; optional collaboration remains off locally.
+- [x] Acceptance regression suite 131/131, both TypeScript checks and production build. See v2-phase1-acceptance-report.md.
+- [ ] Phase 1 full provider acceptance. Groq/Gemini live review, synthesis, streaming and fallback passed; OpenRouter remains disabled pending a compatible authorized free endpoint.
 - [ ] Phase 2 Live Voice under its separate specification.
 - [ ] Phase 3 combined verification, authorized deployment and release.
 

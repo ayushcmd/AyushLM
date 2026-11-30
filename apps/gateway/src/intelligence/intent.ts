@@ -301,6 +301,14 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     return makeResult('assistant_capabilities', 0.95, 'assistant');
   }
 
+  // A self-contained technical question can contain "it" or "that" without referring to a person.
+  if (!hasHumanNameAyush && !asksAboutCreatorPossessive && !parsed.isPersonalQuery &&
+      !hasKnownAyushProjectMention(norm) && !/\bbo\s*cda\s*\d{3}\b/i.test(norm) &&
+      /\b(binary search|induction|sum of integers|primality|data structures?|sorting algorithm)\b/i.test(norm)) {
+    matchedRules.push('general:self_contained_technical');
+    return makeResult('general_non_personal', 0.95, 'general');
+  }
+
   // 4. Follow-up & Discourse Requests
   const hasPronounOnly =
     /\b(him|his|he|those|these|them|that|it|above|previous)\b/i.test(norm) ||
