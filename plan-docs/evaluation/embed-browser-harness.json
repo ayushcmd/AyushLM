@@ -14,9 +14,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 256,
-      "orbHeight": 256,
+      "orbWidth": 176,
+      "orbHeight": 176,
       "pageErrors": []
     },
     {
@@ -31,9 +30,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 192,
-      "orbHeight": 192,
+      "orbWidth": 132,
+      "orbHeight": 132,
       "pageErrors": []
     },
     {
@@ -48,9 +46,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 224,
-      "orbHeight": 224,
+      "orbWidth": 154,
+      "orbHeight": 154,
       "pageErrors": []
     },
     {
@@ -65,9 +62,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 212.796875,
-      "orbHeight": 212.796875,
+      "orbWidth": 152,
+      "orbHeight": 152,
       "pageErrors": []
     },
     {
@@ -82,9 +78,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 179.1875,
-      "orbHeight": 179.1875,
+      "orbWidth": 128,
+      "orbHeight": 128,
       "pageErrors": []
     },
     {
@@ -99,9 +94,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 140,
-      "orbHeight": 140,
+      "orbWidth": 108,
+      "orbHeight": 108,
       "pageErrors": []
     },
     {
@@ -116,9 +110,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 160,
-      "orbHeight": 160,
+      "orbWidth": 124,
+      "orbHeight": 124,
       "pageErrors": []
     },
     {
@@ -133,9 +126,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 256,
-      "orbHeight": 256,
+      "orbWidth": 176,
+      "orbHeight": 176,
       "pageErrors": []
     },
     {
@@ -150,9 +142,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 192,
-      "orbHeight": 192,
+      "orbWidth": 132,
+      "orbHeight": 132,
       "pageErrors": []
     },
     {
@@ -167,9 +158,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 224,
-      "orbHeight": 224,
+      "orbWidth": 154,
+      "orbHeight": 154,
       "pageErrors": []
     },
     {
@@ -184,9 +174,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 212.796875,
-      "orbHeight": 212.796875,
+      "orbWidth": 152,
+      "orbHeight": 152,
       "pageErrors": []
     },
     {
@@ -201,9 +190,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 179.1875,
-      "orbHeight": 179.1875,
+      "orbWidth": 128,
+      "orbHeight": 128,
       "pageErrors": []
     },
     {
@@ -218,9 +206,8 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 140,
-      "orbHeight": 140,
+      "orbWidth": 108,
+      "orbHeight": 108,
       "pageErrors": []
     },
     {
@@ -235,21 +222,23 @@
       "hasSidebar": false,
       "headerVisible": true,
       "composerVisible": true,
-      "voiceHorizontalOverflow": false,
-      "orbWidth": 160,
-      "orbHeight": 160,
+      "orbWidth": 124,
+      "orbHeight": 124,
       "pageErrors": []
     }
   ],
+  "arrivalPermissionDialogVerified": true,
+  "spokenIntroVerified": true,
   "postMessageSync": true,
   "sseStreamingVerified": true,
-  "liveVoiceVerified": true,
+  "inlineVoiceVerified": true,
   "publicOnlyEndpointVerified": true,
   "screenshots": [
+    "plan-docs/screenshots/embed/embed-permission-dialog.png",
     "plan-docs/screenshots/embed/embed-dark.png",
     "plan-docs/screenshots/embed/embed-mobile.png",
     "plan-docs/screenshots/embed/embed-light.png",
-    "plan-docs/screenshots/embed/embed-active-conversation.png",
-    "plan-docs/screenshots/embed/embed-live-voice.png"
+    "plan-docs/screenshots/embed/embed-live-voice.png",
+    "plan-docs/screenshots/embed/embed-active-conversation.png"
   ]
 }

@@ -5,6 +5,45 @@ export const APPROVED_EMBED_PARENT_ORIGINS = [
   'https://ayushcmd.me',
 ] as const;
 
+export const EMBED_VOICE_DECISION_KEY = 'ayushlm_embed_voice_decision';
+export const EMBED_INTRO_PLAYED_KEY = 'ayushlm_embed_intro_played';
+
+export type EmbedVoiceDecision = 'enabled' | 'declined';
+
+export function getEmbedVoiceDecision(): EmbedVoiceDecision | null {
+  try {
+    const val = window.sessionStorage.getItem(EMBED_VOICE_DECISION_KEY);
+    if (val === 'enabled' || val === 'declined') return val;
+  } catch {
+    // Restricted iframe sessionStorage
+  }
+  return null;
+}
+
+export function setEmbedVoiceDecision(decision: EmbedVoiceDecision): void {
+  try {
+    window.sessionStorage.setItem(EMBED_VOICE_DECISION_KEY, decision);
+  } catch {
+    // Ignore storage denial in restricted iframes
+  }
+}
+
+export function hasPlayedEmbedIntro(): boolean {
+  try {
+    return window.sessionStorage.getItem(EMBED_INTRO_PLAYED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markEmbedIntroPlayed(): void {
+  try {
+    window.sessionStorage.setItem(EMBED_INTRO_PLAYED_KEY, '1');
+  } catch {
+    // Ignore storage denial in restricted iframes
+  }
+}
+
 export type ThemePreference = 'dark' | 'light' | 'system';
 
 export function isEmbedPath(pathname: string): boolean {

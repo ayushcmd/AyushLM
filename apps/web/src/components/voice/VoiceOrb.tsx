@@ -15,6 +15,7 @@ export type VoiceSessionState =
 interface VoiceOrbProps {
   state: VoiceSessionState;
   audioLevel?: number;
+  sizeClass?: string;
 }
 
 interface DustParticle {
@@ -25,7 +26,11 @@ interface DustParticle {
   alpha: number;
 }
 
-export const VoiceOrb: React.FC<VoiceOrbProps> = ({ state, audioLevel = 0 }) => {
+export const VoiceOrb: React.FC<VoiceOrbProps> = ({
+  state,
+  audioLevel = 0,
+  sizeClass = 'w-[clamp(140px,28dvh,240px)] h-[clamp(140px,28dvh,240px)] sm:w-[clamp(160px,32dvh,280px)] sm:h-[clamp(160px,32dvh,280px)]',
+}) => {
   const { effectiveTheme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef(state);
@@ -239,7 +244,7 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({ state, audioLevel = 0 }) => 
       data-voice-orb-state={state}
       aria-hidden="true"
     >
-      <canvas ref={canvasRef} className="w-[clamp(140px,28dvh,240px)] h-[clamp(140px,28dvh,240px)] sm:w-[clamp(160px,32dvh,280px)] sm:h-[clamp(160px,32dvh,280px)]" />
+      <canvas ref={canvasRef} className={sizeClass} />
     </div>
   );
 };

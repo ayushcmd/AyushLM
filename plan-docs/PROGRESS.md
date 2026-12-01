@@ -4,8 +4,15 @@
 > **Last Updated:** 2026-12-01
 > **Current Semantic Version:** `2.0.0` (published release on `main`)
 > **Current Official Release:** `v2.0.0` (Tagged & Published)
-> **Current Development Phase:** Secure Embedded Chat & Live Voice Mode (`feat/embedded-chat-mode`)
-> **Current Milestone:** Implemented `/embed` iframe mode, public-only server boundary (`/v1/public/chat/completions`, `/v1/public/voice/*`), framing/microphone headers, theme sync, and full verification
+> **Current Development Phase:** Embedded Integrated Voice & Spoken Introduction (`feat/embed-integrated-voice`)
+> **Current Milestone:** Added arrival Blue Glass voice consent dialog, server-controlled Gemini Live spoken introduction, inline `VoiceOrb` above accessible composer, and typed/spoken turn coordination on `/embed`
+
+## Embedded Integrated Voice checkpoint — 2026-12-01
+
+- [x] Added Blue Glass arrival voice permission dialog (`VoicePermissionModal`) with `Enable Voice` and `Continue with Text`, explicit pre-mic consent, and `sessionStorage` decline persistence.
+- [x] Added server-controlled one-time Gemini Live spoken introduction (`{ type: 'intro' }` -> `EMBED_VOICE_INTRODUCTION_TEXT`) played once per visitor session after consent.
+- [x] Integrated reactive `VoiceOrb` inline inside `/embed` above the accessible text `Composer` (retaining logo, welcome heading, suggested questions, Mute/Captions/End Voice controls, and compact dock when messages exist), with mutual typed/spoken interruption coordination.
+- [ ] Owner reviews and merges `feat/embed-integrated-voice` -> `main` and verifies live `/embed` after automatic Cloudflare deployment.
 
 ## Embedded Chat & Live Voice checkpoint — 2026-12-01
 

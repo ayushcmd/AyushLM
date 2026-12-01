@@ -87,6 +87,8 @@ body {
 .chat-shell-embed { padding: 8px; gap: 8px; }
 .chat-shell-embed .composer-wrap { width: min(96%, 72rem); padding-bottom: clamp(4px, 1.5vh, 18px); }
 .chat-header-embed { min-height: 52px; border-radius: 18px; }
+.embed-voice-welcome { gap: clamp(10px, 2vh, 20px); }
+.embed-suggestion { padding: clamp(10px, 1.4vh, 14px) clamp(12px, 1.6vw, 18px); border-radius: 16px; }
 .chat-sidebar { flex-shrink: 0; width: clamp(244px, 20.4vw, 340px); }
 .chat-header { min-height: 60px; }
 .chat-header .font-mono { letter-spacing: .015em; }

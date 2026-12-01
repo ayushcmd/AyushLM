@@ -51,6 +51,87 @@ function startParentHostServer() {
   });
 }
 
+async function setupVoiceWsMock(page) {
+  await page.addInitScript(() => {
+    window.__embedWsLog = [];
+    window.WebSocket = class MockLiveWebSocket {
+      constructor(url) {
+        this.url = url;
+        this.readyState = 1;
+        this.sent = [];
+        window.__embedWsLog.push(this);
+        setTimeout(() => {
+          this.onopen?.({});
+          setTimeout(() => {
+            this.onmessage?.({
+              data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }),
+            });
+          }, 30);
+        }, 20);
+      }
+      send(raw) {
+        this.sent.push(raw);
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed.type === 'intro') {
+            setTimeout(() => {
+              this.onmessage?.({
+                data: JSON.stringify({
+                  type: 'transcript',
+                  role: 'assistant',
+                  text: "Hello, and welcome! I'm AyushLM, a personal AI assistant developed by Ayush Raj. I'm here to help you explore his projects, technical expertise, academic journey, and much more. You can talk to me naturally or simply type your questions. So, what would you like to explore today?",
+                }),
+              });
+            }, 40);
+          }
+        } catch {}
+      }
+      close() {
+        this.readyState = 3;
+      }
+    };
+  });
+}
+
+async function setupApiRoutes(page, requestedUrls) {
+  await page.route('**/api/**', async (route) => {
+    const url = route.request().url();
+    if (requestedUrls) requestedUrls.push(url);
+    if (url.includes('/v1/public/chat/completions')) {
+      const sse =
+        'data: {"id":"chatcmpl-embed-1","object":"chat.completion.chunk","model":"ayushlm-v1","choices":[{"index":0,"delta":{"role":"assistant","content":"Ayush Raj is pursuing the **B.S. in Computer Science and Data Analytics (CSDA)** at **IIT Patna** (2024–2028)."},"finish_reason":null}],"citations":[{"id":"edu-1","title":"IIT Patna CSDA","category":"education"}]}\n\n' +
+        'data: {"id":"chatcmpl-embed-1","object":"chat.completion.chunk","model":"ayushlm-v1","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}\n\n' +
+        'data: [DONE]\n\n';
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/event-stream',
+        body: sse,
+      });
+    }
+    if (url.includes('/v1/public/voice/status')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          enabled: true,
+          provider: 'gemini',
+          model: 'gemini-3.8-live',
+          eligible: true,
+          eligibility_reason: 'validated_configuration',
+          public_knowledge_allowed: true,
+          knowledge_only: true,
+          max_session_seconds: 300,
+          idle_timeout_seconds: 30,
+          max_concurrent_per_visitor: 1,
+          disclosure:
+            'AyushLM Live uses Google Gemini Free Tier to process your voice and relevant public knowledge.',
+        }),
+      });
+    }
+    return route.fulfill({ status: 403, body: JSON.stringify({ error: 'Forbidden in embed' }) });
+  });
+}
+
 async function run() {
   await mkdir('plan-docs/screenshots/embed', { recursive: true });
   await mkdir('plan-docs/evaluation', { recursive: true });
@@ -73,9 +154,11 @@ async function run() {
     parentOrigin: PARENT_ORIGIN,
     embedOrigin: EMBED_ORIGIN,
     responsiveMatrix: responsiveResults,
+    arrivalPermissionDialogVerified: false,
+    spokenIntroVerified: false,
     postMessageSync: false,
     sseStreamingVerified: false,
-    liveVoiceVerified: false,
+    inlineVoiceVerified: false,
     publicOnlyEndpointVerified: false,
     screenshots: [],
   };
@@ -93,35 +176,28 @@ async function run() {
         const pageErrors = [];
         page.on('pageerror', (err) => pageErrors.push(err.message));
 
-        await page.route('**/api/v1/public/voice/status', (route) =>
-          route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({
-              enabled: true,
-              provider: 'gemini',
-              model: 'gemini-3.8-live',
-              eligible: true,
-              eligibility_reason: 'validated_configuration',
-              public_knowledge_allowed: true,
-              knowledge_only: true,
-              max_session_seconds: 300,
-              idle_timeout_seconds: 30,
-              max_concurrent_per_visitor: 1,
-              disclosure:
-                'AyushLM Live uses Google Gemini Free Tier to process your voice and relevant public knowledge.',
-            }),
-          })
-        );
+        await setupVoiceWsMock(page);
+        await setupApiRoutes(page);
 
         await page.goto(`${PARENT_ORIGIN}/?theme=${theme}&w=${width}&h=${height}`, {
           waitUntil: 'networkidle',
         });
 
         const frame = page.frameLocator('#ayushlm-frame');
-        await frame.getByRole('heading', { name: 'Ask AyushLM Anything' }).waitFor();
+        await frame.getByRole('heading', { name: 'Talk Naturally with AyushLM' }).waitFor();
 
-        // Check layout inside the iframe document
+        // Capture arrival Blue Glass permission dialog on 1200x800 dark
+        if (width === 1200 && height === 800 && theme === 'dark') {
+          const shot = 'plan-docs/screenshots/embed/embed-permission-dialog.png';
+          await page.screenshot({ path: shot });
+          summary.screenshots.push(shot);
+          summary.arrivalPermissionDialogVerified = true;
+        }
+
+        // Enable Voice inline and verify VoiceOrb + accessible Composer across all viewports
+        await frame.getByRole('button', { name: 'Enable Voice' }).click();
+        await frame.getByText('Listening...').waitFor();
+
         const iframeElement = await page.locator('#ayushlm-frame').elementHandle();
         const childFrame = await iframeElement.contentFrame();
 
@@ -130,8 +206,10 @@ async function run() {
           const header = document.querySelector('header');
           const composer = document.querySelector('textarea[aria-label="Message"]');
           const sidebar = document.querySelector('aside');
+          const orb = document.querySelector('[data-voice-orb-state] canvas');
           const headerBox = header?.getBoundingClientRect();
           const composerBox = composer?.getBoundingClientRect();
+          const orbBox = orb?.getBoundingClientRect();
           return {
             isDark: docEl.classList.contains('dark'),
             horizontalOverflow: docEl.scrollWidth > window.innerWidth,
@@ -141,28 +219,11 @@ async function run() {
             hasSidebar: Boolean(sidebar),
             headerVisible: Boolean(headerBox && headerBox.height > 0 && headerBox.bottom <= window.innerHeight),
             composerVisible: Boolean(composerBox && composerBox.height > 0 && composerBox.bottom <= window.innerHeight + 2),
-          };
-        });
-
-        // Open Live Voice and verify orb & controls reachability on this iframe size
-        await frame.getByRole('button', { name: 'Open AyushLM Live voice' }).click();
-        await frame.getByRole('heading', { name: 'AyushLM Live' }).waitFor();
-        const startVoiceBtn = frame.getByRole('button', { name: 'Start Voice Session' });
-        await startVoiceBtn.scrollIntoViewIfNeeded();
-        const voiceMetrics = await childFrame.evaluate(() => {
-          const orb = document.querySelector('[data-voice-orb-state] canvas');
-          const orbBox = orb?.getBoundingClientRect();
-          return {
-            voiceHorizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,
             orbWidth: orbBox?.width || 0,
             orbHeight: orbBox?.height || 0,
           };
         });
 
-        await frame.getByRole('button', { name: 'Back to Chat' }).click();
-        await frame.getByRole('heading', { name: 'Ask AyushLM Anything' }).waitFor();
-
-        // Capture required dark/light/mobile screenshots
         if (width === 1200 && height === 800 && theme === 'dark') {
           const shot = 'plan-docs/screenshots/embed/embed-dark.png';
           await page.screenshot({ path: shot });
@@ -184,17 +245,16 @@ async function run() {
           width,
           height,
           ...metrics,
-          ...voiceMetrics,
           pageErrors,
         };
         responsiveResults.push(row);
 
         if (
           metrics.horizontalOverflow ||
-          voiceMetrics.voiceHorizontalOverflow ||
           metrics.hasSidebar ||
           !metrics.headerVisible ||
           !metrics.composerVisible ||
+          metrics.orbWidth === 0 ||
           pageErrors.length > 0
         ) {
           throw new Error(`Iframe responsive failure at ${theme} ${width}x${height}: ${JSON.stringify(row)}`);
@@ -204,89 +264,41 @@ async function run() {
       }
     }
 
-    // 2. Cross-origin postMessage theme sync + SSE streaming + Live Voice capture (1200x800)
+    // 2. Full integrated flow: Consent -> Intro -> postMessage Theme Sync -> Active Conversation + Compact VoiceOrb Dock
     const page = await context.newPage();
     await page.setViewportSize({ width: 1200, height: 800 });
     const errors = [];
     const requestedUrls = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.addInitScript(() => {
-      // Stub WebSocket inside iframe so we can verify real audio capture + session ready + captions in headless Chromium
-      const OrigWS = window.WebSocket;
-      window.WebSocket = class MockLiveWebSocket {
-        constructor(url) {
-          this.url = url;
-          this.readyState = 1;
-          setTimeout(() => {
-            this.onopen?.({});
-            setTimeout(() => {
-              this.onmessage?.({
-                data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }),
-              });
-              setTimeout(() => {
-                this.onmessage?.({
-                  data: JSON.stringify({
-                    type: 'transcript',
-                    role: 'assistant',
-                    text: 'Ayush Raj is pursuing a B.S. in Computer Science and Data Analytics at IIT Patna.',
-                  }),
-                });
-              }, 80);
-            }, 40);
-          }, 20);
-        }
-        send() {}
-        close() {
-          this.readyState = 3;
-        }
-      };
-      void OrigWS;
-    });
-
-    await page.route('**/api/**', async (route) => {
-      const url = route.request().url();
-      requestedUrls.push(url);
-      if (url.includes('/v1/public/chat/completions')) {
-        const sse =
-          'data: {"id":"chatcmpl-embed-1","object":"chat.completion.chunk","model":"ayushlm-v1","choices":[{"index":0,"delta":{"role":"assistant","content":"Ayush Raj is pursuing the **B.S. in Computer Science and Data Analytics (CSDA)** at **IIT Patna** (2024–2028)."},"finish_reason":null}],"citations":[{"id":"edu-1","title":"IIT Patna CSDA","category":"education"}]}\n\n' +
-          'data: {"id":"chatcmpl-embed-1","object":"chat.completion.chunk","model":"ayushlm-v1","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}\n\n' +
-          'data: [DONE]\n\n';
-        return route.fulfill({
-          status: 200,
-          contentType: 'text/event-stream',
-          body: sse,
-        });
-      }
-      if (url.includes('/v1/public/voice/status')) {
-        return route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            enabled: true,
-            provider: 'gemini',
-            model: 'gemini-3.8-live',
-            eligible: true,
-            eligibility_reason: 'validated_configuration',
-            public_knowledge_allowed: true,
-            knowledge_only: true,
-            max_session_seconds: 300,
-            idle_timeout_seconds: 30,
-            max_concurrent_per_visitor: 1,
-            disclosure:
-              'AyushLM Live uses Google Gemini Free Tier to process your voice and relevant public knowledge.',
-          }),
-        });
-      }
-      return route.fulfill({ status: 403, body: JSON.stringify({ error: 'Forbidden in embed' }) });
-    });
+    await setupVoiceWsMock(page);
+    await setupApiRoutes(page, requestedUrls);
 
     await page.goto(`${PARENT_ORIGIN}/?theme=dark&w=1200&h=800`, { waitUntil: 'networkidle' });
     const frame = page.frameLocator('#ayushlm-frame');
     const iframeEl = await page.locator('#ayushlm-frame').elementHandle();
     const childFrame = await iframeEl.contentFrame();
 
-    // Test cross-origin postMessage theme synchronization (dark -> light -> dark)
+    // Consent to voice
+    await frame.getByRole('button', { name: 'Enable Voice' }).click();
+    await frame.getByText('Listening...').waitFor();
+    await frame.getByRole('button', { name: 'Toggle live captions' }).click();
+    await frame.getByText("Hello, and welcome! I'm AyushLM").waitFor();
+
+    const introCount = await childFrame.evaluate(() =>
+      window.__embedWsLog?.[0]?.sent?.filter((s) => s.includes('"intro"')).length || 0
+    );
+    if (introCount !== 1) {
+      throw new Error(`Expected exactly 1 intro trigger, got ${introCount}`);
+    }
+    summary.spokenIntroVerified = true;
+    summary.inlineVoiceVerified = true;
+
+    const voiceShot = 'plan-docs/screenshots/embed/embed-live-voice.png';
+    await page.screenshot({ path: voiceShot });
+    summary.screenshots.push(voiceShot);
+
+    // Cross-origin postMessage theme sync (dark -> light -> dark)
     await page.evaluate((targetOrigin) => {
       const iframe = document.getElementById('ayushlm-frame');
       iframe.contentWindow.postMessage({ type: 'ayushlm:theme', theme: 'light' }, targetOrigin);
@@ -304,7 +316,7 @@ async function run() {
     if (!afterDark) throw new Error('postMessage dark theme sync failed');
     summary.postMessageSync = true;
 
-    // Test SSE text conversation inside iframe
+    // Send typed message while voice is active -> transitions to MessageList + compact VoiceOrb dock above Composer
     const textarea = frame.getByRole('textbox', { name: 'Message' });
     await textarea.fill('Who is Ayush Raj and what is he studying at IIT Patna?');
     await frame.getByRole('button', { name: 'Send message' }).click();
@@ -322,18 +334,6 @@ async function run() {
     const activeShot = 'plan-docs/screenshots/embed/embed-active-conversation.png';
     await page.screenshot({ path: activeShot });
     summary.screenshots.push(activeShot);
-
-    // Test Embedded Live Voice + Captions inside iframe
-    await frame.getByRole('button', { name: 'Open AyushLM Live voice' }).click();
-    await frame.getByRole('button', { name: 'Toggle live captions' }).click();
-    await frame.getByRole('button', { name: 'Start Voice Session' }).click();
-    await frame.getByText('Listening...').waitFor();
-    await frame.getByText('Ayush Raj is pursuing a B.S.').waitFor();
-    summary.liveVoiceVerified = true;
-
-    const voiceShot = 'plan-docs/screenshots/embed/embed-live-voice.png';
-    await page.screenshot({ path: voiceShot });
-    summary.screenshots.push(voiceShot);
 
     await frame.getByRole('button', { name: 'End voice session' }).click();
     await page.close();

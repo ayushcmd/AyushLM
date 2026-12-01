@@ -1,363 +1,66 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Globe, Mic, MicOff, PhoneOff, Captions, AlertCircle, Sparkles, ExternalLink } from 'lucide-react';
-import { api, publicApi } from '../../api/client';
-import type { VoiceStatusResponse } from '../../types';
-import { LiveVoiceAudioEngine, isVoiceAudioSupported } from '../../voice/audioEngine';
-import { VoiceOrb, type VoiceSessionState } from './VoiceOrb';
+import React, { useRef } from 'react';
+import {
+  ArrowLeft,
+  Globe,
+  Mic,
+  MicOff,
+  PhoneOff,
+  Captions,
+  AlertCircle,
+  Sparkles,
+  ExternalLink,
+  RotateCcw,
+  X,
+} from 'lucide-react';
+import { VoiceOrb } from './VoiceOrb';
+import { AmbientParticles } from '../chat/AmbientParticles';
+import { useTheme } from '../../context/ThemeContext';
 import { FULL_APP_URL } from '../../utils/embed';
+import {
+  useLiveVoice,
+  VOICE_STATE_LABELS,
+  type LiveVoiceController,
+} from '../../voice/useLiveVoice';
 
 interface LiveVoiceViewProps {
   onBackToChat: () => void;
   embedded?: boolean;
   fullAppUrl?: string;
+  variant?: 'standalone' | 'embedded-inline';
+  hasMessages?: boolean;
+  voiceController?: LiveVoiceController;
+  onSelectPrompt?: (prompt: string) => void;
+  onRetryVoice?: () => void;
 }
 
-const DEFAULT_DISCLOSURE =
-  'AyushLM Live uses Google Gemini Free Tier to process your voice and relevant public knowledge. Under Google Free Tier terms, submitted audio and context may be used by Google to improve its products. Please avoid sharing sensitive or private information.';
+const EMBED_SUGGESTIONS = [
+  {
+    category: 'Identity & Journey',
+    text: 'Who is Ayush Raj and what is he studying at IIT Patna?',
+  },
+  {
+    category: 'Projects Inventory',
+    text: 'Give me a detailed point-by-point summary of all his verified projects.',
+  },
+  {
+    category: 'General & Technical',
+    text: 'Explain how transformer attention works and show a tiny Python snippet.',
+  },
+  {
+    category: 'Creative & Casual',
+    text: 'Imagine Ayush Raj builds a billion-dollar AI startup — pitch the story!',
+  },
+];
 
-const STATE_LABELS: Record<VoiceSessionState, string> = {
-  idle: 'Idle...',
-  requesting_permission: 'Requesting microphone...',
-  connecting: 'Connecting...',
-  listening: 'Listening...',
-  processing: 'Thinking...',
-  speaking: 'Speaking...',
-  muted: 'Muted',
-  disconnected: 'Disconnected',
-  error: 'Connection Error',
-};
-
-function mapMicrophoneError(err: unknown, embedded = false): { message: string; isPermissionOrEmbedBlocked: boolean } {
-  const name = (err as any)?.name || '';
-  const msg = (err as any)?.message || '';
-  if (msg === 'INSECURE_CONTEXT') {
-    return {
-      message: 'Live voice requires a secure HTTPS connection for microphone access.',
-      isPermissionOrEmbedBlocked: true,
-    };
-  }
-  if (msg === 'UNSUPPORTED_BROWSER') {
-    return {
-      message: embedded
-        ? 'Your browser or embedded iframe permissions do not support real-time microphone capture here.'
-        : 'Your browser does not support real-time microphone audio capture.',
-      isPermissionOrEmbedBlocked: true,
-    };
-  }
-  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
-    return {
-      message: embedded
-        ? 'Microphone access was blocked in this embedded view. Check browser site permissions or open Full AyushLM in a new tab.'
-        : 'Microphone access was denied. Please allow microphone permissions in your browser and try again.',
-      isPermissionOrEmbedBlocked: true,
-    };
-  }
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return {
-      message: 'No microphone was detected on this device.',
-      isPermissionOrEmbedBlocked: false,
-    };
-  }
-  return {
-    message: 'Unable to access your microphone. Please check your audio device settings.',
-    isPermissionOrEmbedBlocked: false,
-  };
-}
-
-function mapSessionEndReason(reason?: string): string | null {
-  switch (reason) {
-    case 'max_duration':
-      return 'Session ended after reaching the 5-minute maximum duration.';
-    case 'idle_timeout':
-      return 'Session ended due to inactivity.';
-    case 'provider_go_away':
-      return 'Live voice session closed by the provider. You can start a new session anytime.';
-    case 'upstream_error':
-    case 'error_upstream_closed':
-      return 'Live voice provider encountered an unexpected error.';
-    default:
-      return null;
-  }
-}
-
-export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({
-  onBackToChat,
-  embedded = false,
-  fullAppUrl = FULL_APP_URL,
-}) => {
-  const voiceApi = embedded ? publicApi : api;
-  const [statusInfo, setStatusInfo] = useState<VoiceStatusResponse | null>(null);
-  const [statusLoading, setStatusLoading] = useState(true);
-  const [sessionState, setSessionState] = useState<VoiceSessionState>('idle');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [showFullAppFallback, setShowFullAppFallback] = useState(false);
-  const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
-  const [isMuted, setIsMuted] = useState(false);
-  const [audioLevel, setAudioLevel] = useState(0);
-  const [showCaptions, setShowCaptions] = useState(false);
-  const [captionText, setCaptionText] = useState<{ role: 'user' | 'assistant'; text: string } | null>(null);
-  const [activeModel, setActiveModel] = useState<string>('gemini-3.8-live');
-
-  const wsRef = useRef<WebSocket | null>(null);
-  const engineRef = useRef<LiveVoiceAudioEngine | null>(null);
-  const mutedRef = useRef(false);
-  const isMountedRef = useRef(true);
-  const levelRafRef = useRef<number>(0);
-
-  mutedRef.current = isMuted;
-
-  const cleanupSession = useCallback((nextState: VoiceSessionState = 'disconnected') => {
-    if (levelRafRef.current) {
-      cancelAnimationFrame(levelRafRef.current);
-      levelRafRef.current = 0;
-    }
-
-    if (wsRef.current) {
-      const ws = wsRef.current;
-      wsRef.current = null;
-      try {
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ type: 'stop' }));
-        }
-        ws.close(1000, 'client_ended');
-      } catch {
-        // Ignore close errors
-      }
-    }
-
-    if (engineRef.current) {
-      engineRef.current.dispose();
-      engineRef.current = null;
-    }
-
-    if (isMountedRef.current) {
-      setAudioLevel(0);
-      setIsMuted(false);
-      setSessionState(nextState);
-    }
-  }, []);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    let active = true;
-    voiceApi
-      .getVoiceStatus()
-      .then((data) => {
-        if (!active) return;
-        setStatusInfo(data);
-        if (data.model) setActiveModel(data.model);
-      })
-      .catch(() => {
-        if (!active) return;
-        setStatusInfo(null);
-      })
-      .finally(() => {
-        if (active) setStatusLoading(false);
-      });
-
-    const handlePageHide = () => {
-      cleanupSession('disconnected');
-    };
-    window.addEventListener('pagehide', handlePageHide);
-
-    return () => {
-      active = false;
-      isMountedRef.current = false;
-      window.removeEventListener('pagehide', handlePageHide);
-      cleanupSession('disconnected');
-    };
-  }, [cleanupSession, voiceApi]);
-
-  const startOutputMeter = useCallback(() => {
-    if (levelRafRef.current) cancelAnimationFrame(levelRafRef.current);
-    const poll = () => {
-      if (!isMountedRef.current || !engineRef.current) return;
-      if (engineRef.current.isPlaying()) {
-        setAudioLevel(engineRef.current.getOutputLevel());
-      }
-      levelRafRef.current = requestAnimationFrame(poll);
-    };
-    levelRafRef.current = requestAnimationFrame(poll);
-  }, []);
-
-  const handleStartSession = async () => {
-    setErrorMessage(null);
-    setShowFullAppFallback(false);
-    setNoticeMessage(null);
-    setCaptionText(null);
-
-    if (typeof window !== 'undefined' && window.isSecureContext === false) {
-      const mapped = mapMicrophoneError(new Error('INSECURE_CONTEXT'), embedded);
-      setSessionState('error');
-      setErrorMessage(mapped.message);
-      setShowFullAppFallback(embedded && mapped.isPermissionOrEmbedBlocked);
-      return;
-    }
-
-    if (!isVoiceAudioSupported()) {
-      const mapped = mapMicrophoneError(new Error('UNSUPPORTED_BROWSER'), embedded);
-      setSessionState('error');
-      setErrorMessage(mapped.message);
-      setShowFullAppFallback(embedded && mapped.isPermissionOrEmbedBlocked);
-      return;
-    }
-
-    if (statusInfo && !statusInfo.enabled) {
-      setSessionState('error');
-      setErrorMessage('AyushLM Live voice is currently disabled by the owner.');
-      return;
-    }
-
-    setSessionState('requesting_permission');
-    const engine = new LiveVoiceAudioEngine({
-      onAudioChunk: (base64) => {
-        if (wsRef.current?.readyState === WebSocket.OPEN) {
-          wsRef.current.send(JSON.stringify({ type: 'audio', data: base64 }));
-        }
-      },
-      onInputLevel: (lvl) => {
-        if (isMountedRef.current && !engine.isPlaying() && !mutedRef.current) {
-          setAudioLevel(lvl);
-        }
-      },
-      onOutputStateChange: (playing) => {
-        if (!isMountedRef.current) return;
-        if (playing) {
-          setSessionState('speaking');
-        } else {
-          setSessionState(mutedRef.current ? 'muted' : 'listening');
-          setAudioLevel(0);
-        }
-      },
-    });
-    engineRef.current = engine;
-
-    try {
-      await engine.startCapture();
-    } catch (err) {
-      cleanupSession('error');
-      const mapped = mapMicrophoneError(err, embedded);
-      setErrorMessage(mapped.message);
-      setShowFullAppFallback(embedded && mapped.isPermissionOrEmbedBlocked);
-      return;
-    }
-
-    setSessionState('connecting');
-    const ws = new WebSocket(voiceApi.getVoiceWsUrl());
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      startOutputMeter();
-    };
-
-    ws.onmessage = (event) => {
-      if (!isMountedRef.current) return;
-      let msg: any;
-      try {
-        msg = JSON.parse(String(event.data));
-      } catch {
-        return;
-      }
-
-      if (msg.type === 'session_ready') {
-        if (msg.model) setActiveModel(msg.model);
-        setSessionState(mutedRef.current ? 'muted' : 'listening');
-        return;
-      }
-
-      if (msg.type === 'tool_status') {
-        if (msg.status === 'searching' && !engine.isPlaying()) {
-          setSessionState('processing');
-        }
-        return;
-      }
-
-      if (msg.type === 'audio' && typeof msg.data === 'string') {
-        engine.enqueueOutputAudio(msg.data);
-        return;
-      }
-
-      if (msg.type === 'interrupted') {
-        engine.clearPlaybackQueue();
-        setSessionState(mutedRef.current ? 'muted' : 'listening');
-        return;
-      }
-
-      if (msg.type === 'transcript' && typeof msg.text === 'string') {
-        setCaptionText({
-          role: msg.role === 'user' ? 'user' : 'assistant',
-          text: msg.text,
-        });
-        return;
-      }
-
-      if (msg.type === 'turn_complete') {
-        if (!engine.isPlaying()) {
-          setSessionState(mutedRef.current ? 'muted' : 'listening');
-        }
-        return;
-      }
-
-      if (msg.type === 'error') {
-        setErrorMessage(msg.message || 'Voice session error occurred.');
-        cleanupSession('error');
-        return;
-      }
-
-      if (msg.type === 'session_ended') {
-        const notice = mapSessionEndReason(msg.reason);
-        if (notice) setNoticeMessage(notice);
-        cleanupSession('disconnected');
-      }
-    };
-
-    ws.onerror = () => {
-      if (!isMountedRef.current) return;
-      setErrorMessage('Could not establish a live voice connection. Please try again.');
-      cleanupSession('error');
-    };
-
-    ws.onclose = (ev) => {
-      if (!isMountedRef.current || !wsRef.current) return;
-      if (ev.code !== 1000 && ev.code !== 1001) {
-        setErrorMessage('Voice connection closed unexpectedly.');
-        cleanupSession('error');
-      } else {
-        cleanupSession('disconnected');
-      }
-    };
-  };
-
-  const handleToggleMute = () => {
-    if (!engineRef.current) return;
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    engineRef.current.setMuted(nextMuted);
-    if (!engineRef.current.isPlaying()) {
-      setSessionState(nextMuted ? 'muted' : 'listening');
-    }
-  };
-
-  const handleEndSession = () => {
-    setNoticeMessage('Voice session ended.');
-    cleanupSession('idle');
-  };
+const StandaloneLiveVoiceView: React.FC<
+  Pick<LiveVoiceViewProps, 'onBackToChat' | 'embedded' | 'fullAppUrl'>
+> = ({ onBackToChat, embedded = false, fullAppUrl = FULL_APP_URL }) => {
+  const voice = useLiveVoice({ embedded });
 
   const handleBack = () => {
-    cleanupSession('disconnected');
+    voice.cleanupSession('disconnected');
     onBackToChat();
   };
-
-  const isSessionActive =
-    sessionState === 'requesting_permission' ||
-    sessionState === 'connecting' ||
-    sessionState === 'listening' ||
-    sessionState === 'processing' ||
-    sessionState === 'speaking' ||
-    sessionState === 'muted';
-
-  const disclosureText = statusInfo?.disclosure || DEFAULT_DISCLOSURE;
-  const voiceEnabled = statusInfo?.enabled ?? true;
 
   return (
     <section
@@ -386,11 +89,11 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({
 
           <button
             type="button"
-            onClick={() => setShowCaptions((prev) => !prev)}
-            aria-pressed={showCaptions}
+            onClick={() => voice.setShowCaptions((prev) => !prev)}
+            aria-pressed={voice.showCaptions}
             aria-label="Toggle live captions"
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-full glass-panel text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
-              showCaptions
+              voice.showCaptions
                 ? 'text-[var(--accent)] border-[var(--border-glass-hover)]'
                 : 'text-[var(--text-muted)]'
             }`}
@@ -413,44 +116,44 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({
         </div>
 
         {/* Central Blue Glass Orb */}
-        <VoiceOrb state={sessionState} audioLevel={audioLevel} />
+        <VoiceOrb state={voice.sessionState} audioLevel={voice.audioLevel} />
 
         {/* Live Session State */}
         <div aria-live="polite" className="space-y-1.5 min-h-[28px]">
           <p className="text-sm font-medium tracking-wide text-[var(--accent)]">
-            {STATE_LABELS[sessionState]}
+            {VOICE_STATE_LABELS[voice.sessionState]}
           </p>
-          {isSessionActive && (
+          {voice.isSessionActive && (
             <p className="text-[11px] text-[var(--text-muted)]">
-              {embedded ? '' : `${activeModel} \u2022 `}
-              {isMuted ? 'Microphone muted' : 'Speak naturally or interrupt anytime'}
+              {embedded ? '' : `${voice.activeModel} \u2022 `}
+              {voice.isMuted ? 'Microphone muted' : 'Speak naturally or interrupt anytime'}
             </p>
           )}
         </div>
 
         {/* Optional Ephemeral Captions */}
-        {showCaptions && captionText && (
+        {voice.showCaptions && voice.captionText && (
           <div
             className="glass-panel px-4 py-2.5 max-w-lg w-full text-xs text-[var(--text-primary)] leading-relaxed"
             aria-live="polite"
           >
             <span className="font-semibold text-[var(--accent)] mr-1.5">
-              {captionText.role === 'user' ? 'You:' : 'AyushLM:'}
+              {voice.captionText.role === 'user' ? 'You:' : 'AyushLM:'}
             </span>
-            <span>{captionText.text}</span>
+            <span>{voice.captionText.text}</span>
           </div>
         )}
 
         {/* Error / Notice Banners */}
-        {errorMessage && (
+        {voice.errorMessage && (
           <div
             role="alert"
             className="glass-panel px-4 py-3 max-w-md w-full border-red-500/40 bg-red-950/25 text-xs text-red-200 flex items-start gap-2.5 text-left"
           >
             <AlertCircle size={16} className="shrink-0 text-red-400 mt-0.5" />
             <div className="space-y-2 flex-1">
-              <p>{errorMessage}</p>
-              {showFullAppFallback && (
+              <p>{voice.errorMessage}</p>
+              {voice.showFullAppFallback && (
                 <a
                   href={fullAppUrl}
                   target="_blank"
@@ -465,25 +168,27 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({
           </div>
         )}
 
-        {!errorMessage && noticeMessage && (
+        {!voice.errorMessage && voice.noticeMessage && (
           <div className="glass-panel px-4 py-2.5 max-w-md w-full text-xs text-[var(--text-secondary)]">
-            {noticeMessage}
+            {voice.noticeMessage}
           </div>
         )}
 
         {/* Consent Disclosure & Start Trigger when Idle / Disconnected / Error */}
-        {!isSessionActive && (
+        {!voice.isSessionActive && (
           <div className="glass-panel p-4 sm:p-5 max-w-md w-full space-y-3.5 text-left">
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{disclosureText}</p>
-            {!statusLoading && !voiceEnabled && (
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              {voice.disclosureText}
+            </p>
+            {!voice.statusLoading && !voice.voiceEnabled && (
               <p className="text-xs text-amber-300">
                 Live voice is currently disabled in gateway configuration.
               </p>
             )}
             <button
               type="button"
-              onClick={handleStartSession}
-              disabled={!statusLoading && !voiceEnabled}
+              onClick={() => void voice.startSession()}
+              disabled={!voice.statusLoading && !voice.voiceEnabled}
               className="w-full min-h-[44px] rounded-full px-5 py-2.5 text-sm font-semibold flex items-center justify-center gap-2 bg-gradient-to-b from-[var(--send-top)] to-[var(--send-bottom)] text-[var(--send-ink)] shadow-md hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] transition-all"
             >
               <Sparkles size={15} />
@@ -493,26 +198,26 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({
         )}
 
         {/* Active Session Controls */}
-        {isSessionActive && (
+        {voice.isSessionActive && (
           <div className="flex items-center justify-center gap-4 pt-1">
             <button
               type="button"
-              onClick={handleToggleMute}
-              aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
-              aria-pressed={isMuted}
+              onClick={voice.toggleMute}
+              aria-label={voice.isMuted ? 'Unmute microphone' : 'Mute microphone'}
+              aria-pressed={voice.isMuted}
               className={`w-12 h-12 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
-                isMuted
+                voice.isMuted
                   ? 'bg-slate-700/70 border-slate-400/50 text-slate-200'
                   : 'glass-panel text-[var(--text-primary)] hover:border-[var(--border-glass-hover)]'
               }`}
-              title={isMuted ? 'Unmute microphone' : 'Mute microphone'}
+              title={voice.isMuted ? 'Unmute microphone' : 'Mute microphone'}
             >
-              {isMuted ? <MicOff size={18} /> : <Mic size={18} />}
+              {voice.isMuted ? <MicOff size={18} /> : <Mic size={18} />}
             </button>
 
             <button
               type="button"
-              onClick={handleEndSession}
+              onClick={voice.endSession}
               aria-label="End voice session"
               className="w-12 h-12 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center bg-rose-700/90 hover:bg-rose-600 text-white shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
               title="End voice session"
@@ -523,5 +228,282 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({
         )}
       </div>
     </section>
+  );
+};
+
+const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
+  onBackToChat,
+  fullAppUrl = FULL_APP_URL,
+  hasMessages = false,
+  voiceController,
+  onSelectPrompt,
+  onRetryVoice,
+}) => {
+  const logoRef = useRef<HTMLImageElement>(null);
+  const { animatedBackground } = useTheme();
+  const fallbackVoice = useLiveVoice({ embedded: true, deferStatusFetch: true });
+  const voice = voiceController ?? fallbackVoice;
+
+  const compactControls = (
+    <div className="flex items-center justify-center gap-2 flex-wrap">
+      {voice.isSessionActive ? (
+        <>
+          <button
+            type="button"
+            onClick={voice.toggleMute}
+            aria-label={voice.isMuted ? 'Unmute microphone' : 'Mute microphone'}
+            aria-pressed={voice.isMuted}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
+              voice.isMuted
+                ? 'bg-slate-700/70 border-slate-400/50 text-slate-100'
+                : 'glass-panel text-[var(--text-primary)] hover:border-[var(--border-glass-hover)]'
+            }`}
+            title={voice.isMuted ? 'Unmute microphone' : 'Mute microphone'}
+          >
+            {voice.isMuted ? <MicOff size={14} /> : <Mic size={14} />}
+            <span>{voice.isMuted ? 'Unmute' : 'Mute'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => voice.setShowCaptions((prev) => !prev)}
+            aria-pressed={voice.showCaptions}
+            aria-label="Toggle live captions"
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full glass-panel text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
+              voice.showCaptions
+                ? 'text-[var(--accent)] border-[var(--border-glass-hover)]'
+                : 'text-[var(--text-secondary)]'
+            }`}
+            title="Toggle live captions"
+          >
+            <Captions size={14} />
+            <span>Captions</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              voice.endSession();
+              onBackToChat();
+            }}
+            aria-label="End voice session"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full bg-rose-700/90 hover:bg-rose-600 text-white text-xs font-medium shadow-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+            title="End voice session"
+          >
+            <PhoneOff size={14} />
+            <span>End Voice</span>
+          </button>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => (onRetryVoice ? onRetryVoice() : void voice.startSession())}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full bg-gradient-to-b from-[var(--send-top)] to-[var(--send-bottom)] text-[var(--send-ink)] text-xs font-semibold shadow-sm hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+          >
+            <RotateCcw size={13} />
+            <span>Retry Voice</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              voice.clearError();
+              onBackToChat();
+            }}
+            aria-label="Close voice panel"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full glass-panel text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <X size={13} />
+            <span>Use Text Only</span>
+          </button>
+        </>
+      )}
+    </div>
+  );
+
+  // Compact dock above Composer when conversation messages exist
+  if (hasMessages) {
+    return (
+      <section
+        aria-label="AyushLM Integrated Live Voice"
+        className="shrink-0 w-[min(96%,72rem)] mx-auto mb-1.5 px-3 py-2 glass-panel flex flex-col gap-2"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <VoiceOrb
+              state={voice.sessionState}
+              audioLevel={voice.audioLevel}
+              sizeClass="w-[64px] h-[64px] sm:w-[76px] sm:h-[76px]"
+            />
+            <div className="min-w-0 text-left" aria-live="polite">
+              <p className="text-xs sm:text-sm font-semibold text-[var(--accent)] truncate">
+                {VOICE_STATE_LABELS[voice.sessionState]}
+              </p>
+              <p className="text-[11px] text-[var(--text-muted)] truncate">
+                {voice.isMuted ? 'Microphone muted' : 'Public Knowledge • Talk or type below'}
+              </p>
+            </div>
+          </div>
+
+          {compactControls}
+        </div>
+
+        {voice.showCaptions && voice.captionText && (
+          <div
+            className="px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-glass)] text-xs text-[var(--text-primary)] leading-snug"
+            aria-live="polite"
+          >
+            <span className="font-semibold text-[var(--accent)] mr-1.5">
+              {voice.captionText.role === 'user' ? 'You:' : 'AyushLM:'}
+            </span>
+            <span>{voice.captionText.text}</span>
+          </div>
+        )}
+
+        {voice.errorMessage && (
+          <div
+            role="alert"
+            className="px-3 py-2 rounded-xl border border-red-500/40 bg-red-950/25 text-xs text-red-200 flex items-center justify-between gap-2 flex-wrap"
+          >
+            <span className="flex items-center gap-1.5">
+              <AlertCircle size={14} className="shrink-0 text-red-400" />
+              <span>{voice.errorMessage}</span>
+            </span>
+            {voice.showFullAppFallback && (
+              <a
+                href={fullAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
+              >
+                <span>Open Full AyushLM</span>
+                <ExternalLink size={12} />
+              </a>
+            )}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  // Center workspace unified voice + welcome view before first typed message
+  return (
+    <section
+      aria-label="AyushLM Integrated Live Voice"
+      className="welcome-scroll"
+      style={{ position: 'relative', isolation: 'isolate' }}
+    >
+      {animatedBackground && <AmbientParticles anchorRef={logoRef} />}
+      <div className="welcome-content embed-voice-welcome" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="flex flex-col items-center space-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <img
+              ref={logoRef}
+              src="/branding/logo.webp"
+              alt="AyushLM"
+              className="w-9 h-9 sm:w-11 sm:h-11 object-contain"
+            />
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              Ask AyushLM Anything
+            </h1>
+          </div>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-lg">
+            Verified intelligence on Ayush Raj&apos;s work and portfolio, in live voice and text.
+          </p>
+        </div>
+
+        {/* Centered Reactive Orb */}
+        <div className="flex flex-col items-center gap-2">
+          <VoiceOrb
+            state={voice.sessionState}
+            audioLevel={voice.audioLevel}
+            sizeClass="w-[clamp(108px,20dvh,172px)] h-[clamp(108px,20dvh,172px)] sm:w-[clamp(124px,22dvh,190px)] sm:h-[clamp(124px,22dvh,190px)]"
+          />
+
+          <div aria-live="polite" className="space-y-1">
+            <p className="text-sm font-medium tracking-wide text-[var(--accent)]">
+              {VOICE_STATE_LABELS[voice.sessionState]}
+            </p>
+            {voice.isSessionActive && (
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Public Knowledge &bull; {voice.isMuted ? 'Microphone muted' : 'Speak naturally or type below'}
+              </p>
+            )}
+          </div>
+
+          {voice.showCaptions && voice.captionText && (
+            <div
+              className="glass-panel px-3.5 py-2 max-w-lg w-full text-xs text-[var(--text-primary)] leading-relaxed"
+              aria-live="polite"
+            >
+              <span className="font-semibold text-[var(--accent)] mr-1.5">
+                {voice.captionText.role === 'user' ? 'You:' : 'AyushLM:'}
+              </span>
+              <span>{voice.captionText.text}</span>
+            </div>
+          )}
+
+          {voice.errorMessage && (
+            <div
+              role="alert"
+              className="glass-panel px-4 py-2.5 max-w-md w-full border-red-500/40 bg-red-950/25 text-xs text-red-200 flex items-start gap-2.5 text-left"
+            >
+              <AlertCircle size={15} className="shrink-0 text-red-400 mt-0.5" />
+              <div className="space-y-1.5 flex-1">
+                <p>{voice.errorMessage}</p>
+                {voice.showFullAppFallback && (
+                  <a
+                    href={fullAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)] hover:underline"
+                  >
+                    <span>Open Full AyushLM</span>
+                    <ExternalLink size={12} />
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
+          {compactControls}
+        </div>
+
+        {/* Retained Suggested Questions (compact grid) */}
+        {onSelectPrompt && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 w-full">
+            {EMBED_SUGGESTIONS.map((s, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => onSelectPrompt(s.text)}
+                className="glass-card suggestion embed-suggestion flex flex-col text-left"
+              >
+                <span className="text-[11px] font-semibold text-[var(--accent)] mb-0.5">
+                  {s.category}
+                </span>
+                <span className="text-xs sm:text-sm text-[var(--text-primary)] leading-snug">
+                  &ldquo;{s.text}&rdquo;
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export const LiveVoiceView: React.FC<LiveVoiceViewProps> = (props) => {
+  if (props.variant === 'embedded-inline') {
+    return <EmbeddedInlineLiveVoiceView {...props} />;
+  }
+  return (
+    <StandaloneLiveVoiceView
+      onBackToChat={props.onBackToChat}
+      embedded={props.embedded}
+      fullAppUrl={props.fullAppUrl}
+    />
   );
 };

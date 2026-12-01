@@ -1,3 +1,19 @@
+# Session handoff — Embedded Integrated Voice & Spoken Introduction, 2026-12-01
+
+**EMBEDDED INTEGRATED VOICE VERIFIED — READY FOR OWNER MERGE**
+
+Branch `feat/embed-integrated-voice`, branched from `origin/main` (`b2826fe`, PR #28 merged).
+
+Completed:
+1. Added `VoicePermissionModal.tsx` on `/embed` arrival offering **Enable Voice** and **Continue with Text**, requesting microphone capture only after explicit consent and avoiding repeated prompts across reloads when declined.
+2. Added server-controlled one-time `{ type: 'intro' }` trigger in `apps/gateway/src/voice/sessionManager.ts` (`EMBED_VOICE_INTRODUCTION_TEXT`) speaking AyushLM's welcome verbatim via Gemini Live (`gemini-3.8-live`) once per visitor session (`sessionStorage` prevents replay on refresh).
+3. Extracted shared `apps/web/src/voice/useLiveVoice.ts` hook and added `variant="embedded-inline"` in `LiveVoiceView.tsx` + `sizeClass` on `VoiceOrb.tsx` so `VoiceOrb` renders centered above the always-accessible `Composer` (transitioning to a compact dock above `Composer` when chat messages exist), with Mute/Captions/End Voice controls and mutual interruption coordination between typed SSE turns and voice playback.
+4. Added regression tests (`apps/gateway/tests/embed_security.test.ts`, `apps/web/tests/embed_mode.test.tsx`) and updated cross-origin Playwright harness (`scripts/verify_embed_mode.mjs`) capturing 6 screenshots in `plan-docs/screenshots/embed/` across 14 responsive viewports (7 sizes × 2 themes).
+
+Exact next action: Owner reviews PR (`feat/embed-integrated-voice` -> `main`), verifies GitHub CI, and merges manually. Do not automatically merge or publish a release.
+
+---
+
 # Session handoff — Secure Embedded Chat & Live Voice Mode, 2026-12-01
 
 **EMBEDDED AYUSHLM VERIFIED — READY FOR OWNER MERGE**

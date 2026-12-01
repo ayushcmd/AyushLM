@@ -22,6 +22,7 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
     document.documentElement.classList.add('dark');
     window.history.replaceState({}, '', '/');
 
@@ -436,7 +437,11 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
     });
     await flush();
 
-    const voiceBtn = container.querySelector('button[aria-label="Open AyushLM Live voice"]') as HTMLButtonElement;
+    const voiceBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    expect(voiceBtn).toBeTruthy();
+
     await act(async () => {
       voiceBtn.click();
     });
@@ -447,17 +452,284 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
       expect.objectContaining({ credentials: 'omit' })
     );
 
-    const startBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Start Voice Session')
-    ) as HTMLButtonElement;
-    await act(async () => {
-      startBtn.click();
-    });
-    await flush();
-
     const alertEl = container.querySelector('[role="alert"]');
     expect(alertEl?.textContent).toMatch(/embedded view/i);
     expect(alertEl?.querySelector('a[href*="https://ayushlm.pages.dev"]')).toBeTruthy();
+    expect(sessionStorage.getItem('ayushlm_embed_voice_decision')).toBe('declined');
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it('prompts once on first /embed arrival and does not repeatedly prompt after Continue with Text', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    const getUserMediaSpy = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaSpy },
+    });
+    const wsSpy = vi.fn();
+    vi.stubGlobal('WebSocket', wsSpy);
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // Arrival dialog renders without prematurely requesting mic or opening WebSocket
+    expect(container.textContent).toContain('Talk Naturally with AyushLM');
+    const enableBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    const textBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Continue with Text')
+    ) as HTMLButtonElement;
+    expect(enableBtn).toBeTruthy();
+    expect(textBtn).toBeTruthy();
+    expect(getUserMediaSpy).not.toHaveBeenCalled();
+    expect(wsSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      textBtn.click();
+    });
+    await flush();
+
+    expect(container.textContent).not.toContain('Talk Naturally with AyushLM');
+    expect(sessionStorage.getItem('ayushlm_embed_voice_decision')).toBe('declined');
+    expect(getUserMediaSpy).not.toHaveBeenCalled();
+    expect(wsSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      root.unmount();
+    });
+
+    // Simulate reload: dialog must NOT reappear
+    const root2 = createRoot(container);
+    await act(async () => {
+      root2.render(<App />);
+    });
+    await flush();
+
+    expect(container.textContent).not.toContain('Talk Naturally with AyushLM');
+
+    await act(async () => {
+      root2.unmount();
+    });
+  });
+
+  it('plays native spoken intro once per session, renders inline VoiceOrb above accessible Composer, coordinates typed/spoken turns, and releases mic/WS on end', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    const trackStopSpy = vi.fn();
+    const getUserMediaSpy = vi.fn().mockResolvedValue({
+      getAudioTracks: () => [{ enabled: true, stop: trackStopSpy }],
+      getTracks: () => [{ stop: trackStopSpy }],
+    });
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaSpy },
+    });
+
+    const audioStopSpy = vi.fn();
+    const AudioCtxMock = vi.fn().mockImplementation(() => ({
+      state: 'running',
+      sampleRate: 16000,
+      currentTime: 0,
+      destination: {},
+      resume: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
+      createScriptProcessor: () => ({
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        onaudioprocess: null,
+      }),
+      createAnalyser: () => ({
+        fftSize: 256,
+        frequencyBinCount: 128,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn(),
+      }),
+      createBuffer: () => ({
+        duration: 0.5,
+        getChannelData: () => new Float32Array(12000),
+      }),
+      createBufferSource: () => ({
+        buffer: null,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        start: vi.fn(),
+        stop: audioStopSpy,
+        onended: null,
+      }),
+    }));
+    (window as any).AudioContext = AudioCtxMock;
+
+    const wsInstances: Array<{
+      url: string;
+      sent: string[];
+      readyState: number;
+      onopen?: (ev: any) => void;
+      onmessage?: (ev: any) => void;
+      onclose?: (ev: any) => void;
+      close: ReturnType<typeof vi.fn>;
+    }> = [];
+
+    class MockSocket {
+      url: string;
+      sent: string[] = [];
+      readyState = 1;
+      onopen?: (ev: any) => void;
+      onmessage?: (ev: any) => void;
+      onclose?: (ev: any) => void;
+      close = vi.fn(() => {
+        this.readyState = 3;
+      });
+      constructor(url: string) {
+        this.url = url;
+        wsInstances.push(this);
+      }
+      send(data: string) {
+        this.sent.push(data);
+      }
+    }
+    vi.stubGlobal('WebSocket', MockSocket as any);
+
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes('/v1/public/voice/status')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              enabled: true,
+              provider: 'gemini',
+              model: 'gemini-3.8-live',
+              eligible: true,
+              eligibility_reason: 'validated_configuration',
+              public_knowledge_allowed: true,
+              knowledge_only: true,
+              max_session_seconds: 300,
+              idle_timeout_seconds: 30,
+              max_concurrent_per_visitor: 1,
+              disclosure: 'AyushLM Live uses Google Gemini Free Tier.',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: 'Typed reply while voice paused cleanly.' } }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // 1. Visitor clicks Enable Voice
+    const enableBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      enableBtn.click();
+    });
+    await flush();
+
+    expect(getUserMediaSpy).toHaveBeenCalledTimes(1);
+    expect(wsInstances).toHaveLength(1);
+    expect(wsInstances[0].url).toContain('/v1/public/voice/ws');
+
+    // Integrated layout: VoiceOrb, logo, heading, suggestions, and Composer are ALL present together
+    expect(container.querySelector('[data-voice-orb-state]')).toBeTruthy();
+    expect(container.querySelector('textarea[aria-label="Message"]')).toBeTruthy();
+    expect(container.textContent).toContain('Ask AyushLM Anything');
+    expect(container.querySelector('button[aria-label="Mute microphone"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="Toggle live captions"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="End voice session"]')).toBeTruthy();
+    expect(container.textContent).not.toContain('Back to Chat');
+
+    // 2. Simulate session_ready -> triggers native intro ONCE
+    await act(async () => {
+      wsInstances[0].onopen?.({});
+      wsInstances[0].onmessage?.({
+        data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }),
+      });
+    });
+    await flush();
+
+    expect(wsInstances[0].sent.map((s) => JSON.parse(s))).toContainEqual({ type: 'intro' });
+    expect(sessionStorage.getItem('ayushlm_embed_intro_played')).toBe('1');
+
+    // 3. Simulate spoken audio playing, then visitor sends a typed message -> audio playback clears immediately!
+    const pcmB64 = btoa(String.fromCharCode(0, 0, 12, 0));
+    await act(async () => {
+      wsInstances[0].onmessage?.({
+        data: JSON.stringify({ type: 'audio', data: pcmB64 }),
+      });
+    });
+    expect(container.querySelector('[data-voice-orb-state="speaking"]')).toBeTruthy();
+
+    const textarea = container.querySelector('textarea[aria-label="Message"]') as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+      setter.call(textarea, 'Tell me about his projects');
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      const sendBtn = container.querySelector('button[aria-label="Send message"]') as HTMLButtonElement;
+      sendBtn.click();
+    });
+    await flush();
+
+    // Playing voice audio was stopped immediately when typed turn began, and typed reply rendered alongside compact VoiceOrb dock
+    expect(audioStopSpy).toHaveBeenCalled();
+    expect(container.textContent).toContain('Typed reply while voice paused cleanly.');
+    expect(container.querySelector('[data-voice-orb-state]')).toBeTruthy();
+
+    // 4. End voice session -> releases mic tracks & closes WebSocket
+    const endBtn = container.querySelector('button[aria-label="End voice session"]') as HTMLButtonElement;
+    await act(async () => {
+      endBtn.click();
+    });
+    await flush();
+
+    expect(trackStopSpy).toHaveBeenCalled();
+    expect(wsInstances[0].close).toHaveBeenCalled();
+    expect(container.querySelector('[data-voice-orb-state]')).toBeNull();
+
+    // 5. Re-starting voice in same visitor session does NOT replay intro
+    const reopenVoiceBtn = container.querySelector('button[aria-label="Open AyushLM Live voice"]') as HTMLButtonElement;
+    await act(async () => {
+      reopenVoiceBtn.click();
+    });
+    await flush();
+
+    await act(async () => {
+      wsInstances[1].onopen?.({});
+      wsInstances[1].onmessage?.({
+        data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }),
+      });
+    });
+    await flush();
+
+    expect(wsInstances[1].sent.map((s) => JSON.parse(s))).not.toContainEqual({ type: 'intro' });
 
     await act(async () => {
       root.unmount();
