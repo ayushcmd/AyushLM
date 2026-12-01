@@ -253,6 +253,162 @@
     "plan-docs/screenshots/embed/embed-mobile.png",
     "plan-docs/screenshots/embed/embed-light.png",
     "plan-docs/screenshots/embed/embed-live-voice.png",
-    "plan-docs/screenshots/embed/embed-active-conversation.png"
+    "plan-docs/screenshots/embed/embed-active-conversation.png",
+    "plan-docs/screenshots/embed/themes/dark-desktop.png",
+    "plan-docs/screenshots/embed/themes/dark-mobile.png",
+    "plan-docs/screenshots/embed/themes/light-desktop.png",
+    "plan-docs/screenshots/embed/themes/light-mobile.png",
+    "plan-docs/screenshots/embed/themes/neural-desktop.png",
+    "plan-docs/screenshots/embed/themes/neural-mobile.png",
+    "plan-docs/screenshots/embed/themes/matrix-desktop.png",
+    "plan-docs/screenshots/embed/themes/matrix-mobile.png",
+    "plan-docs/screenshots/embed/themes/times-desktop.png",
+    "plan-docs/screenshots/embed/themes/times-mobile.png",
+    "plan-docs/screenshots/embed/themes/doom-desktop.png",
+    "plan-docs/screenshots/embed/themes/doom-mobile.png",
+    "plan-docs/screenshots/embed/themes/batman-desktop.png",
+    "plan-docs/screenshots/embed/themes/batman-mobile.png"
+  ],
+  "portfolioThemesVerified": [
+    {
+      "themeId": "dark",
+      "vpLabel": "desktop",
+      "palette": "dark",
+      "bgPrimary": "#050d10",
+      "accent": "#78b8c0",
+      "computedBg": "rgb(5, 13, 16)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "dark",
+      "vpLabel": "mobile",
+      "palette": "dark",
+      "bgPrimary": "#050d10",
+      "accent": "#78b8c0",
+      "computedBg": "rgb(5, 13, 16)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "light",
+      "vpLabel": "desktop",
+      "palette": "light",
+      "bgPrimary": "#eaf2f3",
+      "accent": "#2c747e",
+      "computedBg": "rgb(234, 242, 243)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "light",
+      "vpLabel": "mobile",
+      "palette": "light",
+      "bgPrimary": "#eaf2f3",
+      "accent": "#2c747e",
+      "computedBg": "rgb(234, 242, 243)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "neural",
+      "vpLabel": "desktop",
+      "palette": "green",
+      "bgPrimary": "#020805",
+      "accent": "#2cd47e",
+      "computedBg": "rgb(2, 8, 5)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "neural",
+      "vpLabel": "mobile",
+      "palette": "green",
+      "bgPrimary": "#020805",
+      "accent": "#2cd47e",
+      "computedBg": "rgb(2, 8, 5)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "matrix",
+      "vpLabel": "desktop",
+      "palette": "red",
+      "bgPrimary": "#060304",
+      "accent": "#e03e4c",
+      "computedBg": "rgb(6, 3, 4)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "matrix",
+      "vpLabel": "mobile",
+      "palette": "red",
+      "bgPrimary": "#060304",
+      "accent": "#e03e4c",
+      "computedBg": "rgb(6, 3, 4)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "times",
+      "vpLabel": "desktop",
+      "palette": "times",
+      "bgPrimary": "#f4efe4",
+      "accent": "#26231f",
+      "computedBg": "rgb(244, 239, 228)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "times",
+      "vpLabel": "mobile",
+      "palette": "times",
+      "bgPrimary": "#f4efe4",
+      "accent": "#26231f",
+      "computedBg": "rgb(244, 239, 228)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "doom",
+      "vpLabel": "desktop",
+      "palette": "green",
+      "bgPrimary": "#020805",
+      "accent": "#2cd47e",
+      "computedBg": "rgb(2, 8, 5)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "doom",
+      "vpLabel": "mobile",
+      "palette": "green",
+      "bgPrimary": "#020805",
+      "accent": "#2cd47e",
+      "computedBg": "rgb(2, 8, 5)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "batman",
+      "vpLabel": "desktop",
+      "palette": "red",
+      "bgPrimary": "#060304",
+      "accent": "#e03e4c",
+      "computedBg": "rgb(6, 3, 4)",
+      "overflow": false,
+      "hasNavbar": false
+    },
+    {
+      "themeId": "batman",
+      "vpLabel": "mobile",
+      "palette": "red",
+      "bgPrimary": "#060304",
+      "accent": "#e03e4c",
+      "computedBg": "rgb(6, 3, 4)",
+      "overflow": false,
+      "hasNavbar": false
+    }
   ]
 }

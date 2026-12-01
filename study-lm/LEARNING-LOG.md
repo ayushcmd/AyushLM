@@ -1,5 +1,12 @@
 # Learning Log — Chronological Study Record
 
+## Entry 2026-12-01: Multi-theme cross-origin embed normalization and optional context consumers
+
+1. **Identifier Normalization vs. Visual Palette Coupling:** Decoupling external theme identifiers (`dark`, `light`, `neural`/`green`, `matrix`, `times`/`newspaper`, `doom`, `batman`, `system`) from shared CSS visual palettes (`dark`, `light`, `green`, `red`, `times`) keeps cross-origin `postMessage` allowlists strict while eliminating duplicated styles and guaranteeing instant hot-swapping via CSS custom properties without tearing down WebSocket audio or SSE state.
+2. **Optional Theme Context Pattern:** Providing `useOptionalTheme()` alongside `useTheme()` keeps leaf UI components (`MessageItem`) theme-reactive inside `<ThemeProvider>` without breaking isolated component unit tests (`chat_security.test.tsx`, `multi_provider_ui.test.tsx`).
+
+---
+
 ## Entry 2026-12-01: Scoped Cyan Glass embedded theming and Tailwind CSS variable pitfalls
 
 1. **CSS Custom Property Scoping Across Surfaces:** Scoping `.chat-shell-embed` and `html:not(.dark) .chat-shell-embed` CSS variables on the embedded root wrapper cleanly swaps an entire visual palette (surfaces, borders, focus rings, send gradients, modals) while leaving the standalone `:root` Blue Glass and Pearl Glass tokens 100% untouched.

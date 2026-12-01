@@ -46,16 +46,74 @@ export function markEmbedIntroPlayed(): void {
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
+export type EmbedThemeId =
+  | 'dark'
+  | 'light'
+  | 'neural'
+  | 'matrix'
+  | 'times'
+  | 'doom'
+  | 'batman'
+  | 'system';
+
+export type EmbedPaletteId = 'dark' | 'light' | 'green' | 'red' | 'times';
+
+export const EMBED_THEME_ALIASES: Record<string, EmbedThemeId> = {
+  dark: 'dark',
+  light: 'light',
+  neural: 'neural',
+  green: 'neural',
+  matrix: 'matrix',
+  times: 'times',
+  newspaper: 'times',
+  doom: 'doom',
+  batman: 'batman',
+  system: 'system',
+};
+
+export function normalizeEmbedTheme(raw: unknown): EmbedThemeId | null {
+  if (typeof raw !== 'string') return null;
+  const key = raw.trim().toLowerCase();
+  if (!key) return null;
+  return Object.prototype.hasOwnProperty.call(EMBED_THEME_ALIASES, key)
+    ? EMBED_THEME_ALIASES[key]
+    : null;
+}
+
+export function resolveEmbedPalette(
+  theme: EmbedThemeId,
+  systemPrefersDark: boolean
+): EmbedPaletteId {
+  switch (theme) {
+    case 'system':
+      return systemPrefersDark ? 'dark' : 'light';
+    case 'light':
+      return 'light';
+    case 'neural':
+    case 'doom':
+      return 'green';
+    case 'matrix':
+    case 'batman':
+      return 'red';
+    case 'times':
+      return 'times';
+    case 'dark':
+    default:
+      return 'dark';
+  }
+}
+
+export function isLightEmbedPalette(palette: EmbedPaletteId): boolean {
+  return palette === 'light' || palette === 'times';
+}
+
 export function isEmbedPath(pathname: string): boolean {
   return pathname === '/embed' || pathname === '/embed/';
 }
 
-export function parseValidatedThemeParam(search: string): ThemePreference | null {
+export function parseValidatedThemeParam(search: string): EmbedThemeId | null {
   try {
-    const value = new URLSearchParams(search).get('theme');
-    if (value === 'dark' || value === 'light' || value === 'system') {
-      return value;
-    }
+    return normalizeEmbedTheme(new URLSearchParams(search).get('theme'));
   } catch {
     // Ignore malformed query string
   }
@@ -91,7 +149,7 @@ export function isApprovedParentOrigin(origin: string): boolean {
 export function validateThemePostMessage(
   event: Pick<MessageEvent, 'origin' | 'source' | 'data'>,
   expectedSource: Window | null
-): ThemePreference | null {
+): EmbedThemeId | null {
   if (!event || typeof event.origin !== 'string' || !isApprovedParentOrigin(event.origin)) {
     return null;
   }
@@ -105,9 +163,5 @@ export function validateThemePostMessage(
   if ((data as Record<string, unknown>).type !== 'ayushlm:theme') {
     return null;
   }
-  const theme = (data as Record<string, unknown>).theme;
-  if (theme === 'dark' || theme === 'light' || theme === 'system') {
-    return theme;
-  }
-  return null;
+  return normalizeEmbedTheme((data as Record<string, unknown>).theme);
 }

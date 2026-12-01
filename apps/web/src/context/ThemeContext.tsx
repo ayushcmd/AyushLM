@@ -1,8 +1,13 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   isEmbedPath,
+  isLightEmbedPalette,
+  normalizeEmbedTheme,
   parseValidatedThemeParam,
+  resolveEmbedPalette,
   validateThemePostMessage,
+  type EmbedPaletteId,
+  type EmbedThemeId,
   type ThemePreference,
 } from '../utils/embed';
 
@@ -11,9 +16,10 @@ type Theme = ThemePreference;
 interface ThemeContextType {
   animatedBackground: boolean;
   setAnimatedBackground: (enabled: boolean) => void;
-  theme: Theme;
+  theme: EmbedThemeId;
   effectiveTheme: 'dark' | 'light';
-  setTheme: (theme: Theme) => void;
+  embedPalette: EmbedPaletteId;
+  setTheme: (theme: EmbedThemeId) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -21,7 +27,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 interface ThemeProviderProps {
   children: React.ReactNode;
   embedded?: boolean;
-  initialTheme?: Theme | null;
+  initialTheme?: EmbedThemeId | Theme | null;
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({
@@ -33,15 +39,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     embeddedProp ?? (typeof window !== 'undefined' && isEmbedPath(window.location.pathname));
 
   const queryTheme =
-    initialThemeProp ??
+    (initialThemeProp ? normalizeEmbedTheme(initialThemeProp) : null) ??
     (isEmbedded && typeof window !== 'undefined'
       ? parseValidatedThemeParam(window.location.search)
       : null);
 
   const hasExternalThemeRef = useRef<boolean>(queryTheme !== null);
 
-  const [theme, setThemeState] = useState<Theme>(() => {
+  const [theme, setThemeState] = useState<EmbedThemeId>(() => {
     if (queryTheme) return queryTheme;
+    if (isEmbedded) return 'dark';
     try {
       const saved = localStorage.getItem('ayushlm_theme') as Theme;
       if (saved === 'dark' || saved === 'light' || saved === 'system') return saved;
@@ -63,37 +70,64 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     } catch {}
   };
 
-  const [effectiveTheme, setEffectiveTheme] = useState<'dark' | 'light'>('dark');
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
 
   useEffect(() => {
-    const root = document.documentElement;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemPrefersDark(mediaQuery.matches);
 
-    const applyTheme = () => {
-      let isDark = true;
-      if (theme === 'system') {
-        isDark = mediaQuery.matches;
-      } else {
-        isDark = theme === 'dark';
-      }
-
-      setEffectiveTheme(isDark ? 'dark' : 'light');
-      if (isDark) {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-      }
-    };
-
-    applyTheme();
-
-    const listener = () => {
-      if (theme === 'system') applyTheme();
+    const listener = (e: MediaQueryListEvent) => {
+      setSystemPrefersDark(e.matches);
     };
 
     mediaQuery.addEventListener('change', listener);
     return () => mediaQuery.removeEventListener('change', listener);
-  }, [theme]);
+  }, []);
+
+  const embedPalette: EmbedPaletteId = isEmbedded
+    ? resolveEmbedPalette(theme, systemPrefersDark)
+    : theme === 'light' || (theme === 'system' && !systemPrefersDark)
+      ? 'light'
+      : 'dark';
+
+  const effectiveTheme: 'dark' | 'light' = isEmbedded
+    ? isLightEmbedPalette(embedPalette)
+      ? 'light'
+      : 'dark'
+    : theme === 'system'
+      ? systemPrefersDark
+        ? 'dark'
+        : 'light'
+      : theme === 'light'
+        ? 'light'
+        : 'dark';
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (effectiveTheme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+
+    if (isEmbedded) {
+      root.setAttribute('data-embed-palette', embedPalette);
+      root.setAttribute('data-embed-theme', theme);
+    } else {
+      root.removeAttribute('data-embed-palette');
+      root.removeAttribute('data-embed-theme');
+    }
+
+    return () => {
+      if (isEmbedded) {
+        root.removeAttribute('data-embed-palette');
+        root.removeAttribute('data-embed-theme');
+      }
+    };
+  }, [effectiveTheme, embedPalette, isEmbedded, theme]);
 
   // Validated postMessage theme synchronization (active only in embedded mode)
   useEffect(() => {
@@ -111,24 +145,36 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     return () => window.removeEventListener('message', handleMessage);
   }, [isEmbedded]);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
+  const setTheme = (newTheme: EmbedThemeId) => {
+    const normalized = normalizeEmbedTheme(newTheme);
+    if (!normalized) return;
+    setThemeState(normalized);
     if (isEmbedded && hasExternalThemeRef.current) {
       return;
     }
+    if (isEmbedded) return;
     try {
-      localStorage.setItem('ayushlm_theme', newTheme);
+      localStorage.setItem('ayushlm_theme', normalized);
     } catch {}
   };
 
   return (
     <ThemeContext.Provider
-      value={{ theme, effectiveTheme, setTheme, animatedBackground, setAnimatedBackground }}
+      value={{
+        theme,
+        effectiveTheme,
+        embedPalette,
+        setTheme,
+        animatedBackground,
+        setAnimatedBackground,
+      }}
     >
       {children}
     </ThemeContext.Provider>
   );
 };
+
+export const useOptionalTheme = () => useContext(ThemeContext);
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);

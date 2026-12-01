@@ -9,7 +9,7 @@ interface Particle {
 
 export const AmbientParticles: React.FC<{
   anchorRef: React.RefObject<HTMLImageElement | null>;
-  palette?: 'blue' | 'cyan';
+  palette?: 'blue' | 'cyan' | 'green' | 'red' | 'times';
   density?: 'normal' | 'sparse';
 }> = ({ anchorRef, palette = 'blue', density = 'normal' }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -28,9 +28,15 @@ export const AmbientParticles: React.FC<{
         ? effectiveTheme === 'dark'
           ? ['#3a737c', '#5697a1', '#78b8c0', '#a8d8df', '#d9eff2']
           : ['#2c747e', '#3d8892', '#569ba4', '#78b8c0', '#1e545c']
-        : effectiveTheme === 'dark'
-          ? ['#365779', '#6093c4', '#93bde9', '#b6d2eb', '#d6e7f8']
-          : ['#365779', '#426a90', '#507da5', '#6093c4', '#365779'];
+        : palette === 'green'
+          ? ['#18683f', '#209457', '#2cd47e', '#6ee8a8', '#dff7ea']
+          : palette === 'red'
+            ? ['#6d1820', '#a4222e', '#e03e4c', '#f07c86', '#fbe3e6']
+            : palette === 'times'
+              ? ['#8b8170', '#696052', '#4a4339', '#2c2823', '#5c5448']
+              : effectiveTheme === 'dark'
+                ? ['#365779', '#6093c4', '#93bde9', '#b6d2eb', '#d6e7f8']
+                : ['#365779', '#426a90', '#507da5', '#6093c4', '#365779'];
     let particles: Particle[] = [];
     let width = 0;
     let height = 0;

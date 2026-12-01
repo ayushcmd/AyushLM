@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, Check, RefreshCw, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 import type { Message } from '../../types';
+import { useOptionalTheme } from '../../context/ThemeContext';
 
 interface MessageItemProps {
   message: Message;
@@ -11,6 +12,7 @@ interface MessageItemProps {
 export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming = false, onRegenerate }) => {
   const [copied, setCopied] = useState(false);
   const [showCitations, setShowCitations] = useState(false);
+  const effectiveTheme = useOptionalTheme()?.effectiveTheme ?? 'dark';
 
   const isUser = message.role === 'user';
 
@@ -38,20 +40,20 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
         return (
           <div key={index} className="my-3 rounded-xl overflow-hidden border border-[var(--border-glass)] bg-[var(--code-bg)] font-mono text-xs">
             {lang && (
-              <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--code-bg)] border-b border-[var(--border-glass)] text-neutral-300 text-[11px]">
+              <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--code-bg)] border-b border-[var(--border-glass)] text-[var(--code-text)] opacity-85 text-[11px]">
                 <span>{lang}</span>
                 <button
                   type="button"
                   onClick={() => {
                     navigator.clipboard?.writeText(code)?.catch(() => {});
                   }}
-                  className="hover:text-white flex items-center gap-1"
+                  className="hover:opacity-100 flex items-center gap-1"
                 >
                   <Copy size={12} /> Copy
                 </button>
               </div>
             )}
-            <pre className="p-3 overflow-x-auto text-neutral-200 leading-relaxed">
+            <pre className="p-3 overflow-x-auto text-[var(--code-text)] leading-relaxed">
               <code>{code}</code>
             </pre>
           </div>
@@ -94,7 +96,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
         return (
           <code
             key={idx}
-            className="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-200 font-mono text-xs border border-neutral-700/60"
+            className="px-1.5 py-0.5 rounded bg-[var(--code-inline-bg)] text-[var(--code-inline-text)] font-mono text-xs border border-[var(--code-inline-border)]"
           >
             {token.slice(1, -1)}
           </code>
@@ -121,7 +123,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
           {/* Avatar */}
           <div className="shrink-0 mt-0.5">
             {isUser ? (
-              <div className="w-7 h-7 rounded-lg bg-neutral-700 text-white flex items-center justify-center text-xs font-semibold">
+              <div className="w-7 h-7 rounded-lg bg-[var(--user-avatar-bg)] text-[var(--user-avatar-ink)] flex items-center justify-center text-xs font-semibold">
                 U
               </div>
             ) : (
@@ -142,7 +144,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
                   : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-sm'
               }`}
             >
-              <div className="prose prose-invert max-w-none">
+              <div className={`prose max-w-none ${effectiveTheme === 'dark' ? 'prose-invert' : ''}`}>
                 {renderFormattedContent(message.content)}
                 {isStreaming && (
                   <span className="inline-block w-2 h-4 ml-1 bg-neutral-400 animate-pulse align-middle" />

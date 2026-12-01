@@ -4,8 +4,16 @@
 > **Last Updated:** 2026-12-01
 > **Current Semantic Version:** `2.0.0` (published `v2.0.0`, upcoming `v2.5.0` on `main`)
 > **Current Official Release:** `v2.0.0` (Tagged & Published)
-> **Current Development Phase:** Cyan Glass Embedded Experience (`feat/embed-cyan-glass`)
-> **Current Milestone:** Redesigned `/embed` with Cyan Glass palette, outer curved glass frame, flowing SVG wave backdrop, cyan waveform `VoiceOrb`, and navbar-free welcome composition while keeping standalone Blue/Pearl Glass unchanged
+> **Current Development Phase:** Adaptive Glass Embedded Experience (`feat/adaptive-glass-embed`)
+> **Current Milestone:** Extended `/embed` with centralized 5-palette CSS architecture supporting all 7 portfolio themes (`dark`, `light`, `neural`/`green`, `matrix`, `times`/`newspaper`, `doom`, `batman`) + `system` via `?theme=` and validated `postMessage`, while keeping standalone Blue/Pearl Glass unchanged
+
+## Adaptive Glass Embedded Experience checkpoint — 2026-12-01
+
+- [x] Added canonical theme normalization (`dark`, `light`, `neural`/`green`, `matrix`, `times`/`newspaper`, `doom`, `batman`, `system`) in `apps/web/src/utils/embed.ts` and reactive `embedPalette` resolution (`dark`, `light`, `green`, `red`, `times`) in `ThemeContext.tsx`.
+- [x] Parameterized all embedded CSS tokens across the 5 shared visual palettes in `apps/web/src/index.css` (shared green for `neural`/`doom`, shared crimson-on-black for `matrix`/`batman`, warm cream newsprint `#f4efe4` with editorial charcoal accents for `times`/`newspaper`), plus `MessageItem.tsx` light/cream code-block contrast (`useOptionalTheme()`).
+- [x] Updated `EmbedGlassBackground.tsx`, `AmbientParticles.tsx`, and `VoiceOrb.tsx` (`variant="cyan-glass" | "adaptive-glass"`) so waves, particles, orb sphere, and waveform automatically follow all 5 palettes without interrupting active SSE or Live Voice sessions.
+- [x] Updated `docs/developers/embedding.md`, expanded regression tests (`190 / 190` automated tests passed; `0` prod audit vulnerabilities), and captured desktop + mobile screenshots across all 7 themes in `plan-docs/screenshots/embed/themes/`.
+- [ ] Owner reviews and merges `feat/adaptive-glass-embed` -> `main`.
 
 ## Cyan Glass Embedded Experience checkpoint — 2026-12-01
 

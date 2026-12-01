@@ -1,3 +1,20 @@
+# Session handoff — Adaptive Glass Embedded Experience, 2026-12-01
+
+**ADAPTIVE GLASS EMBEDDED INTERFACE VERIFIED — READY FOR OWNER REVIEW**
+
+Branch `feat/adaptive-glass-embed`, branched from `feat/embed-cyan-glass` (`c6a1d5e`).
+
+Completed:
+1. Inspected portfolio (`ayushcmd/portfolio`, read-only) theme identifiers (`dark`, `light`, `green` -> Neural, `matrix`, `newspaper` -> Times, `doom`, `batman`) and built validated normalization + 5-palette mapping in `apps/web/src/utils/embed.ts` (`normalizeEmbedTheme`, `resolveEmbedPalette`) and `apps/web/src/context/ThemeContext.tsx` (`embedPalette`, `data-embed-palette`, `useOptionalTheme`).
+2. Parameterized `.chat-shell-embed` in `apps/web/src/index.css` across all 5 shared palettes (`dark` cyan, `light` pearl-cyan, `green` shared Neural/DOOM emerald on black, `red` shared Matrix/BATMAN crimson on black without green/yellow/gold, and `times` editorial charcoal on warm cream `#f4efe4` newspaper), updating `MessageItem.tsx` code/avatar tokens for cream/light contrast.
+3. Extended `EmbedGlassBackground.tsx`, `AmbientParticles.tsx`, `LiveVoiceView.tsx`, and `VoiceOrb.tsx` to adapt flowing waves, stardust, orb sphere, and waveform bars dynamically across all 5 palettes without reloading the iframe or disrupting active SSE streams or Live Voice sessions.
+4. Updated `docs/developers/embedding.md` with the 7-theme / 5-palette `?theme=` and `postMessage` synchronization contract for future portfolio integration without modifying the portfolio repository.
+5. Verified `190 / 190` automated tests (`115` gateway + `43` web incl. `15` in `embed_mode.test.tsx` + `32` Python), both TypeScript checks, Vite production build, `npm audit --omit=dev` (`0` vulnerabilities), standalone `/` preservation, and Playwright desktop/mobile captures across all 7 themes in `plan-docs/screenshots/embed/themes/`.
+
+Exact next action: Owner reviews the `feat/adaptive-glass-embed` PR, verifies GitHub CI, and merges manually. Do not automatically merge or publish a release.
+
+---
+
 # Session handoff — Cyan Glass Embedded Experience, 2026-12-01
 
 **CYAN GLASS EMBEDDED INTERFACE VERIFIED — READY FOR OWNER REVIEW**

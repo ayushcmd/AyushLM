@@ -9,9 +9,9 @@
 
 ## 1. Overview
 
-AyushLM provides an isolated, iframe-compatible `/embed` route reusing the production Blue Glass / Pearl Glass chat interface, Server-Sent Events (SSE) streaming, and native **AyushLM Live** real-time voice experience (`gemini-3.8-live`) over the same-origin Cloudflare Pages API proxy (`/api/v1/public/*`).
+AyushLM provides an isolated, iframe-compatible `/embed` route styled with **Adaptive Glass** themes synchronized with the owner portfolio, reusing the production Server-Sent Events (SSE) streaming engine and native **AyushLM Live** real-time voice experience (`gemini-3.8-live`) over the same-origin Cloudflare Pages API proxy (`/api/v1/public/*`).
 
-Unlike the standalone application (`/`), `/embed` permanently removes the conversation sidebar, history search, Owner Login, Owner Mode indicators, Studio navigation, and version/model badges, and provides a compact header with **New Chat**, **Appearance Settings**, and **Open Full AyushLM**.
+Unlike the standalone application (`/`), `/embed` permanently removes the conversation sidebar, history search, Owner Login, Owner Mode indicators, Studio navigation, and version/model badges, wraps the entire workspace inside an outer curved glass frame without a secondary top navbar, retains a discreet contextual **New Chat** button once messages exist, and tucks **Appearance Settings** and **Open Full AyushLM** beside the composer's **Public Scope** indicator.
 
 ---
 
@@ -27,16 +27,20 @@ Unlike the standalone application (`/`), `/embed` permanently removes the conver
 ></iframe>
 ```
 
-### Supported Theme Parameters
+### Supported Theme Parameters (7 Portfolio Themes / 5 Shared Palettes)
 
-| URL | Initial Theme |
-| :--- | :--- |
-| `https://ayushlm.pages.dev/embed` | Default (`dark` — Blue Glass) |
-| `https://ayushlm.pages.dev/embed?theme=dark` | Blue Glass dark theme |
-| `https://ayushlm.pages.dev/embed?theme=light` | Pearl Glass light theme |
-| `https://ayushlm.pages.dev/embed?theme=system` | Follows visitor OS `prefers-color-scheme` |
+| Portfolio Theme | Accepted Query / `postMessage` Values | Shared Visual Palette | Appearance |
+| :--- | :--- | :--- | :--- |
+| Dark (Default) | `dark` | Cyan Glass (`dark`) | Muted cyan accent (`#78b8c0`) on obsidian (`#050d10`) |
+| Light | `light` | Pearl Cyan Glass (`light`) | Soft cyan accent (`#2c747e`) on pearl white (`#eaf2f3`) |
+| Neural | `neural`, `green` | Emerald Glass (`green`) | Emerald green accent (`#2cd47e`) on black (`#020805`) |
+| DOOM | `doom` | Emerald Glass (`green`) | Shared green-on-black glass palette |
+| Matrix | `matrix` | Crimson Glass (`red`) | Crimson red accent (`#e03e4c`) on black (`#060304`) |
+| BATMAN | `batman` | Crimson Glass (`red`) | Shared crimson-on-black glass palette |
+| Times | `times`, `newspaper` | Editorial Paper (`times`) | Editorial charcoal accent (`#26231f`) on warm cream (`#f4efe4`) |
+| System | `system` | Cyan Glass (`dark` or `light`) | Follows visitor OS `prefers-color-scheme` |
 
-Unrecognized `theme` query values are safely ignored.
+Unrecognized or malformed `theme` query values are safely ignored (never injected into CSS or DOM state).
 
 ---
 
@@ -103,12 +107,24 @@ Embedded mode is enforced at the **trusted server boundary**, never by hiding UI
 
 ## 5. Theme Synchronization Contract (`postMessage`)
 
-The parent page on an approved origin (`https://www.ayushcmd.me` or `https://ayushcmd.me`) can update the embedded theme dynamically without reloading the iframe:
+The parent page on an approved origin (`https://www.ayushcmd.me` or `https://ayushcmd.me`) can update the embedded theme dynamically without reloading the iframe, resetting active conversations, interrupting SSE streaming, or disconnecting Live Voice:
 
 ```ts
+type EmbedThemeId =
+  | 'dark'
+  | 'light'
+  | 'neural'
+  | 'green'      // portfolio internal alias for Neural
+  | 'matrix'
+  | 'times'
+  | 'newspaper'  // portfolio internal alias for Times
+  | 'doom'
+  | 'batman'
+  | 'system';
+
 const iframe = document.getElementById('ayushlm-embed') as HTMLIFrameElement | null;
 iframe?.contentWindow?.postMessage(
-  { type: 'ayushlm:theme', theme: 'light' }, // 'dark' | 'light' | 'system'
+  { type: 'ayushlm:theme', theme: 'neural' satisfies EmbedThemeId },
   'https://ayushlm.pages.dev'
 );
 ```
@@ -116,8 +132,8 @@ iframe?.contentWindow?.postMessage(
 Validation enforced by `/embed`:
 - `event.origin` must exactly match `https://www.ayushcmd.me` or `https://ayushcmd.me`.
 - `event.source` must strictly equal `window.parent`.
-- `event.data` must be a plain object `{ type: 'ayushlm:theme', theme }` where `theme` is `'dark'`, `'light'`, or `'system'`.
-- Never use `'*'` as the `postMessage` targetOrigin, and never exchange credentials, private knowledge, or conversation transcripts over `postMessage`.
+- `event.data` must be a plain object `{ type: 'ayushlm:theme', theme }` where `theme` matches one of the validated identifiers or portfolio aliases above (`dark`, `light`, `neural`, `green`, `matrix`, `times`, `newspaper`, `doom`, `batman`, `system`).
+- Unknown strings, arbitrary CSS, scripts, and credentials/transcripts over `postMessage` are strictly rejected. Never use `'*'` as the `postMessage` `targetOrigin`.
 
 ---
 
@@ -144,7 +160,17 @@ Give the iframe container explicit height (and `min-h-0` inside flex parents) so
 import { useEffect, useRef } from 'react';
 
 interface AyushLMEmbedProps {
-  theme?: 'dark' | 'light' | 'system';
+  theme?:
+    | 'dark'
+    | 'light'
+    | 'neural'
+    | 'green'
+    | 'matrix'
+    | 'times'
+    | 'newspaper'
+    | 'doom'
+    | 'batman'
+    | 'system';
 }
 
 const AYUSHLM_ORIGIN = 'https://ayushlm.pages.dev';
@@ -163,7 +189,7 @@ export function AyushLMEmbed({ theme = 'dark' }: AyushLMEmbedProps) {
     <div className="w-full h-[min(760px,calc(100dvh-6rem))] min-h-[460px] rounded-2xl overflow-hidden border border-white/10">
       <iframe
         ref={iframeRef}
-        src={`${AYUSHLM_ORIGIN}/embed?theme=${theme}`}
+        src={`${AYUSHLM_ORIGIN}/embed?theme=${encodeURIComponent(theme)}`}
         title="AyushLM AI"
         allow="microphone"
         loading="lazy"
