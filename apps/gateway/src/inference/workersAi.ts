@@ -61,10 +61,13 @@ function parseWorkersAiJsonResponse(data: any): {
   const rawFinish = choice?.finish_reason ?? data?.finish_reason;
   const finishReason: 'stop' | 'length' | 'error' = rawFinish === 'length' ? 'length' : 'stop';
   const rawUsage = data?.usage ?? data?.result?.usage;
+  const reasoningTokens =
+    rawUsage?.completion_tokens_details?.reasoning_tokens ?? rawUsage?.reasoning_tokens;
   const usage: InferenceUsage | undefined = rawUsage
     ? {
         promptTokens: rawUsage.prompt_tokens || 0,
         completionTokens: rawUsage.completion_tokens || 0,
+        reasoningTokens: typeof reasoningTokens === 'number' ? reasoningTokens : undefined,
         totalTokens:
           rawUsage.total_tokens ||
           (rawUsage.prompt_tokens || 0) + (rawUsage.completion_tokens || 0),
@@ -95,10 +98,13 @@ function extractStreamDelta(payload: any): {
         ? payload.response
         : '';
   const finishReason = choice?.finish_reason || payload?.finish_reason || undefined;
+  const reasoningTokens =
+    payload?.usage?.completion_tokens_details?.reasoning_tokens ?? payload?.usage?.reasoning_tokens;
   const usage: InferenceUsage | undefined = payload?.usage
     ? {
         promptTokens: payload.usage.prompt_tokens || 0,
         completionTokens: payload.usage.completion_tokens || 0,
+        reasoningTokens: typeof reasoningTokens === 'number' ? reasoningTokens : undefined,
         totalTokens:
           payload.usage.total_tokens ||
           (payload.usage.prompt_tokens || 0) + (payload.usage.completion_tokens || 0),
@@ -226,13 +232,21 @@ export class WorkersAiProvider implements InferenceProvider {
   }
 
   private buildInput(messages: ChatMessage[], stream: boolean, options?: InferenceOptions): Record<string, unknown> {
+    const requestedMax = options?.maxTokens;
+    const boundedMaxTokens =
+      requestedMax && requestedMax <= 350
+        ? requestedMax
+        : Math.min(Math.max(requestedMax || 1600, 1400), 4096);
+    const useReasoning = options?.reasoningEffort === 'high';
     return {
       messages,
       stream,
-      max_tokens: Math.min(options?.maxTokens || 1024, 4096),
+      max_tokens: boundedMaxTokens,
       temperature: options?.temperature !== undefined ? Math.min(Math.max(options.temperature, 0), 2) : 0.4,
       top_p: options?.top_p !== undefined ? Math.min(Math.max(options.top_p, 0), 1) : 0.92,
-      reasoning_effort: options?.reasoningEffort || 'low',
+      ...(useReasoning
+        ? { reasoning_effort: 'high' }
+        : { chat_template_kwargs: { enable_thinking: false } }),
     };
   }
 
@@ -323,34 +337,48 @@ export class WorkersAiProvider implements InferenceProvider {
 
     const timeoutMs = options.timeoutMs || this.timeoutMs;
     let timedOut = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+    const inactivityMs = Math.min(timeoutMs, 15000);
 
-    try {
-      const timeoutPromise = new Promise<never>((_resolve, reject) => {
-        if (options.signal?.aborted) {
+    const awaitWithTimeout = <T>(promise: Promise<T>, waitMs: number): Promise<T> => {
+      if (options.signal?.aborted) {
+        return Promise.reject(new Error('aborted'));
+      }
+      return new Promise<T>((resolve, reject) => {
+        const onAbort = () => {
+          reader?.cancel().catch(() => {});
+          cleanup();
           reject(new Error('aborted'));
-          return;
-        }
-        options.signal?.addEventListener(
-          'abort',
-          () => {
-            reader?.cancel().catch(() => {});
-            reject(new Error('aborted'));
-          },
-          { once: true }
-        );
-        timer = setTimeout(() => {
+        };
+        const timer = setTimeout(() => {
           timedOut = true;
           reader?.cancel().catch(() => {});
+          cleanup();
           reject(new Error('timeout'));
-        }, timeoutMs);
+        }, waitMs);
+        const cleanup = () => {
+          clearTimeout(timer);
+          options.signal?.removeEventListener('abort', onAbort);
+        };
+        options.signal?.addEventListener('abort', onAbort, { once: true });
+        promise.then(
+          (val) => {
+            cleanup();
+            resolve(val);
+          },
+          (err) => {
+            cleanup();
+            reject(err);
+          }
+        );
       });
+    };
 
-      const raw = await Promise.race([
+    try {
+      const raw = await awaitWithTimeout(
         this.binding.run(this.model, this.buildInput(messages, true, options)),
-        timeoutPromise,
-      ]);
+        timeoutMs
+      );
 
       // Fallback cleanly if binding or mock returned a non-stream response object
       if (!(raw instanceof ReadableStream)) {
@@ -385,6 +413,7 @@ export class WorkersAiProvider implements InferenceProvider {
       let buffer = '';
       let seenContent = false;
       let latestUsage: InferenceUsage | undefined;
+      let lastFinishReason: 'stop' | 'length' | 'error' = 'stop';
 
       while (true) {
         if (options.signal?.aborted) {
@@ -395,7 +424,10 @@ export class WorkersAiProvider implements InferenceProvider {
             retryable: false,
           });
         }
-        const { done, value } = await Promise.race([reader.read(), timeoutPromise]);
+        const { done, value } = await awaitWithTimeout(
+          reader.read(),
+          seenContent ? inactivityMs : timeoutMs
+        );
         if (value) {
           buffer += decoder.decode(value, { stream: !done });
         }
@@ -420,7 +452,7 @@ export class WorkersAiProvider implements InferenceProvider {
             yield {
               content: '',
               done: true,
-              finishReason: 'stop',
+              finishReason: lastFinishReason,
               providerId: 'workers_ai',
               modelId: this.model,
               usage: latestUsage,
@@ -436,6 +468,9 @@ export class WorkersAiProvider implements InferenceProvider {
           }
           const delta = extractStreamDelta(parsedPayload);
           if (delta.usage) latestUsage = delta.usage;
+          if (delta.finishReason === 'length' || delta.finishReason === 'error' || delta.finishReason === 'stop') {
+            lastFinishReason = delta.finishReason;
+          }
           if (delta.content) {
             seenContent = true;
             yield {
@@ -445,11 +480,11 @@ export class WorkersAiProvider implements InferenceProvider {
               modelId: this.model,
             };
           }
-          if (delta.done && seenContent) {
+          if (delta.done && seenContent && latestUsage) {
             yield {
               content: '',
               done: true,
-              finishReason: delta.finishReason || 'stop',
+              finishReason: lastFinishReason,
               providerId: 'workers_ai',
               modelId: this.model,
               usage: latestUsage,
@@ -471,7 +506,7 @@ export class WorkersAiProvider implements InferenceProvider {
       yield {
         content: '',
         done: true,
-        finishReason: 'stop',
+        finishReason: lastFinishReason,
         providerId: 'workers_ai',
         modelId: this.model,
         usage: latestUsage,
@@ -479,7 +514,6 @@ export class WorkersAiProvider implements InferenceProvider {
     } catch (err) {
       throw classifyWorkersAiError(err, timedOut, Boolean(options.signal?.aborted));
     } finally {
-      if (timer) clearTimeout(timer);
       await reader?.cancel().catch(() => {});
       reader?.releaseLock();
     }

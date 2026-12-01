@@ -41,11 +41,11 @@ export function selectAdaptiveInferenceOptions(params: {
 
   if (providerId === 'groq' || providerId === 'gemini' || providerId === 'workers_ai') {
     const tokenBudgetByTier: Record<ResponseDepthBudget, number> = {
-      one_sentence: 220,
-      concise: 480,
-      default: isGeneral ? 1800 : 1500,
-      detailed: 2400,
-      inventory: 1800,
+      one_sentence: 180,
+      concise: 320,
+      default: isGeneral ? 1100 : 750,
+      detailed: 1600,
+      inventory: 950,
     };
 
     const tempDefault =

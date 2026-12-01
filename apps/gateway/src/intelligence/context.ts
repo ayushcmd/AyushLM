@@ -128,18 +128,18 @@ export function buildConversationState(clientMessages: ChatMessage[]): Conversat
     const turnIntent = classifyIntent(curr.content);
     const topic = inferTopicFromClassification(turnIntent);
     validPairs.push({
-      user: { role: 'user', content: truncateHistoryMessage(curr.content, 280) },
-      assistant: { role: 'assistant', content: truncateHistoryMessage(next.content, 700) },
+      user: { role: 'user', content: truncateHistoryMessage(curr.content, 240) },
+      assistant: { role: 'assistant', content: truncateHistoryMessage(next.content, 480) },
       topic,
       subject: turnIntent.subject,
     });
     i += 2;
   }
 
-  // Keep only at most the last 3 valid turns (6 messages max) matching human/general subject
+  // Keep only at most the last 2 valid turns (4 messages max) matching human/general subject
   const recentPairs = validPairs
     .filter(p => p.subject !== 'assistant')
-    .slice(-3);
+    .slice(-2);
   const boundedHistory: ChatMessage[] = [];
   for (const p of recentPairs) {
     boundedHistory.push(p.user, p.assistant);

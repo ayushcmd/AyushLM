@@ -42,7 +42,13 @@ export class ExternalTextProvider implements InferenceProvider {
     const abort = () => controller.abort();
     if (options.signal?.aborted) controller.abort();
     options.signal?.addEventListener('abort', abort, { once: true });
-    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, options.timeoutMs || 20000);
+    const initialTimeoutMs = options.timeoutMs || 20000;
+    const inactivityMs = Math.min(initialTimeoutMs, 15000);
+    let timer = setTimeout(() => { timedOut = true; controller.abort(); }, initialTimeoutMs);
+    const resetInactivityTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { timedOut = true; controller.abort(); }, inactivityMs);
+    };
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     try {
       const endpoint = this.name === 'gemini'
@@ -81,10 +87,12 @@ export class ExternalTextProvider implements InferenceProvider {
         const choice = data.choices?.[0];
         const content = streaming ? choice?.delta?.content : choice?.message?.content;
         if (content !== undefined && content !== null && typeof content !== 'string') throw this.error('empty_response');
+        const reasoningTokens = data.usage?.completion_tokens_details?.reasoning_tokens ?? data.usage?.reasoning_tokens;
         return {
           content: content || '', done: Boolean(choice?.finish_reason),
           finishReason: choice?.finish_reason || undefined, providerId: this.name, modelId: this.config.model,
           usage: data.usage ? { promptTokens: data.usage.prompt_tokens || 0, completionTokens: data.usage.completion_tokens || 0,
+            reasoningTokens: typeof reasoningTokens === 'number' ? reasoningTokens : undefined,
             totalTokens: data.usage.total_tokens || 0 } : undefined,
         };
       };
@@ -97,6 +105,7 @@ export class ExternalTextProvider implements InferenceProvider {
       let seenContent = false;
       while (true) {
         const { done, value } = await reader.read();
+        if (value) resetInactivityTimer();
         buffer += decoder.decode(value, { stream: !done });
         const lines = buffer.split('\n');
         buffer = lines.pop() || '';

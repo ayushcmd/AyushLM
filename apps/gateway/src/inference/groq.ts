@@ -342,6 +342,8 @@ export class GroqInferenceProvider implements InferenceProvider {
         usage: {
           promptTokens: data?.usage?.prompt_tokens || 0,
           completionTokens: data?.usage?.completion_tokens || 0,
+          reasoningTokens:
+            data?.usage?.completion_tokens_details?.reasoning_tokens ?? data?.usage?.reasoning_tokens,
           totalTokens: data?.usage?.total_tokens || 0,
         },
         durationMs: Date.now() - startTime,
@@ -388,7 +390,29 @@ export class GroqInferenceProvider implements InferenceProvider {
 
     const model = this.resolveTargetModel(options?.model);
     const payload = buildGroqRequestPayload(messages, model, true, options);
-    const { signal, wasTimedOut, cleanup } = composeSignal(options?.signal, options?.timeoutMs || this.timeoutMs);
+    const initialTimeoutMs = options?.timeoutMs || this.timeoutMs;
+    const inactivityTimeoutMs = Math.max(initialTimeoutMs, 15000);
+    const controller = new AbortController();
+    let timedOut = false;
+    let timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, initialTimeoutMs);
+    const onExternalAbort = () => controller.abort();
+    options?.signal?.addEventListener('abort', onExternalAbort, { once: true });
+    const resetStreamTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, inactivityTimeoutMs);
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      options?.signal?.removeEventListener('abort', onExternalAbort);
+    };
+    const wasTimedOut = () => timedOut;
+    const signal = controller.signal;
 
     let res: Response;
     try {
@@ -435,6 +459,7 @@ export class GroqInferenceProvider implements InferenceProvider {
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
+        if (value) resetStreamTimer();
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
@@ -476,10 +501,12 @@ export class GroqInferenceProvider implements InferenceProvider {
             const finishReason = choice?.finish_reason || undefined;
             const rawUsage = parsed?.usage || parsed?.x_groq?.usage;
 
+            const rawReasoning = rawUsage?.completion_tokens_details?.reasoning_tokens ?? rawUsage?.reasoning_tokens;
             const usage = rawUsage
               ? {
                   promptTokens: rawUsage.prompt_tokens || 0,
                   completionTokens: rawUsage.completion_tokens || 0,
+                  reasoningTokens: typeof rawReasoning === 'number' ? rawReasoning : undefined,
                   totalTokens: rawUsage.total_tokens || 0,
                 }
               : undefined;

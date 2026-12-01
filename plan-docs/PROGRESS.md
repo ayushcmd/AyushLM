@@ -4,8 +4,18 @@
 > **Last Updated:** 2026-12-01
 > **Current Semantic Version:** `2.0.0` (published `v2.0.0`, upcoming `v2.5.0` on `main`)
 > **Current Official Release:** `v2.0.0` (Tagged & Published)
-> **Current Development Phase:** Adaptive Glass Embedded Experience (`feat/adaptive-glass-embed`)
-> **Current Milestone:** Extended `/embed` with centralized 5-palette CSS architecture supporting all 7 portfolio themes (`dark`, `light`, `neural`/`green`, `matrix`, `times`/`newspaper`, `doom`, `batman`) + `system` via `?theme=` and validated `postMessage`, while keeping standalone Blue/Pearl Glass unchanged
+> **Current Development Phase:** Three-Provider Intelligence & Production Hardening (`feat/advanced-intelligence-engine`, PR #33)
+> **Current Milestone:** Completed response-depth optimization, Groq TPM reduction, intent-aware D1 fallback, resettable SSE inactivity watchdogs + Workers AI `enable_thinking: false` speedup, fail-closed `neurons_used` accounting, Gemini 3.8 Flash safety gating, CI/CD legacy-to-new Worker contract transition, and D1 `0005` migration runbook (`202/202` tests passing)
+
+## Final Intelligence Optimization & Production Hardening checkpoint — 2026-12-01
+
+- [x] Tuned adaptive response depth and Groq TPM retrieval budgets (`Q4`: `6,278` -> `1,928` chars; `Q5`: `6,176` -> `1,540` chars; `Q7`: `5,015` -> `1,483` chars; RAG passages capped at `720` chars, last 2 turns bounded).
+- [x] Replaced raw D1 markdown dumps with intent-, count-, and language-aware fallback generation (`fallbackResponder.ts`) across `Q6`, `Q11`, `Q12`, and `Q17`.
+- [x] Replaced fixed wall-clock stream timers with resettable inactivity timers (`workersAi.ts`, `externalText.ts`, `groq.ts`), enabled default `enable_thinking: false` for `@cf/zai-org/glm-4.7-flash` (`25.6s` -> `1,964 ms` TTFT on `Q18` fallback), bounded `28,000 ms` total / `10,000 ms` pre-fallback failover, and guarded Workers AI token reconciliation against under-reported SSE `usage`.
+- [x] Removed silent DB fallback bypasses in `usage.ts` (`workers_ai_neuron_accounting_unavailable`, `409 workers_ai_schema_missing` on `adminInference.ts` `PUT /settings`), enforced `9,000` daily neuron ceiling atomically, and verified concurrent/abort accounting.
+- [x] Probed live `gemini-3.8-flash` (observed `503 UNAVAILABLE` and `98,067 ms` OpenAI-compat stall); retained `GEMINI_FREE_TIER_VERIFIED="false"` gate in `wrangler.toml` and `scripts/cicd_policy.py`.
+- [x] Hardened CI/CD old->new transition (`LEGACY_TRANSITION_VARS`, `expected_worker_contracts()`, `[ai]\nbinding = AI` check in `cicd.py`), verified pre-0005 -> `0005` SQLite migration compatibility, and documented Report 55 (`202/202` automated tests passed; `21/21` HTTP 200 live eval with `0` interruptions).
+- [ ] Owner audits Cloudflare `CLOUDFLARE_API_TOKEN` `Workers AI: Edit` scope, runs remote D1 backup & `0005` migration (`npx wrangler d1 migrations apply ayushlm-production --remote`), reviews & merges PR #33 manually, and later verifies `gemini-3.8-flash` quota before flipping `GEMINI_FREE_TIER_VERIFIED="true"`.
 
 ## Adaptive Glass Embedded Experience checkpoint — 2026-12-01
 

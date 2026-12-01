@@ -7,6 +7,40 @@ import tomllib
 from pathlib import Path
 
 
+LEGACY_TRANSITION_VARS = {
+    "ENVIRONMENT": "production",
+    "DEFAULT_VISIBILITY": "private",
+    "OLLAMA_ENABLED": "false",
+    "GROQ_ENABLED": "true",
+    "GROQ_MODEL": "openai/gpt-oss-20b",
+    "GROQ_ADVANCED_MODEL": "openai/gpt-oss-120b",
+    "GROQ_ALLOW_PRIVATE_DATA": "false",
+    "GEMINI_ENABLED": "true",
+    "GEMINI_MODEL": "gemini-3.1-flash-lite",
+    "GEMINI_FREE_TIER_VERIFIED": "true",
+    "GEMINI_ALLOW_PUBLIC_KNOWLEDGE": "false",
+    "GEMINI_ALLOW_PRIVATE_DATA": "false",
+    "INFERENCE_ROUTING": "prefer_groq",
+    "INFERENCE_FALLBACK": "true",
+    "INFERENCE_COLLABORATION": "false",
+    "OPENROUTER_ENABLED": "false",
+    "VOICE_ENABLED": "true",
+    "VOICE_PROVIDER": "gemini",
+    "GEMINI_LIVE_MODEL": "gemini-3.8-live",
+    "GEMINI_LIVE_FREE_TIER_VERIFIED": "true",
+    "VOICE_KNOWLEDGE_ONLY": "true",
+    "VOICE_ALLOW_PUBLIC_KNOWLEDGE": "true",
+    "VOICE_ALLOW_PRIVATE_DATA": "false",
+    "GEMINI_LIVE_MAX_RPM": "6",
+    "GEMINI_LIVE_MAX_RPD": "100",
+    "GEMINI_LIVE_MAX_TPM": "50000",
+    "GEMINI_LIVE_MAX_TPD": "100000",
+    "VOICE_MAX_SESSION_SECONDS": "300",
+    "VOICE_IDLE_TIMEOUT_SECONDS": "30",
+    "VOICE_MAX_CONCURRENT_SESSIONS_PER_VISITOR": "1",
+    "VOICE_MAX_CONCURRENT_SESSIONS_GLOBAL": "1",
+}
+
 EXPECTED_VARS = {
     "ENVIRONMENT": "production",
     "DEFAULT_VISIBILITY": "private",
@@ -17,7 +51,7 @@ EXPECTED_VARS = {
     "GROQ_ALLOW_PRIVATE_DATA": "false",
     "GEMINI_ENABLED": "true",
     "GEMINI_MODEL": "gemini-3.8-flash",
-    "GEMINI_FREE_TIER_VERIFIED": "true",
+    "GEMINI_FREE_TIER_VERIFIED": "false",
     "GEMINI_ALLOW_PUBLIC_KNOWLEDGE": "false",
     "GEMINI_ALLOW_PRIVATE_DATA": "false",
     "WORKERS_AI_ENABLED": "true",
@@ -47,6 +81,30 @@ EXPECTED_VARS = {
 }
 
 SECRET_NAMES = {"GROQ_API_KEY", "GEMINI_API_KEY", "OWNER_PASSWORD_HASH", "OWNER_PASSWORD_SALT"}
+
+
+def expected_worker_contracts(baseline_sha: str | None, root: Path) -> list[tuple[dict[str, str], bool]]:
+    """Returns acceptable (expected_vars, require_ai_binding) pairs for the active pre-deploy Worker."""
+    if baseline_sha:
+        show = subprocess.run(
+            ["git", "show", f"{baseline_sha}:apps/gateway/wrangler.toml"],
+            cwd=root,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if show.returncode == 0:
+            gateway = tomllib.loads(show.stdout)
+            production = gateway.get("env", {}).get("production", {})
+            raw_vars = production.get("vars", {})
+            vars_contract = {
+                str(k): str(v)
+                for k, v in raw_vars.items()
+                if str(k) in (EXPECTED_VARS.keys() | LEGACY_TRANSITION_VARS.keys()) and str(k) not in SECRET_NAMES
+            }
+            if vars_contract:
+                return [(vars_contract, production.get("ai") == {"binding": "AI"})]
+    return [(EXPECTED_VARS, True), (LEGACY_TRANSITION_VARS, False)]
 
 
 def validate_configuration(root: Path) -> None:

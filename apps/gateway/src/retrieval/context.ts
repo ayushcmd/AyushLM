@@ -91,8 +91,8 @@ export function buildRetrievalContext(
         .replace(/Source:\s*user-provided educational history\.?/gi, '')
         .trim();
       const contentTrimmed =
-        cleaned.length > 1600 && selectedRecords.length > 1
-          ? `${cleaned.slice(0, 1600).trim()}...`
+        cleaned.length > 720 && selectedRecords.length > 1
+          ? `${cleaned.slice(0, 720).trim()}...`
           : cleaned;
       return `[Record ${idx + 1}: ${item.record.title} (${item.record.category})]\n${contentTrimmed}`;
     })

@@ -63,14 +63,16 @@ export class ProviderRegistry {
     const prev = this.circuitState.get(providerId) || { consecutiveFailures: 0, openUntilMs: 0 };
     const nextFailures = prev.consecutiveFailures + 1;
 
-    // Auth failure or explicit Retry-After opens circuit immediately; transient server/network opens after 2 failures
+    // Auth failure or rate-limit opens circuit immediately; transient 503/timeout/network opens a brief 20s cooldown on 1st failure (escalating up to 90s)
     let cooldownMs = 0;
     if (category === 'auth_error') {
       cooldownMs = 5 * 60 * 1000; // Do not hammer invalid credentials
     } else if (category === 'rate_limit') {
       cooldownMs = Math.max(retryAfterSeconds ? retryAfterSeconds * 1000 : 15000, 10000);
-    } else if (nextFailures >= 2 && (category === 'timeout' || category === 'server_error' || category === 'network_error')) {
-      cooldownMs = Math.min(60000, 15000 * nextFailures);
+    } else if (category === 'model_unavailable') {
+      cooldownMs = Math.min(90000, 30000 * nextFailures);
+    } else if (category === 'timeout' || category === 'server_error' || category === 'network_error') {
+      cooldownMs = Math.min(90000, 20000 * nextFailures);
     }
 
     this.circuitState.set(providerId, {

@@ -233,7 +233,7 @@ function buildExecutionCandidates(params: FallbackExecutionParams): ExecutionTar
  */
 export async function executeWithFallback(params: FallbackExecutionParams): Promise<FallbackResult> {
   const startTime = Date.now();
-  const deadlineAt = params.budget?.deadlineAt || startTime + (params.requestDeadlineMs || 55000);
+  const deadlineAt = params.budget?.deadlineAt || startTime + (params.requestDeadlineMs || 28000);
   const candidates = buildExecutionCandidates(params);
   let fallbackOccurred = false;
   let fallbackReason: string | undefined;
@@ -303,10 +303,14 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
 
     try {
       const attemptStart = Date.now();
+      const hasMoreCandidates = candidates.length > 1 && idx < candidates.length - 1;
+      const attemptTimeoutMs = hasMoreCandidates
+        ? Math.min(target.options.timeoutMs || 18000, remainingBudgetMs, 10000)
+        : Math.min(target.options.timeoutMs || 22000, remainingBudgetMs);
       const res = await provider.chat(msgsToSend, {
         ...target.options,
         model: target.modelId,
-        timeoutMs: Math.min(target.options.timeoutMs || 25000, remainingBudgetMs),
+        timeoutMs: attemptTimeoutMs,
         signal: params.signal,
       });
 
@@ -322,6 +326,16 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
 
       params.registry.markSuccess(target.providerId, Date.now() - attemptStart);
 
+      const promptToks = res.usage?.promptTokens || estInput;
+      const minVisibleOut = Math.ceil(res.content.length / 4);
+      const reportedOut = res.usage?.completionTokens || 0;
+      const completionToks =
+        target.providerId === 'workers_ai'
+          ? Math.max(reportedOut, minVisibleOut)
+          : reportedOut || minVisibleOut;
+      const usageReliable =
+        Boolean(res.usage) &&
+        (target.providerId !== 'workers_ai' || reportedOut >= Math.ceil(res.content.length / 8));
       await reconcileProviderUsage(params.db, {
         providerId: target.providerId,
         modelId: res.modelId || target.modelId,
@@ -329,8 +343,9 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
         dayKey: gate.quota!.dayKey,
         estimatedTokens: estimatedTotal,
         estimatedNeurons,
-        actualInputTokens: res.usage?.promptTokens || estInput,
-        actualOutputTokens: res.usage?.completionTokens || Math.ceil(res.content.length / 4),
+        actualInputTokens: promptToks,
+        actualOutputTokens: completionToks,
+        usageKnown: usageReliable,
         fallbackOccurred: isFallbackAttempt || fallbackOccurred,
       });
 
@@ -344,9 +359,10 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
         fallbackReason,
         deterministicBypass: false,
         latencyMs: Date.now() - startTime,
-        inputTokens: res.usage?.promptTokens || estInput,
-        outputTokens: res.usage?.completionTokens || 0,
+        inputTokens: promptToks,
+        outputTokens: completionToks,
         rateLimitOutcome,
+        errorCategory: res.finishReason === 'length' ? 'truncated_length' : undefined,
       });
 
       return {
@@ -372,6 +388,18 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
 
       lastError = pErr;
       if (pErr.category === 'aborted') {
+        await reconcileProviderUsage(params.db, {
+          providerId: target.providerId,
+          modelId: target.modelId,
+          minuteKey: gate.quota!.minuteKey,
+          dayKey: gate.quota!.dayKey,
+          estimatedTokens: estimatedTotal,
+          estimatedNeurons,
+          actualInputTokens: estInput,
+          actualOutputTokens: estOut,
+          usageKnown: false,
+          errorOccurred: true,
+        });
         throw pErr;
       }
 
@@ -389,6 +417,7 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
         estimatedNeurons,
         actualInputTokens: estInput,
         actualOutputTokens: estOut,
+        usageKnown: false,
         rateLimitHit: pErr.category === 'rate_limit',
         errorOccurred: true,
       });
@@ -438,7 +467,7 @@ export async function executeWithFallback(params: FallbackExecutionParams): Prom
  */
 export async function* streamWithFallback(params: FallbackExecutionParams): AsyncIterable<StreamFallbackEvent> {
   const startTime = Date.now();
-  const deadlineAt = params.budget?.deadlineAt || startTime + (params.requestDeadlineMs || 60000);
+  const deadlineAt = params.budget?.deadlineAt || startTime + (params.requestDeadlineMs || 28000);
   const candidates = buildExecutionCandidates(params);
   let fallbackOccurred = false;
   let fallbackReason: string | undefined;
@@ -506,10 +535,14 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
     let actualModel = target.modelId;
 
     try {
+      const hasMoreCandidates = candidates.length > 1 && idx < candidates.length - 1;
+      const attemptTimeoutMs = hasMoreCandidates
+        ? Math.min(target.options.timeoutMs || 18000, remainingBudgetMs, 10000)
+        : Math.min(target.options.timeoutMs || 22000, remainingBudgetMs);
       const stream = provider.chatStream(msgsToSend, {
         ...target.options,
         model: target.modelId,
-        timeoutMs: Math.min(target.options.timeoutMs || 35000, remainingBudgetMs),
+        timeoutMs: attemptTimeoutMs,
         signal: params.signal,
       });
 
@@ -548,7 +581,15 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
       params.registry.markSuccess(target.providerId, Date.now() - attemptStart);
 
       const promptToks = finalUsage?.promptTokens || estInput;
-      const completionToks = finalUsage?.completionTokens || Math.ceil(emittedCharsOnThisProvider / 4);
+      const minVisibleOut = Math.ceil(emittedCharsOnThisProvider / 4);
+      const reportedOut = finalUsage?.completionTokens || 0;
+      const completionToks =
+        target.providerId === 'workers_ai'
+          ? Math.max(reportedOut, minVisibleOut)
+          : reportedOut || minVisibleOut;
+      const usageReliable =
+        Boolean(finalUsage) &&
+        (target.providerId !== 'workers_ai' || reportedOut >= Math.ceil(emittedCharsOnThisProvider / 8));
       await reconcileProviderUsage(params.db, {
         providerId: target.providerId,
         modelId: actualModel,
@@ -558,6 +599,7 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
         estimatedNeurons,
         actualInputTokens: promptToks,
         actualOutputTokens: completionToks,
+        usageKnown: usageReliable,
         fallbackOccurred: isFallbackAttempt || fallbackOccurred,
       });
 
@@ -575,6 +617,7 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
         inputTokens: promptToks,
         outputTokens: completionToks,
         rateLimitOutcome,
+        errorCategory: finalFinishReason === 'length' ? 'truncated_length' : undefined,
       });
 
       yield {
@@ -582,7 +625,12 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
         providerId: target.providerId,
         modelId: actualModel,
         finishReason: finalFinishReason,
-        usage: { promptTokens: promptToks, completionTokens: completionToks, totalTokens: promptToks + completionToks },
+        usage: {
+          promptTokens: promptToks,
+          completionTokens: completionToks,
+          reasoningTokens: finalUsage?.reasoningTokens,
+          totalTokens: promptToks + completionToks,
+        },
         fallbackOccurred: isFallbackAttempt || fallbackOccurred,
         fallbackReason,
         ttftMs: firstTokenMs,
@@ -601,6 +649,18 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
 
       lastError = pErr;
       if (pErr.category === 'aborted') {
+        await reconcileProviderUsage(params.db, {
+          providerId: target.providerId,
+          modelId: actualModel,
+          minuteKey: gate.quota!.minuteKey,
+          dayKey: gate.quota!.dayKey,
+          estimatedTokens: estimatedTotal,
+          estimatedNeurons,
+          actualInputTokens: estInput,
+          actualOutputTokens: Math.max(estOut, Math.ceil(emittedCharsOnThisProvider / 4)),
+          usageKnown: false,
+          errorOccurred: true,
+        });
         return;
       }
       if (pErr.category === 'rate_limit') rateLimitOutcome = 'provider_429';
@@ -614,7 +674,8 @@ export async function* streamWithFallback(params: FallbackExecutionParams): Asyn
         estimatedTokens: estimatedTotal,
         estimatedNeurons,
         actualInputTokens: estInput,
-        actualOutputTokens: estOut,
+        actualOutputTokens: Math.max(estOut, Math.ceil(emittedCharsOnThisProvider / 4)),
+        usageKnown: false,
         rateLimitHit: pErr.category === 'rate_limit',
         errorOccurred: true,
       });

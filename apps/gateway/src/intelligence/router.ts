@@ -22,13 +22,8 @@ import {
   evaluateProviderPrivacyPolicy,
   type ExternalPrivacyContext,
 } from './privacyPolicy.js';
-import {
-  buildDynamicProjectsAnswer,
-  findCatalogProjectsInText,
-  loadAuthorizedProjects,
-  resolveOrdinalProjectReference,
-  type ProjectInventoryItem,
-} from './projectInventory.js';
+import { buildDynamicProjectsAnswer, findCatalogProjectsInText, loadAuthorizedProjects, resolveOrdinalProjectReference, type ProjectInventoryItem } from './projectInventory.js';
+import { buildIntentAwareD1Fallback } from './fallbackResponder.js';
 import { analyzeProjectConversationProgress } from './conversationState.js';
 import {
   formatHelpfulUncertainty,
@@ -56,6 +51,7 @@ export interface HybridResponsePlan {
   policyRoute: CanonicalPolicyRoute;
   routingReason: string;
   deterministicText?: string;
+  deterministicFallbackText?: string;
   abstained: boolean;
   abstentionReason?: string;
   citations: CitationItem[];
@@ -720,7 +716,7 @@ export async function planHybridResponse(params: {
     classification.isPlatformArchitectureQuestion;
   const retrievalLimit =
     isMultiFacetSynthesis
-      ? 8
+      ? 5
       : resolvedIntent === 'personal_technical_skills' ||
         resolvedIntent === 'followup_simplify' ||
         (resolvedIntent === 'followup_summarize' && rewritePlan.resolvedTopic === 'technical_skills') ||
@@ -729,8 +725,8 @@ export async function planHybridResponse(params: {
         ordinalProjectTarget
         ? 1
         : resolvedIntent === 'personal_projects'
-          ? 5
-          : 4;
+          ? 4
+          : 3;
 
   const retrievalResults = await engine.retrieve({
     query: retrievalQuery,
@@ -741,7 +737,7 @@ export async function planHybridResponse(params: {
     explicitSchoolMarksRequested: classification.explicitSchoolMarksRequested,
   });
 
-  // Ensure analytical project selection, evaluation, and project-based humor always have flagship project evidence
+  // Ensure analytical project selection, evaluation, and project-based humor have focused flagship project evidence without inflating TPM
   if (
     projectCatalog.length > 0 &&
     (classification.asksProjectSelectionOrRanking ||
@@ -750,9 +746,10 @@ export async function planHybridResponse(params: {
       (resolvedIntent === 'personal_projects' && retrievalResults.length < 3))
   ) {
     const existingIds = new Set(retrievalResults.map((r) => r.record.id));
+    const maxAdditional = Math.max(0, 6 - retrievalResults.length);
     const flagshipExtras = projectCatalog
       .filter((p) => p.tier === 'flagship' && !existingIds.has(p.id))
-      .slice(0, classification.mentionsAyushInHumor ? 5 : 4);
+      .slice(0, Math.min(maxAdditional, 4));
     for (const p of flagshipExtras) {
       retrievalResults.push({
         record: {
@@ -783,7 +780,7 @@ export async function planHybridResponse(params: {
   const scopeAttr = allowedVisibility.includes('private') ? 'private' : 'public';
 
   const contextPayload = buildRetrievalContext(originalQuery, retrievalResults, {
-    maxTokens: isMultiFacetSynthesis || resolvedIntent === 'personal_projects' ? 1150 : 850,
+    maxTokens: isMultiFacetSynthesis || resolvedIntent === 'personal_projects' ? 750 : 520,
     isPersonalSubject,
     visibilityScope: scopeAttr,
   });
@@ -907,17 +904,18 @@ export async function planHybridResponse(params: {
     workersAiPolicyCheck.allowed;
 
   if (!effectiveConfig.ollamaEnabled && !canUseGroqNow && !canUseGeminiNow && !canUseWorkersAiNow) {
-    const bulletLines = contextPayload.results
-      .slice(0, 3)
-      .map((r) => `- **${r.record.title}** (${r.record.heading_path}): ${r.record.content.trim().slice(0, 420)}`);
-
-    const limitationNotice = containsPrivateContext
-      ? '*Privacy Boundary Notice: Generative AI synthesis for private records is disabled in cloud-only mode because AyushLM enforces zero third-party external processing of private data without a local runtime.*'
+    const reasonTag = containsPrivateContext
+      ? 'privacy_boundary_locked'
       : !groqPolicyCheck.allowed
-        ? `*Policy Notice: External AI synthesis is currently disabled (${groqPolicyCheck.reason}). Showing direct verified Cloudflare D1 knowledge records.*`
-        : '*Runtime Notice: Cloud AI generation is currently unavailable; showing direct verified Cloudflare D1 knowledge records.*';
-
-    const deterministicSummary = `${bulletLines.join('\n\n')}\n\n${limitationNotice}`;
+        ? groqPolicyCheck.reason
+        : 'providers_unavailable';
+    const deterministicSummary = buildIntentAwareD1Fallback({
+      userQuery: originalQuery,
+      classification: effectiveClassification,
+      results: contextPayload.results,
+      language,
+      reason: reasonTag,
+    });
 
     return {
       route: 'ROUTE_B_DIRECT_FACT',
@@ -945,6 +943,14 @@ export async function planHybridResponse(params: {
       },
     };
   }
+
+  const deterministicFallbackText = buildIntentAwareD1Fallback({
+    userQuery: originalQuery,
+    classification: effectiveClassification,
+    results: contextPayload.results,
+    language,
+    reason: 'quota_or_provider_unavailable',
+  });
 
   const isComplexRagSynthesis =
     classification.detailPreference === 'detailed' ||
@@ -979,6 +985,7 @@ export async function planHybridResponse(params: {
     route: 'ROUTE_C_GROUNDED_RAG',
     policyRoute,
     routingReason: targetPlan.routingReason,
+    deterministicFallbackText,
     abstained: false,
     citations,
     inferenceMessages,

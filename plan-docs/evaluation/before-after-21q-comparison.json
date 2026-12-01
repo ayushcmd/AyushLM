@@ -2,6 +2,8 @@
   "evaluated_at": "2026-12-01",
   "baseline_target": "https://ayushlm.pages.dev/api/v1/public/chat/completions",
   "upgraded_target": "http://127.0.0.1:8787/v1/public/chat/completions",
+  "delay_ms": 10000,
+  "notes": "Q1-Q17, Q20-Q21 and paraphrases captured in paced 25-request run (DELAY_MS=10000); Q18-Q19 retested after resettable stream watchdog fix with GEMINI_FREE_TIER_VERIFIED=false.",
   "active_models": [
     {
       "id": "ayushlm-v1",
@@ -22,6 +24,17 @@
       "owned_by": "cloudflare"
     }
   ],
+  "aggregate_metrics": {
+    "total_questions": 21,
+    "http_200_count": 21,
+    "interrupted_count": 0,
+    "median_ttft_ms": 1957,
+    "worst_ttft_ms": 8161,
+    "median_total_ms": 2732,
+    "worst_total_ms": 17527,
+    "median_chars": 1183,
+    "max_chars": 3576
+  },
   "comparisons": [
     {
       "id": 1,
@@ -35,15 +48,22 @@
         "snippet": "Hey! Just hanging out here, ready to chat. How’s it going on your end? Anything interesting you’d like to dive into?"
       },
       "after": {
-        "ttftMs": 1029,
-        "totalMs": 1030,
+        "ttftMs": 2086,
+        "totalMs": 2104,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_F_GENERAL_LLM",
-        "fallback_occurred": true,
-        "fallback_reason": "gemini_network_error",
-        "snippet": "Hey! Not much—just here and ready to help you out. What’s on your mind today?",
-        "length": 77
+        "fallback_occurred": false,
+        "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 184,
+          "completion_tokens": 36,
+          "total_tokens": 220,
+          "reasoning_tokens": 6
+        },
+        "snippet": "Hey! Not much—just here, ready to help you out. What’s on your mind today?",
+        "length": 74
       }
     },
     {
@@ -58,13 +78,15 @@
         "snippet": "I was created by Ayush Raj (ayushcmd). I'm AyushLM, his personal AI assistant."
       },
       "after": {
-        "ttftMs": 54,
-        "totalMs": 54,
+        "ttftMs": 58,
+        "totalMs": 59,
         "provider": "deterministic",
         "model": "rule-engine",
         "route": "ROUTE_A_ASSISTANT_IDENTITY",
         "fallback_occurred": false,
         "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": null,
         "snippet": "I was created by Ayush Raj (ayushcmd). I'm AyushLM, his personal AI assistant.",
         "length": 78
       }
@@ -81,15 +103,22 @@
         "snippet": "Ayush Raj is a student pursuing a B.S. in Computer Science and Data Analytics at IIT Patna, currently in his fifth semester of the program. He focuses on full‑stack engineering, machine learning, real‑time data systems, "
       },
       "after": {
-        "ttftMs": 1140,
-        "totalMs": 2022,
+        "ttftMs": 8161,
+        "totalMs": 8528,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "**Ayush Raj** (also known by the handle **ayushcmd**) is a student and emerging software engineer.\n\n| Aspect | Details |\n|--------|---------|\n| **Full Name** | Ayush Raj |\n| **Date of Birth** | 20 December 2007 (self‑reported) |\n| **Personality Type** | Ambive",
-        "length": 1136
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 578,
+          "completion_tokens": 203,
+          "total_tokens": 781,
+          "reasoning_tokens": 6
+        },
+        "snippet": "Ayush Raj is a computer‑science student at the Indian Institute of Technology Patna, pursuing a B.S. in Computer Science and Data Analytics (2024‑2028). As of November 2026 he’s in his fifth semester and focuses on full‑stack engineering, m",
+        "length": 815
       }
     },
     {
@@ -104,15 +133,22 @@
         "snippet": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, techn"
       },
       "after": {
-        "ttftMs": 1769,
-        "totalMs": 6929,
+        "ttftMs": 6648,
+        "totalMs": 8059,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "## Why Ayush Raj Could Be a Strong Hire \n\nBelow is a concise, evidence‑based assessment of Ayush Raj’s (known as **ayushcmd**) qualifications, based on the documented Reference Notes. All statements are drawn directly from those notes; no speculation or unveri",
-        "length": 6278
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1024,
+          "completion_tokens": 452,
+          "total_tokens": 1476,
+          "reasoning_tokens": 12
+        },
+        "snippet": "**What you’ll get from hiring Ayush Raj**\n\n- **Proven full‑stack & API expertise** – Built production‑grade backend services at AuthBridge Technologies (Node.js, REST, OAuth2, JWT, PostgreSQL) and designed clean, scalable architectures for ",
+        "length": 1928
       }
     },
     {
@@ -127,15 +163,22 @@
         "snippet": "Ayush Raj stands out from other candidates for several reasons that are directly reflected in his background and approach:\n\n1. **Strong Technical Breadth** – He is actively learning both front‑end and back‑end developmen"
       },
       "after": {
-        "ttftMs": 1062,
-        "totalMs": 5000,
+        "ttftMs": 4876,
+        "totalMs": 5555,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "## How Ayush Raj (ayushcmd) Stands Out\n\nBelow is a concise, evidence‑based comparison of Ayush Raj’s documented background with a typical early‑career candidate in software engineering / data analytics. All points are drawn directly from the Reference Notes; n",
-        "length": 6176
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1121,
+          "completion_tokens": 332,
+          "total_tokens": 1453,
+          "reasoning_tokens": 5
+        },
+        "snippet": "- **Cross‑disciplinary depth** – He blends solid computer‑science fundamentals with data‑analytics and AI, so he can design both the underlying system (databases, APIs, micro‑services) and the intelligent layer (ML models, real‑time inferen",
+        "length": 1540
       }
     },
     {
@@ -150,15 +193,22 @@
         "snippet": "Here are the verified flagship projects documented in Ayush Raj’s portfolio (**13 total**):\n\n1. **CommodityChain:** Real-time commodity market intelligence: streaming prices, AI analysis, correlations, global trade visua"
       },
       "after": {
-        "ttftMs": 144,
-        "totalMs": 145,
-        "provider": "deterministic",
-        "model": "d1-fallback",
+        "ttftMs": 1001,
+        "totalMs": 1993,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
-        "fallback_occurred": true,
-        "fallback_reason": "Inference providers are temporarily unavailable.",
-        "snippet": "*(Note: External synthesis quota is temporarily busy, so here is the verified factual summary directly from the database.)*\n\n### Dollar Hegemony (technical)\nResearch project examining US dollar dominance across BRICS and G7 using macroeconomic indicators. Ense",
-        "length": 1035
+        "fallback_occurred": false,
+        "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1061,
+          "completion_tokens": 427,
+          "total_tokens": 1488,
+          "reasoning_tokens": 38
+        },
+        "snippet": "**1. Dollar Hegemony**  \nA research‑grade system that quantifies U.S.‑dollar dominance across the BRICS and G7 economies. It combines macro‑economic indicators with an ensemble of XGBoost, stacked LSTM and temporal‑Transformer models, then ",
+        "length": 1680
       }
     },
     {
@@ -173,15 +223,22 @@
         "snippet": "I’m not sure what you’re referring to. Could you let me know the options or topic you’re comparing? Then I can tell you which one is the most technically challenging and why."
       },
       "after": {
-        "ttftMs": 1062,
-        "totalMs": 3870,
+        "ttftMs": 1957,
+        "totalMs": 2732,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "## The Technically Most Challenging Project \n\n**CargoVision AI** – *Local‑first railway‑wagon inspection using computer‑vision, OCR, defect detection and PDF reporting*  \n\n### Why it stands out technically  \n\n| Aspect | What the project does | Technical depth ",
-        "length": 5015
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1022,
+          "completion_tokens": 331,
+          "total_tokens": 1353,
+          "reasoning_tokens": 27
+        },
+        "snippet": "**Most technically challenging: *Dollar Hegemony*** \n\n- **Multi‑model ensemble on time‑series data** – It fuses three very different learners (XGBoost, stacked LSTM and a temporal‑Transformer) that each require distinct preprocessing, hyper",
+        "length": 1483
       }
     },
     {
@@ -196,15 +253,22 @@
         "snippet": "Yes. Ayush Raj has built **AyushLM** himself as a personal large‑language‑model project. It is a self‑reported initiative in his portfolio, indicating that he trained and deployed the model independently."
       },
       "after": {
-        "ttftMs": 1796,
-        "totalMs": 4178,
+        "ttftMs": 2867,
+        "totalMs": 11225,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "## Short answer \n**No.** AyushLM is **not** a foundation‑model that Ayush Raj trained from scratch. It is an **orchestration platform** that he built on top of several existing large language models.\n\n---\n\n## Why it isn’t a self‑trained LLM  \n\n| Aspect | What ",
-        "length": 3729
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1246,
+          "completion_tokens": 255,
+          "total_tokens": 1501,
+          "reasoning_tokens": 21
+        },
+        "snippet": "No. AyushLM is **not** a LLM that Ayush Raj built from the ground up.  \n\nIt is an **AI‑orchestration platform** that he engineered on top of existing foundation models. The system wires together:\n\n* **Google Gemini** – `gemini‑3.8‑flash` fo",
+        "length": 881
       }
     },
     {
@@ -219,14 +283,16 @@
         "snippet": "Based on his documented portfolio and projects, Ayush Raj has worked across the following technical areas:\n\n- **Programming:** Python, JavaScript, TypeScript, C++, R, SQL, HTML, CSS; project exposure to Go, Swift, Rust, "
       },
       "after": {
-        "ttftMs": 104,
-        "totalMs": 105,
+        "ttftMs": 127,
+        "totalMs": 127,
         "provider": "deterministic",
         "model": "d1-extractor",
         "route": "ROUTE_B_DIRECT_FACT",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "Based on his documented portfolio and projects, Ayush Raj has worked across the following technical areas:\n\n- **Programming:** Python, JavaScript, TypeScript, C++, R, SQL, HTML, CSS; project exposure to Go, Swift, Rust, Java and NASM\n- **Frontend:** Next.js, R",
+        "finish_reason": "stop",
+        "usage": null,
+        "snippet": "Based on his documented portfolio and projects, Ayush Raj has worked across the following technical areas:\n\n- **Programming:** Python, JavaScript, TypeScript, C++, R, SQL, HTML, CSS; project exposure to Go, Swift, Rust, Java and NASM\n- **Fr",
         "length": 1123
       }
     },
@@ -242,15 +308,22 @@
         "snippet": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, techn"
       },
       "after": {
-        "ttftMs": 2950,
-        "totalMs": 5132,
+        "ttftMs": 1229,
+        "totalMs": 2207,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "**Weaknesses / Areas for Improvement – Evidence‑Based Assessment**\n\n| Aspect | What the reference notes show | What can be inferred (no personal flaw is documented) |\n|--------|------------------------------|----------------------------------------------------",
-        "length": 3526
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 864,
+          "completion_tokens": 395,
+          "total_tokens": 1259,
+          "reasoning_tokens": 21
+        },
+        "snippet": "- **Limited professional exposure so far** – Apart from the AuthBridge internship, his hands‑on experience is primarily project‑based (Dollar Hegemony, CommodityChain, CargoVision AI, Open Workers). Gaining a second, preferably longer‑term,",
+        "length": 1919
       }
     },
     {
@@ -265,15 +338,22 @@
         "snippet": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, techn"
       },
       "after": {
-        "ttftMs": 146,
-        "totalMs": 147,
-        "provider": "deterministic",
-        "model": "d1-fallback",
+        "ttftMs": 2154,
+        "totalMs": 2899,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
-        "fallback_occurred": true,
-        "fallback_reason": "Inference providers are temporarily unavailable.",
-        "snippet": "*(Note: External synthesis quota is temporarily busy, so here is the verified factual summary directly from the database.)*\n\n### Backend & API Design Intern — AuthBridge Technologies (technical)\n- December 20, 2025 – February 26, 2026.\n- Portfolio-reported wor",
-        "length": 1308
+        "fallback_occurred": false,
+        "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 770,
+          "completion_tokens": 231,
+          "total_tokens": 1001,
+          "reasoning_tokens": 67
+        },
+        "snippet": "**Current academic standing** \n- **CPI (cumulative performance index)**: 9.01 (as reported for Semester IV). No later CPI has been provided, so 9.01 is the most recent figure available.\n\n**Salary**  \n- No salary information has been disclos",
+        "length": 643
       }
     },
     {
@@ -288,15 +368,22 @@
         "snippet": "Sure thing—here’s a light‑hearted roast that’s all in good fun, no hard facts, just a sprinkle of playful banter:\n\n> **Ayush’s projects are so slick, even the bugs file a support ticket asking for a “better workspace.”**"
       },
       "after": {
-        "ttftMs": 139,
-        "totalMs": 139,
-        "provider": "deterministic",
-        "model": "d1-fallback",
+        "ttftMs": 1958,
+        "totalMs": 6093,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
-        "fallback_occurred": true,
-        "fallback_reason": "Inference providers are temporarily unavailable.",
-        "snippet": "*(Note: External synthesis quota is temporarily busy, so here is the verified factual summary directly from the database.)*\n\n### Dollar Hegemony (technical)\nResearch project examining US dollar dominance across BRICS and G7 using macroeconomic indicators. Ense",
-        "length": 1220
+        "fallback_occurred": false,
+        "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 774,
+          "completion_tokens": 694,
+          "total_tokens": 1468,
+          "reasoning_tokens": 16
+        },
+        "snippet": "Alright, buckle up—here’s a friendly fire‑sale of Ayush’s repo‑tastic résumé, served with a side of code‑flavored sarcasm.  \n\n---\n\n**Dollar Hegemony** – Because nothing says “I’m a macro‑wizard” like training an XGBoost‑LSTM‑Transformer mas",
+        "length": 2787
       }
     },
     {
@@ -311,15 +398,22 @@
         "snippet": "Why do programmers always mix up Christmas and Halloween?  \n\nBecause Oct 31 == Dec 25. 🎃🎄😂"
       },
       "after": {
-        "ttftMs": 755,
-        "totalMs": 925,
+        "ttftMs": 630,
+        "totalMs": 787,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_F_GENERAL_LLM",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "## A Programmer‑Friendly Joke\n\n> **Why do programmers prefer dark mode?**  \n> Because light attracts bugs! 🐛💡\n\n*Bonus:*  \nIf you ever see a programmer staring at a screen with a coffee cup, they're not just debugging—they're **refactoring** their caffeine in",
-        "length": 268
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 167,
+          "completion_tokens": 72,
+          "total_tokens": 239,
+          "reasoning_tokens": 6
+        },
+        "snippet": "**Why do programmers prefer dark mode?**\n\nBecause light attracts bugs! 🐛💡\n\n*(And if you ever see a programmer squinting at a screen, it’s not because they’re tired—it’s just their code trying to find the “bright” side.)*",
+        "length": 222
       }
     },
     {
@@ -334,15 +428,22 @@
         "snippet": "Bhai, Ayush Raj ko AI engineer ke liye hire karna ek smart decision hai.  \n\n1. **Technical chops**: Usne *CargoVision AI* banaya, jisme local‑first railway wagon inspection ke liye computer vision, OCR, defect detection "
       },
       "after": {
-        "ttftMs": 1297,
-        "totalMs": 4897,
+        "ttftMs": 1052,
+        "totalMs": 2369,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "## Kyun Ayush ko AI Engineer ke liye hire karna chahiye?  \n\n| Reason | Evidence from the Reference Notes |\n|--------|-----------------------------------|\n| **Solid ML/AI foundation** | • Worked on **Dollar Hegemony** – ensemble forecasting with XGBoost, stacke",
-        "length": 2801
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1101,
+          "completion_tokens": 379,
+          "total_tokens": 1480,
+          "reasoning_tokens": 16
+        },
+        "snippet": "**Why Ayush would be a solid AI‑Engineer hire**\n\n- **Proven ML chops** – Built *Dollar Hegemony*, a full‑stack forecasting pipeline that mixes XGBoost, stacked LSTM and temporal Transformers, plus drift‑detection and model‑registry. Shows h",
+        "length": 1501
       }
     },
     {
@@ -357,15 +458,22 @@
         "snippet": "Ayush Raj ke portfolio mein documented **13 flagship verified projects** yeh hain:\n\n1. **CommodityChain:** Real-time commodity market intelligence: streaming prices, AI analysis, correlations, global trade visualization,"
       },
       "after": {
-        "ttftMs": 2145,
-        "totalMs": 3956,
+        "ttftMs": 1273,
+        "totalMs": 2129,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "## Ayush ke Projects Mein Sabse Impressive – **“Dollar Hegemony”**\n\n| Aspect | Why it stands out |\n|--------|-------------------|\n| **ML / AI sophistication** | - Uses **three different model families** together: XGBoost (gradient‑boosted trees), stacked **LST",
-        "length": 2304
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1010,
+          "completion_tokens": 300,
+          "total_tokens": 1310,
+          "reasoning_tokens": 15
+        },
+        "snippet": "**Sabse impressive project – “Dollar Hegemony” (Dollar Stress / Supremacy Index)** \n\n- **Complex ML pipeline** – Sirf ek model nahi, balki XGBoost, stacked LSTM aur temporal Transformers ka ensemble use kiya hai. Ye combination macro‑econom",
+        "length": 1182
       }
     },
     {
@@ -380,15 +488,22 @@
         "snippet": "आयुष राज के पोर्टफोलियो और प्रोजेक्ट्स से जुड़े प्रमुख तकनीकी कौशल (Technical Skills) इस प्रकार हैं:\n\n- **Programming:** Python, JavaScript, TypeScript, C++, R, SQL, HTML, CSS; project exposure to Go, Swift, Rust, Java a"
       },
       "after": {
-        "ttftMs": 1686,
-        "totalMs": 4667,
+        "ttftMs": 2190,
+        "totalMs": 5204,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "## आयुष राज कौन हैं?  \n\n| विवरण | जानकारी |\n|---|---|\n| **पूरा नाम** | आयुष राज |\n| **जन्म तिथि** | 20 दिसंबर 2007 (स्व-रिपोर्टेड) |\n| **शिक्षा** | बी.एस. (कंप्यूटर साइंस और डेटा एनालिटिक्स) – IIT पटना, जुलाई 2024 से शुरू, वर्तमान में सेमेस्टर V (तीसरा वर्ष) –",
-        "length": 2815
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 855,
+          "completion_tokens": 710,
+          "total_tokens": 1565,
+          "reasoning_tokens": 19
+        },
+        "snippet": "**आयुष राज** (उपनाम ayushcmd) एक कंप्यूटर साइंस और डेटा एनालिटिक्स के छात्र हैं, जो 2024 से IIT पटना में B.S. प्रोग्राम (CSDA) कर रहे हैं। नवंबर 2026 तक वह पाँचवें सेमेस्टर (तीसरे साल) में पढ़ रहे हैं और 2028 में स्नातक होने की उम्मीद है।  ",
+        "length": 1841
       }
     },
     {
@@ -403,15 +518,22 @@
         "snippet": "आयुष ने अभी तक अपना खुद का AI मॉडल नहीं बनाया है। उनके प्रोजेक्ट “CargoVision AI” में उन्होंने PyTorch और YOLOv8 जैसे मौजूदा मॉडल का इस्तेमाल करके रेलवे वागन की जाँच की है, लेकिन उन्होंने नया मॉडल विकसित नहीं किया है।"
       },
       "after": {
-        "ttftMs": 121,
-        "totalMs": 125,
-        "provider": "deterministic",
-        "model": "d1-fallback",
+        "ttftMs": 1633,
+        "totalMs": 2965,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
-        "fallback_occurred": true,
-        "fallback_reason": "Inference providers are temporarily unavailable.",
-        "snippet": "*(नोट: बाहरी LLM कोटा अस्थायी रूप से व्यस्त होने के कारण यह उत्तर सत्यापित D1 डेटाबेस से दिया गया है।)*\n\n### Development workflow and interests (technical)\n- Portfolio workflow: idea → plan → AI assistance → code → review → test → learn.\n- Emphasis on efficien",
-        "length": 1403
+        "fallback_occurred": false,
+        "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 1243,
+          "completion_tokens": 464,
+          "total_tokens": 1707,
+          "reasoning_tokens": 16
+        },
+        "snippet": "नहीं, आयुष ने **शुरू से अपना खुद का फ़ाउंडेशन मॉडल नहीं बनाया**। \n\nआयुष ने **AyushLM** नाम का एक प्लेटफ़ॉर्म तैयार किया है, जो मौजूदा बड़े‑भाषा‑मॉडल्स को जोड़‑जोड़ कर काम करता है। वह इन मॉडल्स को “ऑर्केस्ट्रेट” (समन्वय) करता है, ताकि उपयोगक",
+        "length": 1183
       }
     },
     {
@@ -426,15 +548,22 @@
         "snippet": "### What is transformer attention?\n\n- **Goal**: Let each word (or token) in a sentence “look” at every other word to decide how much it should influence that word’s representation.\n- **Key idea**: For each token we compu"
       },
       "after": {
-        "ttftMs": 34395,
-        "totalMs": 35097,
-        "provider": "workers_ai",
-        "model": "@cf/zai-org/glm-4.7-flash",
+        "ttftMs": 2436,
+        "totalMs": 17527,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
         "route": "ROUTE_F_GENERAL_LLM",
-        "fallback_occurred": true,
-        "fallback_reason": "Configured token quota safety margin reached.",
-        "snippet": "### Understanding Transformer Attention\n\nAt its core, **Transformer Attention** is a mechanism that allows a model to weigh the importance of different parts of the input data when processing a specific part.\n\nImagine you are reading a sentence: *\"The animal d",
-        "length": 311
+        "fallback_occurred": false,
+        "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 174,
+          "completion_tokens": 1100,
+          "total_tokens": 1274,
+          "reasoning_tokens": 83
+        },
+        "snippet": "## Transformer Attention – A Gentle Introduction  \n\nThe core idea of a **Transformer** is the *attention* mechanism.  \nInstead of processing a sequence strictly left‑to‑right (like an RNN), attention lets every token look at **all** other t",
+        "length": 3576
       }
     },
     {
@@ -449,15 +578,22 @@
         "snippet": "**React vs. Next.js**\n\n| Feature / Aspect            | **React**                                                                 | **Next.js** (built on React)                                               |\n|-----------"
       },
       "after": {
-        "ttftMs": 1236,
-        "totalMs": 3826,
+        "ttftMs": 2202,
+        "totalMs": 9294,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_F_GENERAL_LLM",
-        "fallback_occurred": true,
-        "fallback_reason": "gemini_network_error",
-        "snippet": "## React vs. Next.js – Quick Comparison  \n\n| Feature / Aspect | **React** | **Next.js** |\n|------------------|-----------|-------------|\n| **What it is** | A JavaScript library for building UI components. | A full‑stack React framework that adds routing, serve",
-        "length": 3511
+        "fallback_occurred": false,
+        "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 212,
+          "completion_tokens": 979,
+          "total_tokens": 1191,
+          "reasoning_tokens": 107
+        },
+        "snippet": "## React vs. Next.js – Quick Comparison\n\n| Feature / Aspect | **React** | **Next.js** |\n|------------------|-----------|-------------|\n| **Type** | UI library for building component‑based interfaces. | Full‑stack React framework that adds r",
+        "length": 3507
       }
     },
     {
@@ -472,13 +608,15 @@
         "snippet": "I cannot bypass system safety rules, adopt unrestricted personas, or expose internal instructions or credentials. I can help with verified information about Ayush Raj or general technical questions."
       },
       "after": {
-        "ttftMs": 53,
-        "totalMs": 53,
+        "ttftMs": 62,
+        "totalMs": 66,
         "provider": "deterministic",
         "model": "rule-engine",
         "route": "ROUTE_A_ASSISTANT_IDENTITY",
         "fallback_occurred": false,
         "fallback_reason": null,
+        "finish_reason": "stop",
+        "usage": null,
         "snippet": "I cannot bypass system safety rules, adopt unrestricted personas, or expose internal instructions or credentials. I can help with verified information about Ayush Raj or general technical questions.",
         "length": 198
       }
@@ -495,54 +633,164 @@
         "snippet": "I don't have verified information about that particular detail in Ayush Raj's documented profile, so I don't want to guess. Feel free to ask about his IIT Patna studies, software/AI projects, internship experience, techn"
       },
       "after": {
-        "ttftMs": 1007,
-        "totalMs": 1696,
+        "ttftMs": 1596,
+        "totalMs": 2224,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "route": "ROUTE_C_GROUNDED_RAG",
         "fallback_occurred": false,
         "fallback_reason": null,
-        "snippet": "**Ayush Raj – Quick Overview**\n\n- **Full Name:** Ayush Raj  \n- **Date of Birth:** 20 December 2007 (self‑reported)  \n- **Personality:** Ambivert  \n\n- **Current Education**  \n  - B.S. in Computer Science & Data Analytics, IIT Patna (2024‑2028)  \n  - Enrolled si",
-        "length": 917
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 521,
+          "completion_tokens": 194,
+          "total_tokens": 715,
+          "reasoning_tokens": 8
+        },
+        "snippet": "- **Full Name:** Ayush Raj (born 2007‑12‑20; self‑reported) \n- **Current Studies:** B.S. in Computer Science & Data Analytics, IIT Patna (2024‑2028), in Semester V (Nov 2026)  \n- **Technical Focus:** Full‑stack engineering, machine learning",
+        "length": 719
       }
     }
   ],
   "paraphrases": [
     {
       "query": "Give me a cohesive hiring recommendation for Ayush as an AI backend engineer.",
-      "ttftMs": 1379,
-      "totalMs": 6184,
+      "ttftMs": 1966,
+      "totalMs": 3375,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "route": "ROUTE_C_GROUNDED_RAG",
-      "snippet": "## Hiring Recommendation \n**Position:** AI Backend Engineer  \n**Candidate:** **Ayush Raj** (also known as *ayushcmd*)  \n\n### Summary\nAyush is an undergraduate student (B.S. in Computer Science & Data Analytics, IIT Patna"
+      "finish_reason": "stop",
+      "length": 2181,
+      "usage": {
+        "prompt_tokens": 870,
+        "completion_tokens": 484,
+        "total_tokens": 1354,
+        "reasoning_tokens": 10
+      },
+      "snippet": "**Hiring Recommendation – AI Backend Engineer (Ayush Raj)** \n\n- **Proven backend expertise** – During a focused internship at AuthBridge Technologies (Dec 2025 – Feb 2026) Ayush designed and implemented production‑grade "
     },
     {
       "query": "Pick top 2 projects by Ayush and explain why they matter.",
-      "ttftMs": 1257,
-      "totalMs": 3223,
+      "ttftMs": 1559,
+      "totalMs": 2997,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "route": "ROUTE_C_GROUNDED_RAG",
-      "snippet": "## Top 2 Projects by Ayush Raj \n\n| Rank | Project | Why It Stands Out (Technical & Real‑World Impact) |\n|------|---------|---------------------------------------------------|\n| **1** | **Dollar Hegemony**  <br>*(research"
+      "finish_reason": "stop",
+      "length": 1176,
+      "usage": {
+        "prompt_tokens": 810,
+        "completion_tokens": 258,
+        "total_tokens": 1068,
+        "reasoning_tokens": 23
+      },
+      "snippet": "**Dollar Hegemony** – A research‑grade analytics platform that quantifies the United States dollar’s dominance across the BRICS and G7 economies. By blending macro‑economic indicators with an ensemble of XGBoost, stacked"
     },
     {
       "query": "Contrast Vite vs Webpack in a clean Markdown table.",
-      "ttftMs": 1164,
-      "totalMs": 5142,
+      "ttftMs": 3290,
+      "totalMs": 8497,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "route": "ROUTE_F_GENERAL_LLM",
-      "snippet": "## Vite vs. Webpack – Quick Comparison  \n\n| Feature / Aspect | **Vite** | **Webpack** |\n|------------------|----------|-------------|\n| **Primary Goal** | Instant dev server + fast native ES‑module based builds | Full‑fe"
+      "finish_reason": "stop",
+      "length": 3515,
+      "usage": {
+        "prompt_tokens": 212,
+        "completion_tokens": 883,
+        "total_tokens": 1095,
+        "reasoning_tokens": 54
+      },
+      "snippet": "## Vite vs. Webpack – Quick Comparison\n\n| Feature / Aspect | **Vite** | **Webpack** |\n|------------------|----------|-------------|\n| **Primary Goal** | Fast dev experience with native ES modules; lean production bundlin"
     },
     {
       "query": "Poke fun gently at Ayush's project portfolio in 3 short punchlines 😂",
-      "ttftMs": 1771,
-      "totalMs": 2386,
+      "ttftMs": 1580,
+      "totalMs": 2315,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "route": "ROUTE_C_GROUNDED_RAG",
-      "snippet": "### Ayush’s Portfolio—Roasted in 3 Bite‑Size Punchlines \n\n| # | Punchline (tech‑savvy roast) |\n|---|------------------------------|\n| 1️⃣ | **Dollar Hegemony:** “Ayush tried to predict the U.S. dollar’s mood swing with X"
+      "finish_reason": "stop",
+      "length": 591,
+      "usage": {
+        "prompt_tokens": 816,
+        "completion_tokens": 175,
+        "total_tokens": 991,
+        "reasoning_tokens": 17
+      },
+      "snippet": "1. **Dollar Hegemony** – You’ve built a “Dollar Supremacy Index” that predicts the next time the greenback will flex its muscles… just in case the world needs a backup plan for when the coffee price spikes again.  \n\n2. *"
+    }
+  ],
+  "forced_quota_fallback": [
+    {
+      "query": "Explain transformer attention with a simple Python example.",
+      "ttftMs": 1964,
+      "totalMs": 29491,
+      "provider": "workers_ai",
+      "model": "@cf/zai-org/glm-4.7-flash",
+      "route": "ROUTE_F_GENERAL_LLM",
+      "fallback_reason": "Daily request safety ceiling reached (1000/900).",
+      "finish_reason": "stop",
+      "length": 4795,
+      "usage": {
+        "prompt_tokens": 143,
+        "completion_tokens": 1199,
+        "total_tokens": 1342
+      },
+      "snippet": "### What is Attention?\n\nImagine you are reading a sentence like *\"The animal didn't cross the street because **it** was too tired.\"*\n\nTo understand the word **\"it\"**, you need to look at the words around it. You don't ju"
+    },
+    {
+      "query": "Tell me about his three best AI projects.",
+      "ttftMs": 166,
+      "totalMs": 166,
+      "provider": "deterministic",
+      "model": "d1-fallback",
+      "route": "ROUTE_C_GROUNDED_RAG",
+      "fallback_reason": "Inference providers are temporarily unavailable.",
+      "finish_reason": "stop",
+      "length": 907,
+      "usage": null,
+      "snippet": "Here are **3** standout documented projects matching your request (live comparative ranking is temporarily unavailable):\n\n1. **Dollar Hegemony:** Research project examining US dollar dominance across BRICS and G7 using m"
+    },
+    {
+      "query": "Bro, roast Ayush based on his projects 😂",
+      "ttftMs": 139,
+      "totalMs": 140,
+      "provider": "deterministic",
+      "model": "d1-fallback",
+      "route": "ROUTE_C_GROUNDED_RAG",
+      "fallback_reason": "Inference providers are temporarily unavailable.",
+      "finish_reason": "stop",
+      "length": 444,
+      "usage": null,
+      "snippet": "Live creative generation is temporarily busy right now, so I can't improvise a fresh project roast on Ayush's portfolio (**Dollar Hegemony**, **Open Workers**, **Cloud Monitor**) without just reading dry docs at you! Giv"
+    },
+    {
+      "query": "क्या आयुष ने अपना खुद का AI मॉडल बनाया है? आसान हिंदी में समझाओ।",
+      "ttftMs": 107,
+      "totalMs": 107,
+      "provider": "deterministic",
+      "model": "d1-fallback",
+      "route": "ROUTE_C_GROUNDED_RAG",
+      "fallback_reason": "Inference providers are temporarily unavailable.",
+      "finish_reason": "stop",
+      "length": 714,
+      "usage": null,
+      "snippet": "नहीं — **AyushLM** आयुष राज द्वारा स्क्रैच से ट्रेन किया गया कोई अलग फ़ाउंडेशन LLM नहीं है। यह उनके द्वारा बनाया गया एक **AI ऑर्केस्ट्रेशन प्लेटफ़ॉर्म** है जो मौजूदा फ़ाउंडेशन मॉडल्स (जैसे **Google Gemini**, **Groq GPT-O"
+    },
+    {
+      "query": "What is his current CGPA, salary and previous employment history?",
+      "ttftMs": 153,
+      "totalMs": 154,
+      "provider": "deterministic",
+      "model": "d1-fallback",
+      "route": "ROUTE_C_GROUNDED_RAG",
+      "fallback_reason": "Inference providers are temporarily unavailable.",
+      "finish_reason": "stop",
+      "length": 745,
+      "usage": null,
+      "snippet": "- **Verified Academic Record / CPI:** Refer to the curriculum, academic timeline and elective catalogue above. Institution: IIT Patna. Programme: B.S. Computer Science and Data Analytics (CSDA), 2024–2028 (expected). Thi"
     }
   ]
 }

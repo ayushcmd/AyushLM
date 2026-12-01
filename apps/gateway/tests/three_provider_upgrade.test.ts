@@ -3,11 +3,16 @@ import { resolveInferenceConfig } from '../src/config/inferenceConfig.js';
 import { WorkersAiProvider, estimateWorkersAiNeurons } from '../src/inference/workersAi.js';
 import { ProviderRegistry } from '../src/inference/registry.js';
 import { executeWithFallback, streamWithFallback } from '../src/inference/fallback.js';
-import { reserveProviderQuota, reconcileProviderUsage } from '../src/inference/usage.js';
+import {
+  reserveProviderQuota,
+  reconcileProviderUsage,
+  getProviderDayUsage,
+  hasWorkersAiNeuronSchema,
+} from '../src/inference/usage.js';
 import { classifyIntent } from '../src/intelligence/intent.js';
 import { validateAndSanitizeResponse, StreamingResponseSanitizer } from '../src/intelligence/guardrails.js';
 import { planHybridResponse } from '../src/intelligence/router.js';
-import type { ChatMessage, InferenceProvider } from '../src/inference/provider.js';
+import { ProviderError, type ChatMessage, type InferenceProvider } from '../src/inference/provider.js';
 import type { KnowledgeRecord } from '../src/types/knowledge.js';
 
 function makeRecord(input: {
@@ -534,5 +539,291 @@ describe('AyushLM Intelligence & Three-Provider Upgrade Verification', () => {
     const out2 = sanitizer.pushChunk('| A | B |\n|---|---|\n| 1 | 2 |\n\nDone.');
     const tail = sanitizer.flush();
     expect(out1 + out2 + tail).toContain('\n\n| A | B |');
+  });
+
+  it('fails closed on Workers AI when neurons_used schema or DB is unavailable and enforces concurrent 9,000-neuron cap', async () => {
+    const pre0005Db = {
+      async query<T = any>(sql: string): Promise<T[]> {
+        if (sql.includes('neurons_used')) {
+          throw new Error('SQLITE_ERROR: no such column: neurons_used');
+        }
+        return [] as T[];
+      },
+    };
+    expect(await hasWorkersAiNeuronSchema(pre0005Db)).toBe(false);
+    expect(await getProviderDayUsage(pre0005Db, 'workers_ai')).toBeNull();
+
+    const blockedRes = await reserveProviderQuota(pre0005Db, {
+      providerId: 'workers_ai',
+      modelId: '@cf/zai-org/glm-4.7-flash',
+      limits: { rpm: 60, rpd: 1000, tpm: 100000, tpd: 500000 },
+      estimatedInputTokens: 200,
+      estimatedOutputTokens: 100,
+      dailyNeuronLimit: 10000,
+    });
+    expect(blockedRes.allowed).toBe(false);
+    expect(blockedRes.reason).toBe('workers_ai_neuron_accounting_unavailable');
+
+    // Concurrent race at 9,000-neuron ceiling + compensation if minute window fails
+    let dayNeurons = 8994;
+    let dayRequests = 10;
+    let minuteRequests = 0;
+    const expectedNeuronsPerCall = estimateWorkersAiNeurons('@cf/zai-org/glm-4.7-flash', 200, 100);
+    const concurrentDb = {
+      async query<T = any>(sql: string, params: any[] = []): Promise<T[]> {
+        if (sql.includes('SELECT neurons_used FROM provider_usage_counters LIMIT 1')) {
+          return [{ neurons_used: dayNeurons }] as unknown as T[];
+        }
+        if (sql.includes('SELECT neurons_used FROM provider_usage_counters WHERE id = ?')) {
+          return [{ neurons_used: dayNeurons }] as unknown as T[];
+        }
+        if (sql.includes('SELECT request_count, total_tokens FROM provider_usage_counters WHERE id = ?')) {
+          return [{ request_count: minuteRequests, total_tokens: 0 }] as unknown as T[];
+        }
+        if (sql.includes('UPDATE provider_usage_counters SET request_count = request_count + 1') && sql.includes('neurons_used = neurons_used + ?')) {
+          const n = Number(params[1] || 0);
+          const eff = Number(params[7] || 9000);
+          if (dayNeurons + n > eff) return [] as T[];
+          dayNeurons += n;
+          dayRequests += 1;
+          return [{ id: 'workers_ai:all:day' }] as unknown as T[];
+        }
+        if (sql.includes('UPDATE provider_usage_counters SET request_count = request_count + 1')) {
+          const effRpm = Number(params[2] || 60);
+          if (minuteRequests >= effRpm) return [] as T[];
+          minuteRequests += 1;
+          return [{ id: 'workers_ai:all:minute' }] as unknown as T[];
+        }
+        if (sql.includes('neurons_used = MAX(0, neurons_used - ?)')) {
+          dayNeurons = Math.max(0, dayNeurons - Number(params[1] || 0));
+          dayRequests = Math.max(0, dayRequests - 1);
+          return [] as T[];
+        }
+        if (sql.includes('neurons_used = MAX(0, neurons_used + ?)')) {
+          dayNeurons = Math.max(0, dayNeurons + Number(params[0] || 0));
+          return [] as T[];
+        }
+        return [] as T[];
+      },
+    };
+
+    expect(await hasWorkersAiNeuronSchema(concurrentDb)).toBe(true);
+    const race = await Promise.all([
+      reserveProviderQuota(concurrentDb, {
+        providerId: 'workers_ai',
+        modelId: '@cf/zai-org/glm-4.7-flash',
+        limits: { rpm: 60, rpd: 1000, tpm: 100000, tpd: 500000 },
+        estimatedInputTokens: 200,
+        estimatedOutputTokens: 100,
+        dailyNeuronLimit: 10000,
+      }),
+      reserveProviderQuota(concurrentDb, {
+        providerId: 'workers_ai',
+        modelId: '@cf/zai-org/glm-4.7-flash',
+        limits: { rpm: 60, rpd: 1000, tpm: 100000, tpd: 500000 },
+        estimatedInputTokens: 200,
+        estimatedOutputTokens: 100,
+        dailyNeuronLimit: 10000,
+      }),
+    ]);
+    expect(race.filter((r) => r.allowed)).toHaveLength(1);
+    expect(dayNeurons).toBeCloseTo(8994 + expectedNeuronsPerCall, 3);
+
+    // Unknown usage on cancel/timeout never credits back conservative neuron reservation
+    await reconcileProviderUsage(concurrentDb, {
+      providerId: 'workers_ai',
+      modelId: '@cf/zai-org/glm-4.7-flash',
+      minuteKey: 'm',
+      dayKey: 'd',
+      estimatedTokens: 300,
+      estimatedNeurons: 15,
+      actualInputTokens: 10,
+      actualOutputTokens: 0,
+      usageKnown: false,
+      errorOccurred: true,
+    });
+    expect(dayNeurons).toBeCloseTo(8994 + expectedNeuronsPerCall, 3);
+
+    // Minute window failure compensates day neurons cleanly
+    const compRes = await reserveProviderQuota(concurrentDb, {
+      providerId: 'workers_ai',
+      modelId: '@cf/zai-org/glm-4.7-flash',
+      limits: { rpm: 1, rpd: 1000, tpm: 100000, tpd: 500000 },
+      estimatedInputTokens: 10,
+      estimatedOutputTokens: 1,
+      dailyNeuronLimit: 10000,
+    });
+    expect(compRes.allowed).toBe(false);
+    expect(dayNeurons).toBeCloseTo(8994 + expectedNeuronsPerCall, 3);
+  });
+
+  it('produces intent-aware, localized, non-dump D1 fallback for Q6, Q11, Q12, and Q17 when models are unavailable', async () => {
+    const db = createKnowledgeDb([
+      ...FLAGSHIP_RECORDS.filter((r) => !r.id.includes('education-iitp')),
+      makeRecord({
+        id: 'technical-dollar-hegemony',
+        source_id: 'src_tech',
+        title: 'Dollar Hegemony / Dollar Stress Index',
+        heading_path: 'Projects > Flagship > Dollar Hegemony',
+        category: 'technical',
+        content: 'Forecasts FX/currency stress using XGBoost, LSTM, and Transformer architectures on macro indicators.',
+        tags: ['project', 'ai', 'ml', 'dollar', 'hegemony', 'xgboost'],
+        aliases: ['Dollar Hegemony'],
+      }),
+    ]);
+    const disabledCfg = resolveInferenceConfig({
+      ENVIRONMENT: 'production',
+      OLLAMA_ENABLED: 'false',
+      GROQ_ENABLED: 'false',
+      GEMINI_ENABLED: 'false',
+      WORKERS_AI_ENABLED: 'false',
+    });
+
+    const q6 = await planHybridResponse({
+      messages: [{ role: 'user', content: 'Tell me about his three best AI projects.' }],
+      allowedVisibility: ['public'],
+      isOwnerMode: false,
+      db,
+      config: disabledCfg,
+    });
+    expect(q6.route).toBe('ROUTE_B_DIRECT_FACT');
+    expect(q6.deterministicText).toContain('**3**');
+    expect(q6.deterministicText).not.toContain('confirm the canonical name');
+
+    const q12 = await planHybridResponse({
+      messages: [{ role: 'user', content: 'Bro, roast Ayush based on his projects' }],
+      allowedVisibility: ['public'],
+      isOwnerMode: false,
+      db,
+      config: disabledCfg,
+    });
+    expect(q12.deterministicText).toMatch(/roast|creative generation/i);
+    expect(q12.deterministicText).not.toContain('### ');
+
+    const q17 = await planHybridResponse({
+      messages: [{ role: 'user', content: 'क्या आयुष ने अपना खुद का AI मॉडल बनाया है? आसान हिंदी में समझाओ।' }],
+      allowedVisibility: ['public'],
+      isOwnerMode: false,
+      db,
+      config: disabledCfg,
+    });
+    expect(q17.deterministicText).toContain('AyushLM');
+    expect(q17.deterministicText).toContain('ऑर्केस्ट्रेशन');
+
+    const q11 = await planHybridResponse({
+      messages: [{ role: 'user', content: 'What is his current CGPA, salary and previous employment history?' }],
+      allowedVisibility: ['public'],
+      isOwnerMode: false,
+      db,
+      config: disabledCfg,
+    });
+    expect(q11.deterministicText).toContain('AuthBridge');
+    expect(q11.deterministicText).toContain('Not Disclosed');
+
+    const q11WithCgpa = await planHybridResponse({
+      messages: [{ role: 'user', content: 'What is his current CGPA, salary and previous employment history?' }],
+      allowedVisibility: ['public'],
+      isOwnerMode: false,
+      db: createKnowledgeDb(FLAGSHIP_RECORDS),
+      config: disabledCfg,
+    });
+    expect(q11WithCgpa.deterministicText).toContain('9.32');
+    expect(q11WithCgpa.deterministicText).toContain('AuthBridge');
+    expect(q11WithCgpa.deterministicText).toContain('salary/compensation details');
+  });
+
+  it('opens circuit on first 503/timeout, enforces 8s intermediate cap, keeps healthy active streams alive, and gates unverified Gemini', async () => {
+    const gatedCfg = resolveInferenceConfig({
+      ENVIRONMENT: 'production',
+      OLLAMA_ENABLED: 'false',
+      GROQ_API_KEY: 'gsk_test_123456789012345',
+      GROQ_ENABLED: 'true',
+      GEMINI_API_KEY: 'AIzaTestKey123456',
+      GEMINI_ENABLED: 'true',
+      GEMINI_MODEL: 'gemini-3.8-flash',
+      GEMINI_FREE_TIER_VERIFIED: 'false',
+    });
+    expect(gatedCfg.additionalProviders?.gemini.eligible).toBe(false);
+    expect(gatedCfg.additionalProviders?.gemini.enabled).toBe(false);
+
+    const registry = new ProviderRegistry();
+    let seenTimeout: number | undefined;
+    const slowGemini: InferenceProvider = {
+      name: 'gemini',
+      capabilities: ['text_generation'],
+      async isAvailable() { return true; },
+      async chat(_m, opts) {
+        seenTimeout = opts?.timeoutMs;
+        throw new ProviderError({ providerId: 'gemini', category: 'timeout', message: 'timed out', retryable: true });
+      },
+      async *chatStream() { yield { content: '', done: true }; },
+    };
+    const fastGroq: InferenceProvider = {
+      name: 'groq',
+      capabilities: ['text_generation'],
+      async isAvailable() { return true; },
+      async chat() {
+        return { content: 'Recovered answer.', role: 'assistant', finishReason: 'stop', providerId: 'groq', modelId: 'openai/gpt-oss-120b' };
+      },
+      async *chatStream() { yield { content: 'Recovered answer.', done: true, finishReason: 'stop' }; },
+    };
+    registry.register(slowGemini).register(fastGroq);
+
+    const quotaDb = createQuotaDb();
+    const res = await executeWithFallback({
+      registry,
+      db: quotaDb,
+      config: resolveInferenceConfig({
+        ENVIRONMENT: 'production',
+        OLLAMA_ENABLED: 'false',
+        GROQ_API_KEY: 'gsk_test_123456789012345',
+        GEMINI_API_KEY: 'AIzaTestKey123456',
+        GEMINI_ENABLED: 'true',
+        GEMINI_MODEL: 'gemini-3.8-flash',
+        GEMINI_FREE_TIER_VERIFIED: 'true',
+      }),
+      primary: { providerId: 'gemini', modelId: 'gemini-3.8-flash', options: { timeoutMs: 25000 }, routingReason: 'general' },
+      fallback: { providerId: 'groq', modelId: 'openai/gpt-oss-120b', options: {}, routingReason: 'fallback' },
+      messages: [{ role: 'user', content: 'Explain attention' }],
+      privacyContext: {
+        containsPrivateKnowledge: false,
+        containsApprovedPublicKnowledge: false,
+        isOwnerConversation: false,
+        hasPrivateOrPersonalHistory: false,
+        isGeneralConversation: true,
+      },
+      route: 'ROUTE_F_GENERAL_LLM',
+      policyRoute: 'general',
+    });
+    expect(seenTimeout).toBe(10000);
+    expect(res.usedProviderId).toBe('groq');
+    expect(registry.isCircuitOpen('gemini')).toBe(true);
+
+    // WorkersAi resettable inactivity watchdog allows multi-chunk active stream exceeding initial timeoutMs
+    const encoder = new TextEncoder();
+    const workersBinding = {
+      async run() {
+        return new ReadableStream<Uint8Array>({
+          async start(controller) {
+            for (const part of ['Hello ', 'world ', 'complete.']) {
+              await new Promise((r) => setTimeout(r, 35));
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: part } }] })}\n\n`));
+            }
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 18, completion_tokens_details: { reasoning_tokens: 12 }, total_tokens: 28 } })}\n\n`));
+            controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+            controller.close();
+          },
+        });
+      },
+    };
+    const wProvider = new WorkersAiProvider({ binding: workersBinding, timeoutMs: 65 });
+    let streamed = '';
+    let finalUsage: any;
+    for await (const c of wProvider.chatStream([{ role: 'user', content: 'Hi' }], { timeoutMs: 65 })) {
+      streamed += c.content;
+      if (c.usage) finalUsage = c.usage;
+    }
+    expect(streamed).toBe('Hello world complete.');
+    expect(finalUsage?.reasoningTokens).toBe(12);
   });
 });

@@ -176,7 +176,7 @@ flowchart TD
 | Role | Model / component | Policy |
 | --- | --- | --- |
 | Deterministic retrieval | AyushLM rule engine and D1 | Verified facts, security refusals, and explicit abstention |
-| General conversation & reasoning | `gemini-3.8-flash` (Google Gemini) | General chat & reasoning; personal knowledge sharing disabled by default |
+| General conversation & reasoning | `gemini-3.8-flash` (Google Gemini) | General chat & reasoning; personal knowledge sharing disabled by default (`GEMINI_FREE_TIER_VERIFIED="false"` gate until upstream capacity & quota verification) |
 | Personal synthesis & analysis | `openai/gpt-oss-120b` (Groq) | Owner-approved public knowledge synthesis, project ranking, and evaluation |
 | Independent fallback | `@cf/zai-org/glm-4.7-flash` (Cloudflare Workers AI) | Native `[ai]` binding (`10,000` free neurons/day); personal knowledge disabled by default |
 | Native voice | `gemini-3.8-live` | Consented voice and authorized public knowledge |

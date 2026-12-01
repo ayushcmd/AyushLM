@@ -35,6 +35,7 @@ export interface InferenceUsage {
   promptTokens: number;
   completionTokens: number;
   totalTokens: number;
+  reasoningTokens?: number;
 }
 
 export interface InferenceResponse {

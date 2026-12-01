@@ -10,6 +10,7 @@ import {
   getInferenceSettings,
   getProviderDayUsage,
   getInferenceUsageDashboard,
+  hasWorkersAiNeuronSchema,
   updateInferenceSettings,
 } from '../inference/usage.js';
 
@@ -206,6 +207,18 @@ adminInferenceRouter.put('/settings', async (c) => {
   }
 
   const dbAdapter = createDbAdapter(c.env.DB);
+  if (parsed.data.workers_ai_enabled === true && !(await hasWorkersAiNeuronSchema(dbAdapter))) {
+    return c.json(
+      {
+        error: {
+          message:
+            'Workers AI neuron accounting schema (migration 0005) is missing. Apply migration 0005 before enabling Workers AI.',
+          code: 'workers_ai_schema_missing',
+        },
+      },
+      409
+    );
+  }
   const { allow_private_external: _ignored, ...safePatch } = parsed.data;
   await updateInferenceSettings(dbAdapter, safePatch);
 
