@@ -181,10 +181,19 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
     // Should NEVER call /auth/session in embedded mode
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // Essential embedded UI elements present
+    // Essential Cyan Glass embedded UI elements present without any navbar header
+    expect(container.querySelector('header')).toBeNull();
+    expect(container.querySelector('.embed-glass-frame')).toBeTruthy();
+    expect(container.querySelector('[data-embed-glass-bg]')).toBeTruthy();
     expect(container.textContent).toContain('AyushLM');
     expect(container.textContent).toContain('Ask AyushLM Anything');
-    expect(container.querySelector('button[aria-label="New chat"]')).toBeTruthy();
+    expect(container.textContent).toContain('Tap to start voice');
+    expect(container.querySelector('[data-voice-orb-variant="cyan-glass"]')).toBeTruthy();
+    // Idle welcome state hides session-only voice controls and hides New chat until messages exist
+    expect(container.querySelector('button[aria-label="New chat"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="Mute microphone"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="Toggle live captions"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="End voice session"]')).toBeNull();
     expect(container.querySelector('button[aria-label="Appearance settings"]')).toBeTruthy();
     const openFullLink = container.querySelector('a[aria-label="Open Full AyushLM"]') as HTMLAnchorElement;
     expect(openFullLink).toBeTruthy();
@@ -1081,8 +1090,9 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
     });
     await flush();
 
-    // Panel closed; resolving pending getVoiceStatus afterward must NOT request mic or open WebSocket
-    expect(container.querySelector('[data-voice-orb-state]')).toBeNull();
+    // Panel closed; central orb returns to calm idle and resolving pending getVoiceStatus afterward must NOT request mic or open WebSocket
+    expect(container.querySelector('[data-voice-orb-state="idle"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="Close voice panel"]')).toBeNull();
     await act(async () => {
       resolveStatus(
         new Response(
@@ -1094,6 +1104,49 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
     });
     expect(getUserMediaMock).not.toHaveBeenCalled();
     expect(wsCtorSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it('requires explicit consent when tapping the idle VoiceOrb after declining voice', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    const getUserMediaSpy = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaSpy },
+    });
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // Dismiss arrival consent modal
+    const textBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Continue with Text')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      textBtn.click();
+    });
+    await flush();
+
+    // Idle Cyan Glass orb offers manual voice start without bypassing consent modal
+    const orbStartBtn = container.querySelector('button[aria-label="Tap to start voice"]') as HTMLButtonElement;
+    expect(orbStartBtn).toBeTruthy();
+    await act(async () => {
+      orbStartBtn.click();
+    });
+    await flush();
+
+    expect(container.textContent).toContain('Talk Naturally with AyushLM');
+    expect(getUserMediaSpy).not.toHaveBeenCalled();
 
     await act(async () => {
       root.unmount();

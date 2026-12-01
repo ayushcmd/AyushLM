@@ -2,10 +2,18 @@
 
 > **Single Source of Truth for Project Status**  
 > **Last Updated:** 2026-12-01
-> **Current Semantic Version:** `2.0.0` (published release on `main`)
+> **Current Semantic Version:** `2.0.0` (published `v2.0.0`, upcoming `v2.5.0` on `main`)
 > **Current Official Release:** `v2.0.0` (Tagged & Published)
-> **Current Development Phase:** Embedded Integrated Voice & Spoken Introduction (`feat/embed-integrated-voice`)
-> **Current Milestone:** Added arrival Blue Glass voice consent dialog, server-controlled Gemini Live spoken introduction, inline `VoiceOrb` above accessible composer, and typed/spoken turn coordination on `/embed`
+> **Current Development Phase:** Cyan Glass Embedded Experience (`feat/embed-cyan-glass`)
+> **Current Milestone:** Redesigned `/embed` with Cyan Glass palette, outer curved glass frame, flowing SVG wave backdrop, cyan waveform `VoiceOrb`, and navbar-free welcome composition while keeping standalone Blue/Pearl Glass unchanged
+
+## Cyan Glass Embedded Experience checkpoint — 2026-12-01
+
+- [x] Applied scoped Cyan Glass dark (`#050D10`, `#0D191D`, `#78B8C0`) and matching pearl-cyan light palettes exclusively to `.chat-shell-embed` in `apps/web/src/index.css`.
+- [x] Wrapped `/embed` in a single `.embed-glass-frame` rounded outer container with flowing SVG translucent cyan wave curves (`EmbedGlassBackground.tsx`) and sparse cyan ambient particles (`AmbientParticles.tsx`).
+- [x] Removed the embedded `ChatHeader` navbar cleanly, moving `Appearance settings` and `Open Full AyushLM` to unobtrusive secondary actions beside `Public Scope` in `Composer.tsx` and retaining `New chat` discreetly in-frame when conversation messages exist.
+- [x] Restyled `VoiceOrb` (`variant="cyan-glass"`) with a translucent cyan glass sphere and centered waveform visualization, integrated idle manual voice-start ("Tap to start voice") without bypassing explicit `VoicePermissionModal` consent, and verified all 189 unit tests + 14/14 cross-origin Playwright viewports.
+- [ ] Owner reviews and merges `feat/embed-cyan-glass` -> `main`.
 
 ## Embedded Integrated Voice checkpoint — 2026-12-01
 

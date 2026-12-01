@@ -186,12 +186,33 @@ async function run() {
         const frame = page.frameLocator('#ayushlm-frame');
         await frame.getByRole('heading', { name: 'Talk Naturally with AyushLM' }).waitFor();
 
-        // Capture arrival Blue Glass permission dialog on 1200x800 dark
+        // Capture arrival consent dialog on 1200x800 dark
         if (width === 1200 && height === 800 && theme === 'dark') {
           const shot = 'plan-docs/screenshots/embed/embed-permission-dialog.png';
           await page.screenshot({ path: shot });
           summary.screenshots.push(shot);
           summary.arrivalPermissionDialogVerified = true;
+        }
+
+        // Capture calm Cyan Glass welcome state on dark/light 1200x800 and mobile 390x760 (after Continue with Text)
+        if ((width === 1200 && height === 800) || (width === 390 && height === 760 && theme === 'dark')) {
+          await frame.getByRole('button', { name: 'Continue with Text' }).click();
+          await frame.getByText('Tap to start voice').waitFor();
+          if (width === 1200 && height === 800 && theme === 'dark') {
+            const shot = 'plan-docs/screenshots/embed/embed-dark.png';
+            await page.screenshot({ path: shot });
+            summary.screenshots.push(shot);
+          } else if (width === 1200 && height === 800 && theme === 'light') {
+            const shot = 'plan-docs/screenshots/embed/embed-light.png';
+            await page.screenshot({ path: shot });
+            summary.screenshots.push(shot);
+          } else if (width === 390 && height === 760 && theme === 'dark') {
+            const shot = 'plan-docs/screenshots/embed/embed-mobile.png';
+            await page.screenshot({ path: shot });
+            summary.screenshots.push(shot);
+          }
+          await frame.getByRole('button', { name: 'Tap to start voice' }).click();
+          await frame.getByRole('heading', { name: 'Talk Naturally with AyushLM' }).waitFor();
         }
 
         // Enable Voice inline and verify VoiceOrb + accessible Composer across all viewports
@@ -204,10 +225,11 @@ async function run() {
         const metrics = await childFrame.evaluate(() => {
           const docEl = document.documentElement;
           const header = document.querySelector('header');
+          const glassFrame = document.querySelector('.embed-glass-frame');
           const composer = document.querySelector('textarea[aria-label="Message"]');
           const sidebar = document.querySelector('aside');
-          const orb = document.querySelector('[data-voice-orb-state] canvas');
-          const headerBox = header?.getBoundingClientRect();
+          const orb = document.querySelector('[data-voice-orb-variant="cyan-glass"] canvas');
+          const frameBox = glassFrame?.getBoundingClientRect();
           const composerBox = composer?.getBoundingClientRect();
           const orbBox = orb?.getBoundingClientRect();
           return {
@@ -217,28 +239,13 @@ async function run() {
             innerWidth: window.innerWidth,
             innerHeight: window.innerHeight,
             hasSidebar: Boolean(sidebar),
-            headerVisible: Boolean(headerBox && headerBox.height > 0 && headerBox.bottom <= window.innerHeight),
+            hasNavbarHeader: Boolean(header),
+            frameVisible: Boolean(frameBox && frameBox.width > 0 && frameBox.height > 0),
             composerVisible: Boolean(composerBox && composerBox.height > 0 && composerBox.bottom <= window.innerHeight + 2),
             orbWidth: orbBox?.width || 0,
             orbHeight: orbBox?.height || 0,
           };
         });
-
-        if (width === 1200 && height === 800 && theme === 'dark') {
-          const shot = 'plan-docs/screenshots/embed/embed-dark.png';
-          await page.screenshot({ path: shot });
-          summary.screenshots.push(shot);
-        }
-        if (width === 1200 && height === 800 && theme === 'light') {
-          const shot = 'plan-docs/screenshots/embed/embed-light.png';
-          await page.screenshot({ path: shot });
-          summary.screenshots.push(shot);
-        }
-        if (width === 390 && height === 760 && theme === 'dark') {
-          const shot = 'plan-docs/screenshots/embed/embed-mobile.png';
-          await page.screenshot({ path: shot });
-          summary.screenshots.push(shot);
-        }
 
         const row = {
           theme,
@@ -252,7 +259,8 @@ async function run() {
         if (
           metrics.horizontalOverflow ||
           metrics.hasSidebar ||
-          !metrics.headerVisible ||
+          metrics.hasNavbarHeader ||
+          !metrics.frameVisible ||
           !metrics.composerVisible ||
           metrics.orbWidth === 0 ||
           pageErrors.length > 0

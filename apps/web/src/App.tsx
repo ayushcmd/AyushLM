@@ -9,10 +9,12 @@ import { AppSidebar } from './components/chat/AppSidebar';
 import { ChatHeader } from './components/chat/ChatHeader';
 import { MessageList } from './components/chat/MessageList';
 import { Composer } from './components/chat/Composer';
+import { EmbedGlassBackground } from './components/embed/EmbedGlassBackground';
 import { LiveVoiceView } from './components/voice/LiveVoiceView';
 import { VoicePermissionModal } from './components/voice/VoicePermissionModal';
 import { SettingsModal } from './components/settings/SettingsModal';
 import { useLiveVoice } from './voice/useLiveVoice';
+import { SquarePen } from 'lucide-react';
 import {
   getEmbedVoiceDecision,
   setEmbedVoiceDecision,
@@ -119,42 +121,58 @@ const MainAppContent: React.FC = () => {
     [embedVoice, sendMessage, voiceMode]
   );
 
+  const handleRequestEmbedVoiceStart = useCallback(() => {
+    if (getEmbedVoiceDecision() === 'enabled') {
+      startEmbeddedVoice();
+    } else {
+      setPermissionModalOpen(true);
+    }
+  }, [startEmbeddedVoice]);
+
+  const handleEmbedNewChat = useCallback(() => {
+    if (voiceMode && !embedVoice.isSessionActive) {
+      handleEmbedBackToChat();
+    } else if (voiceMode) {
+      embedVoice.interruptForTextTurn();
+      embedVoice.setTextStreamingActive(false);
+    }
+    newChat();
+  }, [embedVoice, handleEmbedBackToChat, newChat, voiceMode]);
+
   // Embedded Mode Route: /embed (isolated public-only iframe surface; never renders sidebar, login, or Studio)
   if (isEmbedded) {
     const hasMessages = messages.length > 0 || isStreaming;
 
     return (
-      <div className="app-canvas chat-shell chat-shell-embed flex h-screen h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)]">
-        <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full relative">
-          <ChatHeader
-            embedded
-            onNewChat={() => {
-              if (voiceMode && !embedVoice.isSessionActive) {
-                handleEmbedBackToChat();
-              } else if (voiceMode) {
-                embedVoice.interruptForTextTurn();
-                embedVoice.setTextStreamingActive(false);
-              }
-              newChat();
-            }}
-            onOpenSettings={() => setSettingsOpen(true)}
-          />
+      <div className="chat-shell chat-shell-embed flex h-screen h-[100dvh] w-full overflow-hidden">
+        <div className="embed-glass-frame flex-1 flex flex-col min-w-0 min-h-0 h-full relative overflow-hidden">
+          <EmbedGlassBackground />
 
-          <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden relative">
+          {hasMessages && (
+            <button
+              type="button"
+              onClick={handleEmbedNewChat}
+              className="embed-control-pill absolute top-3 right-3 z-20 inline-flex items-center justify-center w-8 h-8 rounded-full opacity-85 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+              title="New Chat"
+              aria-label="New chat"
+            >
+              <SquarePen size={14} />
+            </button>
+          )}
+
+          <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden relative z-10">
             {!hasMessages ? (
-              voiceMode ? (
-                <LiveVoiceView
-                  embedded
-                  variant="embedded-inline"
-                  hasMessages={false}
-                  voiceController={embedVoice}
-                  onSelectPrompt={handleEmbedSendPrompt}
-                  onRetryVoice={startEmbeddedVoice}
-                  onBackToChat={handleEmbedBackToChat}
-                />
-              ) : (
-                <MessageList onSelectPrompt={handleEmbedSendPrompt} />
-              )
+              <LiveVoiceView
+                embedded
+                variant="embedded-inline"
+                hasMessages={false}
+                voiceActive={voiceMode}
+                voiceController={embedVoice}
+                onRequestVoiceStart={handleRequestEmbedVoiceStart}
+                onSelectPrompt={handleEmbedSendPrompt}
+                onRetryVoice={startEmbeddedVoice}
+                onBackToChat={handleEmbedBackToChat}
+              />
             ) : (
               <>
                 <MessageList onSelectPrompt={handleEmbedSendPrompt} />
@@ -163,6 +181,7 @@ const MainAppContent: React.FC = () => {
                     embedded
                     variant="embedded-inline"
                     hasMessages={true}
+                    voiceActive={voiceMode}
                     voiceController={embedVoice}
                     onRetryVoice={startEmbeddedVoice}
                     onBackToChat={handleEmbedBackToChat}
@@ -172,12 +191,15 @@ const MainAppContent: React.FC = () => {
             )}
           </div>
 
-          <Composer
-            embedded
-            voiceActive={voiceMode}
-            onOpenVoice={startEmbeddedVoice}
-            onSendMessage={handleEmbedSendPrompt}
-          />
+          <div className="relative z-10 shrink-0">
+            <Composer
+              embedded
+              voiceActive={voiceMode}
+              onOpenVoice={handleRequestEmbedVoiceStart}
+              onOpenSettings={() => setSettingsOpen(true)}
+              onSendMessage={handleEmbedSendPrompt}
+            />
+          </div>
         </div>
 
         <VoicePermissionModal

@@ -11,6 +11,9 @@ import {
   ExternalLink,
   RotateCcw,
   X,
+  User,
+  Layers,
+  Code2,
 } from 'lucide-react';
 import { VoiceOrb } from './VoiceOrb';
 import { AmbientParticles } from '../chat/AmbientParticles';
@@ -28,26 +31,32 @@ interface LiveVoiceViewProps {
   fullAppUrl?: string;
   variant?: 'standalone' | 'embedded-inline';
   hasMessages?: boolean;
+  voiceActive?: boolean;
   voiceController?: LiveVoiceController;
   onSelectPrompt?: (prompt: string) => void;
   onRetryVoice?: () => void;
+  onRequestVoiceStart?: () => void;
 }
 
 const EMBED_SUGGESTIONS = [
   {
     category: 'Identity & Journey',
+    icon: User,
     text: 'Who is Ayush Raj and what is he studying at IIT Patna?',
   },
   {
     category: 'Projects Inventory',
+    icon: Layers,
     text: 'Give me a detailed point-by-point summary of all his verified projects.',
   },
   {
     category: 'General & Technical',
+    icon: Code2,
     text: 'Explain how transformer attention works and show a tiny Python snippet.',
   },
   {
     category: 'Creative & Casual',
+    icon: Sparkles,
     text: 'Imagine Ayush Raj builds a billion-dollar AI startup — pitch the story!',
   },
 ];
@@ -235,9 +244,11 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
   onBackToChat,
   fullAppUrl = FULL_APP_URL,
   hasMessages = false,
+  voiceActive = false,
   voiceController,
   onSelectPrompt,
   onRetryVoice,
+  onRequestVoiceStart,
 }) => {
   const logoRef = useRef<HTMLImageElement>(null);
   const { animatedBackground } = useTheme();
@@ -250,94 +261,100 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
     onBackToChat();
   };
 
-  const compactControls = (
+  const handleOrbActivate = () => {
+    if (onRequestVoiceStart) {
+      onRequestVoiceStart();
+    } else if (onRetryVoice) {
+      onRetryVoice();
+    } else {
+      void voice.startSession();
+    }
+  };
+
+  const showActiveControls = voice.isSessionActive;
+  const showPendingOrErrorControls = !voice.isSessionActive && (voiceActive || Boolean(voice.errorMessage));
+
+  const compactControls = showActiveControls ? (
     <div className="flex items-center justify-center gap-2 flex-wrap">
-      {voice.isSessionActive ? (
-        <>
-          <button
-            type="button"
-            onClick={voice.toggleMute}
-            aria-label={voice.isMuted ? 'Unmute microphone' : 'Mute microphone'}
-            aria-pressed={voice.isMuted}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
-              voice.isMuted
-                ? 'bg-slate-700/70 border-slate-400/50 text-slate-100'
-                : 'glass-panel text-[var(--text-primary)] hover:border-[var(--border-glass-hover)]'
-            }`}
-            title={voice.isMuted ? 'Unmute microphone' : 'Mute microphone'}
-          >
-            {voice.isMuted ? <MicOff size={14} /> : <Mic size={14} />}
-            <span>{voice.isMuted ? 'Unmute' : 'Mute'}</span>
-          </button>
+      <button
+        type="button"
+        onClick={voice.toggleMute}
+        aria-label={voice.isMuted ? 'Unmute microphone' : 'Mute microphone'}
+        aria-pressed={voice.isMuted}
+        className={`embed-control-pill inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
+          voice.isMuted ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface-hover)]' : ''
+        }`}
+        title={voice.isMuted ? 'Unmute microphone' : 'Mute microphone'}
+      >
+        {voice.isMuted ? <MicOff size={13} /> : <Mic size={13} />}
+        <span>{voice.isMuted ? 'Unmute' : 'Mute'}</span>
+      </button>
 
-          <button
-            type="button"
-            onClick={() => voice.setShowCaptions((prev) => !prev)}
-            aria-pressed={voice.showCaptions}
-            aria-label="Toggle live captions"
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full glass-panel text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
-              voice.showCaptions
-                ? 'text-[var(--accent)] border-[var(--border-glass-hover)]'
-                : 'text-[var(--text-secondary)]'
-            }`}
-            title="Toggle live captions"
-          >
-            <Captions size={14} />
-            <span>Captions</span>
-          </button>
+      <button
+        type="button"
+        onClick={() => voice.setShowCaptions((prev) => !prev)}
+        aria-pressed={voice.showCaptions}
+        aria-label="Toggle live captions"
+        className={`embed-control-pill inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
+          voice.showCaptions ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface-hover)]' : ''
+        }`}
+        title="Toggle live captions"
+      >
+        <Captions size={13} />
+        <span>Captions</span>
+      </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              voice.endSession();
-              onBackToChat();
-            }}
-            aria-label="End voice session"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full bg-rose-700/90 hover:bg-rose-600 text-white text-xs font-medium shadow-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
-            title="End voice session"
-          >
-            <PhoneOff size={14} />
-            <span>End Voice</span>
-          </button>
-        </>
-      ) : (
-        <>
-          <button
-            type="button"
-            onClick={() => (onRetryVoice ? onRetryVoice() : void voice.startSession())}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full bg-gradient-to-b from-[var(--send-top)] to-[var(--send-bottom)] text-[var(--send-ink)] text-xs font-semibold shadow-sm hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
-          >
-            <RotateCcw size={13} />
-            <span>Retry Voice</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCloseToText}
-            aria-label="Close voice panel"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full glass-panel text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          >
-            <X size={13} />
-            <span>Use Text Only</span>
-          </button>
-        </>
-      )}
+      <button
+        type="button"
+        onClick={() => {
+          voice.endSession();
+          onBackToChat();
+        }}
+        aria-label="End voice session"
+        className="embed-control-pill inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-medium hover:border-rose-400/50 hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+        title="End voice session"
+      >
+        <PhoneOff size={13} />
+        <span>End Voice</span>
+      </button>
     </div>
-  );
+  ) : showPendingOrErrorControls ? (
+    <div className="flex items-center justify-center gap-2 flex-wrap">
+      <button
+        type="button"
+        onClick={handleOrbActivate}
+        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-full bg-gradient-to-b from-[var(--send-top)] to-[var(--send-bottom)] text-[var(--send-ink)] text-xs font-semibold shadow-sm hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+      >
+        <RotateCcw size={13} />
+        <span>Retry Voice</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={handleCloseToText}
+        aria-label="Close voice panel"
+        className="embed-control-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-full text-xs font-medium"
+      >
+        <X size={13} />
+        <span>Use Text Only</span>
+      </button>
+    </div>
+  ) : null;
 
   // Compact dock above Composer when conversation messages exist
   if (hasMessages) {
     return (
       <section
         aria-label="AyushLM Integrated Live Voice"
-        className="shrink-0 w-[min(96%,72rem)] mx-auto mb-1.5 px-3 py-2 glass-panel flex flex-col gap-2"
+        className="shrink-0 w-[min(94%,52rem)] mx-auto mb-1.5 px-3 py-2 glass-panel flex flex-col gap-2"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <VoiceOrb
+              variant="cyan-glass"
               state={voice.sessionState}
               audioLevel={voice.audioLevel}
-              sizeClass="w-[64px] h-[64px] sm:w-[76px] sm:h-[76px]"
+              sizeClass="w-[54px] h-[54px] sm:w-[64px] sm:h-[64px]"
             />
             <div className="min-w-0 text-left" aria-live="polite">
               <p className="text-xs sm:text-sm font-semibold text-[var(--accent)] truncate">
@@ -390,43 +407,65 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
     );
   }
 
-  // Center workspace unified voice + welcome view before first typed message
+  const isOrbIdle = !voiceActive && !voice.isSessionActive && !voice.errorMessage;
+  const displayOrbState = isOrbIdle ? 'idle' : voice.sessionState;
+
+  // Center Cyan Glass welcome composition before first typed message
   return (
     <section
       aria-label="AyushLM Integrated Live Voice"
-      className="welcome-scroll"
+      className="embed-welcome-scroll"
       style={{ position: 'relative', isolation: 'isolate' }}
     >
-      {animatedBackground && <AmbientParticles anchorRef={logoRef} />}
-      <div className="welcome-content embed-voice-welcome" style={{ position: 'relative', zIndex: 1 }}>
-        <div className="flex flex-col items-center space-y-1.5">
-          <div className="flex items-center gap-2.5">
+      {animatedBackground && (
+        <AmbientParticles anchorRef={logoRef} palette="cyan" density="sparse" />
+      )}
+      <div className="embed-welcome-content" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="flex flex-col items-center space-y-2">
+          <div className="embed-logo-wrap">
             <img
               ref={logoRef}
               src="/branding/logo.webp"
               alt="AyushLM"
-              className="w-9 h-9 sm:w-11 sm:h-11 object-contain"
+              className="embed-logo-img object-contain"
             />
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              Ask AyushLM Anything
-            </h1>
           </div>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-lg">
-            Verified intelligence on Ayush Raj&apos;s work and portfolio, in live voice and text.
+          <h1 className="text-xl sm:text-[28px] md:text-[32px] font-semibold tracking-tight leading-tight text-[var(--text-primary)]">
+            Ask <span className="text-[var(--accent)]">AyushLM</span> Anything
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-lg leading-relaxed">
+            Verified intelligence on Ayush Raj&apos;s work and portfolio, paired with natural general conversation, coding, and reasoning.
           </p>
         </div>
 
-        {/* Centered Reactive Orb */}
+        {/* Centered Reactive Cyan Glass Orb */}
         <div className="flex flex-col items-center gap-2">
-          <VoiceOrb
-            state={voice.sessionState}
-            audioLevel={voice.audioLevel}
-            sizeClass="w-[clamp(108px,20dvh,172px)] h-[clamp(108px,20dvh,172px)] sm:w-[clamp(124px,22dvh,190px)] sm:h-[clamp(124px,22dvh,190px)]"
-          />
+          {isOrbIdle ? (
+            <button
+              type="button"
+              onClick={handleOrbActivate}
+              aria-label="Tap to start voice"
+              className="group rounded-full p-0.5 transition-transform hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+            >
+              <VoiceOrb
+                variant="cyan-glass"
+                state={displayOrbState}
+                audioLevel={0}
+                sizeClass="w-[clamp(78px,13.5dvh,104px)] h-[clamp(78px,13.5dvh,104px)] sm:w-[clamp(86px,15dvh,112px)] sm:h-[clamp(86px,15dvh,112px)]"
+              />
+            </button>
+          ) : (
+            <VoiceOrb
+              variant="cyan-glass"
+              state={displayOrbState}
+              audioLevel={voice.audioLevel}
+              sizeClass="w-[clamp(78px,13.5dvh,104px)] h-[clamp(78px,13.5dvh,104px)] sm:w-[clamp(86px,15dvh,112px)] sm:h-[clamp(86px,15dvh,112px)]"
+            />
+          )}
 
-          <div aria-live="polite" className="space-y-1">
-            <p className="text-sm font-medium tracking-wide text-[var(--accent)]">
-              {VOICE_STATE_LABELS[voice.sessionState]}
+          <div aria-live="polite" className="space-y-0.5">
+            <p className="text-xs sm:text-[13px] font-medium tracking-wide text-[var(--text-secondary)]">
+              {isOrbIdle ? 'Tap to start voice' : VOICE_STATE_LABELS[voice.sessionState]}
             </p>
             {voice.isSessionActive && (
               <p className="text-[11px] text-[var(--text-muted)]">
@@ -437,7 +476,7 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
 
           {voice.showCaptions && voice.captionText && (
             <div
-              className="glass-panel px-3.5 py-2 max-w-lg w-full text-xs text-[var(--text-primary)] leading-relaxed"
+              className="glass-panel px-3 py-1.5 max-w-md w-full max-h-[76px] overflow-y-auto text-[11px] sm:text-xs text-[var(--text-primary)] leading-snug"
               aria-live="polite"
             >
               <span className="font-semibold text-[var(--accent)] mr-1.5">
@@ -473,24 +512,28 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
           {compactControls}
         </div>
 
-        {/* Retained Suggested Questions (compact grid) */}
+        {/* Four Suggested-Question Cyan Glass Cards */}
         {onSelectPrompt && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 w-full">
-            {EMBED_SUGGESTIONS.map((s, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => onSelectPrompt(s.text)}
-                className="glass-card suggestion embed-suggestion flex flex-col text-left"
-              >
-                <span className="text-[11px] font-semibold text-[var(--accent)] mb-0.5">
-                  {s.category}
-                </span>
-                <span className="text-xs sm:text-sm text-[var(--text-primary)] leading-snug">
-                  &ldquo;{s.text}&rdquo;
-                </span>
-              </button>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 w-full max-w-[44rem]">
+            {EMBED_SUGGESTIONS.map((s, idx) => {
+              const IconComponent = s.icon;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => onSelectPrompt(s.text)}
+                  className="glass-card suggestion embed-suggestion flex flex-col text-left"
+                >
+                  <div className="flex items-center gap-2 mb-1 text-xs font-semibold text-[var(--accent)]">
+                    <IconComponent size={14} className="shrink-0" />
+                    <span>{s.category}</span>
+                  </div>
+                  <p className="text-xs sm:text-[13px] text-[var(--text-primary)] leading-snug">
+                    &ldquo;{s.text}&rdquo;
+                  </p>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

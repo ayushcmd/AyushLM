@@ -12,10 +12,11 @@
       "innerWidth": 1200,
       "innerHeight": 800,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 176,
-      "orbHeight": 176,
+      "orbWidth": 112,
+      "orbHeight": 112,
       "pageErrors": []
     },
     {
@@ -28,10 +29,11 @@
       "innerWidth": 1024,
       "innerHeight": 600,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 132,
-      "orbHeight": 132,
+      "orbWidth": 90,
+      "orbHeight": 90,
       "pageErrors": []
     },
     {
@@ -44,10 +46,11 @@
       "innerWidth": 768,
       "innerHeight": 700,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 154,
-      "orbHeight": 154,
+      "orbWidth": 105,
+      "orbHeight": 105,
       "pageErrors": []
     },
     {
@@ -60,10 +63,11 @@
       "innerWidth": 390,
       "innerHeight": 760,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 152,
-      "orbHeight": 152,
+      "orbWidth": 102.59375,
+      "orbHeight": 102.59375,
       "pageErrors": []
     },
     {
@@ -76,10 +80,11 @@
       "innerWidth": 360,
       "innerHeight": 640,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 128,
-      "orbHeight": 128,
+      "orbWidth": 86.390625,
+      "orbHeight": 86.390625,
       "pageErrors": []
     },
     {
@@ -92,10 +97,11 @@
       "innerWidth": 320,
       "innerHeight": 480,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 108,
-      "orbHeight": 108,
+      "orbWidth": 78,
+      "orbHeight": 78,
       "pageErrors": []
     },
     {
@@ -108,10 +114,11 @@
       "innerWidth": 844,
       "innerHeight": 390,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 124,
-      "orbHeight": 124,
+      "orbWidth": 86,
+      "orbHeight": 86,
       "pageErrors": []
     },
     {
@@ -124,10 +131,11 @@
       "innerWidth": 1200,
       "innerHeight": 800,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 176,
-      "orbHeight": 176,
+      "orbWidth": 112,
+      "orbHeight": 112,
       "pageErrors": []
     },
     {
@@ -140,10 +148,11 @@
       "innerWidth": 1024,
       "innerHeight": 600,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 132,
-      "orbHeight": 132,
+      "orbWidth": 90,
+      "orbHeight": 90,
       "pageErrors": []
     },
     {
@@ -156,10 +165,11 @@
       "innerWidth": 768,
       "innerHeight": 700,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 154,
-      "orbHeight": 154,
+      "orbWidth": 105,
+      "orbHeight": 105,
       "pageErrors": []
     },
     {
@@ -172,10 +182,11 @@
       "innerWidth": 390,
       "innerHeight": 760,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 152,
-      "orbHeight": 152,
+      "orbWidth": 102.59375,
+      "orbHeight": 102.59375,
       "pageErrors": []
     },
     {
@@ -188,10 +199,11 @@
       "innerWidth": 360,
       "innerHeight": 640,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 128,
-      "orbHeight": 128,
+      "orbWidth": 86.390625,
+      "orbHeight": 86.390625,
       "pageErrors": []
     },
     {
@@ -204,10 +216,11 @@
       "innerWidth": 320,
       "innerHeight": 480,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 108,
-      "orbHeight": 108,
+      "orbWidth": 78,
+      "orbHeight": 78,
       "pageErrors": []
     },
     {
@@ -220,10 +233,11 @@
       "innerWidth": 844,
       "innerHeight": 390,
       "hasSidebar": false,
-      "headerVisible": true,
+      "hasNavbarHeader": false,
+      "frameVisible": true,
       "composerVisible": true,
-      "orbWidth": 124,
-      "orbHeight": 124,
+      "orbWidth": 86,
+      "orbHeight": 86,
       "pageErrors": []
     }
   ],
