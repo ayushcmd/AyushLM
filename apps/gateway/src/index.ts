@@ -102,6 +102,7 @@ app.get('/health', (c) => {
 app.route('/auth', authRouter);
 app.route('/v1', chatRouter);
 app.route('/v1/voice', voiceRouter);
+app.route('/v1/public/voice', voiceRouter);
 app.route('/v1/admin/api-keys', adminKeysRouter);
 app.route('/v1/admin/knowledge', adminKnowledgeRouter);
 app.route('/v1/admin/analytics', adminAnalyticsRouter);

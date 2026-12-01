@@ -7,6 +7,14 @@ interface PagesEnv {
 
 const ALLOWED_PROXY_PREFIXES = ['/health', '/auth/', '/v1/'];
 
+export function isIsolatedPublicEmbedPath(pathname: string): boolean {
+  return (
+    pathname === '/v1/public/chat/completions' ||
+    pathname === '/v1/public/voice/status' ||
+    pathname === '/v1/public/voice/ws'
+  );
+}
+
 export function resolveUpstreamGatewayPath(requestUrl: string): { allowed: boolean; targetUrl: URL | null } {
   const url = new URL(requestUrl);
   const stripped = url.pathname.replace(/^\/api/, '') || '/';
@@ -47,6 +55,12 @@ export async function onRequest(context: { request: Request; env: PagesEnv }): P
   headers.set('X-Forwarded-Host', incomingUrl.host);
   headers.set('X-Forwarded-Proto', incomingUrl.protocol.replace(':', ''));
 
+  // Never forward owner session cookies or bearer credentials on isolated public-only paths
+  if (isIsolatedPublicEmbedPath(targetUrl.pathname)) {
+    headers.delete('cookie');
+    headers.delete('authorization');
+  }
+
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const proxyInit: RequestInit & { duplex?: 'half' } = {
     method: request.method,
@@ -84,6 +98,7 @@ export async function onRequest(context: { request: Request; env: PagesEnv }): P
   }
 
   const responseHeaders = new Headers(upstreamRes.headers);
+  responseHeaders.set('X-Content-Type-Options', 'nosniff');
   if (targetUrl.pathname.startsWith('/auth/') || responseHeaders.get('Content-Type')?.includes('text/event-stream')) {
     responseHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   }

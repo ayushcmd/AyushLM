@@ -14,10 +14,14 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
 
   const isUser = message.role === 'user';
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(message.content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard?.writeText(message.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API may be restricted in sandboxed iframe contexts
+    }
   };
 
   // Safe markdown formatting helper (no raw dangerouslySetInnerHTML with untrusted HTML)
@@ -38,7 +42,9 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
                 <span>{lang}</span>
                 <button
                   type="button"
-                  onClick={() => navigator.clipboard.writeText(code)}
+                  onClick={() => {
+                    navigator.clipboard?.writeText(code)?.catch(() => {});
+                  }}
                   className="hover:text-white flex items-center gap-1"
                 >
                   <Copy size={12} /> Copy

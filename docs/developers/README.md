@@ -255,7 +255,7 @@ The public model identifier remains `ayushlm-v1`. Existing completion JSON, SSE 
 The `/v1/voice/status` and `/v1/voice/ws` endpoints are **application-specific features** built for the official AyushLM web interface (`https://ayushlm.pages.dev`). They are governed by strict origin allowlists, 1-global-session concurrency, and Free Tier audio limits, and are **not** a general public developer API promise.
 
 ### 7.2 Portfolio Integration Contract (`ayushcmd/portfolio` -> `ayushcmd.me/ai`)
-External portfolio sites integrate via a **server-side proxy** (`integrations/examples/nodejs/server-proxy.ts` or `integrations/examples/serverless-proxy/worker.ts`) using a dedicated `public:read` API key:
+External portfolio sites can integrate either via the **secure embedded iframe route** (`https://ayushlm.pages.dev/embed` — see [docs/developers/embedding.md](embedding.md) for framing policies, live voice delegation, and theme sync) or via a **server-side proxy** (`integrations/examples/nodejs/server-proxy.ts` or `integrations/examples/serverless-proxy/worker.ts`) using a dedicated `public:read` API key:
 
 1. **Create a Restricted Key in Studio:** Open `https://ayushlm.pages.dev/studio` → **API Keys** → create a key named `portfolio-ai-proxy` with **only** the `public:read` scope (never `private:read` or `admin:write`).
 2. **Server-Side Environment Variables (Portfolio Host):**

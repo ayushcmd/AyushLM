@@ -5,11 +5,13 @@ import { useAuth } from '../../context/AuthContext';
 
 interface ComposerProps {
   onOpenVoice?: () => void;
+  embedded?: boolean;
 }
 
-export const Composer: React.FC<ComposerProps> = ({ onOpenVoice }) => {
+export const Composer: React.FC<ComposerProps> = ({ onOpenVoice, embedded = false }) => {
   const { sendMessage, isStreaming, stopGeneration } = useChat();
   const { authenticated } = useAuth();
+  const isOwnerActive = !embedded && authenticated;
   const [text, setText] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -54,7 +56,7 @@ export const Composer: React.FC<ComposerProps> = ({ onOpenVoice }) => {
 
         <div className="flex items-center justify-between px-2 pt-1 border-t border-[var(--border-glass)] text-xs text-[var(--text-muted)]">
           <div className="flex items-center gap-1.5">
-            {authenticated ? (
+            {isOwnerActive ? (
               <span className="flex items-center gap-1 text-[11px] text-emerald-400">
                 <Lock size={11} /> Owner Scope Active
               </span>

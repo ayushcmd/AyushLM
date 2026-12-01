@@ -26,17 +26,48 @@ import { StudioSystem } from './components/studio/StudioSystem';
 import { StudioSettings } from './components/studio/StudioSettings';
 
 const MainAppContent: React.FC = () => {
-  const { path, params } = useRouter();
-  const { loadConversation, sendMessage } = useChat();
+  const { path, params, isEmbedded } = useRouter();
+  const { loadConversation, sendMessage, newChat } = useChat();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
-  // Handle URL route changes for /chat/:id
+
+  // Handle URL route changes for /chat/:id (disabled in embedded mode)
   useEffect(() => {
-    if (params.id) {
+    if (!isEmbedded && params.id) {
       loadConversation(params.id);
     }
-  }, [params.id, loadConversation]);
+  }, [isEmbedded, params.id, loadConversation]);
+
+  // Embedded Mode Route: /embed (isolated public-only iframe surface; never renders sidebar, login, or Studio)
+  if (isEmbedded) {
+    return (
+      <div className="app-canvas chat-shell chat-shell-embed flex h-screen h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)]">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full relative">
+          <ChatHeader
+            embedded
+            onNewChat={() => {
+              setVoiceMode(false);
+              newChat();
+            }}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+
+          {voiceMode ? (
+            <LiveVoiceView embedded onBackToChat={() => setVoiceMode(false)} />
+          ) : (
+            <>
+              <MessageList onSelectPrompt={(prompt) => sendMessage(prompt)} />
+
+              <Composer embedded onOpenVoice={() => setVoiceMode(true)} />
+            </>
+          )}
+        </div>
+
+        <SettingsModal embedded isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      </div>
+    );
+  }
 
   // Route: /login
   if (path === '/login') {
@@ -112,21 +143,27 @@ const MainAppContent: React.FC = () => {
 
       {/* 3. Settings Modal */}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
-
     </div>
+  );
+};
+
+const AppProviders: React.FC = () => {
+  const { isEmbedded } = useRouter();
+  return (
+    <ThemeProvider embedded={isEmbedded}>
+      <AuthProvider embedded={isEmbedded}>
+        <ChatProvider embedded={isEmbedded}>
+          <MainAppContent />
+        </ChatProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <RouterProvider>
-          <ChatProvider>
-            <MainAppContent />
-          </ChatProvider>
-        </RouterProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <RouterProvider>
+      <AppProviders />
+    </RouterProvider>
   );
 }

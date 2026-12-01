@@ -1,3 +1,21 @@
+# Session handoff — Secure Embedded Chat & Live Voice Mode, 2026-12-01
+
+**EMBEDDED AYUSHLM VERIFIED — READY FOR OWNER MERGE**
+
+Branch `feat/embedded-chat-mode`, branched from `origin/main` (`f9f1a8e`, `v2.0.0`).
+
+Completed:
+1. Implemented `/embed` route (`apps/web/src/App.tsx`, `Router.tsx`, `ChatHeader.tsx`, `Composer.tsx`, `SettingsModal.tsx`, `LiveVoiceView.tsx`, `utils/embed.ts`, `index.css`) reusing existing chat, Markdown, ambient particles, Blue Glass / Pearl Glass themes, and native Live Voice without sidebar, history, Owner Login, Owner Mode, Studio, or version/model badges.
+2. Enforced trusted server-boundary public-only isolation (`POST /v1/public/chat/completions`, `GET /v1/public/voice/status`, `GET /v1/public/voice/ws`): `apps/web/functions/api/[[path]].ts` strips `Cookie` and `Authorization`; `apps/gateway/src/middleware/auth.ts` forces `public` (`public:read`, `20 RPM` limit) ignoring owner cookies/bearers; `apps/gateway/src/routes/chat.ts` and `voice.ts` enforce `visibility = 'public'` and IP-hashed visitor keys.
+3. Enforced framing and microphone permissions in `apps/web/functions/_middleware.ts` and `apps/web/public/_routes.json`: `/embed` sends `Content-Security-Policy: frame-ancestors https://www.ayushcmd.me https://ayushcmd.me` and `Permissions-Policy: microphone=(self)`; all standalone, `/login`, `/studio/*`, and unexpected routes send `frame-ancestors 'none'` and `X-Frame-Options: DENY`.
+4. Added validated `?theme=dark|light|system` and origin/source/schema-validated `postMessage` (`ayushlm:theme`) sync, in-memory ephemeral conversation isolation, `pagehide`/unmount mic + SSE cleanup, and graceful iframe mic-denial fallback linking to `https://ayushlm.pages.dev`.
+5. Authored `docs/developers/embedding.md`, updated `README.md`, `docs/developers/README.md`, `CHANGELOG.md`, `plan-docs/PROGRESS.md`, and `study-lm/LEARNING-LOG.md`.
+6. Added focused regression tests (`apps/gateway/tests/embed_security.test.ts`, `apps/web/tests/embed_mode.test.tsx`) and cross-origin Playwright iframe harness (`scripts/verify_embed_mode.mjs`) capturing 5 screenshots in `plan-docs/screenshots/embed/` and metrics in `plan-docs/evaluation/embed-browser-harness.json`.
+
+Exact next action: Owner reviews PR (`feat/embedded-chat-mode` -> `main`), verifies GitHub CI, manually merges PR, then verifies deployed `https://ayushlm.pages.dev/embed` response headers and behavior after automatic Cloudflare deployment. Do not merge or publish a release automatically.
+
+---
+
 # Session handoff — automatic Cloudflare CI/CD implementation, 2026-11-30
 
 Branch `feat/automatic-cloudflare-cicd` from owner-merged `main` `638ab59bc246df23ee6f902153faebe489237915` (PR #26). Changed files: `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `scripts/cicd.py`, `scripts/cicd_policy.py`, `tests/test_cicd.py`, `plan-docs/53-automatic-cloudflare-cicd.md`, README, changelog, release notes, manual release checklist, progress and learning log. Current branch HEAD is the latest implementation commit (`git log -1`). No production deployment, migration, secret update, release tag or merge was performed.

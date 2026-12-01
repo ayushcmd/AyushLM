@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { AuthState, OwnerUser } from '../types';
+import { isEmbedPath } from '../utils/embed';
 
 interface AuthContextType extends AuthState {
   login: (password: string) => Promise<void>;
@@ -10,16 +11,35 @@ interface AuthContextType extends AuthState {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+interface AuthProviderProps {
+  children: React.ReactNode;
+  embedded?: boolean;
+}
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children, embedded: embeddedProp }) => {
+  const isEmbedded =
+    embeddedProp ?? (typeof window !== 'undefined' && isEmbedPath(window.location.pathname));
+
   const [authState, setAuthState] = useState<AuthState>({
     authenticated: false,
     user: null,
     callerType: 'public',
     scopes: ['public:read'],
-    isLoading: true,
+    isLoading: !isEmbedded,
   });
 
   const refreshSession = async () => {
+    if (isEmbedded) {
+      setAuthState({
+        authenticated: false,
+        user: null,
+        callerType: 'public',
+        scopes: ['public:read'],
+        isLoading: false,
+      });
+      return;
+    }
+
     try {
       const data = await api.getSession();
       setAuthState({
@@ -41,10 +61,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
-    refreshSession();
-  }, []);
+    if (!isEmbedded) {
+      refreshSession();
+    }
+  }, [isEmbedded]);
 
   const login = async (password: string) => {
+    if (isEmbedded) {
+      throw new Error('Owner login is disabled in embedded mode.');
+    }
     const res = await api.login(password);
     setAuthState({
       authenticated: true,
@@ -56,6 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    if (isEmbedded) return;
     await api.logout();
     setAuthState({
       authenticated: false,

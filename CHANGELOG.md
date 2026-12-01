@@ -5,6 +5,15 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — Secure Embedded Chat & Live Voice Mode
+
+### Added
+- **Embedded Iframe Mode (`/embed`):** Added a lightweight, responsive embedded surface reusing the existing Blue Glass / Pearl Glass chat UI, SSE streaming, Markdown rendering, welcome suggestions, ambient particles, appearance settings, and native **AyushLM Live** voice (`gemini-3.8-live`) without sidebar, history, Owner Login, Studio, or version/model badges.
+- **Public-Only Isolated Request Paths:** Added `POST /v1/public/chat/completions` (JSON & SSE) and mounted `/v1/public/voice/status` + `/v1/public/voice/ws` on the Gateway with server-boundary `authMiddleware` enforcement (`public:read`, `20 RPM` public rate limit) and Pages Proxy credential stripping (`Cookie`/`Authorization` removed on `/v1/public/chat/completions` and `/v1/public/voice/*`).
+- **Framing & Microphone Policies (`apps/web/functions/_middleware.ts`, `apps/web/public/_routes.json`):** Enforced `Content-Security-Policy: frame-ancestors https://www.ayushcmd.me https://ayushcmd.me` and `Permissions-Policy: microphone=(self)` on `/embed`, while protecting `/`, `/login`, `/studio/*`, and unexpected subpaths with `frame-ancestors 'none'` and `X-Frame-Options: DENY`.
+- **Theme Synchronization & Isolation:** Added validated `?theme=dark|light|system` query parameter support, origin/source/schema-validated `postMessage` (`ayushlm:theme`) synchronization, in-memory ephemeral embedded conversation isolation, and graceful iframe microphone fallback linking to Full AyushLM.
+- **Developer Documentation & Regression Coverage:** Authored [docs/developers/embedding.md](docs/developers/embedding.md), Gateway security tests (`apps/gateway/tests/embed_security.test.ts`), Frontend/Proxy/Framing tests (`apps/web/tests/embed_mode.test.tsx`), and cross-origin iframe harness (`scripts/verify_embed_mode.mjs`).
+
 ## [2.0.0] — Unreleased (Production Deployed at `fe2dfb0`; Awaiting Owner Acceptance and Manual GitHub Release) — AyushLM v2.0.0 — Unified Intelligence & Live Voice
 
 ### Added

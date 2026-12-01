@@ -34,11 +34,19 @@ export interface ChatStreamOptions {
 
 export class AyushLMApiClient {
   private baseUrl: string;
+  private publicOnly: boolean;
 
-  constructor(baseUrl?: string) {
+  constructor(baseUrl?: string, options?: { publicOnly?: boolean }) {
     const envBase = (import.meta as any).env?.VITE_API_BASE_URL;
     const isProdBuild = Boolean((import.meta as any).env?.PROD);
     this.baseUrl = baseUrl ?? (envBase !== undefined ? envBase : isProdBuild ? '/api' : '');
+    this.publicOnly = Boolean(options?.publicOnly);
+  }
+
+  private assertPrivilegedAllowed(operation: string): void {
+    if (this.publicOnly) {
+      throw new Error(`Operation '${operation}' is disabled in public-only embedded mode.`);
+    }
   }
 
   /**
@@ -58,7 +66,9 @@ export class AyushLMApiClient {
       onDone,
     } = options;
 
-    const endpoint = `${this.baseUrl}/v1/chat/completions`;
+    const endpoint = this.publicOnly
+      ? `${this.baseUrl}/v1/public/chat/completions`
+      : `${this.baseUrl}/v1/chat/completions`;
     const requestPayload: Record<string, any> = {
       model,
       messages,
@@ -73,7 +83,7 @@ export class AyushLMApiClient {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
+        credentials: this.publicOnly ? 'omit' : 'include',
         body: JSON.stringify(requestPayload),
         signal,
       });
@@ -167,6 +177,7 @@ export class AyushLMApiClient {
   // --- Authentication Endpoints ---
 
   async login(password: string): Promise<any> {
+    this.assertPrivilegedAllowed('login');
     const res = await fetch(`${this.baseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -193,6 +204,7 @@ export class AyushLMApiClient {
   }
 
   async logout(): Promise<void> {
+    this.assertPrivilegedAllowed('logout');
     await fetch(`${this.baseUrl}/auth/logout`, {
       method: 'POST',
       credentials: 'include',
@@ -200,6 +212,9 @@ export class AyushLMApiClient {
   }
 
   async getSession(): Promise<{ authenticated: boolean; user: any; scopes: string[] }> {
+    if (this.publicOnly) {
+      return { authenticated: false, user: null, scopes: ['public:read'] };
+    }
     try {
       const res = await fetch(`${this.baseUrl}/auth/session`, {
         method: 'GET',
@@ -228,6 +243,7 @@ export class AyushLMApiClient {
     offset: number;
     records: KnowledgeRecord[];
   }> {
+    this.assertPrivilegedAllowed('getKnowledgePage');
     const query = new URLSearchParams();
     if (params?.category) query.set('category', params.category);
     if (params?.visibility) query.set('visibility', params.visibility);
@@ -261,6 +277,7 @@ export class AyushLMApiClient {
     limit?: number;
     offset?: number;
   }): Promise<KnowledgeRecord[]> {
+    this.assertPrivilegedAllowed('getKnowledge');
     const query = new URLSearchParams();
     if (params?.category) query.set('category', params.category);
     if (params?.visibility) query.set('visibility', params.visibility);
@@ -277,6 +294,7 @@ export class AyushLMApiClient {
   }
 
   async createKnowledge(record: Partial<KnowledgeRecord>): Promise<KnowledgeRecord> {
+    this.assertPrivilegedAllowed('createKnowledge');
     const res = await fetch(`${this.baseUrl}/v1/admin/knowledge`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -288,6 +306,7 @@ export class AyushLMApiClient {
   }
 
   async updateKnowledge(id: string, record: Partial<KnowledgeRecord>): Promise<KnowledgeRecord> {
+    this.assertPrivilegedAllowed('updateKnowledge');
     const res = await fetch(`${this.baseUrl}/v1/admin/knowledge/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -299,6 +318,7 @@ export class AyushLMApiClient {
   }
 
   async deleteKnowledge(id: string): Promise<void> {
+    this.assertPrivilegedAllowed('deleteKnowledge');
     const res = await fetch(`${this.baseUrl}/v1/admin/knowledge/${id}`, {
       method: 'DELETE',
       credentials: 'include',
@@ -307,6 +327,7 @@ export class AyushLMApiClient {
   }
 
   async getKnowledgeSources(): Promise<any[]> {
+    this.assertPrivilegedAllowed('getKnowledgeSources');
     const res = await fetch(`${this.baseUrl}/v1/admin/knowledge/sources`, {
       credentials: 'include',
     });
@@ -318,6 +339,7 @@ export class AyushLMApiClient {
   // --- Studio API Key Endpoints ---
 
   async getApiKeys(): Promise<ApiKeyItem[]> {
+    this.assertPrivilegedAllowed('getApiKeys');
     const res = await fetch(`${this.baseUrl}/v1/admin/api-keys`, {
       credentials: 'include',
     });
@@ -327,6 +349,7 @@ export class AyushLMApiClient {
   }
 
   async createApiKey(payload: { client_name: string; scopes: string[]; rate_limit?: number }): Promise<any> {
+    this.assertPrivilegedAllowed('createApiKey');
     const res = await fetch(`${this.baseUrl}/v1/admin/api-keys`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -338,6 +361,7 @@ export class AyushLMApiClient {
   }
 
   async revokeApiKey(id: string): Promise<void> {
+    this.assertPrivilegedAllowed('revokeApiKey');
     const res = await fetch(`${this.baseUrl}/v1/admin/api-keys/${id}/revoke`, {
       method: 'POST',
       credentials: 'include',
@@ -346,6 +370,7 @@ export class AyushLMApiClient {
   }
 
   async rotateApiKey(id: string): Promise<any> {
+    this.assertPrivilegedAllowed('rotateApiKey');
     const res = await fetch(`${this.baseUrl}/v1/admin/api-keys/${id}/rotate`, {
       method: 'POST',
       credentials: 'include',
@@ -357,6 +382,7 @@ export class AyushLMApiClient {
   // --- Studio Analytics & System ---
 
   async getAnalyticsOverview(): Promise<TelemetryOverview> {
+    this.assertPrivilegedAllowed('getAnalyticsOverview');
     const res = await fetch(`${this.baseUrl}/v1/admin/analytics/overview`, {
       credentials: 'include',
     });
@@ -365,6 +391,7 @@ export class AyushLMApiClient {
   }
 
   async getRequestLogs(limit = 50): Promise<any[]> {
+    this.assertPrivilegedAllowed('getRequestLogs');
     const res = await fetch(`${this.baseUrl}/v1/admin/analytics/logs?limit=${limit}`, {
       credentials: 'include',
     });
@@ -374,6 +401,7 @@ export class AyushLMApiClient {
   }
 
   async getInferenceStatus(): Promise<InferenceDashboardData> {
+    this.assertPrivilegedAllowed('getInferenceStatus');
     const res = await fetch(`${this.baseUrl}/v1/admin/inference`, {
       credentials: 'include',
     });
@@ -389,6 +417,7 @@ export class AyushLMApiClient {
     groq_model?: string;
     groq_advanced_model?: string;
   }): Promise<any> {
+    this.assertPrivilegedAllowed('updateInferenceSettings');
     const res = await fetch(`${this.baseUrl}/v1/admin/inference/settings`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -409,15 +438,20 @@ export class AyushLMApiClient {
   }
 
   async getVoiceStatus(): Promise<VoiceStatusResponse> {
-    const res = await fetch(`${this.baseUrl}/v1/voice/status`, {
-      credentials: 'include',
+    const endpoint = this.publicOnly
+      ? `${this.baseUrl}/v1/public/voice/status`
+      : `${this.baseUrl}/v1/voice/status`;
+    const res = await fetch(endpoint, {
+      credentials: this.publicOnly ? 'omit' : 'include',
     });
     if (!res.ok) throw new Error(`Failed to load voice status (${res.status})`);
     return res.json();
   }
 
   getVoiceWsUrl(): string {
-    const path = `${this.baseUrl}/v1/voice/ws`;
+    const path = this.publicOnly
+      ? `${this.baseUrl}/v1/public/voice/ws`
+      : `${this.baseUrl}/v1/voice/ws`;
     if (path.startsWith('ws://') || path.startsWith('wss://')) {
       return path;
     }
@@ -431,3 +465,4 @@ export class AyushLMApiClient {
 }
 
 export const api = new AyushLMApiClient();
+export const publicApi = new AyushLMApiClient(undefined, { publicOnly: true });
