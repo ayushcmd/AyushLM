@@ -1,311 +1,407 @@
 <p align="center">
-  <img src="asset/public/branding/ayushlm_logo.png" alt="AyushLM Blue Glass Logo" width="120" />
+  <img src="asset/public/branding/ayushlm_logo.png" alt="AyushLM Blue Glass logo" width="120" />
 </p>
 
 <h1 align="center">AyushLM</h1>
-
 <p align="center">
   <strong>Centralized Personal Language Intelligence Platform</strong><br />
-  <em>One identity. Unified intelligence. Verified knowledge. Natural conversations.</em>
+  One identity. Unified intelligence. Verified knowledge. Natural conversations.
 </p>
-
 <p align="center">
-  <a href="https://github.com/ayushcmd/AyushLM/actions/workflows/ci.yml"><img src="https://github.com/ayushcmd/AyushLM/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-39658A.svg" alt="License: Apache-2.0" /></a>
-  <img src="https://img.shields.io/badge/Cloudflare-Workers_%7C_Pages_%7C_D1-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare" />
-  <img src="https://img.shields.io/badge/Frontend-React_19_%2B_TypeScript-61DAFB?logo=react&logoColor=black" alt="React 19" />
-  <img src="https://img.shields.io/badge/Voice-Gemini_3.8_Live-4285F4?logo=google&logoColor=white" alt="Gemini 3.8 Live" />
+  <a href="https://github.com/ayushcmd/AyushLM/releases"><img src="https://img.shields.io/badge/Next_release-v2.5.0-527FA9" alt="Upcoming v2.5.0" /></a>
+  <a href="https://github.com/ayushcmd/AyushLM/actions/workflows/ci.yml"><img src="https://github.com/ayushcmd/AyushLM/actions/workflows/ci.yml/badge.svg" alt="Continuous integration" /></a>
+  <a href="https://github.com/ayushcmd/AyushLM/actions/workflows/deploy.yml"><img src="https://github.com/ayushcmd/AyushLM/actions/workflows/deploy.yml/badge.svg" alt="Production deployment" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-39658A" alt="Apache 2.0" /></a>
+  <img src="https://img.shields.io/badge/Cloudflare-Workers%20%7C%20Pages%20%7C%20D1-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19" />
 </p>
-
 <p align="center">
-  <a href="https://ayushlm.pages.dev"><strong>Live Application</strong></a> &bull;
-  <a href="docs/developers/README.md"><strong>Developer API</strong></a> &bull;
-  <a href="PRIVACY.md"><strong>Privacy Policy</strong></a> &bull;
-  <a href="https://github.com/ayushcmd/AyushLM/releases"><strong>Releases</strong></a>
+  <a href="https://ayushlm.pages.dev"><strong>Launch AyushLM</strong></a> ·
+  <a href="https://www.ayushcmd.me/ai"><strong>Portfolio AI</strong></a> ·
+  <a href="docs/developers/README.md">Developer API</a> ·
+  <a href="docs/developers/embedding.md">Embedding guide</a> ·
+  <a href="PRIVACY.md">Privacy</a>
 </p>
 
-> **Release Status:** Current published GitHub release is **[v1.5.0 — Blue Glass Experience](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0)** (`2026-11-28`). **V2.0 (`v2.0.0` — Unified Intelligence & Live Voice)** is **deployed and verified in production** (`fe2dfb0`) and awaits owner device/Studio acceptance and manual GitHub release publication ([Issue #10](https://github.com/ayushcmd/AyushLM/issues/10)).
+> **v2.5.0 — Connected Intelligence & Unified Voice Experience** (upcoming release). The embedded chat and integrated voice enhancements are merged into `main` and have passed owner production acceptance. The latest published release remains [v2.0.0 — Unified Intelligence & Live Voice](https://github.com/ayushcmd/AyushLM/releases/tag/v2.0.0), published December 1, 2026. The canonical developer API model identifier remains `ayushlm-v1`.
 
 ---
 
-## Table of Contents
+## Contents
 
-- [1. What is AyushLM?](#1-what-is-ayushlm)
-- [2. Why AyushLM Was Built](#2-why-ayushlm-was-built)
-- [3. Live Application & Links](#3-live-application--links)
-- [4. What's New in V2.0](#4-whats-new-in-v20)
-- [5. Complete Feature Overview](#5-complete-feature-overview)
-- [6. Application Previews](#6-application-previews)
-- [7. How AyushLM Works & System Architecture](#7-how-ayushlm-works--system-architecture)
-- [8. Unified Intelligence Engine & Foundation Models](#8-unified-intelligence-engine--foundation-models)
-- [9. Verified Personal Knowledge & Deterministic Retrieval](#9-verified-personal-knowledge--deterministic-retrieval)
-- [10. AyushLM Live Real-Time Voice](#10-ayushlm-live-real-time-voice)
-- [11. Blue Glass UI & Owner Studio](#11-blue-glass-ui--owner-studio)
-- [12. Privacy & Security](#12-privacy--security)
-- [13. Developer API & Portfolio Integration](#13-developer-api--portfolio-integration)
-- [14. Technology Stack & Repository Structure](#14-technology-stack--repository-structure)
-- [15. Local Development, Testing & Benchmarks](#15-local-development-testing--benchmarks)
-- [16. Deployment, Free-Tier Model & Limitations](#16-deployment-free-tier-model--limitations)
-- [17. Roadmap, Community, License & Author](#17-roadmap-community-license--author)
+- [Overview](#overview)
+- [What's new in v2.5.0](#whats-new-in-v250)
+- [Live applications](#live-applications)
+- [Application previews](#application-previews)
+- [Architecture](#architecture)
+- [Intelligence and knowledge](#intelligence-and-knowledge)
+- [AyushLM Live](#ayushlm-live)
+- [Embedded mode and portfolio integration](#embedded-mode-and-portfolio-integration)
+- [Developer API](#developer-api)
+- [Owner Studio](#owner-studio)
+- [Privacy and security](#privacy-and-security)
+- [Technology stack](#technology-stack)
+- [Local development](#local-development)
+- [Verification and performance](#verification-and-performance)
+- [Deployment and operating limits](#deployment-and-operating-limits)
+- [Release history](#release-history)
+- [Documentation, license and author](#documentation-license-and-author)
 
----
+## Overview
 
-## 1. What is AyushLM?
+**AyushLM** is a centralized, privacy-first AI application developed by **Ayush Raj (`ayushcmd`)** to make his verified personal knowledge, technical expertise, projects and academic journey accessible through natural conversations.
 
-**AyushLM** is a centralized, privacy-first personal language intelligence platform engineered by **Ayush Raj (`ayushcmd`)**. Rather than training a custom foundation model from scratch, AyushLM combines:
+It combines deterministic fact retrieval, a structured Cloudflare D1 knowledge base, retrieval-augmented generation (RAG), multi-provider inference and native real-time voice. AyushLM is an intelligence orchestration platform built on existing foundation models, not an independently trained foundation model.
 
-- A **verified personal knowledge engine** backed by Cloudflare D1 (99 structured records, 699 indexed tags, 1,160 multilingual aliases),
-- A **deterministic neuro-symbolic intent router** (`< 25 ms` fast-paths for identity, education, skills, projects, and abstention),
-- A **unified multi-provider inference orchestrator** (Groq primary + verified Gemini text fallback), and
-- **AyushLM Live**, a native real-time bidirectional voice interface powered by `gemini-3.8-live`.
+Its guiding principle is **one intelligence engine, one chat interface, multiple websites**. The standalone application, embedded portfolio experience and scoped Developer API all use the centralized gateway. Compatible improvements to the embedded interface are inherited by the portfolio on subsequent loads without a separate portfolio deployment.
 
----
+## What's new in v2.5.0
 
-## 2. Why AyushLM Was Built
+| Enhancement | Experience |
+| --- | --- |
+| Secure embedded mode | A dedicated `/embed` route without sidebar, owner login, Studio or private knowledge access. |
+| Connected portfolio AI | The live portfolio `/ai` hosts the canonical AyushLM interface instead of maintaining a duplicate chat application. |
+| Arrival voice consent | Visitors choose **Enable Voice** or **Continue with Text** before microphone capture or a Live Voice connection. |
+| Native spoken welcome | A server-controlled Gemini Live greeting introduces AyushLM and its creator after consent and connection. |
+| Unified voice and text | A reactive central voice orb above the composer, transitioning to a compact dock during active text conversations. |
+| Voice reliability | Startup cancellation, stale-session isolation, duplicate-start prevention, playback unlocking, delayed-audio suppression and resource cleanup. |
+| Theme synchronization | Blue Glass and Pearl Glass themes synchronized with the approved parent website without reloading the iframe. |
+| Lightweight integration | The portfolio refactor removed a net 2,037 lines in its iframe refactoring commit; no portfolio-side inference proxy or developer API key is needed. |
 
-Visitors, recruiters, and collaborators frequently ask questions across portfolios, GitHub, and resumes. General-purpose chatbots hallucinate personal facts, while static resumes lack interactive depth. AyushLM solves both problems with **one canonical identity (`ayushlm-v1`)**, strict SQL-level public/private boundaries, and a `$0.00/month` free-tier edge architecture.
+Implementation: [Secure embedding — PR #28](https://github.com/ayushcmd/AyushLM/pull/28), [Integrated voice — PR #29](https://github.com/ayushcmd/AyushLM/pull/29), [Portfolio integration — PR #37](https://github.com/ayushcmd/portfolio/pull/37).
 
----
+## Live applications
 
-## 3. Live Application & Links
+| Surface | Address | Purpose |
+| --- | --- | --- |
+| Standalone AyushLM | [ayushlm.pages.dev](https://ayushlm.pages.dev) | Full public chat and dedicated Live Voice experience |
+| Portfolio AI | [www.ayushcmd.me/ai](https://www.ayushcmd.me/ai) | Integrated voice and text assistant |
+| Embedded application | [ayushlm.pages.dev/embed](https://ayushlm.pages.dev/embed) | Isolated public-only chat and inline voice |
+| Owner Studio | [ayushlm.pages.dev/studio](https://ayushlm.pages.dev/studio) | Authenticated management and diagnostics |
+| Gateway | `https://ayushlm-api.ayushcmd08.workers.dev` | Centralized API and voice relay |
+| Pages API proxy | `https://ayushlm.pages.dev/api` | Same-origin service binding |
 
-| Surface | URL | Purpose |
-| :--- | :--- | :--- |
-| **Public Web App** | [https://ayushlm.pages.dev](https://ayushlm.pages.dev) | Public chat & Blue Glass experience |
-| **Embedded Mode** | [https://ayushlm.pages.dev/embed](https://ayushlm.pages.dev/embed) | Public-only iframe chat & Live Voice (`/embed`) |
-| **Owner Studio** | [https://ayushlm.pages.dev/studio](https://ayushlm.pages.dev/studio) | PBKDF2-protected admin control plane |
-| **Central API Gateway** | `https://ayushlm-api.ayushcmd08.workers.dev` | OpenAI-compatible Hono Worker |
-| **Same-Origin Proxy** | `https://ayushlm.pages.dev/api` | Cloudflare Pages Service Binding (`AYUSHLM_API`) |
-| **OpenAPI 3.1.0 Contract** | [docs/developers/openapi.yaml](docs/developers/openapi.yaml) | Machine-readable API specification |
+The legacy portfolio `/kiro` route permanently redirects to `/ai`.
 
----
+## Application previews
 
-## 4. What's New in V2.0
+### Connected Intelligence — embedded experience
 
-- **Phase 1 — Unified Intelligence Engine:** Added verified `gemini-3.1-flash-lite` general-conversation fallback, D1 atomic quota accounting (`provider_usage_counters`), and Studio provider diagnostics. (Optional collaboration is implemented and disabled by default; OpenRouter activation is deferred.)
-- **Phase 2 — AyushLM Live Voice:** Native real-time voice conversation via `gemini-3.8-live` over server-mediated WebSockets (`/v1/voice/ws`), `lookup_public_knowledge` D1 tool, shared D1 concurrency leases (`global=1`, `visitor=1`), ongoing token/audio budgets (`45,000` effective TPM / `90,000` effective TPD), `30s` RMS speech inactivity detection, and a reactive Blue Glass orb UI.
-- **Phase 3 — Public-Readiness & Release Engineering:** Official Apache-2.0 licensing (`LICENSE`, `NOTICE`, `BRANDING.md`, `THIRD_PARTY_NOTICES.md`), community health templates, `PRIVACY.md`, `SECURITY.md`, and complete V2.0 verification.
+The following captures are from the cross-origin development verification harness. Voice and streaming were mocked for these captures; they are not presented as live production screenshots.
 
----
-
-## 5. Complete Feature Overview
-
-- **Text & Knowledge:** Hybrid Routes A–F, sub-25ms deterministic answers, 38-repository non-repeating project tracker, English/Hindi/Hinglish fluency, and SSE streaming with `AbortController` cancellation.
-- **Real-Time Voice:** Native 16kHz PCM input / 24kHz PCM output, barge-in interruption clearing, mute/unmute, ephemeral captions toggle, and zero persistent audio/transcript storage.
-- **Blue Glass & Pearl Glass UI:** Dark/light themes, Canvas 2D ambient stardust particles (`prefers-reduced-motion` aware), and browser-local IndexedDB persistence (`ayushlm_chat_v1`).
-- **Owner Studio:** 9 management views (Overview, Knowledge CRUD, Datasets Sync, API Keys, Playground, Analytics, Evaluations, System & Voice Diagnostics, Settings).
-
----
-
-## 6. Application Previews
-
-> *Note: Application previews below (`asset/public/previews/v2.0/`) include live production captures from `https://ayushlm.pages.dev` (dark/light welcome, active conversation, Live Voice consent/listening, and Chromium-emulated `390×844` mobile views) plus sanitized Studio/speaking demonstration views.*
-
-| Blue Glass Welcome (with Live Voice Entry) | Pearl Glass Light Welcome |
+| Arrival voice permission | Integrated Live Voice |
 | :---: | :---: |
-| ![Blue Glass Welcome](asset/public/previews/v2.0/chat-dark.webp) | ![Pearl Glass Welcome](asset/public/previews/v2.0/chat-light.webp) |
+| ![Voice consent dialog](plan-docs/screenshots/embed/embed-permission-dialog.png) | ![Integrated voice orb](plan-docs/screenshots/embed/embed-live-voice.png) |
 
-| AyushLM Live — Consent & Idle Orb | AyushLM Live — Speaking & Captions |
+| Embedded Blue Glass | Embedded Pearl Glass |
 | :---: | :---: |
-| ![Live Voice Idle](asset/public/previews/v2.0/live-voice-idle.webp) | ![Live Voice Speaking](asset/public/previews/v2.0/live-voice-speaking.webp) |
+| ![Embedded dark theme](plan-docs/screenshots/embed/embed-dark.png) | ![Embedded light theme](plan-docs/screenshots/embed/embed-light.png) |
 
-| Mobile Text UI (`390×844`) | Mobile Live Voice (`390×844`) |
+| Active conversation | Mobile embedded layout |
 | :---: | :---: |
-| ![Mobile Chat](asset/public/previews/v2.0/mobile-chat.webp) | ![Mobile Voice](asset/public/previews/v2.0/mobile-voice.webp) |
+| ![Active embedded chat](plan-docs/screenshots/embed/embed-active-conversation.png) | ![Mobile embedded chat](plan-docs/screenshots/embed/embed-mobile.png) |
 
-| Owner Studio Overview | Studio Multi-Provider & Voice Diagnostics |
+### Standalone application and Owner Studio
+
+These v2.0 previews include production captures, browser-emulated mobile layouts and sanitized Studio demonstrations.
+
+| Blue Glass | Pearl Glass |
 | :---: | :---: |
-| ![Studio Overview](asset/public/previews/v2.0/studio-overview.webp) | ![Studio Voice Diagnostics](asset/public/previews/v2.0/studio-voice.webp) |
+| ![Standalone dark theme](asset/public/previews/v2.0/chat-dark.webp) | ![Standalone light theme](asset/public/previews/v2.0/chat-light.webp) |
 
----
+| Standalone Live Voice | Owner Studio |
+| :---: | :---: |
+| ![Live Voice](asset/public/previews/v2.0/live-voice-speaking.webp) | ![Studio overview](asset/public/previews/v2.0/studio-overview.webp) |
 
-## 7. How AyushLM Works & System Architecture
+## Architecture
 
-### Overall System Architecture
+### One centralized platform
 
 ```mermaid
 flowchart TB
-  Visitor["Public Visitor / Mobile Browser (React 19 Blue Glass UI)"]
-  External["External Website / Portfolio (Server-Side Proxy)"]
-  Pages["Cloudflare Pages Edge (ayushlm.pages.dev)"]
-  Proxy["Pages Functions Proxy (/api/* via AYUSHLM_API)"]
-  Gateway["Cloudflare Workers API Gateway (Hono)"]
-  Auth["Auth, CSRF, Rate Limit & Privacy Gates"]
-  D1["Cloudflare D1 (Knowledge, Quotas, Shared Leases)"]
-  Orch["Unified Intelligence & Voice Orchestrator"]
-  Groq["Groq Cloud (GPT-OSS 20B / 120B)"]
-  GemText["Gemini 3.1 Flash-Lite (General Fallback)"]
-  GemLive["Gemini 3.8 Live (Native Audio WSS)"]
-  Studio["Owner Studio (/studio)"]
-
-  Visitor --> Pages --> Proxy --> Gateway
-  External -->|"Bearer aylm_*"| Gateway
-  Visitor --> Studio --> Proxy
-  Gateway --> Auth --> Orch
-  Orch --> D1
-  Orch --> Groq
-  Orch --> GemText
-  Orch --> GemLive
+    Visitor[Public visitor] --> Full[Standalone AyushLM]
+    Visitor --> Portfolio[Portfolio /ai — Next.js on Vercel]
+    Portfolio -->|Restricted iframe| Embed[AyushLM /embed]
+    Owner[Authenticated owner] --> Studio[Owner Studio]
+    Full --> Pages[Cloudflare Pages /api proxy]
+    Embed -->|Public-only routes| Pages
+    Studio --> Pages
+    Pages -->|AYUSHLM_API service binding| Gateway[Hono Worker Gateway]
+    Dev[External application] -->|Scoped API key| Gateway
+    Gateway --> Security[Authentication, rate limits and privacy gates]
+    Security --> Engine[Unified intelligence and voice relay]
+    Engine --> D1[(D1 knowledge, counters and leases)]
+    Engine --> Groq[Groq GPT-OSS]
+    Engine --> Gemini[Gemini text fallback]
+    Engine <-->|Native audio| Live[Gemini Live]
 ```
 
-### Text Inference Flow
+### Text intelligence
 
 ```mermaid
 flowchart LR
-  Req["Incoming Chat Request"] --> Intent["Intent & Privacy Classifier"]
-  Intent -->|"Fast-Path / Unknown Personal"| Det["Deterministic D1 Answer / Abstention (<25ms)"]
-  Intent -->|"Public Knowledge RAG"| D1["D1 Public Retrieval (visibility='public')"]
-  Intent -->|"General Conversation"| Select["Provider Selection (prefer_groq)"]
-  D1 --> Groq["Groq Primary (20B / 120B)"]
-  Select --> Groq
-  Groq -->|"Eligible Pre-Stream Fallback"| Gem["Gemini 3.1 Flash-Lite"]
-  Groq --> SSE["OpenAI-Compatible SSE Stream"]
-  Gem --> SSE
+    Q[Chat request] --> P[Intent and privacy classification]
+    P -->|Verified fast path| D[Deterministic answer or abstention]
+    P -->|Personal knowledge| K[D1 retrieval within caller scope]
+    P -->|General conversation| R[Provider routing]
+    K --> R
+    R --> G[Groq primary]
+    G -->|Eligible fallback before visible output| F[Gemini Flash-Lite]
+    D --> O[JSON or SSE response]
+    G --> O
+    F --> O
 ```
 
-*(Optional multi-model collaboration is implemented behind `INFERENCE_COLLABORATION=false`; OpenRouter remains deferred and disabled.)*
-
-### Live Voice Flow
+### Embedded Live Voice lifecycle
 
 ```mermaid
-flowchart LR
-  Mic["Browser Mic (AudioWorklet 16kHz PCM)"] -->|"WSS /v1/voice/ws"| Lease["Shared D1 Leases & Quota Gate"]
-  Lease --> Relay["Server-Mediated Gateway Relay"]
-  Relay <-->|"BidiGenerateContent"| Live["Gemini 3.8 Live"]
-  Live -->|"toolCall: lookup_public_knowledge"| Tool["Public-Only D1 Retrieval"]
-  Tool -->|"toolResponse"| Live
-  Live -->|"24kHz PCM + Interrupted"| Speaker["Browser Audio Queue & Orb"]
+flowchart TD
+    A[Visitor opens /embed] --> C{Voice consent}
+    C -->|Continue with Text| T[Normal text chat]
+    C -->|Enable Voice| M[Browser microphone permission]
+    M -->|Denied or unavailable| T
+    M -->|Granted| W[Public voice WebSocket]
+    W --> L[D1 leases and quota gate]
+    L --> G[Gemini Live connection]
+    G --> I[Server-controlled native introduction]
+    I --> V[Inline voice orb and text composer]
+    V -->|Typed turn| P[Pause mic forwarding and suppress old audio]
+    P --> V
+    V -->|End voice or page exit| E[Release microphone, audio contexts and socket]
+    E --> T
 ```
 
-### Secure External Integration
+## Intelligence and knowledge
 
-```mermaid
-flowchart LR
-  Site["Portfolio / External Site Browser"] -->|"Same-Origin /api/chat"| HostProxy["Host Server-Side Proxy"]
-  HostProxy -->|"Authorization: Bearer aylm_live_..."| GW["AyushLM Gateway (/v1/chat/completions)"]
-  GW -->|"visibility = 'public'"| D1["Cloudflare D1 Public Knowledge"]
+| Role | Model / component | Policy |
+| --- | --- | --- |
+| Deterministic retrieval | AyushLM rule engine and D1 | Verified facts and explicit abstention |
+| Primary text inference | `openai/gpt-oss-20b` on Groq | General and authorized public knowledge synthesis |
+| Advanced reasoning | `openai/gpt-oss-120b` on Groq | Eligible advanced text routes |
+| Text fallback | `gemini-3.1-flash-lite` | Eligible general conversation only; personal knowledge sharing disabled |
+| Native voice | `gemini-3.8-live` | Consented voice and authorized public knowledge |
+| OpenRouter | Adapter retained | Disabled and deferred |
+
+The shared intelligence engine supports English, Hindi and Hinglish, deterministic identity and fact answers, context-aware RAG, provider-specific privacy gates and bounded fallback. Optional multi-model collaboration remains disabled by default.
+
+Knowledge ingestion uses heading-aware Markdown parsing, SHA-256 content hashing, multilingual aliases and topical retrieval filtering. The documented v2.0 knowledge snapshot contained 99 structured records, 699 tags, 1,160 aliases and 38 tracked projects. These are historical verification figures, not a live database counter.
+
+## AyushLM Live
+
+AyushLM Live provides bidirectional native audio through a server-mediated WebSocket connection:
+
+- 16 kHz PCM microphone input and 24 kHz PCM audio playback.
+- Natural barge-in, mute/unmute, reactive RMS-driven orb and optional ephemeral captions.
+- Public-only `lookup_public_knowledge` tool and server-held provider credentials.
+- Consent before microphone access, with a text-only alternative.
+- Safe teardown on session end, cancellation, unmount and page exit.
+
+In embedded mode, visitors can hear a native greeting introducing AyushLM as a personal AI assistant developed by Ayush Raj. The greeting is a fixed server-controlled request to Gemini Live; exact generated speech is not guaranteed. The application records the greeting as played after audio is successfully scheduled, preventing replay in the same visitor session where browser session storage is available. The integrated composer remains accessible while voice is active.
+
+Text and voice use coordinated but separate inference turns; the implementation does not imply a single shared provider conversation transcript across both modalities.
+
+## Embedded mode and portfolio integration
+
+The `/embed` route reuses the canonical application while excluding the sidebar, conversation history navigation, owner authentication and Studio. Embedded chat state stays in memory and does not read or write standalone owner or guest conversation history.
+
+```html
+<iframe
+  src="https://ayushlm.pages.dev/embed?theme=dark"
+  title="AyushLM AI"
+  allow="microphone"
+  referrerpolicy="strict-origin-when-cross-origin"
+  style="display:block;width:100%;height:100%;border:0"
+></iframe>
 ```
 
----
+Give the parent container an explicit responsive height. The default production framing allowlist is restricted to `https://www.ayushcmd.me` and `https://ayushcmd.me`; arbitrary sites and ordinary Vercel preview origins are not authorized. Any temporary test origins must be explicitly configured and narrowly scoped. Standalone and privileged documents deny framing.
 
-## 8. Unified Intelligence Engine & Foundation Models
+Where the parent has a microphone permissions policy, delegate access to the embedded origin:
 
-| Role | Provider & Exact Model | Scope & Status |
-| :--- | :--- | :--- |
-| **Primary Text** | Groq (`openai/gpt-oss-20b`, `openai/gpt-oss-120b`) | Active: General reasoning & authorized public knowledge synthesis |
-| **Text Fallback** | Google Gemini (`gemini-3.1-flash-lite`) | Active: Eligible general conversation & fallback (`GEMINI_ALLOW_PUBLIC_KNOWLEDGE=false`) |
-| **Live Voice** | Google Gemini (`gemini-3.8-live`) | Active (Local) / Gated (Prod): Native audio + public knowledge tool |
-| **Deferred** | OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`) | Disabled (`OPENROUTER_ENABLED=false`) |
+```http
+Permissions-Policy: microphone=(self "https://ayushlm.pages.dev")
+```
 
----
+Use the iframe's initial theme parameter and send subsequent theme changes without changing its `src`:
 
-## 9. Verified Personal Knowledge & Deterministic Retrieval
+```ts
+iframe.contentWindow?.postMessage(
+  { type: 'ayushlm:theme', theme: 'light' },
+  'https://ayushlm.pages.dev'
+);
+```
 
-- **Heading-Aware Markdown Sync:** Parses owner knowledge sources into Cloudflare D1 with SHA-256 content hashing.
-- **Topical Discrimination Filtering:** Prevents single-subject anchor collisions ("Ayush Raj") and returns deterministic abstention when no verified public record matches.
-- **Multilingual Normalization:** Supports English, Devanagari Hindi, and Romanized Hinglish.
+The receiver checks the exact parent origin, source window, message structure and allowed theme value (`dark`, `light`, `system`). No credentials or transcripts are exchanged. See the [embedding guide](docs/developers/embedding.md) for the integration contract and browser restrictions.
 
----
+Dedicated gateway paths enforce public scope even if owner credentials are present. The Pages proxy strips `Cookie` and `Authorization` on these paths:
 
-## 10. AyushLM Live Real-Time Voice
+| Method | Gateway path |
+| --- | --- |
+| POST | `/v1/public/chat/completions` |
+| GET | `/v1/public/voice/status` |
+| WebSocket | `/v1/public/voice/ws` |
 
-- **Server-Mediated Security:** Permanent `GEMINI_API_KEY`, system prompt, and `lookup_public_knowledge` tool declarations never leave the Worker.
-- **Shared Concurrency & Budgets:** Atomic D1 leases enforce `1` global / `1` per-visitor active session (`90s` bounded TTL with `25s` independent renewal). Approved Free Tier safeguards: `5` RPM / `90` RPD / `45,000` TPM / `90,000` TPD effective (10% headroom below `6` / `100` / `50,000` / `100,000`), `300s` max duration, and `30s` RMS speech inactivity timeout.
-- **Consent & Ephemerality:** Explicit Free Tier disclosure before microphone access; zero permanent audio or transcript storage.
+The browser accesses these paths through the same-origin `/api` prefix. The portfolio does not need an API key, duplicate SSE parser, inference proxy or separate voice implementation.
 
----
+## Developer API
 
-## 11. Blue Glass UI & Owner Studio
+Scoped API keys remain available for custom external applications requiring their own interfaces. The stable OpenAI-compatible text contract uses `POST /v1/chat/completions` and `ayushlm-v1`.
 
-- Built with React 19, Tailwind CSS, Lucide icons, and GPU-promoted glassmorphism (`backdrop-filter: blur(14px)`).
-- Accessible keyboard navigation, `prefers-reduced-motion` support, mobile safe-area handling, and Studio diagnostics distinguishing configured eligibility from observed connectivity.
+```bash
+curl https://ayushlm-api.ayushcmd08.workers.dev/v1/chat/completions \
+  -H "Authorization: Bearer $AYUSHLM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"ayushlm-v1","messages":[{"role":"user","content":"Tell me about Ayush Raj’s projects."}],"stream":false}'
+```
 
----
+Use a server-side `public:read` key for public integrations. Never expose credentials in browser JavaScript. The example assumes an environment variable containing an authorized key. Streaming is available with `stream: true`. The Developer API does not automatically provide the official voice UI; use authorized embedding for that experience.
 
-## 12. Privacy & Security
+- [Developer API guide](docs/developers/README.md)
+- [OpenAPI specification](docs/developers/openapi.yaml)
+- [Embeddable widget](integrations/widget/ayushlm-widget.js)
+- [Reference integration examples](integrations/examples/)
 
-- **Default Private:** `visibility = 'private'` records are isolated at the SQL layer and never sent to external providers.
-- **Zero Secrets in Repo:** Credentials live exclusively in Wrangler Secrets (production) and gitignored `.dev.vars` (local).
-- **Cryptography:** PBKDF2-HMAC-SHA512 (100,000 iterations) owner auth, `SHA-256` hashed API keys with `timingSafeEqual`, and CSRF origin verification. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+## Owner Studio
 
----
+The authenticated control plane provides Overview, Knowledge, Datasets & Sync, Developer API Keys, Playground, Analytics, Evaluations, System Diagnostics and Settings. Studio and owner controls are excluded from embedded mode. Existing Blue Glass and Pearl Glass themes, local conversation persistence for standalone chat, responsive scrolling and reduced-motion support are retained.
 
-## 13. Developer API & Portfolio Integration
+## Privacy and security
 
-- **Canonical Endpoint:** `POST /v1/chat/completions` (`model: "ayushlm-v1"`, JSON & SSE streaming).
-- **Secure Iframe Embedding (`/embed`):** [docs/developers/embedding.md](docs/developers/embedding.md) documents the public-only `/embed` route for `https://www.ayushcmd.me/ai` (`frame-ancestors`, `allow="microphone"`, `?theme=` / validated `postMessage` theme sync, and conversation isolation).
-- **Guides & Examples:** [docs/developers/README.md](docs/developers/README.md), [integrations/widget/ayushlm-widget.js](integrations/widget/ayushlm-widget.js), and proxy templates in [integrations/examples/](integrations/examples/).
-- **Portfolio Integration (`ayushcmd/portfolio`):** Ready for server-side proxy integration via `AYUSHLM_API_BASE_URL`, `AYUSHLM_API_KEY` (`public:read` scope), and `AYUSHLM_MODEL=ayushlm-v1`.
+- **Public/private isolation:** D1 visibility filtering and gateway scope checks enforce private knowledge boundaries. Private records are not authorized for external model sharing.
+- **Embedded isolation:** Dedicated routes force anonymous public scope, regardless of owner session cookies or bearer credentials. The iframe does not depend on third-party cookies.
+- **Framing protection:** Exact approved origins for `/embed`; `frame-ancestors 'none'` and `X-Frame-Options: DENY` for other document routes.
+- **Credentials:** Provider secrets remain server-side; owner authentication uses PBKDF2-HMAC-SHA512 and API keys are stored as hashes.
+- **Storage:** Standalone text conversations use browser-local IndexedDB. Embedded conversations are temporary. The application does not permanently store raw voice recordings or voice transcripts.
+- **Provider disclosure:** Gemini Free Tier may use submitted audio and relevant context to improve its products. Visitors should not share sensitive information.
 
----
+Read [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md) and [BRANDING.md](BRANDING.md) for details. Repository visibility and public-readiness are separate owner decisions; the licensing of eligible files does not imply the repository is publicly accessible.
 
-## 14. Technology Stack & Repository Structure
+## Technology stack
 
-- **Backend:** Hono, TypeScript, Zod, Cloudflare Workers, Cloudflare D1
-- **Frontend:** React 19, Vite 6, Tailwind CSS, IndexedDB (`idb`), Web Audio API (`AudioWorklet`)
-- **Testing:** Vitest, `jsdom`, `fake-indexeddb`, Python `unittest`, Playwright
+| Layer | Technology |
+| --- | --- |
+| Web application | React 19, TypeScript, Vite 6, Tailwind CSS, Lucide |
+| Gateway | Hono, TypeScript, Zod, Cloudflare Workers |
+| Hosting | Cloudflare Pages, Pages Functions service binding |
+| Data | Cloudflare D1 / SQLite, browser IndexedDB |
+| Inference | Groq GPT-OSS, Gemini text and Live |
+| Voice | Web Audio API, AudioWorklet with fallback, WebSockets |
+| Portfolio host | Next.js on Vercel, restricted iframe |
+| Quality | Vitest, Python unittest, Playwright, GitHub Actions |
 
 ```text
 AyushLM/
 ├── apps/
-│   ├── gateway/          # Hono Cloudflare Worker API gateway & voice relay
-│   └── web/              # React 19 Blue Glass UI, Studio & Pages Functions proxy
-├── asset/                # Branding assets (excluded from Apache-2.0) & V2.0 previews
-├── data/                 # Public evaluation schemas and fixtures
-├── docs/developers/      # OpenAPI 3.1.0 spec & Developer Integration Guide
-├── integrations/         # Embeddable widget & Node/Python/Worker proxy examples
-├── labs/                 # Evaluation scripts & benchmarks
-├── plan-docs/            # ADRs, evaluation reports, progress & handoff docs
-├── scripts/              # Setup & visual verification tooling
-├── study-lm/             # AI engineering curriculum & learning log
-└── tests/                # Python unit test suite
+│   ├── gateway/        # Intelligence, authentication, API, voice relay
+│   └── web/            # Standalone UI, embed UI, Studio, Pages proxy
+├── asset/              # Branding and standalone previews
+├── data/               # Public evaluation schemas and fixtures
+├── docs/developers/    # API and embedding documentation
+├── integrations/       # Widget and reference API clients
+├── labs/               # Evaluation and benchmarking
+├── plan-docs/          # Architecture decisions, reports and screenshots
+├── scripts/            # Setup, verification and CI/CD tooling
+├── study-lm/           # Engineering learning documentation
+├── tests/              # Python regression tests
+└── .github/workflows/  # CI and production deployment
 ```
 
----
+## Local development
 
-## 15. Local Development, Testing & Benchmarks
+Use Node.js 22 and Python 3.11, matching CI. From the repository root in PowerShell:
 
 ```powershell
-# 1. Install dependencies & apply local D1 migrations
-npm install
-cp .env.example apps/gateway/.dev.vars
+npm ci
+Copy-Item .env.example apps/gateway/.dev.vars
+# Configure authorized local credentials; never commit .dev.vars.
 npm run d1:migrate:local
+```
 
-# 2. Run all automated test suites & builds
+Run the gateway and web frontend in separate terminals:
+
+```powershell
+npm run gateway:dev
+npm run dev --workspace=apps/web
+```
+
+Run verification:
+
+```powershell
 npm test --workspace=apps/gateway
 npm test --workspace=apps/web
 python -m unittest discover -s tests -v
 npm run typecheck --workspace=apps/gateway
 npm run typecheck --workspace=apps/web
 npm run build --workspace=apps/web
+npx wrangler pages functions build apps/web/functions
+npm audit --omit=dev --audit-level=high
 ```
 
-- **Production Web Bundle (Local Vite Build):** `399.85 kB` JS (`110.87 kB` gzip), `34.05 kB` CSS (`7.28 kB` gzip).
-- **Text & Voice Latency (Observed Local):** Deterministic fast-paths `< 25 ms`; Groq `gpt-oss-20b` median `814.5 ms` (6-call baseline); Gemini `3.8` Live setup `1,287–1,419 ms`, first audio `581–1,456 ms` (synthetic text turns) / `25 ms` post-VAD (synthesized speech), barge-in interruption `142 ms`. *(Sample-limited observations; not guaranteed SLAs.)*
+Use `scripts/verify_embed_mode.mjs` for controlled cross-origin browser verification. Local and preview origins cannot ordinarily frame the production application.
+
+## Verification and performance
+
+| Automated regression suite | Latest reported passing count |
+| --- | ---: |
+| Gateway Vitest | 115 / 115 |
+| Web Vitest | 41 / 41 |
+| Python unittest, including CI/CD policy | 32 / 32 |
+| **Total** | **188 / 188** |
+
+The final [PR #29 CI run](https://github.com/ayushcmd/AyushLM/actions/runs/46580091216) passed. The preceding integrated voice harness reported 14/14 responsive checks across dark/light themes using mocked streaming, WebSocket and fake media input. The portfolio separately reported 39/39 tests and eight responsive checks. Owner production acceptance has been confirmed for both applications, including the integrated voice experience. Automated mocks are not evidence of physical microphone or native audio behaviour on every browser.
+
+Latest reported final web build: approximately 425.81 kB uncompressed JavaScript and 36.46 kB CSS. The immediately preceding reliability build measured 116.35 kB gzipped JavaScript and 7.74 kB gzipped CSS. These are build measurements, not network latency or service-level guarantees. The most recent reported production-dependency audit found zero vulnerabilities; the full development-dependency audit is not claimed to be vulnerability-free.
+
+## Deployment and operating limits
+
+```mermaid
+flowchart LR
+    A[Merge to main] --> CI[Tests and build validation]
+    CI -->|Pass| P[Exact-SHA deployment plan]
+    CI -->|Fail| X[Block deployment]
+    P --> D[Change-aware Worker and Pages deployment]
+    D --> S[Mandatory production smoke checks]
+    S -->|Pass| OK[Production success]
+    S -->|Fail| R[Controlled recovery / rollback]
+```
+
+GitHub Actions automatically deploys verified `main` commits through the protected `production` environment, with cumulative target change detection, configuration validation, deployment concurrency and recovery safeguards. Release tags and GitHub releases remain manually controlled. The [deployment runbook](plan-docs/53-automatic-cloudflare-cicd.md) documents operations and recovery.
+
+AyushLM targets **$0/month** by operating within approved free-tier allowances; actual costs and availability depend on provider policies and usage.
+
+| Live Voice safeguard | Effective limit |
+| --- | ---: |
+| Session starts | 5/minute, 90/day |
+| Accounted input tokens | 45,000/minute, 90,000/day |
+| Concurrent sessions | 1 global, 1 per visitor |
+| Session duration | 300 seconds |
+| Speech inactivity timeout | 30 seconds |
+| Shared D1 lease | 90-second TTL, 25-second renewal |
+
+Known limitations include shared provider quotas, browser microphone/autoplay policies, restricted iframe storage and clipboard access, and provider availability. In restricted browsers the app offers text chat or an Open Full AyushLM alternative. Session-based greeting suppression may reset on reload if session storage is unavailable. OpenRouter and optional collaboration remain disabled. Live rollback failure paths were tested with controlled fixtures rather than deliberate production disruption.
+
+## Release history
+
+| Version | Milestone | Status |
+| --- | --- | --- |
+| [v1.0.0](https://github.com/ayushcmd/AyushLM/releases/tag/v1.0.0) | Foundation: verified knowledge, Studio, Developer API | Published Nov 25, 2026 |
+| [v1.5.0](https://github.com/ayushcmd/AyushLM/releases/tag/v1.5.0) | Blue Glass Experience | Published Nov 28, 2026 |
+| [v2.0.0](https://github.com/ayushcmd/AyushLM/releases/tag/v2.0.0) | Unified Intelligence & Live Voice; automatic CI/CD | Published Dec 1, 2026 |
+| v2.5.0 | Connected Intelligence & Unified Voice Experience | Upcoming release; enhancements merged and owner accepted |
+
+See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md) for implementation history and planned work.
+
+## Documentation, license and author
+
+[Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Privacy](PRIVACY.md) · [Citation](CITATION.cff)
+
+Eligible original software and technical documentation are licensed under the **Apache License, Version 2.0**. Official branding, personal likeness, personal datasets and other explicitly excluded assets are not covered by that license. See [LICENSE](LICENSE), [NOTICE](NOTICE), [BRANDING.md](BRANDING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). External foundation models and services are subject to their own terms.
+
+**Ayush Raj (`ayushcmd`)** — Creator, Developer and Architect of AyushLM. B.S. in Computer Science and Data Analytics, Indian Institute of Technology Patna (IIT Patna).
+
+[GitHub](https://github.com/ayushcmd) · [LinkedIn](https://linkedin.com/in/ayushcmd) · [Portfolio](https://www.ayushcmd.me) · [Contact](https://www.ayushcmd.me/contact)
 
 ---
 
-## 16. Deployment, Free-Tier Model & Limitations
-
-- **Hosting:** Cloudflare Workers Free + Cloudflare Pages + Cloudflare D1 (`$0.00/month` target).
-- **CI/CD:** Branch pushes and PRs run tests, TypeScript and a production build. The proposed [automatic Cloudflare workflow](plan-docs/53-automatic-cloudflare-cicd.md) will deploy verified main commits after owner activation of the protected GitHub `production` environment. It retains a gated manual override; GitHub release publication remains manual. Automatic production deployment has not yet been observed.
-- **Known Limitations:** Free-tier provider quotas are shared per project; Gemini Free Tier may use submitted voice/text for product improvement; D1 lease recovery relies on `90s` bounded TTL if a Worker isolate terminates abruptly.
-
----
-
-## 17. Roadmap, Community, License & Author
-
-- **Community Docs:** [CONTRIBUTING.md](CONTRIBUTING.md) &bull; [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) &bull; [SECURITY.md](SECURITY.md) &bull; [SUPPORT.md](SUPPORT.md) &bull; [ROADMAP.md](ROADMAP.md) &bull; [CITATION.cff](CITATION.cff)
-- **License:** Original source code and documentation are licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)). Branding artwork, personal likeness, and personal datasets are excluded ([BRANDING.md](BRANDING.md)). Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- **Author:** **Ayush Raj (`ayushcmd`)** — B.S. in Computer Science and Data Analytics, IIT Patna &bull; [GitHub](https://github.com/ayushcmd) &bull; [LinkedIn](https://linkedin.com/in/ayushcmd) &bull; [Portfolio](https://www.ayushcmd.me) &bull; [Contact](https://www.ayushcmd.me/contact) &bull; `ayush_24a12res897@iitp.ac.in`
-
-
-## Final identity and layout correction — deployed
-
-A focused correction changes deterministic AyushLM identity in English, Hindi and Hinglish, handles explicit V2.0.0 version/model questions, and removes obsolete V1.0 persona text from active prompts. The `ayushlm-v1` developer API identifier remains stable. Voice availability in deterministic introductions follows the `VOICE_ENABLED` binding. The chat header correction from PR #24 is present on the latest main.
-
-The shared Live Voice stage scrolls vertically with a sticky control bar and an orb sized to viewport height. Studio uses a constrained `100dvh` shell with independent main/sidebar scrolling. The rounded composer receives the visible focus ring; dialog content scrolls inside a `100dvh` limit. Settings reports v2.0.0. No voice protocol or database changes are included.
-
-Local gateway tests: 110/110; web tests: 28/28; Python: 15/15, total 153/153. Both TypeScript checks and Vite production build passed. Chromium emulation covered 11 desktop/tablet/mobile/landscape sizes; initial voice heading, Back to Chat and Start Voice Session remained reachable with no horizontal overflow or page errors. `npm audit --omit=dev --audit-level=high` found zero vulnerabilities. This matrix does not replace authenticated Studio or physical-device microphone acceptance.
-
-PR #25 was owner-merged at `fe2dfb0`; Worker and Pages are redeployed. Production evidence and refreshed screenshots are in [the final acceptance report](plan-docs/v2-final-production-acceptance.md). The official release and Issue #10 closure remain pending owner Studio, physical-device and manual publication steps.
+<p align="center"><strong>One identity. Unified intelligence. Verified knowledge. Natural conversations.</strong></p>
+<p align="center"><a href="https://ayushlm.pages.dev">Launch AyushLM</a> · <a href="https://www.ayushcmd.me/ai">Experience Portfolio AI</a></p>
