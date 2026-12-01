@@ -9,7 +9,9 @@ interface Particle {
 
 export const AmbientParticles: React.FC<{
   anchorRef: React.RefObject<HTMLImageElement | null>;
-}> = ({ anchorRef }) => {
+  palette?: 'blue' | 'cyan';
+  density?: 'normal' | 'sparse';
+}> = ({ anchorRef, palette = 'blue', density = 'normal' }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { effectiveTheme } = useTheme();
 
@@ -21,9 +23,14 @@ export const AmbientParticles: React.FC<{
     if (!canvas || !host || !anchor || !context) return;
 
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const colors = effectiveTheme === 'dark'
-      ? ['#365779', '#6093c4', '#93bde9', '#b6d2eb', '#d6e7f8']
-      : ['#365779', '#426a90', '#507da5', '#6093c4', '#365779'];
+    const colors =
+      palette === 'cyan'
+        ? effectiveTheme === 'dark'
+          ? ['#3a737c', '#5697a1', '#78b8c0', '#a8d8df', '#d9eff2']
+          : ['#2c747e', '#3d8892', '#569ba4', '#78b8c0', '#1e545c']
+        : effectiveTheme === 'dark'
+          ? ['#365779', '#6093c4', '#93bde9', '#b6d2eb', '#d6e7f8']
+          : ['#365779', '#426a90', '#507da5', '#6093c4', '#365779'];
     let particles: Particle[] = [];
     let width = 0;
     let height = 0;
@@ -49,7 +56,8 @@ export const AmbientParticles: React.FC<{
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = innerWidth < 640 ? 60 : innerWidth < 1024 ? 100 : 200;
+      const baseCount = innerWidth < 640 ? 60 : innerWidth < 1024 ? 100 : 200;
+      const count = density === 'sparse' ? Math.round(baseCount * 0.42) : baseCount;
       particles = particles.slice(0, count);
       while (particles.length < count) {
         const clustered = Math.random() < .78;
@@ -143,7 +151,7 @@ export const AmbientParticles: React.FC<{
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener('change', sync);
     };
-  }, [anchorRef, effectiveTheme]);
+  }, [anchorRef, density, effectiveTheme, palette]);
 
   return <canvas ref={canvasRef} aria-hidden="true" data-ambient-particles=""
     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 0 }} />;

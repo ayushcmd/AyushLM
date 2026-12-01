@@ -1,3 +1,20 @@
+# Session handoff — Cyan Glass Embedded Experience, 2026-12-01
+
+**CYAN GLASS EMBEDDED INTERFACE VERIFIED — READY FOR OWNER REVIEW**
+
+Branch `feat/embed-cyan-glass`, branched from `origin/main` (`1997d48`, PR #30 merged).
+
+Completed:
+1. Applied Cyan Glass visual identity (`#050D10` obsidian canvas, `#0D191D` glass surface, `#78B8C0` muted cyan accent, thin `rgba(120, 184, 192, 0.18)` borders, `#E5ECEE` / `#A0B1B7` typography) and matching soft pearl-cyan light mode exclusively inside `.chat-shell-embed` in `apps/web/src/index.css`, leaving standalone Blue Glass and Pearl Glass untouched.
+2. Wrapped `/embed` in a unified outer curved glass container (`.embed-glass-frame`) housing a layered translucent SVG wave background (`apps/web/src/components/embed/EmbedGlassBackground.tsx`) and sparse cyan `AmbientParticles` around the official logo.
+3. Removed the embedded `ChatHeader` navbar completely; kept `New chat` as a discreet contextual top-right icon button when conversation messages exist (`App.tsx`) and placed unobtrusive `Appearance settings` + `Open Full AyushLM` controls beside `Public Scope` inside `Composer.tsx`.
+4. Added `variant="cyan-glass"` to `VoiceOrb.tsx` (translucent cyan glass sphere + minimal reactive waveform bars), integrated the central welcome stage (`LiveVoiceView.tsx`) with logo, `"Ask AyushLM Anything"`, subtitle, idle/active orb (`"Tap to start voice"`), contextual `Mute`/`Captions`/`End Voice` pills only during active sessions, and 4 suggested-question cards.
+5. Verified 189/189 automated unit tests (115 gateway + 42 web incl. 14 in `embed_mode.test.tsx` + 32 Python), both TypeScript checks, production Vite build, standalone `/` visual preservation, and 14/14 Playwright cross-origin iframe viewports with updated captures in `plan-docs/screenshots/embed/`.
+
+Exact next action: Owner reviews the `feat/embed-cyan-glass` PR, verifies GitHub CI, and merges manually. Do not automatically merge or publish a release.
+
+---
+
 # Session handoff — Embedded Integrated Voice & Spoken Introduction, 2026-12-01
 
 **INTEGRATED VOICE RELIABILITY VERIFIED — READY FOR OWNER MERGE**

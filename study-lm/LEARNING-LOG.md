@@ -1,5 +1,12 @@
 # Learning Log — Chronological Study Record
 
+## Entry 2026-12-01: Scoped Cyan Glass embedded theming and Tailwind CSS variable pitfalls
+
+1. **CSS Custom Property Scoping Across Surfaces:** Scoping `.chat-shell-embed` and `html:not(.dark) .chat-shell-embed` CSS variables on the embedded root wrapper cleanly swaps an entire visual palette (surfaces, borders, focus rings, send gradients, modals) while leaving the standalone `:root` Blue Glass and Pearl Glass tokens 100% untouched.
+2. **Tailwind Alpha Modifiers on Hex Custom Properties:** Tailwind arbitrary color utilities such as `text-[var(--text-primary)]/95` cannot apply alpha opacity channels when `--text-primary` stores a hex literal (`#0f2328`), causing invalid color rules and fallback contrast failures in light theme. Always use `text-[var(--text-primary)]` paired with standard `opacity-*` classes (or RGB channel variables) for predictable light/dark legibility.
+
+---
+
 ## Entry 2026-12-01: Unified inline voice/text coordination and server-gated spoken introductions
 
 1. **Server-Controlled Native Voice Introductions:** Keeping arbitrary client `text` injection disabled on public Gemini Live sessions while accepting a single idempotent `{ type: 'intro' }` control signal (`introTriggered = true`) lets the gateway trigger a fixed, verbatim spoken greeting cleanly without opening prompt-injection risk.
