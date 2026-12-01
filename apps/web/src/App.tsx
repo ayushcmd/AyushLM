@@ -52,7 +52,7 @@ const MainAppContent: React.FC = () => {
     onVoiceActivityInterruptText: () => {
       stopGeneration();
     },
-    onIntroTriggered: () => {
+    onIntroCompleted: () => {
       introSessionPlayedRef.current = true;
       markEmbedIntroPlayed();
     },

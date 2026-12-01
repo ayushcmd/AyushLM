@@ -88,7 +88,7 @@ export interface UseLiveVoiceOptions {
   deferStatusFetch?: boolean;
   onBeforeVoiceStart?: () => void;
   onVoiceActivityInterruptText?: () => void;
-  onIntroTriggered?: () => void;
+  onIntroCompleted?: () => void;
   onPermissionDenied?: (mapped: MappedMicError) => void;
   onSessionEnded?: (reason?: string) => void;
 }
@@ -103,7 +103,7 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
     deferStatusFetch = false,
     onBeforeVoiceStart,
     onVoiceActivityInterruptText,
-    onIntroTriggered,
+    onIntroCompleted,
     onPermissionDenied,
     onSessionEnded,
   } = options;
@@ -129,17 +129,21 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
   const levelRafRef = useRef<number>(0);
   const textTurnActiveRef = useRef(false);
   const suppressVoiceTurnRef = useRef(false);
+  const hasPendingVoiceTurnRef = useRef(false);
+  const introPendingPlaybackRef = useRef(false);
   const sessionStateRef = useRef<VoiceSessionState>('idle');
+  const sessionGenRef = useRef(0);
+  const isStartingRef = useRef(false);
 
   const onBeforeVoiceStartRef = useRef(onBeforeVoiceStart);
   const onVoiceActivityInterruptTextRef = useRef(onVoiceActivityInterruptText);
-  const onIntroTriggeredRef = useRef(onIntroTriggered);
+  const onIntroCompletedRef = useRef(onIntroCompleted);
   const onPermissionDeniedRef = useRef(onPermissionDenied);
   const onSessionEndedRef = useRef(onSessionEnded);
 
   onBeforeVoiceStartRef.current = onBeforeVoiceStart;
   onVoiceActivityInterruptTextRef.current = onVoiceActivityInterruptText;
-  onIntroTriggeredRef.current = onIntroTriggered;
+  onIntroCompletedRef.current = onIntroCompleted;
   onPermissionDeniedRef.current = onPermissionDenied;
   onSessionEndedRef.current = onSessionEnded;
 
@@ -147,12 +151,16 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
   sessionStateRef.current = sessionState;
 
   const cleanupSession = useCallback((nextState: VoiceSessionState = 'disconnected') => {
+    sessionGenRef.current += 1;
+    isStartingRef.current = false;
+    suppressVoiceTurnRef.current = false;
+    hasPendingVoiceTurnRef.current = false;
+    introPendingPlaybackRef.current = false;
+
     if (levelRafRef.current) {
       cancelAnimationFrame(levelRafRef.current);
       levelRafRef.current = 0;
     }
-
-    suppressVoiceTurnRef.current = false;
 
     if (wsRef.current) {
       const ws = wsRef.current;
@@ -214,10 +222,13 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
     };
   }, [cleanupSession, deferStatusFetch, voiceApi]);
 
-  const startOutputMeter = useCallback(() => {
+  const startOutputMeter = useCallback((expectedGen: number) => {
     if (levelRafRef.current) cancelAnimationFrame(levelRafRef.current);
     const poll = () => {
-      if (!isMountedRef.current || !engineRef.current) return;
+      if (!isMountedRef.current || expectedGen !== sessionGenRef.current || !engineRef.current) {
+        levelRafRef.current = 0;
+        return;
+      }
       if (engineRef.current.isPlaying()) {
         setAudioLevel(engineRef.current.getOutputLevel());
       }
@@ -228,17 +239,29 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
 
   const startSession = useCallback(
     async (startOpts: StartVoiceOptions = {}): Promise<boolean> => {
-      if (wsRef.current || engineRef.current) {
-        cleanupSession('idle');
+      // Prevent duplicate concurrent startup attempts or opening a second active WebSocket
+      if (isStartingRef.current || wsRef.current) {
+        return false;
       }
+
+      if (engineRef.current) {
+        engineRef.current.dispose();
+        engineRef.current = null;
+      }
+
+      const myGen = ++sessionGenRef.current;
+      isStartingRef.current = true;
 
       setErrorMessage(null);
       setShowFullAppFallback(false);
       setNoticeMessage(null);
       setCaptionText(null);
       suppressVoiceTurnRef.current = false;
+      hasPendingVoiceTurnRef.current = false;
+      introPendingPlaybackRef.current = false;
 
       if (typeof window !== 'undefined' && window.isSecureContext === false) {
+        isStartingRef.current = false;
         const mapped = mapMicrophoneError(new Error('INSECURE_CONTEXT'), embedded);
         setSessionState('error');
         setErrorMessage(mapped.message);
@@ -248,6 +271,7 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
       }
 
       if (!isVoiceAudioSupported()) {
+        isStartingRef.current = false;
         const mapped = mapMicrophoneError(new Error('UNSUPPORTED_BROWSER'), embedded);
         setSessionState('error');
         setErrorMessage(mapped.message);
@@ -257,43 +281,29 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
       }
 
       if (statusInfo && !statusInfo.enabled) {
+        isStartingRef.current = false;
         setSessionState('error');
         setErrorMessage('AyushLM Live voice is currently disabled by the owner.');
         return false;
       }
 
-      if (deferStatusFetch && !statusInfo) {
-        try {
-          const freshStatus = await voiceApi.getVoiceStatus();
-          if (!isMountedRef.current) return false;
-          setStatusInfo(freshStatus);
-          if (freshStatus.model) setActiveModel(freshStatus.model);
-          if (!freshStatus.enabled) {
-            setSessionState('error');
-            setErrorMessage('AyushLM Live voice is currently disabled by the owner.');
-            return false;
-          }
-        } catch {
-          // Proceed if status probe is unavailable in offline/mocked tests; WS handshake still enforces server eligibility
-        }
-      }
-
-      onBeforeVoiceStartRef.current?.();
-      setSessionState('requesting_permission');
-
       const engine = new LiveVoiceAudioEngine({
         onAudioChunk: (base64) => {
           if (
-            wsRef.current?.readyState === WebSocket.OPEN &&
-            !textTurnActiveRef.current &&
-            !mutedRef.current
+            myGen !== sessionGenRef.current ||
+            wsRef.current?.readyState !== WebSocket.OPEN ||
+            textTurnActiveRef.current ||
+            mutedRef.current
           ) {
-            wsRef.current.send(JSON.stringify({ type: 'audio', data: base64 }));
+            return;
           }
+          hasPendingVoiceTurnRef.current = true;
+          wsRef.current.send(JSON.stringify({ type: 'audio', data: base64 }));
         },
         onInputLevel: (lvl) => {
           if (
             isMountedRef.current &&
+            myGen === sessionGenRef.current &&
             !engine.isPlaying() &&
             !mutedRef.current &&
             !textTurnActiveRef.current
@@ -302,7 +312,7 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
           }
         },
         onOutputStateChange: (playing) => {
-          if (!isMountedRef.current) return;
+          if (!isMountedRef.current || myGen !== sessionGenRef.current) return;
           if (playing) {
             setSessionState('speaking');
           } else {
@@ -312,10 +322,45 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
         },
       });
       engineRef.current = engine;
+      // Unlock browser AudioContext synchronously within the user interaction gesture
+      engine.preparePlayback();
+
+      if (deferStatusFetch && !statusInfo) {
+        try {
+          const freshStatus = await voiceApi.getVoiceStatus();
+          if (!isMountedRef.current || myGen !== sessionGenRef.current) {
+            engine.dispose();
+            if (engineRef.current === engine) engineRef.current = null;
+            return false;
+          }
+          setStatusInfo(freshStatus);
+          if (freshStatus.model) setActiveModel(freshStatus.model);
+          if (!freshStatus.enabled) {
+            cleanupSession('error');
+            setErrorMessage('AyushLM Live voice is currently disabled by the owner.');
+            return false;
+          }
+        } catch {
+          if (!isMountedRef.current || myGen !== sessionGenRef.current) {
+            engine.dispose();
+            if (engineRef.current === engine) engineRef.current = null;
+            return false;
+          }
+          // Proceed if status probe is unavailable in offline/mocked tests; WS handshake enforces server eligibility
+        }
+      }
+
+      onBeforeVoiceStartRef.current?.();
+      setSessionState('requesting_permission');
 
       try {
         await engine.startCapture();
       } catch (err) {
+        if (!isMountedRef.current || myGen !== sessionGenRef.current) {
+          engine.dispose();
+          if (engineRef.current === engine) engineRef.current = null;
+          return false;
+        }
         cleanupSession('error');
         const mapped = mapMicrophoneError(err, embedded);
         setErrorMessage(mapped.message);
@@ -324,16 +369,32 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
         return false;
       }
 
+      // Check cancellation after getUserMedia/capture resolves; release any acquired mic tracks
+      if (!isMountedRef.current || myGen !== sessionGenRef.current) {
+        engine.dispose();
+        if (engineRef.current === engine) engineRef.current = null;
+        return false;
+      }
+
       setSessionState('connecting');
       const ws = new WebSocket(voiceApi.getVoiceWsUrl());
       wsRef.current = ws;
+      isStartingRef.current = false;
 
       ws.onopen = () => {
-        startOutputMeter();
+        if (!isMountedRef.current || myGen !== sessionGenRef.current || wsRef.current !== ws) {
+          try {
+            ws.close(1000, 'stale_session');
+          } catch {}
+          return;
+        }
+        startOutputMeter(myGen);
       };
 
       ws.onmessage = (event) => {
-        if (!isMountedRef.current) return;
+        if (!isMountedRef.current || myGen !== sessionGenRef.current || wsRef.current !== ws) {
+          return;
+        }
         let msg: any;
         try {
           msg = JSON.parse(String(event.data));
@@ -346,16 +407,18 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
           setSessionState(mutedRef.current ? 'muted' : 'listening');
           if (startOpts.triggerIntro) {
             try {
+              introPendingPlaybackRef.current = true;
+              hasPendingVoiceTurnRef.current = true;
               ws.send(JSON.stringify({ type: 'intro' }));
-              onIntroTriggeredRef.current?.();
             } catch {
-              // Ignore intro send error if closing
+              introPendingPlaybackRef.current = false;
             }
           }
           return;
         }
 
         if (msg.type === 'tool_status') {
+          hasPendingVoiceTurnRef.current = true;
           if (msg.status === 'searching' && !engine.isPlaying() && !suppressVoiceTurnRef.current) {
             setSessionState('processing');
           }
@@ -363,15 +426,22 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
         }
 
         if (msg.type === 'audio' && typeof msg.data === 'string') {
+          hasPendingVoiceTurnRef.current = true;
           if (suppressVoiceTurnRef.current || textTurnActiveRef.current) {
             return;
           }
-          engine.enqueueOutputAudio(msg.data);
+          const played = engine.enqueueOutputAudio(msg.data);
+          if (played && introPendingPlaybackRef.current) {
+            introPendingPlaybackRef.current = false;
+            onIntroCompletedRef.current?.();
+          }
           return;
         }
 
         if (msg.type === 'interrupted') {
+          hasPendingVoiceTurnRef.current = false;
           suppressVoiceTurnRef.current = false;
+          introPendingPlaybackRef.current = false;
           engine.clearPlaybackQueue();
           setSessionState(mutedRef.current ? 'muted' : 'listening');
           return;
@@ -379,7 +449,7 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
 
         if (msg.type === 'transcript' && typeof msg.text === 'string') {
           if (msg.role === 'user') {
-            suppressVoiceTurnRef.current = false;
+            hasPendingVoiceTurnRef.current = true;
             if (textTurnActiveRef.current) {
               onVoiceActivityInterruptTextRef.current?.();
             }
@@ -394,7 +464,9 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
         }
 
         if (msg.type === 'turn_complete') {
+          hasPendingVoiceTurnRef.current = false;
           suppressVoiceTurnRef.current = false;
+          introPendingPlaybackRef.current = false;
           if (!engine.isPlaying()) {
             setSessionState(mutedRef.current ? 'muted' : 'listening');
           }
@@ -416,13 +488,17 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
       };
 
       ws.onerror = () => {
-        if (!isMountedRef.current) return;
+        if (!isMountedRef.current || myGen !== sessionGenRef.current || wsRef.current !== ws) {
+          return;
+        }
         setErrorMessage('Could not establish a live voice connection. Please try again.');
         cleanupSession('error');
       };
 
       ws.onclose = (ev) => {
-        if (!isMountedRef.current || !wsRef.current) return;
+        if (!isMountedRef.current || myGen !== sessionGenRef.current || wsRef.current !== ws) {
+          return;
+        }
         if (ev.code !== 1000 && ev.code !== 1001) {
           setErrorMessage('Voice connection closed unexpectedly.');
           cleanupSession('error');
@@ -434,7 +510,7 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
 
       return true;
     },
-    [cleanupSession, embedded, startOutputMeter, statusInfo, voiceApi]
+    [cleanupSession, deferStatusFetch, embedded, startOutputMeter, statusInfo, voiceApi]
   );
 
   const toggleMute = useCallback(() => {
@@ -459,8 +535,14 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
   const interruptForTextTurn = useCallback(() => {
     textTurnActiveRef.current = true;
     const state = sessionStateRef.current;
-    if (engineRef.current?.isPlaying() || state === 'speaking' || state === 'processing') {
+    if (
+      hasPendingVoiceTurnRef.current ||
+      engineRef.current?.isPlaying() ||
+      state === 'speaking' ||
+      state === 'processing'
+    ) {
       suppressVoiceTurnRef.current = true;
+      introPendingPlaybackRef.current = false;
       engineRef.current?.clearPlaybackQueue();
     }
     if (isMountedRef.current) {
@@ -470,9 +552,8 @@ export function useLiveVoice(options: UseLiveVoiceOptions = {}) {
 
   const setTextStreamingActive = useCallback((active: boolean) => {
     textTurnActiveRef.current = active;
-    if (!active) {
-      suppressVoiceTurnRef.current = false;
-    }
+    // Do NOT clear suppressVoiceTurnRef here; interrupted voice audio stays suppressed
+    // until turn_complete or interrupted confirms the old voice turn has ended.
   }, []);
 
   const clearError = useCallback(() => {

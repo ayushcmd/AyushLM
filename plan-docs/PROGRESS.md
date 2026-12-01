@@ -12,6 +12,7 @@
 - [x] Added Blue Glass arrival voice permission dialog (`VoicePermissionModal`) with `Enable Voice` and `Continue with Text`, explicit pre-mic consent, and `sessionStorage` decline persistence.
 - [x] Added server-controlled one-time Gemini Live spoken introduction (`{ type: 'intro' }` -> `EMBED_VOICE_INTRODUCTION_TEXT`) played once per visitor session after consent.
 - [x] Integrated reactive `VoiceOrb` inline inside `/embed` above the accessible text `Composer` (retaining logo, welcome heading, suggested questions, Mute/Captions/End Voice controls, and compact dock when messages exist), with mutual typed/spoken interruption coordination.
+- [x] Hardened voice startup cancellation (`sessionGenRef` across `getVoiceStatus`/`getUserMedia`), stale WebSocket isolation, AudioContext gesture unlock (`preparePlayback()`), playback-verified intro completion, and delayed interrupted-turn audio suppression across typed SSE completion.
 - [ ] Owner reviews and merges `feat/embed-integrated-voice` -> `main` and verifies live `/embed` after automatic Cloudflare deployment.
 
 ## Embedded Chat & Live Voice checkpoint — 2026-12-01
