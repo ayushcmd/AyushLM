@@ -1022,6 +1022,84 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
     });
   });
 
+  it('cancels pending voice startup via cleanupSession when clicking Use Text Only (Close voice panel) or Back to Chat', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    let resolveStatus!: (val: Response) => void;
+    const fetchMock = vi.fn().mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveStatus = resolve;
+        })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const getUserMediaMock = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaMock },
+    });
+    const wsCtorSpy = vi.fn();
+    vi.stubGlobal('WebSocket', wsCtorSpy);
+    (window as any).AudioContext = vi.fn().mockImplementation(() => ({
+      state: 'running',
+      resume: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      createAnalyser: () => ({
+        fftSize: 256,
+        frequencyBinCount: 128,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn(),
+      }),
+    }));
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // Start Enable Voice -> status probe is pending and Use Text Only (Close voice panel) is visible
+    const enableBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      enableBtn.click();
+    });
+    await flush();
+
+    const closePanelBtn = container.querySelector('button[aria-label="Close voice panel"]') as HTMLButtonElement;
+    expect(closePanelBtn).toBeTruthy();
+    expect(closePanelBtn.textContent).toContain('Use Text Only');
+
+    await act(async () => {
+      closePanelBtn.click();
+    });
+    await flush();
+
+    // Panel closed; resolving pending getVoiceStatus afterward must NOT request mic or open WebSocket
+    expect(container.querySelector('[data-voice-orb-state]')).toBeNull();
+    await act(async () => {
+      resolveStatus(
+        new Response(
+          JSON.stringify({ enabled: true, provider: 'gemini', model: 'gemini-3.8-live', eligible: true }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+      await flush();
+    });
+    expect(getUserMediaMock).not.toHaveBeenCalled();
+    expect(wsCtorSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
   it('preserves standalone application with sidebar and login intact on /', async () => {
     window.history.replaceState({}, '', '/');
 

@@ -244,6 +244,12 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
   const fallbackVoice = useLiveVoice({ embedded: true, deferStatusFetch: true });
   const voice = voiceController ?? fallbackVoice;
 
+  const handleCloseToText = () => {
+    voice.cleanupSession('disconnected');
+    voice.clearError();
+    onBackToChat();
+  };
+
   const compactControls = (
     <div className="flex items-center justify-center gap-2 flex-wrap">
       {voice.isSessionActive ? (
@@ -307,10 +313,7 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              voice.clearError();
-              onBackToChat();
-            }}
+            onClick={handleCloseToText}
             aria-label="Close voice panel"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full glass-panel text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >

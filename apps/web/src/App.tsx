@@ -103,6 +103,12 @@ const MainAppContent: React.FC = () => {
     setPermissionModalOpen(false);
   }, []);
 
+  const handleEmbedBackToChat = useCallback(() => {
+    embedVoice.cleanupSession('disconnected');
+    embedVoice.clearError();
+    setVoiceMode(false);
+  }, [embedVoice]);
+
   const handleEmbedSendPrompt = useCallback(
     (promptText: string) => {
       if (voiceMode) {
@@ -124,8 +130,7 @@ const MainAppContent: React.FC = () => {
             embedded
             onNewChat={() => {
               if (voiceMode && !embedVoice.isSessionActive) {
-                embedVoice.clearError();
-                setVoiceMode(false);
+                handleEmbedBackToChat();
               } else if (voiceMode) {
                 embedVoice.interruptForTextTurn();
                 embedVoice.setTextStreamingActive(false);
@@ -145,10 +150,7 @@ const MainAppContent: React.FC = () => {
                   voiceController={embedVoice}
                   onSelectPrompt={handleEmbedSendPrompt}
                   onRetryVoice={startEmbeddedVoice}
-                  onBackToChat={() => {
-                    embedVoice.clearError();
-                    setVoiceMode(false);
-                  }}
+                  onBackToChat={handleEmbedBackToChat}
                 />
               ) : (
                 <MessageList onSelectPrompt={handleEmbedSendPrompt} />
@@ -163,10 +165,7 @@ const MainAppContent: React.FC = () => {
                     hasMessages={true}
                     voiceController={embedVoice}
                     onRetryVoice={startEmbeddedVoice}
-                    onBackToChat={() => {
-                      embedVoice.clearError();
-                      setVoiceMode(false);
-                    }}
+                    onBackToChat={handleEmbedBackToChat}
                   />
                 )}
               </>
