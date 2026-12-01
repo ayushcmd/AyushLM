@@ -1,5 +1,11 @@
 # Learning Log — Chronological Study Record
 
+## Entry 2026-12-01: Fail-closed free-tier accounting, resettable stream watchdogs, and Wrangler binding contracts
+
+1. **Resettable Inactivity Watchdogs vs. Fixed Stream Timeouts:** Applying a fixed wall-clock timeout (`AbortController` set once at fetch start) to an SSE stream kills healthy long completions mid-sentence once `elapsed > timeout` (observed on Groq `Q18` at `8,127 ms` under a `8,000 ms` multi-candidate cap and previously on GLM at `35s`). Using a tight initial connection/TTFT deadline (`10,000 ms`) while resetting an inactivity watchdog (`15,000 ms`) on every received byte fails hung upstreams fast without interrupting active streams.
+2. **Reasoning Budget & Under-Reported SSE Usage Safeguards on Workers AI:** Reasoning models with `default_enabled: true` (`@cf/zai-org/glm-4.7-flash`) can burn >25s and most `max_tokens` inside hidden chain-of-thought before emitting visible text; passing `chat_template_kwargs: { enable_thinking: false }` for standard fallback calls cut live Q18 TTFT from `25,583 ms` to `1,964 ms`. Furthermore, reconciling `workers_ai` neurons using `Math.max(reportedOut, Math.ceil(chars / 4))` and refusing reservation refunds when `usage` is under-reported (`completion_tokens: 1`) prevents accidental free-tier credit backflows.
+3. **Fail-Closed Quota Schema Checks & Legacy CI/CD Transitions:** Compatibility `catch` blocks around SQL `neurons_used` queries silently degrade paid/free-tier billing protection into token-only mode; paid/neuron-capped providers must fail closed when migration columns are absent. Similarly, automated CD must verify previous deployed Workers against their own git baseline contract (`LEGACY_TRANSITION_VARS`) while validating new deployments strictly against post-upgrade vars and Wrangler's exact `[ai]\nbinding = AI` TOML representation.
+
 ## Entry 2026-12-01: Multi-theme cross-origin embed normalization and optional context consumers
 
 1. **Identifier Normalization vs. Visual Palette Coupling:** Decoupling external theme identifiers (`dark`, `light`, `neural`/`green`, `matrix`, `times`/`newspaper`, `doom`, `batman`, `system`) from shared CSS visual palettes (`dark`, `light`, `green`, `red`, `times`) keeps cross-origin `postMessage` allowlists strict while eliminating duplicated styles and guaranteeing instant hot-swapping via CSS custom properties without tearing down WebSocket audio or SSE state.
@@ -410,3 +416,16 @@ Feature availability and activation are distinct. Bounded collaboration remains 
 ## V2 final correction — 2026-11-30
 
 A fixed-height flex child needs `min-height: 0` and an explicit scroll container to keep controls reachable in short viewports. A sticky voice control bar preserves navigation while the stage scrolls. Focus styling on the rounded composer container avoids a rectangular textarea outline while maintaining keyboard visibility. Deterministic identity and generative prompts must share current product naming, while the stable API model identifier stays independent of release version.
+
+---
+
+## Entry 2026-12-01 — Three-Provider Intelligence, Workers AI Neuron Quotas & Streaming Markdown UI
+
+1. **Three-Provider Free-Tier Specialization (`gemini-3.8-flash`, `openai/gpt-oss-120b`, `@cf/zai-org/glm-4.7-flash`):**
+   - Separated general reasoning (`gemini-3.8-flash`), owner-approved personal knowledge synthesis (`openai/gpt-oss-120b`), and independent edge fallback (`@cf/zai-org/glm-4.7-flash` via native `[ai] binding = "AI"`), leaving `gemini-3.8-live` voice unchanged.
+   - Converted Cloudflare's token pricing (`$0.0605 / 1M` in, `$0.40 / 1M` out against `\$0.011 / 1,000` neurons) into atomic D1 neuron accounting (`5.5` input / `36.364` output neurons per 1K tokens) capped at `9,000 / 10,000` free neurons/day (`0005_three_provider_quotas.sql`).
+2. **TPM Budgeting & Pre-Stream Resilience:**
+   - Learned how reasoning models spend `max_completion_tokens` on hidden reasoning tokens (requiring `1500–2400` output headroom to prevent mid-sentence truncation) while decoupling optimistic D1 TPM pre-reservation (`<= 650` output tokens + post-stream reconciliation) and D1 factual fallback so rapid multi-turn sessions remain responsive under Groq's `8,000 TPM` free-tier limit.
+3. **SSE Heading-Newline Preservation & XSS-Safe Streaming Markdown:**
+   - Discovered and fixed `.trim()` inside `stripUngroundedBirthplaceClaims()` erasing `\n` boundaries immediately following Markdown headings in `StreamingResponseSanitizer`.
+   - Built zero-dependency `MarkdownMessage` (`apps/web/src/utils/markdown.tsx`) handling GFM tables, `<br />` cell breaks, nested lists, unclosed streaming code fences, and protocol-validated links across all 7 Adaptive Glass `/embed` themes and mobile layouts (`study-lm/37-three-provider-orchestration-and-workers-ai/`).

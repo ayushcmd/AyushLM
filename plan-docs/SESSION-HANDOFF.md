@@ -1,3 +1,51 @@
+# Session handoff — Final Intelligence Optimization, Production Reliability & PR #33 Hardening, 2026-12-01
+
+**CODE & CI TRANSITION READY FOR OWNER MERGE — GEMINI 3.8 FLASH GATED (`GEMINI_FREE_TIER_VERIFIED="false"`) & OWNER REMOTE D1 MIGRATION REQUIRED**
+
+Branch `feat/advanced-intelligence-engine` (PR `#33`), branched from `origin/main` (`bd9a43e`).
+
+Completed after commit `311e00e`:
+1. **Response Depth, TPM Efficiency & Intent-Aware D1 Fallback:**
+   - Curbed over-elaborate evaluative/project dumps (`Q4`: `6,278 -> 1,928` chars; `Q5`: `6,176 -> 1,540` chars; `Q7`: `5,015 -> 1,483` chars; `Q8`: `3,729 -> 881` chars; `Q10`: `3,526 -> 1,919` chars), cut RAG passage budgets (`1600 -> 720`) and retrieval fan-out (`3–5` records), bounded history to 2 recent turns (`240/480` chars), and added `apps/gateway/src/intelligence/fallbackResponder.ts` (`Q6` exact 3 ranked AI projects, `Q11` verified CPI/AuthBridge + undisclosed salary, `Q12` honest roast refusal, `Q17` natural Hindi orchestration explanation).
+2. **Failover Latency, Streaming Watchdog & Workers AI Hardening:**
+   - Replaced fixed stream wall timers with resettable inactivity timers across `workersAi.ts`, `externalText.ts`, and `groq.ts`; disabled default chain-of-thought loops (`chat_template_kwargs: { enable_thinking: false }`) for standard GLM fallback (`25,583 ms -> 1,964 ms` TTFT on `Q18` fallback, `4,795` chars, `finish=stop`); added conservative visible-token floor (`Math.max(reportedOut, Math.ceil(chars / 4))`) when Workers AI SSE under-reports `completion_tokens: 1`.
+   - Set `28,000 ms` total fallback deadline and `10,000 ms` intermediate pre-fallback cap (`fallback.ts`), 1st-failure circuit opening on `503`/`timeout`/`network_error`/`model_unavailable` (`registry.ts`), and fail-closed Workers AI `neurons_used` accounting (`usage.ts`, `adminInference.ts` `409 workers_ai_schema_missing`) with `9,000` daily neuron safety cap and `usageKnown: false` abort reconciliation.
+3. **Gemini 3.8 Flash Live Verification & Gating:**
+   - Live probe against Google API observed `HTTP 503 UNAVAILABLE` (`3,848 ms` native `:generateContent`, `22,508 ms` streaming) and `98,067 ms` OpenAI-compatible stall (`finish_reason: "length"`, `0` completion tokens) after one earlier `200` synthetic test. Set `GEMINI_FREE_TIER_VERIFIED = "false"` in `apps/gateway/wrangler.toml`, `scripts/cicd_policy.py`, and `.env.example` so production routes reliably via Groq + Workers AI without 503 latency.
+4. **CI/CD Transition, D1 Migration Runbook & Full Re-Verification:**
+   - Updated `scripts/cicd_policy.py` & `scripts/cicd.py` with `LEGACY_TRANSITION_VARS`, `expected_worker_contracts()`, `[ai]\nbinding = AI` verification, and rollback validation.
+   - Tested upgrading migrations `0001`–`0004` -> `0005_three_provider_quotas.sql` in SQLite (`id = 'default'` compatible with live `52bf0f63`), audited Wrangler OAuth scopes (`workers`, `d1`, `pages`, `ai` write), and documented the full backup/migration/rollback runbook in `plan-docs/55-final-optimization-migration-and-readiness-report.md`.
+   - Verified `202/202` automated tests (`122` gateway + `46` web + `34` Python), both TypeScript checks, Vite build, Pages Functions bundle check, `npm audit --omit=dev` (`0` high vulnerabilities), `21/21` paced live eval (`0` interruptions, median TTFT `1,957 ms`, median total `2,732 ms`), and live forced-fallback tests.
+
+Exact next action: Before merging PR #33, owner verifies `CLOUDFLARE_API_TOKEN` includes `Workers AI: Edit`, exports remote D1 backup, and runs `npx wrangler d1 migrations apply ayushlm-production --remote --env production --config apps/gateway/wrangler.toml`, then reviews & merges PR #33 manually. Keep `GEMINI_FREE_TIER_VERIFIED="false"` until `gemini-3.8-flash` streaming and AI Studio quotas are verified. Do not auto-merge, deploy, or publish a release.
+
+---
+
+# Session handoff — Advanced Intelligence, Three-Provider Orchestration & Streaming Markdown Upgrade, 2026-12-01
+
+**THREE-PROVIDER INTELLIGENCE & MARKDOWN UPGRADE VERIFIED — READY FOR OWNER PR REVIEW**
+
+Branch `feat/advanced-intelligence-engine`, branched from `origin/main` (`bd9a43e`).
+
+Completed:
+1. **Three-Provider Text Architecture (+ Unchanged Live Voice):**
+   - Configured Google Gemini (`gemini-3.8-flash` primary for general conversation & reasoning, public KB sharing disabled by default), Groq Cloud (`openai/gpt-oss-120b` primary for owner-approved public personal knowledge synthesis & analysis), and Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash` via native `[ai] binding = "AI"` as independent fallback with ZDR/no-training and public KB disabled by default). Kept `gemini-3.8-live` voice unchanged.
+   - Added `apps/gateway/migrations/0005_three_provider_quotas.sql` (`neurons_used`, provider enable/public-knowledge toggles, `workers_ai_daily_neuron_limit`), verified idempotently on local D1, plus `estimateWorkersAiNeurons` (`5.5/1K` input, `36.364/1K` output) enforcing a 10% headroom safety cap (`9,000` / `10,000` free neurons/day) and optimistic TPM pre-reservation with post-stream usage reconciliation.
+2. **Intelligence, Retrieval & Streaming Guardrail Fixes:**
+   - Added `personal_evaluation`, `secondaryIntents`, `requestedCount`, `requestedFormat: 'table'`, `asksProjectSelectionOrRanking`, `isPlatformArchitectureQuestion`, and `mentionsAyushInHumor` in `intent.ts`; filtered evaluative/formatting/Hinglish tokens in `normalizer.ts`.
+   - Bypassed full 13-project inventory dumps on counted, ranked, comparative, or humorous project queries; scoped `missingAllUngroundedMarkers` so multi-part queries still surface verified records; stripped editorial caveats (`confirm the canonical name`); preserved cross-language multi-turn history; added `[Platform Identity & Architecture Fact]`; removed trailing `.trim()` inside `stripUngroundedBirthplaceClaims()` so SSE prefix flushes preserve heading newlines; added pre-stream deterministic D1 fallback when external TPM quota is transiently exhausted on `ROUTE_C_GROUNDED_RAG`.
+3. **Frontend Markdown, Adaptive Layout & 3-Provider Studio UI:**
+   - Added zero-dependency XSS-safe `apps/web/src/utils/markdown.tsx` (headings, nested ordered/unordered lists, GFM tables with `<br />` cell rendering and horizontal scroll wrappers, blockquotes, horizontal rules, safe `http/https/mailto` links, Copy-enabled streaming code blocks).
+   - Updated `MessageItem.tsx`, `MessageList.tsx`, `index.css` (preserving all 7 Adaptive Glass `/embed` themes plus mobile clearance below the floating New Chat button), and `StudioSystem.tsx` (3-provider cards, neuron meter, latency, remaining capacity, privacy controls).
+4. **Evaluation, Tests, Docs & CI/CD Alignment:**
+   - Updated `scripts/cicd_policy.py` and `scripts/cicd.py` for `[ai]` bindings and `routing_mode: 'auto'`; ran `tests/test_cicd.py` (`32/32` Python OK).
+   - Ran live 21-question + unseen paraphrase local gateway evaluation (`before-after-21q-comparison.json`, `21/21` HTTP 200) and Playwright desktop (`1280x800`) + mobile `/embed?theme=light` (`390x844`) visual checks (`upgraded-desktop-markdown-table.png`).
+   - Authored ADR-028, Report 54 (`54-advanced-intelligence-and-three-provider-upgrade-report.md`), and `study-lm/37-three-provider-orchestration-and-workers-ai/`.
+
+Exact next action: Owner reviews the PR (`feat/advanced-intelligence-engine` -> `main`), checks CI status, merges manually, applies remote D1 migration `0005_three_provider_quotas.sql`, and verifies production `GEMINI_API_KEY` / Cloudflare Workers AI binding behavior after merge. Do not automatically merge, deploy, or publish a release.
+
+---
+
 # Session handoff — Adaptive Glass Embedded Experience, 2026-12-01
 
 **ADAPTIVE GLASS EMBEDDED INTERFACE VERIFIED — READY FOR OWNER REVIEW**

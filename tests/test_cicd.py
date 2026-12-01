@@ -141,6 +141,65 @@ class DeploymentPolicyTests(unittest.TestCase):
             self.assertEqual(github.call_args.args[0], "/deployments/42/statuses")
             self.assertEqual(github.call_args.args[2]["state"], "failure")
 
+    def test_verify_worker_bindings_supports_legacy_transition_and_requires_ai_on_candidate(self):
+        legacy_vars_lines = "\n".join(f'{k} = "{v}"' for k, v in cicd_policy.LEGACY_TRANSITION_VARS.items())
+        legacy_output = (
+            "[vars]\n"
+            f"{legacy_vars_lines}\n"
+            "[[d1_databases]]\nbinding = \"DB\"\ndatabase_id = \"a6242e92-afa1-4255-9e71-4b3f56e404c5\"\n"
+        )
+        new_vars_lines = "\n".join(f'{k} = "{v}"' for k, v in cicd_policy.EXPECTED_VARS.items())
+        new_without_ai = (
+            "[vars]\n"
+            f"{new_vars_lines}\n"
+            "[[d1_databases]]\nbinding = \"DB\"\ndatabase_id = \"a6242e92-afa1-4255-9e71-4b3f56e404c5\"\n"
+        )
+        new_with_ai = new_without_ai + "[ai]\nbinding = AI\n"
+        secrets_json = '[{"name":"GROQ_API_KEY"},{"name":"GEMINI_API_KEY"},{"name":"OWNER_PASSWORD_HASH"},{"name":"OWNER_PASSWORD_SALT"}]'
+
+        contracts = cicd_policy.expected_worker_contracts(None, ROOT)
+        with patch.object(cicd, "run_command", side_effect=[legacy_output, secrets_json]):
+            cicd.verify_worker_bindings("old-ver", contracts=contracts)
+
+        with patch.object(cicd, "run_command", side_effect=[new_without_ai, secrets_json]):
+            with self.assertRaisesRegex(RuntimeError, "Workers AI binding"):
+                cicd.verify_worker_bindings("new-ver")
+
+        with patch.object(cicd, "run_command", side_effect=[new_with_ai, secrets_json]):
+            cicd.verify_worker_bindings("new-ver")
+
+    def test_expected_worker_contracts_reads_git_baseline_and_recovery_validates_previous(self):
+        legacy_toml = (
+            '[env.production]\nname = "ayushlm-api"\n[env.production.vars]\n'
+            + "\n".join(f'{k} = "{v}"' for k, v in cicd_policy.LEGACY_TRANSITION_VARS.items())
+            + "\n"
+        )
+        fake_proc = unittest.mock.Mock(returncode=0, stdout=legacy_toml)
+        with patch.object(cicd_policy.subprocess, "run", return_value=fake_proc):
+            contracts = cicd_policy.expected_worker_contracts("a" * 40, ROOT)
+        self.assertEqual(len(contracts), 1)
+        baseline_vars, require_ai = contracts[0]
+        self.assertFalse(require_ai)
+        self.assertEqual(baseline_vars["GROQ_MODEL"], "openai/gpt-oss-20b")
+        self.assertEqual(baseline_vars["INFERENCE_ROUTING"], "prefer_groq")
+        self.assertEqual(len(cicd_policy.expected_worker_contracts(None, ROOT)), 2)
+
+        legacy_vars_lines = "\n".join(f'{k} = "{v}"' for k, v in cicd_policy.LEGACY_TRANSITION_VARS.items())
+        legacy_output = (
+            "[vars]\n"
+            f"{legacy_vars_lines}\n"
+            "[[d1_databases]]\nbinding = \"DB\"\ndatabase_id = \"a6242e92-afa1-4255-9e71-4b3f56e404c5\"\n"
+        )
+        secrets_json = '[{"name":"GROQ_API_KEY"},{"name":"GEMINI_API_KEY"},{"name":"OWNER_PASSWORD_HASH"},{"name":"OWNER_PASSWORD_SALT"}]'
+        worker_seq = iter(["new-worker", "old-worker"])
+        with (
+            patch.object(cicd, "pages_version", return_value="old-pages"),
+            patch.object(cicd, "worker_version", side_effect=lambda: next(worker_seq)),
+            patch.object(cicd, "run_command", side_effect=["rollback-ok", legacy_output, secrets_json]),
+            patch.object(cicd, "smoke"),
+        ):
+            self.assertEqual(cicd.recover("old-worker", "old-pages", "a" * 40, [], previous_contracts=contracts), [])
+
 
 if __name__ == "__main__":
     unittest.main()

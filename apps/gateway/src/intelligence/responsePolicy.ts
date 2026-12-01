@@ -21,11 +21,11 @@ export function resolveDepthBudget(classification: IntentClassification): Respon
 }
 
 /**
- * Computes provider-aware inference options tailored cleanly to either local Qwen3 0.6B
- * or remote Groq GPT-OSS models.
+ * Computes provider-aware inference options tailored cleanly to Gemini 3.8 Flash,
+ * Groq GPT-OSS 120B, Cloudflare Workers AI GLM 4.7 Flash, or local Ollama.
  */
 export function selectAdaptiveInferenceOptions(params: {
-  providerId: 'ollama' | 'groq';
+  providerId: 'ollama' | 'groq' | 'gemini' | 'workers_ai';
   modelId: string;
   classification: IntentClassification;
   overrides?: { temperature?: number; maxTokens?: number };
@@ -33,35 +33,44 @@ export function selectAdaptiveInferenceOptions(params: {
   const { providerId, modelId, classification, overrides } = params;
   const budget = resolveDepthBudget(classification);
   const isGeneral =
-    classification.intent === 'general_non_personal' ||
-    classification.intent === 'casual_chat' ||
-    classification.intent === 'creative_hypothetical' ||
-    classification.intent === 'humor_request';
+    (classification.intent === 'general_non_personal' ||
+      classification.intent === 'casual_chat' ||
+      classification.intent === 'creative_hypothetical' ||
+      classification.intent === 'humor_request') &&
+    classification.subject === 'general';
 
-  if (providerId === 'groq') {
+  if (providerId === 'groq' || providerId === 'gemini' || providerId === 'workers_ai') {
     const tokenBudgetByTier: Record<ResponseDepthBudget, number> = {
-      one_sentence: 140,
-      concise: 260,
-      default: isGeneral ? 580 : 420,
-      detailed: 980,
-      inventory: 900,
+      one_sentence: 180,
+      concise: 320,
+      default: isGeneral ? 1100 : 750,
+      detailed: 1600,
+      inventory: 950,
     };
 
     const tempDefault =
       classification.intent === 'creative_hypothetical' || classification.intent === 'humor_request'
-        ? 0.7
+        ? 0.72
         : classification.intent === 'casual_chat'
           ? 0.6
           : isGeneral
             ? 0.45
-            : 0.25;
+            : 0.3;
+
+    const needsMediumReasoning =
+      budget === 'detailed' ||
+      classification.intent === 'personal_evaluation' ||
+      classification.asksProjectSelectionOrRanking ||
+      /\b(code|python|typescript|compare|table|explain|attention|architecture|why)\b/i.test(
+        classification.parsed.normalized
+      );
 
     return {
       model: modelId,
       temperature: overrides?.temperature ?? tempDefault,
       top_p: 0.92,
-      maxTokens: overrides?.maxTokens ? Math.min(overrides.maxTokens, 1600) : tokenBudgetByTier[budget],
-      reasoningEffort: budget === 'detailed' || isGeneral ? 'medium' : 'low',
+      maxTokens: overrides?.maxTokens ? Math.min(overrides.maxTokens, 4096) : tokenBudgetByTier[budget],
+      reasoningEffort: needsMediumReasoning && isGeneral ? 'medium' : 'low',
     };
   }
 

@@ -59,6 +59,8 @@ function inferTopicFromClassification(c: IntentClassification): string | null {
       return 'projects';
     case 'personal_career':
       return 'career';
+    case 'personal_evaluation':
+      return 'evaluation';
     case 'personal_contact':
       return 'contact';
     case 'personal_lifestyle':
@@ -127,15 +129,14 @@ export function buildConversationState(clientMessages: ChatMessage[]): Conversat
     const topic = inferTopicFromClassification(turnIntent);
     validPairs.push({
       user: { role: 'user', content: truncateHistoryMessage(curr.content, 240) },
-      assistant: { role: 'assistant', content: truncateHistoryMessage(next.content, 420) },
+      assistant: { role: 'assistant', content: truncateHistoryMessage(next.content, 480) },
       topic,
       subject: turnIntent.subject,
     });
     i += 2;
   }
 
-  // Keep only at most the last 2 valid turns (4 messages max) matching human subject
-  // Dropping prior assistant-identity turns ("I am AyushLM...") prevents 0.6B voice confusion on human bio queries!
+  // Keep only at most the last 2 valid turns (4 messages max) matching human/general subject
   const recentPairs = validPairs
     .filter(p => p.subject !== 'assistant')
     .slice(-2);
@@ -181,6 +182,7 @@ const TOPIC_TO_INTENT: Record<string, IntentType> = {
   technical_skills: 'personal_technical_skills',
   projects: 'personal_projects',
   career: 'personal_career',
+  evaluation: 'personal_evaluation',
   contact: 'personal_contact',
   lifestyle: 'personal_lifestyle',
 };
@@ -190,8 +192,10 @@ const TOPIC_RETRIEVAL_QUERIES: Record<string, string> = {
   identity: 'Ayush Raj full name date of birth personality equality philosophy',
   education: 'Ayush Raj IIT Patna BS CSDA degree curriculum courses',
   technical_skills: 'Ayush Raj technical skills programming frontend backend machine learning cloud',
-  projects: 'Ayush Raj CommodityChain Dollar Hegemony CargoVision AI Open Workers Cloud Monitor PDFKholo projects',
+  projects: 'Ayush Raj CommodityChain Dollar Hegemony CargoVision AI Open Workers Cloud Monitor PDFKholo FitoGlobe projects',
   career: 'Ayush Raj internship AuthBridge Technologies backend API career experience',
+  evaluation: 'Ayush Raj IIT Patna career AuthBridge internship CommodityChain Dollar Hegemony CargoVision AI technical skills personal principles outstanding information',
+  platform_architecture: 'Ayush Raj development workflow interests CargoVision AI Dollar Hegemony',
   contact: 'Ayush Raj github ayushcmd email portfolio linkedin links',
   lifestyle: 'Ayush Raj lifestyle music singers ghazal superhero batman food financial philosophy',
 };
@@ -313,18 +317,60 @@ export function resolveConversationAndRewrite(clientMessages: ChatMessage[]): Re
         retrievalQuery = TOPIC_RETRIEVAL_QUERIES[effectiveTopic];
         rewriteReason = `clarification_resolved_by_history_${effectiveTopic}`;
       }
+    } else if (resolvedIntent === 'personal_projects' && (classification.asksProjectSelectionOrRanking || hasKnownAyushProjectMention(norm))) {
+      resolvedSubject = 'ayush_raj';
+      resolvedTopic = 'projects';
+      const lastAsstText = state.boundedHistory.filter(m => m.role === 'assistant').at(-1)?.content || '';
+      const priorText = `${state.lastValidUserQuestion || ''} ${lastAsstText}`.trim();
+      if (priorText && !hasKnownAyushProjectMention(norm)) {
+        retrievalQuery = `${TOPIC_RETRIEVAL_QUERIES.projects} ${priorText.slice(0, 320)}`;
+        rewriteReason = 'followup_project_selection_context';
+      } else {
+        retrievalQuery = TOPIC_RETRIEVAL_QUERIES.projects;
+        rewriteReason = 'project_selection_rewrite';
+      }
     } else if (resolvedIntent.startsWith('personal_') && resolvedTopic && state.activeSubject === 'ayush_raj') {
       // Pronoun inside explicit domain query (e.g., "What are his technical skills?" -> "technical_skills")
       resolvedSubject = 'ayush_raj';
-      if (classification.parsed.language !== 'en' || classification.parsed.topicalTokens.length <= 1) {
+      if (classification.parsed.language !== 'en' || classification.parsed.topicalTokens.length <= 1 || resolvedIntent === 'personal_evaluation') {
         retrievalQuery = TOPIC_RETRIEVAL_QUERIES[resolvedTopic] || originalQuery;
         rewriteReason = `pronoun_domain_rewrite_${resolvedTopic}`;
       }
     }
   }
 
-  // Rewriting for Multilingual, Overview, and Flagship Domain Queries
-  if (resolvedIntent === 'personal_overview' && rewriteReason === 'direct_query') {
+  // Rewriting for Multi-Intent, Evaluative, Platform Architecture, Ayush Humor, and Flagship Domain Queries
+  if (classification.isPlatformArchitectureQuestion) {
+    resolvedSubject = 'ayush_raj';
+    resolvedTopic = 'platform_architecture';
+    retrievalQuery = TOPIC_RETRIEVAL_QUERIES.platform_architecture;
+    rewriteReason = 'platform_architecture_rewrite';
+  } else if (classification.mentionsAyushInHumor) {
+    resolvedSubject = 'ayush_raj';
+    resolvedTopic = 'projects';
+    retrievalQuery = TOPIC_RETRIEVAL_QUERIES.projects;
+    rewriteReason = 'ayush_humor_projects_rewrite';
+  } else if (resolvedIntent === 'personal_evaluation') {
+    resolvedSubject = 'ayush_raj';
+    resolvedTopic = 'evaluation';
+    retrievalQuery = TOPIC_RETRIEVAL_QUERIES.evaluation;
+    rewriteReason = 'evaluative_multi_facet_rewrite';
+  } else if (classification.secondaryIntents.length > 0) {
+    const parts = [TOPIC_RETRIEVAL_QUERIES[resolvedTopic || 'overview'] || originalQuery];
+    for (const sec of classification.secondaryIntents) {
+      const secTopic =
+        sec === 'personal_technical_skills' ? 'technical_skills'
+        : sec === 'personal_projects' ? 'projects'
+        : sec === 'personal_education' ? 'education'
+        : sec === 'personal_career' ? 'career'
+        : '';
+      if (secTopic && TOPIC_RETRIEVAL_QUERIES[secTopic]) {
+        parts.push(TOPIC_RETRIEVAL_QUERIES[secTopic]);
+      }
+    }
+    retrievalQuery = parts.join(' ');
+    rewriteReason = 'multi_intent_expansion';
+  } else if (resolvedIntent === 'personal_overview' && rewriteReason === 'direct_query') {
     resolvedTopic = 'overview';
     retrievalQuery = TOPIC_RETRIEVAL_QUERIES.overview;
     rewriteReason = 'overview_expansion';

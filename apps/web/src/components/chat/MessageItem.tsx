@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Check, RefreshCw, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 import type { Message } from '../../types';
 import { useOptionalTheme } from '../../context/ThemeContext';
+import { MarkdownMessage } from '../../utils/markdown';
 
 interface MessageItemProps {
   message: Message;
@@ -26,98 +27,14 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
     }
   };
 
-  // Safe markdown formatting helper (no raw dangerouslySetInnerHTML with untrusted HTML)
-  const renderFormattedContent = (text: string) => {
-    // Split into code blocks vs regular text
-    const parts = text.split(/(```[\s\S]*?```)/g);
-
-    return parts.map((part, index) => {
-      if (part.startsWith('```') && part.endsWith('```')) {
-        const lines = part.slice(3, -3).trim().split('\n');
-        const lang = lines[0].trim();
-        const code = (lang && !lang.includes(' ') ? lines.slice(1) : lines).join('\n');
-
-        return (
-          <div key={index} className="my-3 rounded-xl overflow-hidden border border-[var(--border-glass)] bg-[var(--code-bg)] font-mono text-xs">
-            {lang && (
-              <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--code-bg)] border-b border-[var(--border-glass)] text-[var(--code-text)] opacity-85 text-[11px]">
-                <span>{lang}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(code)?.catch(() => {});
-                  }}
-                  className="hover:opacity-100 flex items-center gap-1"
-                >
-                  <Copy size={12} /> Copy
-                </button>
-              </div>
-            )}
-            <pre className="p-3 overflow-x-auto text-[var(--code-text)] leading-relaxed">
-              <code>{code}</code>
-            </pre>
-          </div>
-        );
-      }
-
-      // Format basic markdown: inline code, bold, bullets, paragraphs
-      const paragraphs = part.split('\n\n');
-      return paragraphs.map((para, pIdx) => {
-        if (!para.trim()) return null;
-
-        // Bullet lists
-        if (para.trim().startsWith('- ') || para.trim().startsWith('* ')) {
-          const items = para.split('\n').filter((l) => l.trim().startsWith('- ') || l.trim().startsWith('* '));
-          return (
-            <ul key={`${index}-${pIdx}`} className="list-disc list-inside space-y-1 my-2 text-sm leading-relaxed">
-              {items.map((it, iIdx) => (
-                <li key={iIdx}>
-                  {formatInline(it.replace(/^[-*]\s+/, ''))}
-                </li>
-              ))}
-            </ul>
-          );
-        }
-
-        return (
-          <p key={`${index}-${pIdx}`} className="text-sm leading-relaxed my-1.5">
-            {formatInline(para)}
-          </p>
-        );
-      });
-    });
-  };
-
-  const formatInline = (text: string) => {
-    // Simple inline formatting for bold (`**...**`), inline code (`...`), and italics (`*...*`)
-    const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g);
-    return tokens.map((token, idx) => {
-      if (token.startsWith('`') && token.endsWith('`')) {
-        return (
-          <code
-            key={idx}
-            className="px-1.5 py-0.5 rounded bg-[var(--code-inline-bg)] text-[var(--code-inline-text)] font-mono text-xs border border-[var(--code-inline-border)]"
-          >
-            {token.slice(1, -1)}
-          </code>
-        );
-      }
-      if (token.startsWith('**') && token.endsWith('**')) {
-        return <strong key={idx} className="font-semibold text-[var(--text-primary)]">{token.slice(2, -2)}</strong>;
-      }
-      if (token.startsWith('*') && token.endsWith('*')) {
-        return <em key={idx} className="italic">{token.slice(1, -1)}</em>;
-      }
-      return token;
-    });
-  };
-
   return (
-    <div className={`py-4 px-4 sm:px-6 w-full ${isUser ? 'flex justify-end' : 'flex justify-start'}`}>
-      <div className={`max-w-3xl w-full ${isUser ? 'flex justify-end' : 'flex justify-start'}`}>
+    <div className={`py-3.5 px-3 sm:px-6 w-full ${isUser ? 'flex justify-end' : 'flex justify-start'}`}>
+      <div className={`max-w-4xl w-full ${isUser ? 'flex justify-end' : 'flex justify-start'}`}>
         <div
-          className={`flex gap-3 max-w-[85%] sm:max-w-[78%] ${
-            isUser ? 'flex-row-reverse' : 'flex-row'
+          className={`flex gap-3 ${
+            isUser
+              ? 'flex-row-reverse max-w-[88%] sm:max-w-[70%]'
+              : 'flex-row w-full max-w-[96%] sm:max-w-[90%]'
           }`}
         >
           {/* Avatar */}
@@ -136,16 +53,16 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message, isStreaming =
           </div>
 
           {/* Content bubble */}
-          <div className="min-w-0 break-words flex-1 space-y-2">
+          <div className={`min-w-0 break-words space-y-2 ${isUser ? 'flex-1' : 'flex-1 max-w-[48rem]'}`}>
             <div
-              className={`p-4 rounded-2xl ${
+              className={`rounded-2xl ${
                 isUser
-                  ? 'bg-[var(--bg-surface-hover)] text-[var(--text-primary)] border border-[var(--border-glass)]'
-                  : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-sm'
+                  ? 'px-4 py-3 bg-[var(--bg-surface-hover)] text-[var(--text-primary)] border border-[var(--border-glass)]'
+                  : 'px-4 py-3.5 sm:px-5 sm:py-4 bg-[var(--bg-glass)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-sm'
               }`}
             >
-              <div className={`prose max-w-none ${effectiveTheme === 'dark' ? 'prose-invert' : ''}`}>
-                {renderFormattedContent(message.content)}
+              <div className={`assistant-prose max-w-none ${effectiveTheme === 'dark' ? 'prose-invert' : ''}`}>
+                <MarkdownMessage content={message.content} isStreaming={isStreaming} />
                 {isStreaming && (
                   <span className="inline-block w-2 h-4 ml-1 bg-neutral-400 animate-pulse align-middle" />
                 )}

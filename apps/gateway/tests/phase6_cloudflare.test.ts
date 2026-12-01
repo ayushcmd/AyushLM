@@ -87,6 +87,8 @@ describe('Phase 6 Groq-Only Production Intelligence & Privacy Boundaries', () =>
         ENVIRONMENT: 'production',
         OLLAMA_ENABLED: 'false',
         GROQ_API_KEY: 'gsk_test_prod_key_1234567890123',
+        GROQ_MODEL: 'openai/gpt-oss-20b',
+        GROQ_ADVANCED_MODEL: 'openai/gpt-oss-120b',
         GROQ_ALLOW_PUBLIC_KNOWLEDGE: 'true',
       },
       {
@@ -134,6 +136,8 @@ describe('Phase 6 Groq-Only Production Intelligence & Privacy Boundaries', () =>
         ENVIRONMENT: 'production',
         OLLAMA_ENABLED: 'false',
         GROQ_API_KEY: 'gsk_test_prod_key_1234567890123',
+        GROQ_MODEL: 'openai/gpt-oss-20b',
+        GROQ_ADVANCED_MODEL: 'openai/gpt-oss-120b',
         GROQ_ALLOW_PUBLIC_KNOWLEDGE: 'true',
       },
       {

@@ -175,12 +175,12 @@ flowchart TD
 
 | Role | Model / component | Policy |
 | --- | --- | --- |
-| Deterministic retrieval | AyushLM rule engine and D1 | Verified facts and explicit abstention |
-| Primary text inference | `openai/gpt-oss-20b` on Groq | General and authorized public knowledge synthesis |
-| Advanced reasoning | `openai/gpt-oss-120b` on Groq | Eligible advanced text routes |
-| Text fallback | `gemini-3.1-flash-lite` | Eligible general conversation only; personal knowledge sharing disabled |
+| Deterministic retrieval | AyushLM rule engine and D1 | Verified facts, security refusals, and explicit abstention |
+| General conversation & reasoning | `gemini-3.8-flash` (Google Gemini) | General chat & reasoning; personal knowledge sharing disabled by default (`GEMINI_FREE_TIER_VERIFIED="false"` gate until upstream capacity & quota verification) |
+| Personal synthesis & analysis | `openai/gpt-oss-120b` (Groq) | Owner-approved public knowledge synthesis, project ranking, and evaluation |
+| Independent fallback | `@cf/zai-org/glm-4.7-flash` (Cloudflare Workers AI) | Native `[ai]` binding (`10,000` free neurons/day); personal knowledge disabled by default |
 | Native voice | `gemini-3.8-live` | Consented voice and authorized public knowledge |
-| OpenRouter | Adapter retained | Disabled and deferred |
+| OpenRouter / Legacy | Adapters retained | Disabled and deferred |
 
 The shared intelligence engine supports English, Hindi and Hinglish, deterministic identity and fact answers, context-aware RAG, provider-specific privacy gates and bounded fallback. Optional multi-model collaboration remains disabled by default.
 

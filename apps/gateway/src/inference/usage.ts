@@ -6,6 +6,8 @@ import type {
   RoutingStrategy,
 } from '../config/inferenceConfig.js';
 
+import { estimateWorkersAiNeurons } from './workersAi.js';
+
 export interface QuotaCheckResult {
   allowed: boolean;
   reason?: string;
@@ -15,6 +17,7 @@ export interface QuotaCheckResult {
   remainingDailyRequests: number;
   remainingMinuteRequests: number;
   remainingDailyTokens: number;
+  remainingDailyNeurons?: number;
 }
 
 export interface TelemetryEventInput {
@@ -48,18 +51,25 @@ export async function getInferenceSettings(db?: DatabaseQuerier | null): Promise
   if (!db) return null;
   try {
     const rows = await db.query<InferenceSettingsRow>(
-      `SELECT routing_mode, fallback_enabled, allow_public_knowledge_external, allow_private_external, groq_enabled, ollama_enabled, groq_model, groq_advanced_model, groq_rpm_limit, groq_rpd_limit, groq_tpm_limit, groq_tpd_limit, updated_at FROM inference_settings WHERE id = 'default' LIMIT 1;`
+      `SELECT routing_mode, fallback_enabled, allow_public_knowledge_external, allow_private_external, groq_enabled, ollama_enabled, gemini_enabled, gemini_allow_public_knowledge, workers_ai_enabled, workers_ai_allow_public_knowledge, workers_ai_daily_neuron_limit, groq_model, groq_advanced_model, groq_rpm_limit, groq_rpd_limit, groq_tpm_limit, groq_tpd_limit, updated_at FROM inference_settings WHERE id = 'default' LIMIT 1;`
     );
     return rows[0] || null;
   } catch {
     try {
       const rows = await db.query<InferenceSettingsRow>(
-        `SELECT routing_mode, fallback_enabled, allow_public_knowledge_external, allow_private_external, groq_enabled, groq_model, groq_advanced_model, groq_rpm_limit, groq_rpd_limit, groq_tpm_limit, groq_tpd_limit, updated_at FROM inference_settings WHERE id = 'default' LIMIT 1;`
+        `SELECT routing_mode, fallback_enabled, allow_public_knowledge_external, allow_private_external, groq_enabled, ollama_enabled, groq_model, groq_advanced_model, groq_rpm_limit, groq_rpd_limit, groq_tpm_limit, groq_tpd_limit, updated_at FROM inference_settings WHERE id = 'default' LIMIT 1;`
       );
       return rows[0] || null;
     } catch {
-      // Graceful compatibility for mock DBs without migration 0003
-      return null;
+      try {
+        const rows = await db.query<InferenceSettingsRow>(
+          `SELECT routing_mode, fallback_enabled, allow_public_knowledge_external, allow_private_external, groq_enabled, groq_model, groq_advanced_model, groq_rpm_limit, groq_rpd_limit, groq_tpm_limit, groq_tpd_limit, updated_at FROM inference_settings WHERE id = 'default' LIMIT 1;`
+        );
+        return rows[0] || null;
+      } catch {
+        // Graceful compatibility for mock DBs without migration 0003
+        return null;
+      }
     }
   }
 }
@@ -72,6 +82,11 @@ export async function updateInferenceSettings(
     allow_public_knowledge_external: boolean;
     groq_enabled: boolean;
     ollama_enabled: boolean;
+    gemini_enabled: boolean;
+    gemini_allow_public_knowledge: boolean;
+    workers_ai_enabled: boolean;
+    workers_ai_allow_public_knowledge: boolean;
+    workers_ai_daily_neuron_limit: number;
     groq_model: string;
     groq_advanced_model: string;
     groq_rpm_limit: number;
@@ -92,7 +107,7 @@ export async function updateInferenceSettings(
   const nextGroqEnabled =
     patch.groq_enabled !== undefined ? (patch.groq_enabled ? 1 : 0) : (existing.groq_enabled ?? 1);
 
-  const nextModel = patch.groq_model || existing.groq_model || 'openai/gpt-oss-20b';
+  const nextModel = patch.groq_model || existing.groq_model || 'openai/gpt-oss-120b';
   const nextAdvModel = patch.groq_advanced_model || existing.groq_advanced_model || 'openai/gpt-oss-120b';
   const nextRpm = patch.groq_rpm_limit ?? existing.groq_rpm_limit ?? 30;
   const nextRpd = patch.groq_rpd_limit ?? existing.groq_rpd_limit ?? 1000;
@@ -126,6 +141,28 @@ export async function updateInferenceSettings(
     }
   }
 
+  if (
+    patch.gemini_enabled !== undefined ||
+    patch.gemini_allow_public_knowledge !== undefined ||
+    patch.workers_ai_enabled !== undefined ||
+    patch.workers_ai_allow_public_knowledge !== undefined ||
+    patch.workers_ai_daily_neuron_limit !== undefined
+  ) {
+    try {
+      const nextGemEnabled = patch.gemini_enabled !== undefined ? (patch.gemini_enabled ? 1 : 0) : (existing.gemini_enabled ?? 1);
+      const nextGemPublic = patch.gemini_allow_public_knowledge !== undefined ? (patch.gemini_allow_public_knowledge ? 1 : 0) : (existing.gemini_allow_public_knowledge ?? 0);
+      const nextCfEnabled = patch.workers_ai_enabled !== undefined ? (patch.workers_ai_enabled ? 1 : 0) : (existing.workers_ai_enabled ?? 1);
+      const nextCfPublic = patch.workers_ai_allow_public_knowledge !== undefined ? (patch.workers_ai_allow_public_knowledge ? 1 : 0) : (existing.workers_ai_allow_public_knowledge ?? 0);
+      const nextCfNeurons = patch.workers_ai_daily_neuron_limit ?? existing.workers_ai_daily_neuron_limit ?? 10000;
+      await db.query(
+        `UPDATE inference_settings SET gemini_enabled = ?, gemini_allow_public_knowledge = ?, workers_ai_enabled = ?, workers_ai_allow_public_knowledge = ?, workers_ai_daily_neuron_limit = ? WHERE id = 'default';`,
+        [nextGemEnabled, nextGemPublic, nextCfEnabled, nextCfPublic, nextCfNeurons]
+      );
+    } catch {
+      // Ignore if running against a test schema prior to migration 0005
+    }
+  }
+
   return getInferenceSettings(db);
 }
 
@@ -141,6 +178,7 @@ export async function reserveProviderQuota(
     estimatedInputTokens: number;
     estimatedOutputTokens: number;
     limits: { rpm: number; rpd: number; tpm: number; tpd: number };
+    dailyNeuronLimit?: number;
     safetyMarginPct?: number;
     now?: Date;
   }
@@ -153,10 +191,21 @@ export async function reserveProviderQuota(
   const effectiveRpd = Math.max(1, Math.floor(params.limits.rpd * scale));
   const effectiveTpm = Math.max(100, Math.floor(params.limits.tpm * scale));
   const effectiveTpd = Math.max(100, Math.floor(params.limits.tpd * scale));
+  const isWorkersAi = params.providerId === 'workers_ai';
+  const clampedNeuronLimit = isWorkersAi
+    ? Math.min(10000, Math.max(100, params.dailyNeuronLimit || 10000))
+    : undefined;
+  const effectiveNeurons = clampedNeuronLimit !== undefined
+    ? Math.min(9000, Math.max(10, Math.floor(clampedNeuronLimit * scale)))
+    : undefined;
+  const estNeurons = isWorkersAi
+    ? estimateWorkersAiNeurons(params.modelId, params.estimatedInputTokens, params.estimatedOutputTokens)
+    : 0;
 
-  if (!db && (params.providerId === 'gemini' || params.providerId === 'gemini_live' || params.providerId === 'openrouter')) {
+  if (!db && (params.providerId === 'gemini' || params.providerId === 'gemini_live' || params.providerId === 'openrouter' || params.providerId === 'workers_ai')) {
     return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
-      minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
+      minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0,
+      remainingDailyNeurons: isWorkersAi ? 0 : undefined };
   }
   // Self-hosted local Ollama is never externally billed
   if (params.providerId === 'ollama' || params.providerId === 'deterministic' || !db) {
@@ -238,11 +287,84 @@ export async function reserveProviderQuota(
       };
     }
 
+    let currentNeurons = 0;
+    if (isWorkersAi && effectiveNeurons !== undefined) {
+      let neuronRows: Array<{ neurons_used: number }>;
+      try {
+        neuronRows = await db.query<{ neurons_used: number }>(
+          `SELECT neurons_used FROM provider_usage_counters WHERE id = ? LIMIT 1;`,
+          [dayCounterId]
+        );
+      } catch {
+        // Workers AI MUST fail closed when neuron schema/column is absent or unreadable
+        return {
+          allowed: false,
+          reason: 'workers_ai_neuron_accounting_unavailable',
+          outcome: 'local_budget_exhausted',
+          minuteKey,
+          dayKey,
+          remainingDailyRequests: Math.max(0, effectiveRpd - dayRow.request_count),
+          remainingMinuteRequests: Math.max(0, effectiveRpm - minRow.request_count),
+          remainingDailyTokens: Math.max(0, effectiveTpd - dayRow.total_tokens),
+          remainingDailyNeurons: 0,
+        };
+      }
+      currentNeurons = neuronRows[0]?.neurons_used ?? 0;
+      if (typeof neuronRows[0]?.neurons_used !== 'number' && neuronRows.length > 0) {
+        return {
+          allowed: false,
+          reason: 'workers_ai_neuron_accounting_unavailable',
+          outcome: 'local_budget_exhausted',
+          minuteKey,
+          dayKey,
+          remainingDailyRequests: 0,
+          remainingMinuteRequests: 0,
+          remainingDailyTokens: 0,
+          remainingDailyNeurons: 0,
+        };
+      }
+      if (currentNeurons + estNeurons > effectiveNeurons) {
+        return {
+          allowed: false,
+          reason: `Cloudflare Workers AI daily neuron safety ceiling reached (${currentNeurons.toFixed(1)}/${effectiveNeurons}).`,
+          outcome: 'local_budget_exhausted',
+          minuteKey,
+          dayKey,
+          remainingDailyRequests: Math.max(0, effectiveRpd - dayRow.request_count),
+          remainingMinuteRequests: Math.max(0, effectiveRpm - minRow.request_count),
+          remainingDailyTokens: Math.max(0, effectiveTpd - dayRow.total_tokens),
+          remainingDailyNeurons: Math.max(0, effectiveNeurons - currentNeurons),
+        };
+      }
+    }
+
     // Reserve requests + estimated tokens atomically using guard predicates in WHERE
-    const updDay = await db.query<{ id: string }>(
-      `UPDATE provider_usage_counters SET request_count = request_count + 1, total_tokens = total_tokens + ?, updated_at = datetime('now') WHERE id = ? AND request_count < ? AND total_tokens + ? <= ? RETURNING id;`,
-      [estimatedTotal, dayCounterId, effectiveRpd, estimatedTotal, effectiveTpd]
-    );
+    let updDay: Array<{ id: string }>;
+    if (isWorkersAi && effectiveNeurons !== undefined) {
+      try {
+        updDay = await db.query<{ id: string }>(
+          `UPDATE provider_usage_counters SET request_count = request_count + 1, total_tokens = total_tokens + ?, neurons_used = neurons_used + ?, updated_at = datetime('now') WHERE id = ? AND request_count < ? AND total_tokens + ? <= ? AND neurons_used + ? <= ? RETURNING id;`,
+          [estimatedTotal, estNeurons, dayCounterId, effectiveRpd, estimatedTotal, effectiveTpd, estNeurons, effectiveNeurons]
+        );
+      } catch {
+        return {
+          allowed: false,
+          reason: 'workers_ai_neuron_accounting_unavailable',
+          outcome: 'local_budget_exhausted',
+          minuteKey,
+          dayKey,
+          remainingDailyRequests: 0,
+          remainingMinuteRequests: 0,
+          remainingDailyTokens: 0,
+          remainingDailyNeurons: 0,
+        };
+      }
+    } else {
+      updDay = await db.query<{ id: string }>(
+        `UPDATE provider_usage_counters SET request_count = request_count + 1, total_tokens = total_tokens + ?, updated_at = datetime('now') WHERE id = ? AND request_count < ? AND total_tokens + ? <= ? RETURNING id;`,
+        [estimatedTotal, dayCounterId, effectiveRpd, estimatedTotal, effectiveTpd]
+      );
+    }
     const updMin = await db.query<{ id: string }>(
       `UPDATE provider_usage_counters SET request_count = request_count + 1, total_tokens = total_tokens + ?, updated_at = datetime('now') WHERE id = ? AND request_count < ? AND total_tokens + ? <= ? RETURNING id;`,
       [estimatedTotal, minCounterId, effectiveRpm, estimatedTotal, effectiveTpm]
@@ -252,8 +374,10 @@ export async function reserveProviderQuota(
       // Compensate partial reservation if one window won a race and the other lost
       if (updDay.length > 0 && updMin.length === 0) {
         await db.query(
-          `UPDATE provider_usage_counters SET request_count = MAX(0, request_count - 1), total_tokens = MAX(0, total_tokens - ?) WHERE id = ?;`,
-          [estimatedTotal, dayCounterId]
+          isWorkersAi
+            ? `UPDATE provider_usage_counters SET request_count = MAX(0, request_count - 1), total_tokens = MAX(0, total_tokens - ?), neurons_used = MAX(0, neurons_used - ?) WHERE id = ?;`
+            : `UPDATE provider_usage_counters SET request_count = MAX(0, request_count - 1), total_tokens = MAX(0, total_tokens - ?) WHERE id = ?;`,
+          isWorkersAi ? [estimatedTotal, estNeurons, dayCounterId] : [estimatedTotal, dayCounterId]
         ).catch(() => {});
       } else if (updMin.length > 0 && updDay.length === 0) {
         await db.query(
@@ -264,13 +388,16 @@ export async function reserveProviderQuota(
 
       return {
         allowed: false,
-        reason: 'Concurrent provider quota limit reached.',
+        reason: isWorkersAi && updDay.length === 0 ? 'Cloudflare Workers AI concurrent neuron or quota ceiling reached.' : 'Concurrent provider quota limit reached.',
         outcome: 'local_budget_exhausted',
         minuteKey,
         dayKey,
         remainingDailyRequests: Math.max(0, effectiveRpd - dayRow.request_count),
         remainingMinuteRequests: Math.max(0, effectiveRpm - minRow.request_count),
         remainingDailyTokens: Math.max(0, effectiveTpd - dayRow.total_tokens),
+        ...(isWorkersAi && effectiveNeurons !== undefined
+          ? { remainingDailyNeurons: Math.max(0, effectiveNeurons - currentNeurons) }
+          : {}),
       };
     }
 
@@ -282,11 +409,15 @@ export async function reserveProviderQuota(
       remainingDailyRequests: Math.max(0, effectiveRpd - (dayRow.request_count + 1)),
       remainingMinuteRequests: Math.max(0, effectiveRpm - (minRow.request_count + 1)),
       remainingDailyTokens: Math.max(0, effectiveTpd - (dayRow.total_tokens + estimatedTotal)),
+      ...(isWorkersAi && effectiveNeurons !== undefined
+        ? { remainingDailyNeurons: Math.max(0, effectiveNeurons - (currentNeurons + estNeurons)) }
+        : {}),
     };
   } catch {
-    if (params.providerId === 'gemini' || params.providerId === 'gemini_live' || params.providerId === 'openrouter') {
+    if (params.providerId === 'gemini' || params.providerId === 'gemini_live' || params.providerId === 'openrouter' || params.providerId === 'workers_ai') {
       return { allowed: false, outcome: 'local_budget_exhausted', reason: 'quota_store_unavailable',
-        minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0 };
+        minuteKey, dayKey, remainingDailyRequests: 0, remainingMinuteRequests: 0, remainingDailyTokens: 0,
+        remainingDailyNeurons: isWorkersAi ? 0 : undefined };
     }
     // Allow execution smoothly when running against stripped unit-test mock DBs lacking migration 0003
     return {
@@ -309,19 +440,34 @@ export async function reconcileProviderUsage(
     minuteKey: string;
     dayKey: string;
     estimatedTokens: number;
+    estimatedNeurons?: number;
     actualInputTokens: number;
     actualOutputTokens: number;
+    usageKnown?: boolean;
     rateLimitHit?: boolean;
     fallbackOccurred?: boolean;
     errorOccurred?: boolean;
   }
 ): Promise<void> {
   if (!db) return;
+  const usageKnown = params.usageKnown !== false;
   const actualTotal = Math.max(0, params.actualInputTokens + params.actualOutputTokens);
-  const deltaTotal = actualTotal - params.estimatedTokens;
+  // If upstream usage is unknown (abort, timeout, missing usage field), NEVER credit back conservative reservations
+  const deltaTotal = usageKnown
+    ? actualTotal - params.estimatedTokens
+    : Math.max(0, actualTotal - params.estimatedTokens);
   const minCounterId = `${params.providerId}:all:minute:${params.minuteKey}`;
   const dayCounterId = `${params.providerId}:all:day:${params.dayKey}`;
   const modelDayId = `${params.providerId}:${params.modelId}:day:${params.dayKey}`;
+  const isWorkersAi = params.providerId === 'workers_ai';
+  const actualNeurons = isWorkersAi
+    ? estimateWorkersAiNeurons(params.modelId, params.actualInputTokens, params.actualOutputTokens)
+    : 0;
+  const deltaNeurons = isWorkersAi
+    ? usageKnown
+      ? actualNeurons - (params.estimatedNeurons || 0)
+      : Math.max(0, actualNeurons - (params.estimatedNeurons || 0))
+    : 0;
 
   try {
     if (params.providerId !== 'ollama' && params.providerId !== 'deterministic') {
@@ -337,6 +483,12 @@ export async function reconcileProviderUsage(
             params.errorOccurred ? 1 : 0,
             id,
           ]
+        );
+      }
+      if (isWorkersAi && deltaNeurons !== 0) {
+        await db.query(
+          `UPDATE provider_usage_counters SET neurons_used = MAX(0, neurons_used + ?) WHERE id = ?;`,
+          [deltaNeurons, dayCounterId]
         );
       }
     }
@@ -357,6 +509,12 @@ export async function reconcileProviderUsage(
         params.errorOccurred ? 1 : 0,
       ]
     );
+    if (isWorkersAi) {
+      await db.query(`UPDATE provider_usage_counters SET neurons_used = neurons_used + ? WHERE id = ?;`, [
+        actualNeurons,
+        modelDayId,
+      ]);
+    }
   } catch {
     // Ignore when mock DB omits migration 0003 tables
   }
@@ -676,15 +834,36 @@ export async function getInferenceUsageDashboard(
 }
 
 
+export async function hasWorkersAiNeuronSchema(db: DatabaseQuerier | undefined | null): Promise<boolean> {
+  if (!db) return false;
+  try {
+    await db.query('SELECT neurons_used FROM provider_usage_counters LIMIT 1;');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function getProviderDayUsage(
   db: DatabaseQuerier, providerId: string
-): Promise<{ dayKey: string; requests: number; totalTokens: number } | null> {
+): Promise<{ dayKey: string; requests: number; totalTokens: number; neuronsUsed?: number } | null> {
   const { dayKey } = getWindowKeys(new Date(), providerId);
   try {
-    const rows = await db.query<{ request_count: number; total_tokens: number }>(
-      "SELECT request_count, total_tokens FROM provider_usage_counters WHERE provider_id = ? AND model_id = 'all' AND window_type = 'day' AND window_key = ?;",
-      [providerId, dayKey]
-    );
-    return { dayKey, requests: rows[0]?.request_count || 0, totalTokens: rows[0]?.total_tokens || 0 };
+    const isWorkersAi = providerId === 'workers_ai';
+    const rows = isWorkersAi
+      ? await db.query<{ request_count: number; total_tokens: number; neurons_used?: number }>(
+          "SELECT request_count, total_tokens, neurons_used FROM provider_usage_counters WHERE provider_id = ? AND model_id = 'all' AND window_type = 'day' AND window_key = ?;",
+          [providerId, dayKey]
+        )
+      : await db.query<{ request_count: number; total_tokens: number }>(
+          "SELECT request_count, total_tokens FROM provider_usage_counters WHERE provider_id = ? AND model_id = 'all' AND window_type = 'day' AND window_key = ?;",
+          [providerId, dayKey]
+        );
+    return {
+      dayKey,
+      requests: rows[0]?.request_count || 0,
+      totalTokens: rows[0]?.total_tokens || 0,
+      neuronsUsed: isWorkersAi ? ((rows[0] as any)?.neurons_used || 0) : undefined,
+    };
   } catch { return null; }
 }

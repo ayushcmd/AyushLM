@@ -17,7 +17,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from cicd_policy import EXPECTED_VARS, SECRET_NAMES, deployment_plan, validate_configuration
+from cicd_policy import EXPECTED_VARS, SECRET_NAMES, deployment_plan, expected_worker_contracts, validate_configuration
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "ayushcmd/AyushLM"
@@ -190,14 +190,30 @@ def pages_version() -> str:
     return version
 
 
-def verify_worker_bindings(version: str) -> None:
+def _has_ai_binding(output: str) -> bool:
+    return bool(re.search(r'^\[ai\]\s*\r?\nbinding\s*=\s*"?AI"?\s*$', output, re.MULTILINE))
+
+
+def verify_worker_bindings(version: str, contracts: list[tuple[dict[str, str], bool]] | None = None) -> None:
     output = run_command(["npx", "wrangler", "versions", "view", version, "--env", "production", "--config", "apps/gateway/wrangler.toml"])
     pairs = dict(re.findall(r'^([A-Z][A-Z0-9_]+) = "([^"]*)"$', output, re.MULTILINE))
-    for name, expected in EXPECTED_VARS.items():
-        if pairs.get(name) != expected:
-            raise RuntimeError(f"Effective Worker variable drift: {name}")
     if not re.search(r'^database_id = "a6242e92-afa1-4255-9e71-4b3f56e404c5"$', output, re.MULTILINE):
         raise RuntimeError("Effective D1 database drift")
+    candidates = contracts if contracts is not None else [(EXPECTED_VARS, True)]
+    mismatch_reasons: list[str] = []
+    matched = False
+    for expected_vars, require_ai in candidates:
+        drifted = [name for name, expected in expected_vars.items() if pairs.get(name) != expected]
+        if drifted:
+            mismatch_reasons.append(f"Effective Worker variable drift: {drifted[0]}")
+            continue
+        if require_ai and not _has_ai_binding(output):
+            mismatch_reasons.append("Effective Workers AI binding missing")
+            continue
+        matched = True
+        break
+    if not matched:
+        raise RuntimeError(mismatch_reasons[0] if len(mismatch_reasons) == 1 else f"Effective Worker binding drift ({'; '.join(mismatch_reasons)})")
     listed = json.loads(run_command(["npx", "wrangler", "secret", "list", "--env", "production", "--config", "apps/gateway/wrangler.toml"]))
     names = {item.get("name") for item in listed}
     if not SECRET_NAMES <= names:
@@ -217,7 +233,7 @@ def smoke(expected_worker: str | None = None, expected_pages: str | None = None,
             admin_status, _ = get("/api/v1/admin/inference")
             voice_status, voice = get("/api/v1/voice/status")
             assert home_status == 200 and health_status == 200 and health.get("status") == "healthy" and health.get("project") == "AyushLM Gateway V2.0.0"
-            assert models_status == 200 and any(model.get("id") == "ayushlm-v1" and model.get("routing_mode") == "prefer_groq" for model in models.get("data", []))
+            assert models_status == 200 and any(model.get("id") == "ayushlm-v1" and model.get("routing_mode") in ("auto", "prefer_groq") for model in models.get("data", []))
             assert login_status == 401 and admin_status == 401
             assert voice_status == 200 and voice.get("enabled") is True and voice.get("eligible") is True and voice.get("model") == "gemini-3.8-live" and voice.get("public_knowledge_allowed") is True
             if expected_worker and worker_version() != expected_worker:
@@ -238,7 +254,13 @@ def record_success(target: str, candidate: str, version: str) -> int:
     return deployment["id"]
 
 
-def recover(previous_worker: str, previous_pages: str, candidate: str, recorded_deployments: list[int]) -> list[str]:
+def recover(
+    previous_worker: str,
+    previous_pages: str,
+    candidate: str,
+    recorded_deployments: list[int],
+    previous_contracts: list[tuple[dict[str, str], bool]] | None = None,
+) -> list[str]:
     """Restore the Pages/Worker pair without creating an incompatible combination."""
     errors = []
     for deployment_id in recorded_deployments:
@@ -259,6 +281,8 @@ def recover(previous_worker: str, previous_pages: str, candidate: str, recorded_
                 run_command(["npx", "wrangler", "rollback", previous_worker, "--env", "production", "--config", "apps/gateway/wrangler.toml", "--message", f"Automated recovery from {candidate[:12]}"])
                 if worker_version() != previous_worker:
                     raise RuntimeError("Worker rollback did not restore previous version")
+            if previous_contracts is not None:
+                verify_worker_bindings(previous_worker, contracts=previous_contracts)
         except Exception as error:
             errors.append(f"worker:{type(error).__name__}")
     try:
@@ -285,7 +309,8 @@ def execute() -> None:
         return
     previous_worker = worker_version()
     previous_pages = pages_version()
-    verify_worker_bindings(previous_worker)
+    previous_contracts = expected_worker_contracts(baselines.get("worker"), ROOT)
+    verify_worker_bindings(previous_worker, contracts=previous_contracts)
     smoke(previous_worker, previous_pages, attempts=2)
     current_worker, current_pages = previous_worker, previous_pages
     evidence = {"sha": candidate, "targets": sorted(targets), "timestamp": datetime.now(timezone.utc).isoformat(), "previous_worker": previous_worker, "previous_pages": previous_pages, "status": "started"}
@@ -310,7 +335,7 @@ def execute() -> None:
         summarize(f"### Cloudflare production deployment succeeded\nSHA `{candidate}`; targets `{','.join(sorted(targets))}`; Worker `{current_worker}` (previous `{previous_worker}`); Pages `{current_pages}` (previous `{previous_pages}`); UTC `{evidence['timestamp']}`. Mandatory smoke passed. No inference request was made.")
     except Exception as error:
         evidence.update({"status": "failed", "error_type": type(error).__name__})
-        rollback_errors = recover(previous_worker, previous_pages, candidate, recorded_deployments)
+        rollback_errors = recover(previous_worker, previous_pages, candidate, recorded_deployments, previous_contracts=previous_contracts)
         evidence["rollback"] = "verified" if not rollback_errors else ",".join(rollback_errors)
         summarize(f"### Cloudflare deployment failed\nCandidate `{candidate}` failed ({type(error).__name__}). Recovery: `{evidence['rollback']}`. Previous Worker `{previous_worker}`; Pages `{previous_pages}`. Workflow remains failed; inspect the evidence artifact and Cloudflare dashboard before retrying.")
         raise RuntimeError("Production deployment failed; rollback attempted") from None

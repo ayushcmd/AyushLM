@@ -30,10 +30,16 @@ async function prepare(params: FallbackExecutionParams): Promise<FallbackExecuti
   if (!['local_only', 'groq_only'].includes(params.config.routingMode) &&
       !params.registry.isProviderEligible(params.primary.providerId) &&
       isGeneralPayload(params.privacyMessages || [])) {
-    const candidate = (['gemini', 'openrouter'] as const).find(id =>
+    const candidate = (['gemini', 'groq', 'workers_ai', 'openrouter'] as const).find(id =>
       params.registry.isProviderEligible(id) && evaluateProviderPrivacyPolicy(id, params.privacyContext, params.config).allowed);
     if (candidate) {
-      shared.primary = { providerId: candidate, modelId: params.config.additionalProviders![candidate].model,
+      const modelId =
+        candidate === 'groq'
+          ? params.config.groqModel
+          : candidate === 'workers_ai'
+            ? params.config.workersAi!.model
+            : params.config.additionalProviders![candidate].model;
+      shared.primary = { providerId: candidate, modelId,
         options: params.primary.options, routingReason: 'available_general_provider' };
     }
   }

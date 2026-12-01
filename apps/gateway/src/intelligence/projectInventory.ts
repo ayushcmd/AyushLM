@@ -56,8 +56,21 @@ function cleanLineField(content: string, prefixRe: RegExp): string | undefined {
   return undefined;
 }
 
+function sanitizeEditorialNotes(text: string): string {
+  return text
+    .replace(
+      /GitHub profile calls the index[^.;\n]*;\s*portfolio calls it[^.;\n]*;\s*confirm the canonical name\.?/gi,
+      'The index is referred to as Dollar Stress Index / Dollar Supremacy Index (DSI).'
+    )
+    .replace(/\bconfirm the canonical name\.?/gi, '')
+    .replace(/\n*Interpretation note:[^\n]*/gi, '')
+    .replace(/Source:\s*user-provided educational history\.?/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
 function extractBodySummary(content: string, title: string): { concise: string; detailed: string; technologies: string } {
-  const lines = content
+  const lines = sanitizeEditorialNotes(content)
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);

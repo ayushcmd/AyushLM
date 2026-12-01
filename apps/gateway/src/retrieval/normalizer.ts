@@ -40,7 +40,15 @@ export const DISCOURSE_MODIFIERS = new Set([
   'simplify', 'simple', 'easy', 'easier', 'plain', 'language', 'terms',
   'summarize', 'summary', 'brief', 'briefly', 'short', 'concise', 'overview',
   'list', 'describe', 'elaborate', 'mean', 'meaning', 'again', 'please',
-  'simple', 'samjhao', 'aasan', 'bhasha', 'saral', 'आसान', 'भाषा', 'सरल', 'विस्तार',
+  'points', 'point', 'bullet', 'bullets', 'pointwise', 'table', 'tabular',
+  'markdown', 'format', 'properly', 'organize', 'organized', 'prose', 'essay',
+  'compare', 'comparison', 'best', 'top', 'impressive', 'challenging', 'hardest',
+  'strongest', 'weakness', 'weaknesses', 'strength', 'strengths', 'hire', 'hiring',
+  'recruiter', 'candidate', 'candidates', 'different', 'standout', 'unique',
+  'improve', 'improvement', 'areas', 'roast', 'cons', 'limitations', 'shortcomings',
+  'one', 'two', 'three', 'four', 'five', 'first', 'second', 'third',
+  'konsa', 'kaunsa', 'sabse', 'liye', 'chahiye', 'karna', 'bhai', 'bro',
+  'samjhao', 'aasan', 'bhasha', 'saral', 'आसान', 'भाषा', 'सरल', 'विस्तार',
 ]);
 
 /**
@@ -82,6 +90,12 @@ export const MULTILINGUAL_CONCEPT_MAP: Record<string, string[]> = {
   'स्किल्स': ['skills', 'technical'],
   'तकनीकी': ['technical', 'skills', 'tech'],
   'टेक्निकल': ['technical', 'skills'],
+  'योग्यता': ['skills', 'technical', 'education'],
+  'योग्यताएँ': ['skills', 'technical', 'education'],
+  'योग्यताएं': ['skills', 'technical', 'education'],
+  'मॉडल': ['model', 'llm', 'ai'],
+  'खुद': ['own', 'self'],
+  'अपना': ['own', 'self'],
   'प्रोजेक्ट': ['projects', 'project'],
   'प्रोजेक्ट्स': ['projects', 'project'],
   'परियोजना': ['projects', 'project'],
@@ -127,6 +141,7 @@ const HINGLISH_MARKERS = new Set([
   'batao', 'bataiye', 'baare', 'bare', 'mein', 'hain', 'hai', 'hoon', 'hun',
   'ka', 'ki', 'ke', 'ko', 'padhai', 'padhte', 'gaayak', 'pasand', 'pasandida',
   'tumhara', 'tum', 'aapka', 'aap', 'uske', 'unke', 'banaya', 'samjhao', 'dikhao',
+  'bhai', 'konsa', 'kaunsa', 'sabse', 'chahiye', 'liye', 'karna', 'aur', 'apna', 'khud',
 ]);
 
 export interface NormalizedQuery {

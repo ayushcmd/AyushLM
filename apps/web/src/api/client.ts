@@ -414,6 +414,10 @@ export class AyushLMApiClient {
     fallback_enabled?: boolean;
     allow_public_knowledge_external?: boolean;
     groq_enabled?: boolean;
+    gemini_enabled?: boolean;
+    gemini_allow_public_knowledge?: boolean;
+    workers_ai_enabled?: boolean;
+    workers_ai_allow_public_knowledge?: boolean;
     groq_model?: string;
     groq_advanced_model?: string;
   }): Promise<any> {

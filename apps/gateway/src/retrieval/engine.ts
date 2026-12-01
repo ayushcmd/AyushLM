@@ -21,9 +21,10 @@ const CATEGORY_SYNONYMS: Record<string, string[]> = {
     'कॉलेज', 'पढ़ाई', 'शिक्षा', 'आईआईटी', 'विश्वविद्यालय', 'डिग्री',
   ],
   technical: [
-    'project', 'projects', 'tech', 'stack', 'coding', 'skills', 'internship', 'authbridge',
+    'project', 'projects', 'tech', 'stack', 'coding', 'skills', 'internship', 'intern',
+    'authbridge', 'employment', 'experience', 'career', 'work', 'job',
     'python', 'typescript', 'fastapi', 'react', 'nextjs', 'backend', 'frontend', 'ml', 'ai',
-    'प्रोजेक्ट', 'प्रोजेक्ट्स', 'कौशल', 'तकनीकी', 'काम',
+    'प्रोजेक्ट', 'प्रोजेक्ट्स', 'कौशल', 'तकनीकी', 'काम', 'योग्यता', 'योग्यताएँ',
   ],
   lifestyle: [
     'music', 'song', 'songs', 'singer', 'singers', 'ghazal', 'ghazals', 'movie', 'movies',
@@ -195,7 +196,10 @@ export class RetrievalEngine {
     };
 
     const isOverviewIntent =
-      options.intent === 'personal_overview' || topicalTokens.length === 0;
+      options.intent === 'personal_overview' ||
+      options.intent === 'personal_evaluation' ||
+      topicalTokens.length === 0;
+    const isEvaluationIntent = options.intent === 'personal_evaluation';
     const isProjectsIntent = options.intent === 'personal_projects';
     const isSkillsIntent =
       options.intent === 'personal_technical_skills' ||
@@ -256,19 +260,26 @@ export class RetrievalEngine {
       const matchedAnyTopicalCount = topicalTokens.filter(matchesTopicalToken).length;
 
       // Guard against compound unknown queries ("mother's maiden name" matching "name", "summer vacation" matching "Summer Project")
+      // Allow explicit multi-part queries ("CGPA, salary and previous employment history") to still return independently verified records.
       const ungroundedMarkers = strongTopicalTokens.filter(t => UNGROUNDED_MARKER_TOKENS.has(t));
+      const isMultiPartQuery = /\band\b|,|&/i.test(options.query);
+      const nonUngroundedStrong = strongTopicalTokens.filter(t => !UNGROUNDED_MARKER_TOKENS.has(t) && t !== 'name');
+      const matchedNonUngroundedCount = isMultiPartQuery ? nonUngroundedStrong.filter(matchesTopicalToken).length : 0;
       const missingAllUngroundedMarkers =
-        ungroundedMarkers.length > 0 && !ungroundedMarkers.some(matchesTopicalToken);
+        ungroundedMarkers.length > 0 &&
+        !ungroundedMarkers.some(matchesTopicalToken) &&
+        matchedNonUngroundedCount === 0;
 
       const hasTopicalMatch =
         !blockedPublicSchoolQuery &&
         !missingAllUngroundedMarkers &&
-        (topicalTokens.length === 0 ||
+        (isEvaluationIntent ||
+          topicalTokens.length === 0 ||
           hasAliasTopicalMatch ||
           (strongTopicalTokens.length > 0 ? matchedStrongCount >= 1 : matchedAnyTopicalCount >= 1));
 
       // Topical Discrimination Filter: if specific topic requested and zero match, discard
-      if (topicalTokens.length > 0 && !hasTopicalMatch) {
+      if (!isEvaluationIntent && topicalTokens.length > 0 && !hasTopicalMatch) {
         continue;
       }
 
@@ -360,7 +371,24 @@ export class RetrievalEngine {
       }
 
       // G. Intent-Specific Precision & Multi-Facet Boosting
-      if (isOverviewIntent) {
+      if (isEvaluationIntent) {
+        if (record.id === 'technical-career-and-professional-identity' || record.id === 'technical-backend-api-design-intern-authbridge-tec') {
+          score += 75;
+          reasons.push('Evaluation anchor: career/internship (+75)');
+        } else if (record.id === 'technical-technical-skills' || record.id === 'education-education') {
+          score += 68;
+          reasons.push('Evaluation anchor: skills/education (+68)');
+        } else if (['technical-dollar-hegemony', 'technical-cargovision-ai', 'technical-commoditychain'].includes(record.id)) {
+          score += 62;
+          reasons.push('Evaluation anchor: flagship AI/engineering project (+62)');
+        } else if (record.id === 'identity-personal-principles' || record.id === 'identity-personality') {
+          score += 48;
+          reasons.push('Evaluation anchor: principles/personality (+48)');
+        } else if (record.id === 'education-outstanding-information') {
+          score += 42;
+          reasons.push('Evaluation anchor: scope disclosure (+42)');
+        }
+      } else if (isOverviewIntent) {
         const isDeeperFollowup = rawNorm.includes('personality') || rawNorm.includes('principles') || rawNorm.includes('authbridge');
         if (isDeeperFollowup) {
           if (record.id === 'identity-personality') {
@@ -399,7 +427,14 @@ export class RetrievalEngine {
       }
 
       if (isProjectsIntent) {
-        if (record.id === 'technical-commoditychain') {
+        const asksAiFocus = /\b(ai|ml|machine learning|deep learning|llm|vision|transformer|nlp)\b/i.test(rawNorm);
+        if (asksAiFocus && ['technical-dollar-hegemony', 'technical-cargovision-ai', 'technical-commoditychain'].includes(record.id)) {
+          score += 95;
+          reasons.push('AI flagship project priority boost (+95)');
+        } else if (asksAiFocus && ['technical-fitoglobe', 'technical-india-banking-dashboard', 'technical-india-crime-analytics'].includes(record.id)) {
+          score += 75;
+          reasons.push('Applied AI project boost (+75)');
+        } else if (record.id === 'technical-commoditychain') {
           score += 90;
           reasons.push('Top flagship project #1 boost (+90)');
         } else if (['technical-dollar-hegemony', 'technical-cargovision-ai', 'technical-open-workers'].includes(record.id)) {

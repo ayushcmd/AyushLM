@@ -33,7 +33,7 @@ const ChatCompletionRequestSchema = z.object({
     .max(50),
   stream: z.boolean().default(false),
   temperature: z.number().min(0).max(2).optional(),
-  max_tokens: z.number().int().positive().max(2048).optional(),
+  max_tokens: z.number().int().positive().max(4096).optional(),
 });
 
 function createDbAdapter(db: D1Database): DatabaseQuerier {
@@ -74,6 +74,9 @@ chatRouter.get('/models', async (c) => {
   const dbAdapter = createDbAdapter(c.env.DB);
   const { config } = await resolveInferenceRuntime(c.env, dbAdapter);
 
+  const hasMultiProvider =
+    Boolean(config.additionalProviders?.gemini?.enabled) || Boolean(config.workersAi?.enabled);
+
   const models: Array<Record<string, any>> = [
     {
       id: 'ayushlm-v1',
@@ -84,9 +87,21 @@ chatRouter.get('/models', async (c) => {
       root: config.ollamaEnabled ? config.ollamaModel : config.groqModel,
       parent: null,
       routing_mode: config.routingMode,
-      active_provider: config.ollamaEnabled ? 'hybrid' : 'groq',
+      active_provider: config.ollamaEnabled ? 'hybrid' : hasMultiProvider ? 'multi_provider' : 'groq',
     },
   ];
+
+  if (config.additionalProviders?.gemini?.enabled && config.routingMode !== 'local_only' && config.routingMode !== 'groq_only') {
+    models.push({
+      id: config.additionalProviders.gemini.model,
+      object: 'model',
+      created: 1732454400,
+      owned_by: 'google',
+      permission: [],
+      root: config.additionalProviders.gemini.model,
+      parent: 'ayushlm-v1',
+    });
+  }
 
   if (config.groqConfigured && config.groqEnabled && config.routingMode !== 'local_only') {
     models.push({
@@ -109,6 +124,18 @@ chatRouter.get('/models', async (c) => {
         parent: 'ayushlm-v1',
       });
     }
+  }
+
+  if (config.workersAi?.enabled && config.routingMode !== 'local_only' && config.routingMode !== 'groq_only') {
+    models.push({
+      id: config.workersAi.model,
+      object: 'model',
+      created: 1732454400,
+      owned_by: 'cloudflare',
+      permission: [],
+      root: config.workersAi.model,
+      parent: 'ayushlm-v1',
+    });
   }
 
   return c.json({
@@ -358,6 +385,39 @@ async function handleChatCompletion(
               await sseStream.writeSSE({ data: JSON.stringify(chunkData) });
             }
           } else if (ev.type === 'interrupted') {
+            if (isFirst && plan.deterministicFallbackText) {
+              const detFallback = plan.deterministicFallbackText;
+              await sseStream.writeSSE({
+                data: JSON.stringify({
+                  id: completionId,
+                  object: 'chat.completion.chunk',
+                  created: createdTimestamp,
+                  model: 'ayushlm-v1',
+                  choices: [{ index: 0, delta: { role: 'assistant', content: detFallback }, finish_reason: null }],
+                  ...(plan.citations.length > 0 ? { citations: plan.citations } : {}),
+                  ayushlm_metadata: {
+                    route: plan.route,
+                    policy_route: plan.policyRoute,
+                    provider: 'deterministic',
+                    foundation_model: 'd1-fallback',
+                    routing_reason: plan.routingReason,
+                    fallback_occurred: true,
+                    fallback_reason: ev.errorMessage || 'all_external_providers_unavailable',
+                  },
+                }),
+              });
+              await sseStream.writeSSE({
+                data: JSON.stringify({
+                  id: completionId,
+                  object: 'chat.completion.chunk',
+                  created: createdTimestamp,
+                  model: 'ayushlm-v1',
+                  choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+                }),
+              });
+              await sseStream.writeSSE({ data: '[DONE]' });
+              return;
+            }
             // Do not splice a second provider answer; flush clean partial buffer and signal explicit retry
             const safePending = sanitizer.flush();
             if (safePending && !isFirst) {
@@ -420,6 +480,18 @@ async function handleChatCompletion(
                 created: createdTimestamp,
                 model: 'ayushlm-v1',
                 choices: [{ index: 0, delta: {}, finish_reason: ev.finishReason || 'stop' }],
+                ...(ev.usage
+                  ? {
+                      usage: {
+                        prompt_tokens: ev.usage.promptTokens,
+                        completion_tokens: ev.usage.completionTokens,
+                        total_tokens: ev.usage.totalTokens,
+                        ...(ev.usage.reasoningTokens !== undefined
+                          ? { reasoning_tokens: ev.usage.reasoningTokens }
+                          : {}),
+                      },
+                    }
+                  : {}),
                 ayushlm_metadata: {
                   route: plan.route,
                   policy_route: plan.policyRoute,
@@ -512,6 +584,33 @@ async function handleChatCompletion(
       },
     });
   } catch (err: any) {
+    if (plan.deterministicFallbackText) {
+      return c.json({
+        id: completionId,
+        object: 'chat.completion',
+        created: createdTimestamp,
+        model: 'ayushlm-v1',
+        choices: [
+          {
+            index: 0,
+            message: { role: 'assistant', content: plan.deterministicFallbackText },
+            finish_reason: 'stop',
+          },
+        ],
+        ayushlm_metadata: {
+          route: plan.route,
+          policy_route: plan.policyRoute,
+          intent: plan.planMeta.intent,
+          abstained: false,
+          provider: 'deterministic',
+          foundation_model: 'd1-fallback',
+          routing_reason: plan.routingReason,
+          fallback_occurred: true,
+          fallback_reason: err?.message || 'all_external_providers_unavailable',
+          sources: plan.citations,
+        },
+      });
+    }
     return c.json(
       {
         error: {
@@ -629,6 +728,22 @@ chatRouter.post('/public/chat', async (c) => {
       latency_ms: Date.now() - startTime,
     });
   } catch (err: any) {
+    if (plan.deterministicFallbackText) {
+      return c.json({
+        answer: plan.deterministicFallbackText,
+        abstained: false,
+        route: plan.route,
+        policy_route: plan.policyRoute,
+        provider: 'deterministic',
+        foundation_model: 'd1-fallback',
+        routing_reason: plan.routingReason,
+        fallback_occurred: true,
+        fallback_reason: err?.message || 'all_external_providers_unavailable',
+        intent: plan.planMeta.intent,
+        sources: plan.citations,
+        latency_ms: Date.now() - startTime,
+      });
+    }
     return c.json({
       answer: plan.isGeneralQuery
         ? 'The inference engines are temporarily busy—please retry your question in a moment.'
@@ -740,6 +855,22 @@ chatRouter.post('/owner/chat', requireOwner(), async (c) => {
       latency_ms: Date.now() - startTime,
     });
   } catch (err: any) {
+    if (plan.deterministicFallbackText) {
+      return c.json({
+        answer: plan.deterministicFallbackText,
+        abstained: false,
+        route: plan.route,
+        policy_route: plan.policyRoute,
+        provider: 'deterministic',
+        foundation_model: 'd1-fallback',
+        routing_reason: plan.routingReason,
+        fallback_occurred: true,
+        fallback_reason: err?.message || 'all_external_providers_unavailable',
+        intent: plan.planMeta.intent,
+        sources: plan.citations,
+        latency_ms: Date.now() - startTime,
+      });
+    }
     return c.json(
       {
         error: `Inference failed: ${err?.message || 'Unknown error'}`,

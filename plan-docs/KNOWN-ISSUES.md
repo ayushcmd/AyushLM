@@ -92,3 +92,19 @@ The superseded Gemini 3.8 Flash capacity issue is avoided by the owner-approved 
 OpenRouter remains disabled. Particle 1 generation/streaming returned HTTP 404 under strict policy, citing account Free model training policy. Free Gemma 4 26B via Google AI Studio returned HTTP 429. Published downstream policies and zero pricing do not establish an eligible operational route or downstream authorization. No restrictions were relaxed.
 
 The six-question assistant-scored comparison showed no quality gain and higher latency. Optional collaboration stays off locally. Two quota-blocked follow-up attempts are preserved alongside a successful supplemental pair. Generic self-contained technical intent, empty-note general prompting, explicit Hindi and final synthesis reasoning-budget issues found in live testing were corrected. The conservative payload privacy detector can still reject benign ambiguous text. Availability observations are per registry instance, not a persistent health history. See v2-phase1-acceptance-report.md for evidence and scope.
+
+---
+
+## 5. Three-Provider Intelligence & Live API Observations — 2026-12-01
+
+### ISSUE-013: Transient Google Gemini `gemini-3.8-flash` High-Demand HTTP `503 UNAVAILABLE` & Stalls (GATED)
+- **Observed Behavior:** `GET /v1beta/models/gemini-3.8-flash` and one small synthetic `generateContent` check (`6,421 ms`, `thoughtsTokenCount: 26`) succeeded (`HTTP 200`), while subsequent probes returned `HTTP 503 UNAVAILABLE` (*"This model is currently experiencing high demand"*) after `3,848 ms` (non-streaming) and `22,508 ms` (SSE streaming), and `/v1beta/openai/chat/completions` stalled `98,067 ms` before returning `finish_reason: "length"` with `0` completion tokens.
+- **Mitigation & Status:** Activated safe gating (`GEMINI_FREE_TIER_VERIFIED = "false"` in `apps/gateway/wrangler.toml`, `scripts/cicd_policy.py`, and `.env.example`) alongside 1st-failure circuit breaking (`registry.ts`) and bounded `10,000 ms` / `28,000 ms` fallback deadlines (`fallback.ts`). Re-enable only after confirming upstream preview stability and AI Studio RPM/RPD quotas.
+
+### ISSUE-014: Groq Free Tier `8,000 TPM` Burst Headroom & D1 Pre-Stream Fallback
+- **Observed Behavior:** Under rapid sequential multi-turn RAG bursts (`> 7,200` tokens within a single 60-second UTC window), Groq's local D1 token headroom gate blocks additional Groq calls until the next minute bucket opens.
+- **Mitigation & Status:** Reduced RAG passage budgets (`1600 -> 720` chars), retrieval fan-out (`3–5` records), and conversation history (`2` turns, `240/480` chars), and replaced raw D1 markdown dumps with intent-, count-, and language-aware `buildIntentAwareD1Fallback` responses in `apps/gateway/src/intelligence/fallbackResponder.ts`.
+
+### ISSUE-015: Cloudflare Workers AI `@cf/zai-org/glm-4.7-flash` Default Reasoning Delay & Under-Reported SSE `usage` (RESOLVED)
+- **Observed Behavior:** With default `default_enabled: true` reasoning enabled on `@cf/zai-org/glm-4.7-flash`, general fallback inference (`Q18`) stalled `25,583 ms` before first visible token and hit `finish_reason: "length"` at `692` chars; additionally, Cloudflare SSE emitted `usage.completion_tokens: 1` for a `1,532`-character (`Q19`) response.
+- **Mitigation & Status:** **RESOLVED.** Disabled unnecessary default chain-of-thought loops (`chat_template_kwargs: { enable_thinking: false }`) for standard fallback calls (`25,583 ms -> 1,964 ms` TTFT, `4,795` chars, `finish_reason: "stop"`), replaced fixed total-stream timers with resettable inactivity timers across all streaming providers, enforced `Math.max(reportedOut, Math.ceil(chars / 4))` conservative token reconciliation for Workers AI, and made `neurons_used` accounting fail closed (`workers_ai_neuron_accounting_unavailable`).
