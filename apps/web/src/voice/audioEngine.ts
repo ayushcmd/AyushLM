@@ -102,6 +102,9 @@ export class LiveVoiceAudioEngine {
   }
 
   async startCapture(): Promise<void> {
+    if (this.disposed) {
+      return;
+    }
     if (!isVoiceAudioSupported()) {
       throw new Error('UNSUPPORTED_BROWSER');
     }
@@ -126,6 +129,11 @@ export class LiveVoiceAudioEngine {
     this.captureCtx = new AudioCtx({ sampleRate: TARGET_INPUT_SAMPLE_RATE });
     if (this.captureCtx.state === 'suspended') {
       await this.captureCtx.resume();
+    }
+
+    if (this.disposed) {
+      this.dispose();
+      return;
     }
 
     this.sourceNode = this.captureCtx.createMediaStreamSource(this.stream);
@@ -161,6 +169,10 @@ export class LiveVoiceAudioEngine {
         const blob = new Blob([WORKLET_PROCESSOR_CODE], { type: 'application/javascript' });
         this.workletBlobUrl = URL.createObjectURL(blob);
         await this.captureCtx.audioWorklet.addModule(this.workletBlobUrl);
+        if (this.disposed) {
+          this.dispose();
+          return;
+        }
         this.workletNode = new AudioWorkletNode(this.captureCtx, 'ayush-pcm-capture');
         this.workletNode.port.onmessage = (e) => {
           if (e.data instanceof Float32Array) {
@@ -186,7 +198,11 @@ export class LiveVoiceAudioEngine {
   private ensurePlaybackContext(): AudioContext {
     if (!this.playbackCtx) {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      this.playbackCtx = new AudioCtx({ sampleRate: OUTPUT_SAMPLE_RATE });
+      const ctx = new AudioCtx({ sampleRate: OUTPUT_SAMPLE_RATE });
+      if (!ctx || typeof ctx.createAnalyser !== 'function') {
+        throw new Error('AUDIO_CONTEXT_UNAVAILABLE');
+      }
+      this.playbackCtx = ctx;
       this.analyser = this.playbackCtx.createAnalyser();
       this.analyser.fftSize = 256;
       this.analyserData = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
@@ -198,12 +214,26 @@ export class LiveVoiceAudioEngine {
     return this.playbackCtx;
   }
 
-  enqueueOutputAudio(base64Pcm24k: string): void {
-    if (this.disposed) return;
+  preparePlayback(): void {
+    if (this.disposed || typeof window === 'undefined') return;
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      this.ensurePlaybackContext();
+    } catch {
+      // Ignore in test mocks or restricted environments until playback is required
+    }
+  }
+
+  enqueueOutputAudio(base64Pcm24k: string): boolean {
+    if (this.disposed) return false;
     const samples = base64ToPcm16Float32(base64Pcm24k);
-    if (samples.length === 0) return;
+    if (samples.length === 0) return false;
 
     const ctx = this.ensurePlaybackContext();
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
     const buffer = ctx.createBuffer(1, samples.length, OUTPUT_SAMPLE_RATE);
     buffer.getChannelData(0).set(samples);
 
@@ -227,6 +257,7 @@ export class LiveVoiceAudioEngine {
     };
 
     source.start(startAt);
+    return true;
   }
 
   clearPlaybackQueue(): void {
@@ -249,7 +280,12 @@ export class LiveVoiceAudioEngine {
   }
 
   getOutputLevel(): number {
-    if (!this.analyser || !this.analyserData || this.activePlaybackNodes.size === 0) {
+    if (
+      !this.analyser ||
+      typeof this.analyser.getByteTimeDomainData !== 'function' ||
+      !this.analyserData ||
+      this.activePlaybackNodes.size === 0
+    ) {
       return 0;
     }
     this.analyser.getByteTimeDomainData(this.analyserData);

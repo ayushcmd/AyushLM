@@ -22,6 +22,7 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
     document.documentElement.classList.add('dark');
     window.history.replaceState({}, '', '/');
 
@@ -436,7 +437,11 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
     });
     await flush();
 
-    const voiceBtn = container.querySelector('button[aria-label="Open AyushLM Live voice"]') as HTMLButtonElement;
+    const voiceBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    expect(voiceBtn).toBeTruthy();
+
     await act(async () => {
       voiceBtn.click();
     });
@@ -447,17 +452,648 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
       expect.objectContaining({ credentials: 'omit' })
     );
 
-    const startBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Start Voice Session')
-    ) as HTMLButtonElement;
-    await act(async () => {
-      startBtn.click();
-    });
-    await flush();
-
     const alertEl = container.querySelector('[role="alert"]');
     expect(alertEl?.textContent).toMatch(/embedded view/i);
     expect(alertEl?.querySelector('a[href*="https://ayushlm.pages.dev"]')).toBeTruthy();
+    expect(sessionStorage.getItem('ayushlm_embed_voice_decision')).toBe('declined');
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it('prompts once on first /embed arrival and does not repeatedly prompt after Continue with Text', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    const getUserMediaSpy = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaSpy },
+    });
+    const wsSpy = vi.fn();
+    vi.stubGlobal('WebSocket', wsSpy);
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // Arrival dialog renders without prematurely requesting mic or opening WebSocket
+    expect(container.textContent).toContain('Talk Naturally with AyushLM');
+    const enableBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    const textBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Continue with Text')
+    ) as HTMLButtonElement;
+    expect(enableBtn).toBeTruthy();
+    expect(textBtn).toBeTruthy();
+    expect(getUserMediaSpy).not.toHaveBeenCalled();
+    expect(wsSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      textBtn.click();
+    });
+    await flush();
+
+    expect(container.textContent).not.toContain('Talk Naturally with AyushLM');
+    expect(sessionStorage.getItem('ayushlm_embed_voice_decision')).toBe('declined');
+    expect(getUserMediaSpy).not.toHaveBeenCalled();
+    expect(wsSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      root.unmount();
+    });
+
+    // Simulate reload: dialog must NOT reappear
+    const root2 = createRoot(container);
+    await act(async () => {
+      root2.render(<App />);
+    });
+    await flush();
+
+    expect(container.textContent).not.toContain('Talk Naturally with AyushLM');
+
+    await act(async () => {
+      root2.unmount();
+    });
+  });
+
+  it('plays native spoken intro once per session, renders inline VoiceOrb above accessible Composer, coordinates typed/spoken turns, and releases mic/WS on end', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    const trackStopSpy = vi.fn();
+    const getUserMediaSpy = vi.fn().mockResolvedValue({
+      getAudioTracks: () => [{ enabled: true, stop: trackStopSpy }],
+      getTracks: () => [{ stop: trackStopSpy }],
+    });
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaSpy },
+    });
+
+    const audioStopSpy = vi.fn();
+    const AudioCtxMock = vi.fn().mockImplementation(() => ({
+      state: 'running',
+      sampleRate: 16000,
+      currentTime: 0,
+      destination: {},
+      resume: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
+      createScriptProcessor: () => ({
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        onaudioprocess: null,
+      }),
+      createAnalyser: () => ({
+        fftSize: 256,
+        frequencyBinCount: 128,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn(),
+      }),
+      createBuffer: () => ({
+        duration: 0.5,
+        getChannelData: () => new Float32Array(12000),
+      }),
+      createBufferSource: () => ({
+        buffer: null,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        start: vi.fn(),
+        stop: audioStopSpy,
+        onended: null,
+      }),
+    }));
+    (window as any).AudioContext = AudioCtxMock;
+
+    const wsInstances: Array<{
+      url: string;
+      sent: string[];
+      readyState: number;
+      onopen?: (ev: any) => void;
+      onmessage?: (ev: any) => void;
+      onclose?: (ev: any) => void;
+      close: ReturnType<typeof vi.fn>;
+    }> = [];
+
+    class MockSocket {
+      url: string;
+      sent: string[] = [];
+      readyState = 1;
+      onopen?: (ev: any) => void;
+      onmessage?: (ev: any) => void;
+      onclose?: (ev: any) => void;
+      close = vi.fn(() => {
+        this.readyState = 3;
+      });
+      constructor(url: string) {
+        this.url = url;
+        wsInstances.push(this);
+      }
+      send(data: string) {
+        this.sent.push(data);
+      }
+    }
+    vi.stubGlobal('WebSocket', MockSocket as any);
+
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes('/v1/public/voice/status')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              enabled: true,
+              provider: 'gemini',
+              model: 'gemini-3.8-live',
+              eligible: true,
+              eligibility_reason: 'validated_configuration',
+              public_knowledge_allowed: true,
+              knowledge_only: true,
+              max_session_seconds: 300,
+              idle_timeout_seconds: 30,
+              max_concurrent_per_visitor: 1,
+              disclosure: 'AyushLM Live uses Google Gemini Free Tier.',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: 'Typed reply while voice paused cleanly.' } }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // 1. Visitor clicks Enable Voice
+    const enableBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      enableBtn.click();
+    });
+    await flush();
+
+    expect(getUserMediaSpy).toHaveBeenCalledTimes(1);
+    expect(wsInstances).toHaveLength(1);
+    expect(wsInstances[0].url).toContain('/v1/public/voice/ws');
+
+    // Integrated layout: VoiceOrb, logo, heading, suggestions, and Composer are ALL present together
+    expect(container.querySelector('[data-voice-orb-state]')).toBeTruthy();
+    expect(container.querySelector('textarea[aria-label="Message"]')).toBeTruthy();
+    expect(container.textContent).toContain('Ask AyushLM Anything');
+    expect(container.querySelector('button[aria-label="Mute microphone"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="Toggle live captions"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="End voice session"]')).toBeTruthy();
+    expect(container.textContent).not.toContain('Back to Chat');
+
+    // 2. Simulate session_ready -> sends intro, but does NOT mark played until intro audio actually plays
+    await act(async () => {
+      wsInstances[0].onopen?.({});
+      wsInstances[0].onmessage?.({
+        data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }),
+      });
+    });
+    await flush();
+
+    expect(wsInstances[0].sent.map((s) => JSON.parse(s))).toContainEqual({ type: 'intro' });
+    expect(sessionStorage.getItem('ayushlm_embed_intro_played')).toBeNull();
+
+    // 3. Simulate spoken audio playing -> marks intro played; then visitor sends typed message -> audio playback clears immediately!
+    const pcmB64 = btoa(String.fromCharCode(0, 0, 12, 0));
+    await act(async () => {
+      wsInstances[0].onmessage?.({
+        data: JSON.stringify({ type: 'audio', data: pcmB64 }),
+      });
+    });
+    expect(sessionStorage.getItem('ayushlm_embed_intro_played')).toBe('1');
+    expect(container.querySelector('[data-voice-orb-state="speaking"]')).toBeTruthy();
+
+    const textarea = container.querySelector('textarea[aria-label="Message"]') as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+      setter.call(textarea, 'Tell me about his projects');
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      const sendBtn = container.querySelector('button[aria-label="Send message"]') as HTMLButtonElement;
+      sendBtn.click();
+    });
+    await flush();
+
+    // Playing voice audio was stopped immediately when typed turn began, and typed reply rendered alongside compact VoiceOrb dock
+    expect(audioStopSpy).toHaveBeenCalled();
+    expect(container.textContent).toContain('Typed reply while voice paused cleanly.');
+    expect(container.querySelector('[data-voice-orb-state]')).toBeTruthy();
+
+    // Delayed audio arriving AFTER typed SSE completed must STILL be suppressed until turn_complete!
+    const startCallsBeforeDelayed = AudioCtxMock.mock.results
+      .map((r) => r.value)
+      .filter(Boolean);
+    void startCallsBeforeDelayed;
+    await act(async () => {
+      wsInstances[0].onmessage?.({
+        data: JSON.stringify({ type: 'audio', data: pcmB64 }),
+      });
+    });
+    expect(container.querySelector('[data-voice-orb-state="speaking"]')).toBeNull();
+
+    // Once turn_complete arrives, new voice audio resumes normally
+    await act(async () => {
+      wsInstances[0].onmessage?.({
+        data: JSON.stringify({ type: 'turn_complete' }),
+      });
+      wsInstances[0].onmessage?.({
+        data: JSON.stringify({ type: 'audio', data: pcmB64 }),
+      });
+    });
+    expect(container.querySelector('[data-voice-orb-state="speaking"]')).toBeTruthy();
+
+    // 4. End voice session -> releases mic tracks & closes WebSocket
+    const endBtn = container.querySelector('button[aria-label="End voice session"]') as HTMLButtonElement;
+    await act(async () => {
+      endBtn.click();
+    });
+    await flush();
+
+    expect(trackStopSpy).toHaveBeenCalled();
+    expect(wsInstances[0].close).toHaveBeenCalled();
+    expect(container.querySelector('[data-voice-orb-state]')).toBeNull();
+
+    // 5. Re-starting voice in same visitor session does NOT replay intro
+    const reopenVoiceBtn = container.querySelector('button[aria-label="Open AyushLM Live voice"]') as HTMLButtonElement;
+    await act(async () => {
+      reopenVoiceBtn.click();
+    });
+    await flush();
+
+    await act(async () => {
+      wsInstances[1].onopen?.({});
+      wsInstances[1].onmessage?.({
+        data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }),
+      });
+    });
+    await flush();
+
+    expect(wsInstances[1].sent.map((s) => JSON.parse(s))).not.toContainEqual({ type: 'intro' });
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it('cancels pending getVoiceStatus and getUserMedia startups on unmount/end without opening WebSocket and releases acquired mic tracks', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    let resolveStatus!: (val: Response) => void;
+    const statusPendingPromise = new Promise<Response>((resolve) => {
+      resolveStatus = resolve;
+    });
+    const fetchMock = vi.fn().mockReturnValue(statusPendingPromise);
+    vi.stubGlobal('fetch', fetchMock);
+
+    const getUserMediaMock = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaMock },
+    });
+    const wsCtorSpy = vi.fn();
+    vi.stubGlobal('WebSocket', wsCtorSpy);
+    (window as any).AudioContext = vi.fn().mockImplementation(() => ({
+      state: 'suspended',
+      resume: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      createAnalyser: () => ({
+        fftSize: 256,
+        frequencyBinCount: 128,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn(),
+      }),
+    }));
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root1 = createRoot(container);
+
+    await act(async () => {
+      root1.render(<App />);
+    });
+    await flush();
+
+    // Trigger Enable Voice while status probe is pending, then unmount before status resolves
+    const enableBtn1 = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      enableBtn1.click();
+    });
+    // Playback AudioContext should be unlocked synchronously during click gesture
+    expect((window as any).AudioContext).toHaveBeenCalled();
+
+    await act(async () => {
+      root1.unmount();
+    });
+    await act(async () => {
+      resolveStatus(
+        new Response(
+          JSON.stringify({ enabled: true, provider: 'gemini', model: 'gemini-3.8-live', eligible: true }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+      await flush();
+    });
+    expect(getUserMediaMock).not.toHaveBeenCalled();
+    expect(wsCtorSpy).not.toHaveBeenCalled();
+
+    // Case 2: Cancel while getUserMedia() is pending -> must release acquired tracks and never open WebSocket
+    sessionStorage.clear();
+    let resolveMic!: (stream: any) => void;
+    const micPendingPromise = new Promise((resolve) => {
+      resolveMic = resolve;
+    });
+    getUserMediaMock.mockReturnValue(micPendingPromise);
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({ enabled: true, provider: 'gemini', model: 'gemini-3.8-live', eligible: true }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    const root2 = createRoot(container);
+    await act(async () => {
+      root2.render(<App />);
+    });
+    await flush();
+
+    const enableBtn2 = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      enableBtn2.click();
+    });
+    await flush();
+
+    expect(getUserMediaMock).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      root2.unmount();
+    });
+
+    const acquiredTrackStop = vi.fn();
+    await act(async () => {
+      resolveMic({
+        getAudioTracks: () => [{ enabled: true, stop: acquiredTrackStop }],
+        getTracks: () => [{ stop: acquiredTrackStop }],
+      });
+      await flush();
+    });
+    expect(acquiredTrackStop).toHaveBeenCalled();
+    expect(wsCtorSpy).not.toHaveBeenCalled();
+  });
+
+  it('prevents duplicate startup, isolates stale WebSocket callbacks, and retries spoken intro if connection fails before playback', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    let resolveMic!: (stream: any) => void;
+    const getUserMediaMock = vi.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveMic = resolve;
+        })
+    );
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaMock },
+    });
+
+    (window as any).AudioContext = vi.fn().mockImplementation(() => ({
+      state: 'running',
+      sampleRate: 16000,
+      currentTime: 0,
+      destination: {},
+      resume: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
+      createScriptProcessor: () => ({ connect: vi.fn(), disconnect: vi.fn(), onaudioprocess: null }),
+      createAnalyser: () => ({
+        fftSize: 256,
+        frequencyBinCount: 128,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn(),
+      }),
+      createBuffer: () => ({ duration: 0.5, getChannelData: () => new Float32Array(12000) }),
+      createBufferSource: () => ({
+        buffer: null,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        start: vi.fn(),
+        stop: vi.fn(),
+        onended: null,
+      }),
+    }));
+
+    const wsInstances: any[] = [];
+    class MockSocket {
+      sent: string[] = [];
+      readyState = 1;
+      onopen?: (ev: any) => void;
+      onmessage?: (ev: any) => void;
+      onerror?: (ev: any) => void;
+      onclose?: (ev: any) => void;
+      close = vi.fn();
+      constructor(public url: string) {
+        wsInstances.push(this);
+      }
+      send(data: string) {
+        this.sent.push(data);
+      }
+    }
+    vi.stubGlobal('WebSocket', MockSocket as any);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({ enabled: true, provider: 'gemini', model: 'gemini-3.8-live', eligible: true }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+    );
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // 1. Rapid double startup attempt while getUserMedia is pending -> only 1 getUserMedia & 1 WebSocket
+    const enableBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      enableBtn.click();
+      enableBtn.click();
+    });
+    await flush();
+    expect(getUserMediaMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveMic({
+        getAudioTracks: () => [{ enabled: true, stop: vi.fn() }],
+        getTracks: () => [{ stop: vi.fn() }],
+      });
+    });
+    await flush();
+    expect(wsInstances).toHaveLength(1);
+
+    // 2. ws[0] gets session_ready and sends intro, then fails BEFORE any audio plays -> intro_played stays null
+    await act(async () => {
+      wsInstances[0].onopen?.({});
+      wsInstances[0].onmessage?.({ data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }) });
+      wsInstances[0].onerror?.({});
+    });
+    await flush();
+    expect(sessionStorage.getItem('ayushlm_embed_intro_played')).toBeNull();
+
+    // 3. Click Retry Voice -> starts ws[1], stale ws[0] close/error must NOT affect ws[1]
+    const retryBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Retry Voice')
+    ) as HTMLButtonElement;
+    expect(retryBtn).toBeTruthy();
+    await act(async () => {
+      retryBtn.click();
+    });
+    await flush();
+    await act(async () => {
+      resolveMic({
+        getAudioTracks: () => [{ enabled: true, stop: vi.fn() }],
+        getTracks: () => [{ stop: vi.fn() }],
+      });
+    });
+    await flush();
+    expect(wsInstances).toHaveLength(2);
+
+    // Stale ws[0] fires late error/close -> must NOT disconnect ws[1]
+    await act(async () => {
+      wsInstances[0].onerror?.({});
+      wsInstances[0].onclose?.({ code: 1006 });
+    });
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+
+    // ws[1] completes session_ready -> retries intro and marks played only once audio arrives
+    await act(async () => {
+      wsInstances[1].onopen?.({});
+      wsInstances[1].onmessage?.({ data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }) });
+    });
+    await flush();
+    expect(wsInstances[1].sent.map((s: string) => JSON.parse(s))).toContainEqual({ type: 'intro' });
+    expect(sessionStorage.getItem('ayushlm_embed_intro_played')).toBeNull();
+
+    const pcmB64 = btoa(String.fromCharCode(0, 0, 12, 0));
+    await act(async () => {
+      wsInstances[1].onmessage?.({ data: JSON.stringify({ type: 'audio', data: pcmB64 }) });
+    });
+    expect(sessionStorage.getItem('ayushlm_embed_intro_played')).toBe('1');
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it('cancels pending voice startup via cleanupSession when clicking Use Text Only (Close voice panel) or Back to Chat', async () => {
+    window.history.replaceState({}, '', '/embed');
+
+    let resolveStatus!: (val: Response) => void;
+    const fetchMock = vi.fn().mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveStatus = resolve;
+        })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const getUserMediaMock = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaMock },
+    });
+    const wsCtorSpy = vi.fn();
+    vi.stubGlobal('WebSocket', wsCtorSpy);
+    (window as any).AudioContext = vi.fn().mockImplementation(() => ({
+      state: 'running',
+      resume: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      createAnalyser: () => ({
+        fftSize: 256,
+        frequencyBinCount: 128,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn(),
+      }),
+    }));
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // Start Enable Voice -> status probe is pending and Use Text Only (Close voice panel) is visible
+    const enableBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      enableBtn.click();
+    });
+    await flush();
+
+    const closePanelBtn = container.querySelector('button[aria-label="Close voice panel"]') as HTMLButtonElement;
+    expect(closePanelBtn).toBeTruthy();
+    expect(closePanelBtn.textContent).toContain('Use Text Only');
+
+    await act(async () => {
+      closePanelBtn.click();
+    });
+    await flush();
+
+    // Panel closed; resolving pending getVoiceStatus afterward must NOT request mic or open WebSocket
+    expect(container.querySelector('[data-voice-orb-state]')).toBeNull();
+    await act(async () => {
+      resolveStatus(
+        new Response(
+          JSON.stringify({ enabled: true, provider: 'gemini', model: 'gemini-3.8-live', eligible: true }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+      await flush();
+    });
+    expect(getUserMediaMock).not.toHaveBeenCalled();
+    expect(wsCtorSpy).not.toHaveBeenCalled();
 
     await act(async () => {
       root.unmount();

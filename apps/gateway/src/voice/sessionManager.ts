@@ -26,6 +26,9 @@ export interface RelayWebSocket {
 export const GEMINI_LIVE_WS_ENDPOINT =
   'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 
+export const EMBED_VOICE_INTRODUCTION_TEXT =
+  "Hello, and welcome! I'm AyushLM, a personal AI assistant developed by Ayush Raj. I'm here to help you explore his projects, technical expertise, academic journey, and much more. You can talk to me naturally or simply type your questions. So, what would you like to explore today?";
+
 export const MAX_AUDIO_CHUNK_BYTES = 16384; // 0.5s of 16kHz 16-bit mono PCM (~16KB)
 export const AUDIO_RATE_WINDOW_MS = 5000;
 export const MAX_AUDIO_BYTES_PER_WINDOW = 240000; // 1.5x real-time (32 KB/s * 5s * 1.5)
@@ -159,6 +162,7 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
   let closed = false;
   let setupCompleted = false;
   let assistantSpeaking = false;
+  let introTriggered = false;
 
   // Cumulative usage & per-window reservations to prevent double-counting across boundaries
   let reportedInputTokens = 0;
@@ -692,6 +696,30 @@ export function startGeminiLiveRelay(options: StartRelayOptions): { sessionId: s
           },
         });
       }
+      return;
+    }
+
+    if (msg.type === 'intro') {
+      if (introTriggered) {
+        return;
+      }
+      introTriggered = true;
+      resetIdleTimer();
+      safeSend(upstreamSocket, {
+        clientContent: {
+          turns: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: `Speak the following introduction verbatim in a warm, natural voice and then wait for the visitor to respond:\n"${EMBED_VOICE_INTRODUCTION_TEXT}"`,
+                },
+              ],
+            },
+          ],
+          turnComplete: true,
+        },
+      });
       return;
     }
 

@@ -1,3 +1,20 @@
+# Session handoff — Embedded Integrated Voice & Spoken Introduction, 2026-12-01
+
+**INTEGRATED VOICE RELIABILITY VERIFIED — READY FOR OWNER MERGE**
+
+Branch `feat/embed-integrated-voice`, branched from `origin/main` (`b2826fe`, PR #28 merged). Updated PR #29 with reliability hardening:
+
+Completed:
+1. Added `VoicePermissionModal.tsx` on `/embed` arrival offering **Enable Voice** and **Continue with Text**, requesting microphone capture only after explicit consent and avoiding repeated prompts across reloads when declined.
+2. Added server-controlled one-time `{ type: 'intro' }` trigger in `apps/gateway/src/voice/sessionManager.ts` (`EMBED_VOICE_INTRODUCTION_TEXT`) speaking AyushLM's welcome verbatim via Gemini Live (`gemini-3.8-live`) once per visitor session (`sessionStorage` marks played only after intro audio playback actually starts, allowing retry if connection fails before playback, and `preparePlayback()` unlocks browser AudioContext inside the Enable Voice gesture).
+3. Hardened `apps/web/src/voice/useLiveVoice.ts` and `apps/web/src/voice/audioEngine.ts` with `sessionGenRef` cancellation across pending `getVoiceStatus()` and `getUserMedia()`/`resume()`/`addModule()` awaits, duplicate startup prevention, stale WebSocket callback isolation, and post-cancellation microphone track release.
+4. Fixed typed/spoken turn coordination: delayed audio chunks from an interrupted voice turn remain suppressed even after typed SSE streaming completes until `turn_complete` or `interrupted` confirms the old voice turn ended.
+5. Added regression tests (`apps/gateway/tests/embed_security.test.ts`, `apps/web/tests/embed_mode.test.tsx`) and updated cross-origin Playwright harness (`scripts/verify_embed_mode.mjs`) capturing 6 screenshots in `plan-docs/screenshots/embed/` across 14 responsive viewports (7 sizes × 2 themes).
+
+Exact next action: Owner reviews PR #29 (`feat/embed-integrated-voice` -> `main`), verifies GitHub CI, and merges manually. Do not automatically merge or publish a release.
+
+---
+
 # Session handoff — Secure Embedded Chat & Live Voice Mode, 2026-12-01
 
 **EMBEDDED AYUSHLM VERIFIED — READY FOR OWNER MERGE**

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ChatProvider, useChat } from './context/ChatContext';
@@ -10,7 +10,15 @@ import { ChatHeader } from './components/chat/ChatHeader';
 import { MessageList } from './components/chat/MessageList';
 import { Composer } from './components/chat/Composer';
 import { LiveVoiceView } from './components/voice/LiveVoiceView';
+import { VoicePermissionModal } from './components/voice/VoicePermissionModal';
 import { SettingsModal } from './components/settings/SettingsModal';
+import { useLiveVoice } from './voice/useLiveVoice';
+import {
+  getEmbedVoiceDecision,
+  setEmbedVoiceDecision,
+  hasPlayedEmbedIntro,
+  markEmbedIntroPlayed,
+} from './utils/embed';
 
 // Auth & Studio Components
 import { LoginPage } from './components/auth/LoginPage';
@@ -27,10 +35,53 @@ import { StudioSettings } from './components/studio/StudioSettings';
 
 const MainAppContent: React.FC = () => {
   const { path, params, isEmbedded } = useRouter();
-  const { loadConversation, sendMessage, newChat } = useChat();
+  const { messages, isStreaming, loadConversation, sendMessage, stopGeneration, newChat } = useChat();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
+  const [permissionModalOpen, setPermissionModalOpen] = useState(false);
+  const arrivalPromptedRef = useRef(false);
+  const introSessionPlayedRef = useRef(hasPlayedEmbedIntro());
+
+  const embedVoice = useLiveVoice({
+    embedded: true,
+    deferStatusFetch: true,
+    onBeforeVoiceStart: () => {
+      if (isStreaming) stopGeneration();
+    },
+    onVoiceActivityInterruptText: () => {
+      stopGeneration();
+    },
+    onIntroCompleted: () => {
+      introSessionPlayedRef.current = true;
+      markEmbedIntroPlayed();
+    },
+    onPermissionDenied: (mapped) => {
+      if (mapped.isDenied) {
+        setEmbedVoiceDecision('declined');
+      }
+    },
+    onSessionEnded: (reason) => {
+      if (reason === 'user_ended' || reason === 'closed') {
+        setVoiceMode(false);
+      }
+    },
+  });
+
+  // Coordinate typed SSE streaming state with active voice session so responses never overlap
+  useEffect(() => {
+    if (!isEmbedded) return;
+    embedVoice.setTextStreamingActive(isStreaming);
+  }, [isEmbedded, isStreaming, embedVoice]);
+
+  // Show Blue Glass voice permission dialog once on first embedded visit
+  useEffect(() => {
+    if (!isEmbedded || arrivalPromptedRef.current) return;
+    arrivalPromptedRef.current = true;
+    if (getEmbedVoiceDecision() === null) {
+      setPermissionModalOpen(true);
+    }
+  }, [isEmbedded]);
 
   // Handle URL route changes for /chat/:id (disabled in embedded mode)
   useEffect(() => {
@@ -39,30 +90,102 @@ const MainAppContent: React.FC = () => {
     }
   }, [isEmbedded, params.id, loadConversation]);
 
+  const startEmbeddedVoice = useCallback(() => {
+    setEmbedVoiceDecision('enabled');
+    setPermissionModalOpen(false);
+    setVoiceMode(true);
+    const shouldPlayIntro = !introSessionPlayedRef.current && !hasPlayedEmbedIntro();
+    void embedVoice.startSession({ triggerIntro: shouldPlayIntro });
+  }, [embedVoice]);
+
+  const handleDeclineVoice = useCallback(() => {
+    setEmbedVoiceDecision('declined');
+    setPermissionModalOpen(false);
+  }, []);
+
+  const handleEmbedBackToChat = useCallback(() => {
+    embedVoice.cleanupSession('disconnected');
+    embedVoice.clearError();
+    setVoiceMode(false);
+  }, [embedVoice]);
+
+  const handleEmbedSendPrompt = useCallback(
+    (promptText: string) => {
+      if (voiceMode) {
+        embedVoice.interruptForTextTurn();
+      }
+      void sendMessage(promptText);
+    },
+    [embedVoice, sendMessage, voiceMode]
+  );
+
   // Embedded Mode Route: /embed (isolated public-only iframe surface; never renders sidebar, login, or Studio)
   if (isEmbedded) {
+    const hasMessages = messages.length > 0 || isStreaming;
+
     return (
       <div className="app-canvas chat-shell chat-shell-embed flex h-screen h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)]">
         <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full relative">
           <ChatHeader
             embedded
             onNewChat={() => {
-              setVoiceMode(false);
+              if (voiceMode && !embedVoice.isSessionActive) {
+                handleEmbedBackToChat();
+              } else if (voiceMode) {
+                embedVoice.interruptForTextTurn();
+                embedVoice.setTextStreamingActive(false);
+              }
               newChat();
             }}
             onOpenSettings={() => setSettingsOpen(true)}
           />
 
-          {voiceMode ? (
-            <LiveVoiceView embedded onBackToChat={() => setVoiceMode(false)} />
-          ) : (
-            <>
-              <MessageList onSelectPrompt={(prompt) => sendMessage(prompt)} />
+          <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden relative">
+            {!hasMessages ? (
+              voiceMode ? (
+                <LiveVoiceView
+                  embedded
+                  variant="embedded-inline"
+                  hasMessages={false}
+                  voiceController={embedVoice}
+                  onSelectPrompt={handleEmbedSendPrompt}
+                  onRetryVoice={startEmbeddedVoice}
+                  onBackToChat={handleEmbedBackToChat}
+                />
+              ) : (
+                <MessageList onSelectPrompt={handleEmbedSendPrompt} />
+              )
+            ) : (
+              <>
+                <MessageList onSelectPrompt={handleEmbedSendPrompt} />
+                {voiceMode && (
+                  <LiveVoiceView
+                    embedded
+                    variant="embedded-inline"
+                    hasMessages={true}
+                    voiceController={embedVoice}
+                    onRetryVoice={startEmbeddedVoice}
+                    onBackToChat={handleEmbedBackToChat}
+                  />
+                )}
+              </>
+            )}
+          </div>
 
-              <Composer embedded onOpenVoice={() => setVoiceMode(true)} />
-            </>
-          )}
+          <Composer
+            embedded
+            voiceActive={voiceMode}
+            onOpenVoice={startEmbeddedVoice}
+            onSendMessage={handleEmbedSendPrompt}
+          />
         </div>
+
+        <VoicePermissionModal
+          isOpen={permissionModalOpen}
+          disclosureText={embedVoice.disclosureText}
+          onEnableVoice={startEmbeddedVoice}
+          onContinueWithText={handleDeclineVoice}
+        />
 
         <SettingsModal embedded isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </div>

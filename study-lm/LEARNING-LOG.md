@@ -1,5 +1,12 @@
 # Learning Log — Chronological Study Record
 
+## Entry 2026-12-01: Unified inline voice/text coordination and server-gated spoken introductions
+
+1. **Server-Controlled Native Voice Introductions:** Keeping arbitrary client `text` injection disabled on public Gemini Live sessions while accepting a single idempotent `{ type: 'intro' }` control signal (`introTriggered = true`) lets the gateway trigger a fixed, verbatim spoken greeting cleanly without opening prompt-injection risk.
+2. **Bidirectional Voice/Text Turn Arbitration:** Keeping a voice WebSocket connected alongside an active text composer requires pausing outbound mic PCM forwarding during SSE text streaming, clearing any queued `AudioBufferSourceNode` playback (`clearPlaybackQueue()`) when a typed question submits, and aborting active text streams if voice resumes.
+
+---
+
 ## Entry 2026-12-01: Secure cross-origin iframe embedding, CSP frame-ancestors, and boundary isolation
 
 1. **Server-Boundary Privilege Isolation vs. UI Hiding:** Hiding login/Studio controls in client React state is insufficient if the embedded app shares an origin (`ayushlm.pages.dev`) where an authenticated owner holds an `HttpOnly` session cookie. Enforcing public-only scope requires stripping `Cookie`/`Authorization` at the Pages Proxy (`/api/v1/public/chat/completions`, `/api/v1/public/voice/*`), forcing `public` caller context inside Gateway `authMiddleware` before rate limiting, and setting `credentials: 'omit'` on the client.

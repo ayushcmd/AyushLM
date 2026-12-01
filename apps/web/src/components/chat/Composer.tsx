@@ -6,9 +6,16 @@ import { useAuth } from '../../context/AuthContext';
 interface ComposerProps {
   onOpenVoice?: () => void;
   embedded?: boolean;
+  voiceActive?: boolean;
+  onSendMessage?: (text: string) => void;
 }
 
-export const Composer: React.FC<ComposerProps> = ({ onOpenVoice, embedded = false }) => {
+export const Composer: React.FC<ComposerProps> = ({
+  onOpenVoice,
+  embedded = false,
+  voiceActive = false,
+  onSendMessage,
+}) => {
   const { sendMessage, isStreaming, stopGeneration } = useChat();
   const { authenticated } = useAuth();
   const isOwnerActive = !embedded && authenticated;
@@ -33,7 +40,7 @@ export const Composer: React.FC<ComposerProps> = ({ onOpenVoice, embedded = fals
 
   const handleSubmit = () => {
     if (!text.trim() || isStreaming) return;
-    sendMessage(text);
+    (onSendMessage ?? sendMessage)(text);
     setText('');
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -72,7 +79,7 @@ export const Composer: React.FC<ComposerProps> = ({ onOpenVoice, embedded = fals
               {text.length > 0 && `${text.length} chars`}
             </span>
 
-            {onOpenVoice && !isStreaming && (
+            {onOpenVoice && !isStreaming && !voiceActive && (
               <button
                 type="button"
                 onClick={onOpenVoice}

@@ -5,6 +5,13 @@ All notable changes to **AyushLM** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — Embedded Integrated Voice & Spoken Introduction
+
+### Added
+- **Embedded Arrival Voice Consent (`VoicePermissionModal`):** Added a Blue Glass consent dialog on first `/embed` arrival offering **Enable Voice** and **Continue with Text**, requesting microphone access only after explicit visitor interaction and persisting decline decisions per session to avoid repeated prompts.
+- **Native Spoken Visitor Introduction (`sessionManager.ts`):** Added a server-controlled one-time `{ type: 'intro' }` trigger in `startGeminiLiveRelay` (`EMBED_VOICE_INTRODUCTION_TEXT`) using Gemini Live's native audio engine, played once per visitor session after consent without replaying on refresh.
+- **Unified Inline Voice Workspace (`useLiveVoice.ts`, `LiveVoiceView.tsx`, `VoiceOrb.tsx`):** Integrated reactive `VoiceOrb` directly above the accessible text `Composer` in `/embed` (with compact Mute, Captions, and End Voice controls, compact dock mode during active text threads, and mutual interruption coordination between typed and spoken turns).
+
 ## [Unreleased] — Secure Embedded Chat & Live Voice Mode
 
 ### Added

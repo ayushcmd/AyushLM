@@ -124,11 +124,12 @@ Validation enforced by `/embed`:
 ## 6. Live Voice Inside Iframe & Browser Limitations
 
 1. **Permission Delegation:** Requires `allow="microphone"` on the `<iframe>` and HTTPS (`window.isSecureContext === true`) on both parent and embedded origins.
-2. **Explicit Consent:** Visitors always see the Google Gemini Free Tier disclosure and must click **Start Voice Session** before microphone capture begins.
-3. **Same-Origin WebSocket:** Audio streams over `wss://ayushlm.pages.dev/api/v1/public/voice/ws`, preserving existing concurrency leases (`global=1`, `visitor=1`), `45,000` TPM / `90,000` TPD Free Tier safeguards, `30s` RMS inactivity timeout, and `300s` max duration.
-4. **Browser Limitations & Fallback:**
+2. **Arrival Consent & Native Spoken Introduction:** On first visit to `/embed`, a Blue Glass consent dialog prompts the visitor with **Enable Voice** or **Continue with Text**. Microphone capture and the Gemini Live WebSocket open only after clicking **Enable Voice**. Once connected (`session_ready`), the Gateway triggers AyushLM's native Gemini Live spoken introduction once per visitor session (`sessionStorage` prevents automatic replay on reload, and declining voice avoids repeated prompts).
+3. **Unified Inline Workspace:** In `/embed`, `VoiceOrb` renders directly inside the center chat workspace above the text composer (transitioning to a compact dock above the composer once messages appear) with **Mute**, **Captions**, and **End Voice** controls. Submitting typed text interrupts active voice playback cleanly so typed and spoken responses never overlap.
+4. **Same-Origin WebSocket:** Audio streams over `wss://ayushlm.pages.dev/api/v1/public/voice/ws`, preserving existing concurrency leases (`global=1`, `visitor=1`), `45,000` TPM / `90,000` TPD Free Tier safeguards, `30s` RMS inactivity timeout, and `300s` max duration.
+5. **Browser Limitations & Fallback:**
    - Some browsers or strict mobile webviews restrict microphone capture inside third-party iframes or block clipboard/storage APIs.
-   - If `getUserMedia` is denied or unsupported inside the iframe, **AyushLM Live** displays a clear explanation alongside an **Open Full AyushLM** link (`https://ayushlm.pages.dev`, `target="_blank" rel="noopener noreferrer"`).
+   - If `getUserMedia` is denied or unsupported inside the iframe, **AyushLM Live** displays a clear explanation alongside an **Open Full AyushLM** link (`https://ayushlm.pages.dev`, `target="_blank" rel="noopener noreferrer"`), and falls back cleanly to text chat.
    - Visitors can also switch to full-tab mode anytime from the **Open Full AyushLM** button in the embedded header.
 
 ---
