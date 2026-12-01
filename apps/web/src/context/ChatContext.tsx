@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import { useAuth } from './AuthContext';
-import { api } from '../api/client';
+import { api, publicApi } from '../api/client';
 import * as db from '../storage/db';
 import type { Conversation, Message, Citation } from '../types';
+import { isEmbedPath } from '../utils/embed';
 
 interface ChatContextType {
   conversations: Conversation[];
@@ -27,28 +28,42 @@ interface ChatContextType {
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
-export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+interface ChatProviderProps {
+  children: React.ReactNode;
+  embedded?: boolean;
+}
+
+export const ChatProvider: React.FC<ChatProviderProps> = ({ children, embedded: embeddedProp }) => {
   const { authenticated } = useAuth();
-  const namespace: 'guest' | 'owner' = authenticated ? 'owner' : 'guest';
+  const isEmbedded =
+    embeddedProp ?? (typeof window !== 'undefined' && isEmbedPath(window.location.pathname));
+
+  const namespace: 'guest' | 'owner' = isEmbedded ? 'guest' : authenticated ? 'owner' : 'guest';
+  const effectiveAuthenticated = isEmbedded ? false : authenticated;
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversation, setActiveConversation] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [isTemporary, setIsTemporary] = useState(false);
+  const [isTemporary, setIsTemporary] = useState(isEmbedded);
   const [currentStreamingContent, setCurrentStreamingContent] = useState('');
   const [streamingCitations, setStreamingCitations] = useState<Citation[]>([]);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+  const effectiveTemporary = isEmbedded || isTemporary;
 
   const refreshConversations = useCallback(async () => {
+    if (isEmbedded) {
+      setConversations([]);
+      return;
+    }
     try {
       const list = await db.getConversations(namespace);
       setConversations(list);
     } catch {
       setConversations([]);
     }
-  }, [namespace]);
+  }, [isEmbedded, namespace]);
 
   // Load conversations whenever namespace changes (Guest vs Owner isolation)
   useEffect(() => {
@@ -57,6 +72,21 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setActiveConversation(null);
     setMessages([]);
   }, [namespace, refreshConversations]);
+
+  // Abort any in-flight stream when unmounting or closing the page/iframe
+  useEffect(() => {
+    const abortActive = () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
+    };
+    window.addEventListener('pagehide', abortActive);
+    return () => {
+      window.removeEventListener('pagehide', abortActive);
+      abortActive();
+    };
+  }, []);
 
   const newChat = () => {
     if (isStreaming) stopGeneration();
@@ -67,6 +97,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const loadConversation = async (id: string) => {
+    if (isEmbedded) return;
     if (isStreaming) stopGeneration();
     const conv = await db.getConversation(id);
     if (!conv) {
@@ -117,10 +148,12 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         content: m.content,
       }));
 
-    await api.streamChat({
+    const scopedApi = isEmbedded ? publicApi : api;
+
+    await scopedApi.streamChat({
       messages: contextMessages,
       model: 'ayushlm-v1',
-      isOwner: authenticated,
+      isOwner: effectiveAuthenticated,
       signal: controller.signal,
       onToken: (chunk) => {
         if (firstTokenMs === undefined && chunk) {
@@ -185,8 +218,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCurrentStreamingContent('');
         setStreamingCitations([]);
 
-        if (!isTemporary) {
-          await db.saveMessage(assistantMessage, isTemporary);
+        if (!effectiveTemporary) {
+          await db.saveMessage(assistantMessage, effectiveTemporary);
           refreshConversations();
         }
       },
@@ -211,9 +244,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         namespace,
         isPinned: false,
         model: 'ayushlm-v1',
-        isTemporary,
+        isTemporary: effectiveTemporary,
       };
-      if (!isTemporary) {
+      if (!effectiveTemporary) {
         await db.saveConversation(conv);
       }
       setActiveConversation(conv);
@@ -232,8 +265,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updatedMessages = [...messages, userMessage];
     setMessages(updatedMessages);
 
-    if (!isTemporary) {
-      await db.saveMessage(userMessage, isTemporary);
+    if (!effectiveTemporary) {
+      await db.saveMessage(userMessage, effectiveTemporary);
       refreshConversations();
     }
 
@@ -253,13 +286,14 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!baseMessages.some((m) => m.role === 'user')) return;
 
     setMessages(baseMessages);
-    if (lastMessage.role === 'assistant') {
-      await db.deleteMessage(lastMessage.id, isTemporary);
+    if (lastMessage.role === 'assistant' && !effectiveTemporary) {
+      await db.deleteMessage(lastMessage.id, effectiveTemporary);
     }
     await dispatchStreamForConversation(activeConversation, baseMessages);
   };
 
   const deleteConversation = async (id: string) => {
+    if (isEmbedded) return;
     await db.deleteConversation(id);
     if (activeConversation?.id === id) {
       newChat();
@@ -268,6 +302,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const pinConversation = async (id: string) => {
+    if (isEmbedded) return;
     const conv = await db.getConversation(id);
     if (conv) {
       conv.isPinned = !conv.isPinned;
@@ -280,6 +315,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const renameConversation = async (id: string, newTitle: string) => {
+    if (isEmbedded) return;
     const conv = await db.getConversation(id);
     if (conv && newTitle.trim()) {
       conv.title = newTitle.trim();
@@ -292,6 +328,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const clearCurrentNamespaceHistory = async () => {
+    if (isEmbedded) {
+      newChat();
+      return;
+    }
     await db.clearHistory(namespace);
     newChat();
     refreshConversations();
@@ -304,7 +344,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         activeConversation,
         messages,
         isStreaming,
-        isTemporary,
+        isTemporary: effectiveTemporary,
         currentStreamingContent,
         streamingCitations,
         newChat,
@@ -315,7 +355,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         deleteConversation,
         pinConversation,
         renameConversation,
-        setTemporary: setIsTemporary,
+        setTemporary: (val: boolean) => {
+          if (!isEmbedded) setIsTemporary(val);
+        },
         clearCurrentNamespaceHistory,
         refreshConversations,
       }}

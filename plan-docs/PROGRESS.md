@@ -1,11 +1,20 @@
 # AyushLM Development Progress Tracker
 
 > **Single Source of Truth for Project Status**  
-> **Last Updated:** 2026-11-30
-> **Current Semantic Version:** `2.0.0` (production deployed, GitHub release pending)
-> **Current Official Release:** `v1.5.0` (Tagged & Published)
-> **Current Development Phase:** AyushLM V2.0 final production acceptance
-> **Current Milestone:** PR #25 merged at `fe2dfb0`; Worker and Pages redeployed and browser/API checks passed; owner device and Studio checks remain
+> **Last Updated:** 2026-12-01
+> **Current Semantic Version:** `2.0.0` (published release on `main`)
+> **Current Official Release:** `v2.0.0` (Tagged & Published)
+> **Current Development Phase:** Secure Embedded Chat & Live Voice Mode (`feat/embedded-chat-mode`)
+> **Current Milestone:** Implemented `/embed` iframe mode, public-only server boundary (`/v1/public/chat/completions`, `/v1/public/voice/*`), framing/microphone headers, theme sync, and full verification
+
+## Embedded Chat & Live Voice checkpoint — 2026-12-01
+
+- [x] Added `/embed` route reusing existing Blue Glass / Pearl Glass chat UI, SSE streaming, Markdown, welcome suggestions, ambient particles, appearance settings, and native **AyushLM Live** voice (`gemini-3.8-live`), removing sidebar, history navigation, Owner Login, Owner Mode controls, Studio navigation, and version/model badges.
+- [x] Enforced server-boundary public-only isolation on `/v1/public/chat/completions`, `/v1/public/voice/status`, and `/v1/public/voice/ws` (Pages Proxy strips `Cookie`/`Authorization`; Gateway `authMiddleware` ignores owner/API credentials and forces `public:read` + `20 RPM` rate limit).
+- [x] Added Cloudflare Pages document header middleware (`apps/web/functions/_middleware.ts`, `apps/web/public/_routes.json`) restricting `/embed` framing to `https://www.ayushcmd.me` and `https://ayushcmd.me` with `Permissions-Policy: microphone=(self)`, while protecting `/`, `/login`, `/studio/*`, and unexpected paths with `frame-ancestors 'none'` and `X-Frame-Options: DENY`.
+- [x] Added validated `?theme=dark|light|system` and `postMessage` (`ayushlm:theme`) synchronization, in-memory conversation isolation, and graceful microphone denial fallback to Full AyushLM.
+- [x] Authored `docs/developers/embedding.md`, updated `README.md` and `CHANGELOG.md`, added regression tests (`embed_security.test.ts`, `embed_mode.test.tsx`), and verified cross-origin Playwright iframe matrix (`scripts/verify_embed_mode.mjs`).
+- [ ] Owner reviews and manually merges PR (`feat/embedded-chat-mode` -> `main`), then verifies deployed `https://ayushlm.pages.dev/embed` headers and behavior after automatic Cloudflare CI/CD.
 
 ## Automatic Cloudflare CI/CD checkpoint — 2026-11-30
 

@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Globe, Mic, MicOff, PhoneOff, Captions, AlertCircle, Sparkles } from 'lucide-react';
-import { api } from '../../api/client';
+import { ArrowLeft, Globe, Mic, MicOff, PhoneOff, Captions, AlertCircle, Sparkles, ExternalLink } from 'lucide-react';
+import { api, publicApi } from '../../api/client';
 import type { VoiceStatusResponse } from '../../types';
 import { LiveVoiceAudioEngine, isVoiceAudioSupported } from '../../voice/audioEngine';
 import { VoiceOrb, type VoiceSessionState } from './VoiceOrb';
+import { FULL_APP_URL } from '../../utils/embed';
 
 interface LiveVoiceViewProps {
   onBackToChat: () => void;
+  embedded?: boolean;
+  fullAppUrl?: string;
 }
 
 const DEFAULT_DISCLOSURE =
@@ -24,19 +27,41 @@ const STATE_LABELS: Record<VoiceSessionState, string> = {
   error: 'Connection Error',
 };
 
-function mapMicrophoneError(err: unknown): string {
+function mapMicrophoneError(err: unknown, embedded = false): { message: string; isPermissionOrEmbedBlocked: boolean } {
   const name = (err as any)?.name || '';
   const msg = (err as any)?.message || '';
-  if (msg === 'UNSUPPORTED_BROWSER') {
-    return 'Your browser does not support real-time microphone audio capture.';
+  if (msg === 'INSECURE_CONTEXT') {
+    return {
+      message: 'Live voice requires a secure HTTPS connection for microphone access.',
+      isPermissionOrEmbedBlocked: true,
+    };
   }
-  if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-    return 'Microphone access was denied. Please allow microphone permissions in your browser and try again.';
+  if (msg === 'UNSUPPORTED_BROWSER') {
+    return {
+      message: embedded
+        ? 'Your browser or embedded iframe permissions do not support real-time microphone capture here.'
+        : 'Your browser does not support real-time microphone audio capture.',
+      isPermissionOrEmbedBlocked: true,
+    };
+  }
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+    return {
+      message: embedded
+        ? 'Microphone access was blocked in this embedded view. Check browser site permissions or open Full AyushLM in a new tab.'
+        : 'Microphone access was denied. Please allow microphone permissions in your browser and try again.',
+      isPermissionOrEmbedBlocked: true,
+    };
   }
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return 'No microphone was detected on this device.';
+    return {
+      message: 'No microphone was detected on this device.',
+      isPermissionOrEmbedBlocked: false,
+    };
   }
-  return 'Unable to access your microphone. Please check your audio device settings.';
+  return {
+    message: 'Unable to access your microphone. Please check your audio device settings.',
+    isPermissionOrEmbedBlocked: false,
+  };
 }
 
 function mapSessionEndReason(reason?: string): string | null {
@@ -55,11 +80,17 @@ function mapSessionEndReason(reason?: string): string | null {
   }
 }
 
-export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) => {
+export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({
+  onBackToChat,
+  embedded = false,
+  fullAppUrl = FULL_APP_URL,
+}) => {
+  const voiceApi = embedded ? publicApi : api;
   const [statusInfo, setStatusInfo] = useState<VoiceStatusResponse | null>(null);
   const [statusLoading, setStatusLoading] = useState(true);
   const [sessionState, setSessionState] = useState<VoiceSessionState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showFullAppFallback, setShowFullAppFallback] = useState(false);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
@@ -109,7 +140,7 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) =>
   useEffect(() => {
     isMountedRef.current = true;
     let active = true;
-    api
+    voiceApi
       .getVoiceStatus()
       .then((data) => {
         if (!active) return;
@@ -124,12 +155,18 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) =>
         if (active) setStatusLoading(false);
       });
 
+    const handlePageHide = () => {
+      cleanupSession('disconnected');
+    };
+    window.addEventListener('pagehide', handlePageHide);
+
     return () => {
       active = false;
       isMountedRef.current = false;
+      window.removeEventListener('pagehide', handlePageHide);
       cleanupSession('disconnected');
     };
-  }, [cleanupSession]);
+  }, [cleanupSession, voiceApi]);
 
   const startOutputMeter = useCallback(() => {
     if (levelRafRef.current) cancelAnimationFrame(levelRafRef.current);
@@ -145,12 +182,23 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) =>
 
   const handleStartSession = async () => {
     setErrorMessage(null);
+    setShowFullAppFallback(false);
     setNoticeMessage(null);
     setCaptionText(null);
 
-    if (!isVoiceAudioSupported()) {
+    if (typeof window !== 'undefined' && window.isSecureContext === false) {
+      const mapped = mapMicrophoneError(new Error('INSECURE_CONTEXT'), embedded);
       setSessionState('error');
-      setErrorMessage('Your browser does not support Web Audio microphone capture.');
+      setErrorMessage(mapped.message);
+      setShowFullAppFallback(embedded && mapped.isPermissionOrEmbedBlocked);
+      return;
+    }
+
+    if (!isVoiceAudioSupported()) {
+      const mapped = mapMicrophoneError(new Error('UNSUPPORTED_BROWSER'), embedded);
+      setSessionState('error');
+      setErrorMessage(mapped.message);
+      setShowFullAppFallback(embedded && mapped.isPermissionOrEmbedBlocked);
       return;
     }
 
@@ -188,12 +236,14 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) =>
       await engine.startCapture();
     } catch (err) {
       cleanupSession('error');
-      setErrorMessage(mapMicrophoneError(err));
+      const mapped = mapMicrophoneError(err, embedded);
+      setErrorMessage(mapped.message);
+      setShowFullAppFallback(embedded && mapped.isPermissionOrEmbedBlocked);
       return;
     }
 
     setSessionState('connecting');
-    const ws = new WebSocket(api.getVoiceWsUrl());
+    const ws = new WebSocket(voiceApi.getVoiceWsUrl());
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -372,7 +422,8 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) =>
           </p>
           {isSessionActive && (
             <p className="text-[11px] text-[var(--text-muted)]">
-              {activeModel} &bull; {isMuted ? 'Microphone muted' : 'Speak naturally or interrupt anytime'}
+              {embedded ? '' : `${activeModel} \u2022 `}
+              {isMuted ? 'Microphone muted' : 'Speak naturally or interrupt anytime'}
             </p>
           )}
         </div>
@@ -397,7 +448,20 @@ export const LiveVoiceView: React.FC<LiveVoiceViewProps> = ({ onBackToChat }) =>
             className="glass-panel px-4 py-3 max-w-md w-full border-red-500/40 bg-red-950/25 text-xs text-red-200 flex items-start gap-2.5 text-left"
           >
             <AlertCircle size={16} className="shrink-0 text-red-400 mt-0.5" />
-            <span>{errorMessage}</span>
+            <div className="space-y-2 flex-1">
+              <p>{errorMessage}</p>
+              {showFullAppFallback && (
+                <a
+                  href={fullAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)] hover:underline"
+                >
+                  <span>Open Full AyushLM</span>
+                  <ExternalLink size={12} />
+                </a>
+              )}
+            </div>
           </div>
         )}
 

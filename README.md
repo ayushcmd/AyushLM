@@ -72,6 +72,7 @@ Visitors, recruiters, and collaborators frequently ask questions across portfoli
 | Surface | URL | Purpose |
 | :--- | :--- | :--- |
 | **Public Web App** | [https://ayushlm.pages.dev](https://ayushlm.pages.dev) | Public chat & Blue Glass experience |
+| **Embedded Mode** | [https://ayushlm.pages.dev/embed](https://ayushlm.pages.dev/embed) | Public-only iframe chat & Live Voice (`/embed`) |
 | **Owner Studio** | [https://ayushlm.pages.dev/studio](https://ayushlm.pages.dev/studio) | PBKDF2-protected admin control plane |
 | **Central API Gateway** | `https://ayushlm-api.ayushcmd08.workers.dev` | OpenAI-compatible Hono Worker |
 | **Same-Origin Proxy** | `https://ayushlm.pages.dev/api` | Cloudflare Pages Service Binding (`AYUSHLM_API`) |
@@ -232,6 +233,7 @@ flowchart LR
 ## 13. Developer API & Portfolio Integration
 
 - **Canonical Endpoint:** `POST /v1/chat/completions` (`model: "ayushlm-v1"`, JSON & SSE streaming).
+- **Secure Iframe Embedding (`/embed`):** [docs/developers/embedding.md](docs/developers/embedding.md) documents the public-only `/embed` route for `https://www.ayushcmd.me/ai` (`frame-ancestors`, `allow="microphone"`, `?theme=` / validated `postMessage` theme sync, and conversation isolation).
 - **Guides & Examples:** [docs/developers/README.md](docs/developers/README.md), [integrations/widget/ayushlm-widget.js](integrations/widget/ayushlm-widget.js), and proxy templates in [integrations/examples/](integrations/examples/).
 - **Portfolio Integration (`ayushcmd/portfolio`):** Ready for server-side proxy integration via `AYUSHLM_API_BASE_URL`, `AYUSHLM_API_KEY` (`public:read` scope), and `AYUSHLM_MODEL=ayushlm-v1`.
 

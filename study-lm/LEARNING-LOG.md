@@ -1,5 +1,13 @@
 # Learning Log — Chronological Study Record
 
+## Entry 2026-12-01: Secure cross-origin iframe embedding, CSP frame-ancestors, and boundary isolation
+
+1. **Server-Boundary Privilege Isolation vs. UI Hiding:** Hiding login/Studio controls in client React state is insufficient if the embedded app shares an origin (`ayushlm.pages.dev`) where an authenticated owner holds an `HttpOnly` session cookie. Enforcing public-only scope requires stripping `Cookie`/`Authorization` at the Pages Proxy (`/api/v1/public/chat/completions`, `/api/v1/public/voice/*`), forcing `public` caller context inside Gateway `authMiddleware` before rate limiting, and setting `credentials: 'omit'` on the client.
+2. **Document Framing Control (`frame-ancestors` vs `X-Frame-Options`):** Standalone, `/login`, and `/studio/*` routes must return `Content-Security-Policy: frame-ancestors 'none'` and `X-Frame-Options: DENY`, whereas `/embed` omits `X-Frame-Options` and sets `frame-ancestors https://www.ayushcmd.me https://ayushcmd.me` plus `Permissions-Policy: microphone=(self)` so delegated `<iframe allow="microphone">` capture works across approved origins without exposing privileged routes to clickjacking or wildcard framing.
+3. **Validated Cross-Origin `postMessage` & Ephemeral Storage:** Dynamic theme sync validates exact approved `event.origin`, `event.source === window.parent`, and strict payload schema (`{ type: 'ayushlm:theme', theme }`). Embedded chat avoids IndexedDB (`ayushlm_chat_v1`) so third-party iframe storage blocking cannot crash the app and owner/guest history never leaks into the frame.
+
+---
+
 ## Entry 2026-11-30: CI-gated edge deployment and cumulative change detection
 
 GitHub `workflow_run` can start deployment only after a successful main-push CI run. The deployment job must still verify the run's head SHA, check out that exact commit and reject it if main advanced while it waited for the shared production slot. Per-target GitHub Deployment statuses form a durable successful-SHA ledger; diffing each target from its own last successful SHA includes skipped commits and failed attempts. Cloudflare Worker rollback uses a version ID; Pages rollback uses the production deployment API. Recovery restores Pages before Worker so a failed Pages rollback does not deliberately create an incompatible pair. These failure paths were exercised with controlled mocks; live rollback remains untested.

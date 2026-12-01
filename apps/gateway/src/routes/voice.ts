@@ -18,6 +18,11 @@ export const VOICE_DISCLOSURE_TEXT =
   'AyushLM Live uses Google Gemini Free Tier to process your voice and relevant public knowledge. Under Google Free Tier terms, submitted audio and context may be used by Google to improve its products. Please avoid sharing sensitive or private information.';
 
 function getVisitorKey(c: any): string {
+  if (c.req?.path?.startsWith('/v1/public/')) {
+    const rawIp = c.req.header('cf-connecting-ip') || c.req.header('x-forwarded-for') || '127.0.0.1';
+    const digest = createHash('sha256').update(rawIp, 'utf8').digest('hex').slice(0, 16);
+    return `ip:${digest}`;
+  }
   const auth = c.get('authContext');
   if (auth?.type === 'owner') return `owner:${auth.id}`;
   if (auth?.type === 'apikey') return `key:${auth.id}`;

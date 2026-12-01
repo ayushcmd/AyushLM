@@ -19,13 +19,31 @@ declare module 'hono' {
 
 const keyService = new ApiKeyService();
 
+const FORCED_PUBLIC_PATHS = new Set([
+  '/v1/public/chat/completions',
+  '/v1/public/voice/status',
+  '/v1/public/voice/ws',
+]);
+
 /**
  * Authentication middleware that identifies callers:
- * 1. Owner Session (Cookie `ayushlm_session` or Bearer `ayush_sess_...`)
- * 2. API Key (Bearer `aylm_...`)
- * 3. Public Visitor (Unauthenticated anonymous caller)
+ * 1. Public-Only Endpoints (forced anonymous public scope; never inherits owner auth)
+ * 2. Owner Session (Cookie `ayushlm_session` or Bearer `ayush_sess_...`)
+ * 3. API Key (Bearer `aylm_...`)
+ * 4. Public Visitor (Unauthenticated anonymous caller)
  */
 export const authMiddleware = createMiddleware<{ Bindings: Env }>(async (c, next) => {
+  if (FORCED_PUBLIC_PATHS.has(c.req.path)) {
+    c.set('authContext', {
+      type: 'public',
+      id: 'public_visitor',
+      name: 'Public Visitor',
+      scopes: ['public:read'],
+      rateLimitRpm: 20,
+    });
+    return next();
+  }
+
   const authHeader = c.req.header('Authorization');
   const cookieHeader = c.req.header('Cookie') || '';
 

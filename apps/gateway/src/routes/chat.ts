@@ -1,5 +1,5 @@
 import { getOrUpdateRegistry } from '../inference/runtime.js';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -117,8 +117,11 @@ chatRouter.get('/models', async (c) => {
   });
 });
 
-// 2. POST /v1/chat/completions (OpenAI Compatible — Hybrid Multi-Provider Engine + Streaming)
-chatRouter.post('/chat/completions', async (c) => {
+// 2. POST /v1/chat/completions & POST /v1/public/chat/completions
+async function handleChatCompletion(
+  c: Context<{ Bindings: Env }>,
+  options: { forcePublic?: boolean } = {}
+) {
   const body = await c.req.json().catch(() => null);
   const parseResult = ChatCompletionRequestSchema.safeParse(body);
 
@@ -154,7 +157,9 @@ chatRouter.post('/chat/completions', async (c) => {
 
   const requestStartMs = Date.now();
   const auth = c.get('authContext');
-  const isOwnerMode = auth.type === 'owner' || auth.scopes.includes('private:read');
+  const isOwnerMode = options.forcePublic
+    ? false
+    : auth.type === 'owner' || auth.scopes.includes('private:read');
   const allowedVisibility: Visibility[] = isOwnerMode ? ['public', 'private'] : ['public'];
 
   const dbAdapter = createDbAdapter(c.env.DB);
@@ -519,7 +524,10 @@ chatRouter.post('/chat/completions', async (c) => {
       503
     );
   }
-});
+}
+
+chatRouter.post('/chat/completions', (c) => handleChatCompletion(c, { forcePublic: false }));
+chatRouter.post('/public/chat/completions', (c) => handleChatCompletion(c, { forcePublic: true }));
 
 // 3. POST /v1/public/chat (Simplified Public Endpoint sharing Unified Multi-Provider Engine)
 chatRouter.post('/public/chat', async (c) => {
