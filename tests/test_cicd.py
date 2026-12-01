@@ -169,12 +169,20 @@ class DeploymentPolicyTests(unittest.TestCase):
             cicd.verify_worker_bindings("new-ver")
 
     def test_expected_worker_contracts_reads_git_baseline_and_recovery_validates_previous(self):
-        contracts = cicd_policy.expected_worker_contracts("main", ROOT)
+        legacy_toml = (
+            '[env.production]\nname = "ayushlm-api"\n[env.production.vars]\n'
+            + "\n".join(f'{k} = "{v}"' for k, v in cicd_policy.LEGACY_TRANSITION_VARS.items())
+            + "\n"
+        )
+        fake_proc = unittest.mock.Mock(returncode=0, stdout=legacy_toml)
+        with patch.object(cicd_policy.subprocess, "run", return_value=fake_proc):
+            contracts = cicd_policy.expected_worker_contracts("a" * 40, ROOT)
         self.assertEqual(len(contracts), 1)
         baseline_vars, require_ai = contracts[0]
         self.assertFalse(require_ai)
         self.assertEqual(baseline_vars["GROQ_MODEL"], "openai/gpt-oss-20b")
         self.assertEqual(baseline_vars["INFERENCE_ROUTING"], "prefer_groq")
+        self.assertEqual(len(cicd_policy.expected_worker_contracts(None, ROOT)), 2)
 
         legacy_vars_lines = "\n".join(f'{k} = "{v}"' for k, v in cicd_policy.LEGACY_TRANSITION_VARS.items())
         legacy_output = (
