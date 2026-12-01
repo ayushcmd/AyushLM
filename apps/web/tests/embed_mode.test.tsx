@@ -10,7 +10,12 @@ import {
   applySecurityHeaders,
   resolveAllowedFrameAncestors,
 } from '../functions/_middleware';
-import { validateThemePostMessage, parseValidatedThemeParam } from '../src/utils/embed';
+import {
+  validateThemePostMessage,
+  parseValidatedThemeParam,
+  normalizeEmbedTheme,
+  resolveEmbedPalette,
+} from '../src/utils/embed';
 
 async function flush(ms = 25) {
   await act(async () => {
@@ -1147,6 +1152,205 @@ describe('Embedded Chat & Live Voice Mode (/embed)', () => {
 
     expect(container.textContent).toContain('Talk Naturally with AyushLM');
     expect(getUserMediaSpy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  it('supports all seven portfolio theme identifiers, aliases, and live switching without disrupting active voice or chat', async () => {
+    expect(normalizeEmbedTheme('dark')).toBe('dark');
+    expect(normalizeEmbedTheme('light')).toBe('light');
+    expect(normalizeEmbedTheme('neural')).toBe('neural');
+    expect(normalizeEmbedTheme('GREEN')).toBe('neural');
+    expect(normalizeEmbedTheme('matrix')).toBe('matrix');
+    expect(normalizeEmbedTheme('times')).toBe('times');
+    expect(normalizeEmbedTheme('newspaper')).toBe('times');
+    expect(normalizeEmbedTheme('doom')).toBe('doom');
+    expect(normalizeEmbedTheme('batman')).toBe('batman');
+    expect(normalizeEmbedTheme('system')).toBe('system');
+    expect(normalizeEmbedTheme('javascript:alert(1)')).toBeNull();
+    expect(normalizeEmbedTheme('unknown-theme')).toBeNull();
+
+    expect(resolveEmbedPalette('neural', true)).toBe('green');
+    expect(resolveEmbedPalette('doom', true)).toBe('green');
+    expect(resolveEmbedPalette('matrix', true)).toBe('red');
+    expect(resolveEmbedPalette('batman', true)).toBe('red');
+    expect(resolveEmbedPalette('times', true)).toBe('times');
+    expect(resolveEmbedPalette('system', true)).toBe('dark');
+    expect(resolveEmbedPalette('system', false)).toBe('light');
+
+    window.history.replaceState({}, '', '/embed?theme=newspaper');
+
+    const trackStopSpy = vi.fn();
+    const getUserMediaSpy = vi.fn().mockResolvedValue({
+      getAudioTracks: () => [{ enabled: true, stop: trackStopSpy }],
+      getTracks: () => [{ stop: trackStopSpy }],
+    });
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaSpy },
+    });
+    (window as any).AudioContext = vi.fn().mockImplementation(() => ({
+      state: 'running',
+      sampleRate: 16000,
+      currentTime: 0,
+      destination: {},
+      resume: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
+      createScriptProcessor: () => ({ connect: vi.fn(), disconnect: vi.fn(), onaudioprocess: null }),
+      createAnalyser: () => ({
+        fftSize: 256,
+        frequencyBinCount: 128,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        getByteTimeDomainData: vi.fn(),
+      }),
+      createBuffer: () => ({ duration: 0.5, getChannelData: () => new Float32Array(12000) }),
+      createBufferSource: () => ({
+        buffer: null,
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        start: vi.fn(),
+        stop: vi.fn(),
+        onended: null,
+      }),
+    }));
+
+    const wsInstances: any[] = [];
+    class MockSocket {
+      sent: string[] = [];
+      readyState = 1;
+      onopen?: (ev: any) => void;
+      onmessage?: (ev: any) => void;
+      onclose?: (ev: any) => void;
+      close = vi.fn();
+      constructor(public url: string) {
+        wsInstances.push(this);
+      }
+      send(data: string) {
+        this.sent.push(data);
+      }
+    }
+    vi.stubGlobal('WebSocket', MockSocket as any);
+
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes('/v1/public/voice/status')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({ enabled: true, provider: 'gemini', model: 'gemini-3.8-live', eligible: true }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: 'Adaptive theme preserved reply.' } }] }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<App />);
+    });
+    await flush();
+
+    // Initial `?theme=newspaper` resolves to Times editorial cream palette (light mode)
+    expect(document.documentElement.getAttribute('data-embed-palette')).toBe('times');
+    expect(container.querySelector('.chat-shell-embed')?.getAttribute('data-embed-palette')).toBe('times');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+
+    // Start Live Voice + complete spoken intro
+    const enableBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Enable Voice')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      enableBtn.click();
+    });
+    await flush();
+
+    await act(async () => {
+      wsInstances[0].onopen?.({});
+      wsInstances[0].onmessage?.({ data: JSON.stringify({ type: 'session_ready', model: 'gemini-3.8-live' }) });
+    });
+    await flush();
+    const pcmB64 = btoa(String.fromCharCode(0, 0, 12, 0));
+    await act(async () => {
+      wsInstances[0].onmessage?.({ data: JSON.stringify({ type: 'audio', data: pcmB64 }) });
+    });
+
+    // Send a typed message as well so active chat + voice coexist
+    const textarea = container.querySelector('textarea[aria-label="Message"]') as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+      setter.call(textarea, 'Tell me about Ayush');
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      (container.querySelector('button[aria-label="Send message"]') as HTMLButtonElement).click();
+    });
+    await flush();
+    expect(container.textContent).toContain('Adaptive theme preserved reply.');
+
+    // Switch live across all portfolio themes via approved postMessage
+    const expectations: Array<[string, string, boolean]> = [
+      ['neural', 'green', true],
+      ['doom', 'green', true],
+      ['matrix', 'red', true],
+      ['batman', 'red', true],
+      ['times', 'times', false],
+      ['light', 'light', false],
+      ['dark', 'dark', true],
+    ];
+
+    for (const [incomingTheme, expectedPalette, expectedDarkClass] of expectations) {
+      await act(async () => {
+        window.dispatchEvent(
+          new MessageEvent('message', {
+            origin: 'https://www.ayushcmd.me',
+            source: window.parent,
+            data: { type: 'ayushlm:theme', theme: incomingTheme },
+          })
+        );
+      });
+      expect(document.documentElement.getAttribute('data-embed-palette')).toBe(expectedPalette);
+      expect(container.querySelector('[data-embed-glass-bg]')?.getAttribute('data-embed-glass-bg')).toBe(expectedPalette);
+      expect(container.querySelector('[data-voice-orb-palette]')?.getAttribute('data-voice-orb-palette')).toBe(expectedPalette);
+      expect(document.documentElement.classList.contains('dark')).toBe(expectedDarkClass);
+    }
+
+    // Invalid theme values and untrusted origins are ignored
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: 'https://www.ayushcmd.me',
+          source: window.parent,
+          data: { type: 'ayushlm:theme', theme: 'malicious-css' },
+        })
+      );
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: 'https://evil.example',
+          source: window.parent,
+          data: { type: 'ayushlm:theme', theme: 'matrix' },
+        })
+      );
+    });
+    expect(document.documentElement.getAttribute('data-embed-palette')).toBe('dark');
+
+    // Existing conversation, single WebSocket, mic permission, and single intro remained intact!
+    expect(container.textContent).toContain('Adaptive theme preserved reply.');
+    expect(wsInstances).toHaveLength(1);
+    expect(wsInstances[0].close).not.toHaveBeenCalled();
+    expect(getUserMediaSpy).toHaveBeenCalledTimes(1);
+    expect(wsInstances[0].sent.map((s: string) => JSON.parse(s)).filter((m: any) => m.type === 'intro')).toHaveLength(1);
 
     await act(async () => {
       root.unmount();

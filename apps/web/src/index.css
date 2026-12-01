@@ -25,6 +25,12 @@
   --send-bottom: #5481a5;
   --send-ink: #0b2030;
   --code-bg: #15202a;
+  --code-text: #e5e5e5;
+  --code-inline-bg: #262626;
+  --code-inline-text: #e5e5e5;
+  --code-inline-border: rgb(64 64 64 / 60%);
+  --user-avatar-bg: #404040;
+  --user-avatar-ink: #ffffff;
 }
 
 html:not(.dark) {
@@ -45,6 +51,11 @@ html:not(.dark) {
   --text-muted: #536a7b;
   --accent: #365f80;
   --focus: #22638f;
+  --code-bg: #eef4f7;
+  --code-text: #182b3a;
+  --code-inline-bg: #e2ebf0;
+  --code-inline-text: #182b3a;
+  --code-inline-border: rgb(80 112 137 / 28%);
 }
 
 body {
@@ -101,18 +112,30 @@ body {
   --text-secondary: #a0b1b7;
   --text-muted: #7b9098;
   --accent: #78b8c0;
+  --accent-halo: rgb(120 184 192 / 24%);
   --focus: #86cad2;
   --send-top: #92ced5;
   --send-bottom: #58939b;
   --send-ink: #041317;
   --code-bg: #081317;
+  --code-text: #dceaf0;
+  --code-inline-bg: #0f2026;
+  --code-inline-text: #d7ebf0;
+  --code-inline-border: rgb(120 184 192 / 24%);
+  --user-avatar-bg: #163038;
+  --user-avatar-ink: #e5ecee;
+  --frame-bg: rgb(6 15 19 / 94%);
+  --frame-glow-top: rgb(120 184 192 / 7%);
+  --frame-glow-bottom: rgb(120 184 192 / 4%);
+  --frame-edge-top: rgb(188 235 240 / 15%);
+  --frame-edge-bottom: rgb(120 184 192 / 7%);
   padding: clamp(6px, 1.4vw, 16px);
   gap: 0;
   background-color: var(--bg-primary);
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgb(120 184 192 / 6%), transparent 55%);
+  background-image: radial-gradient(ellipse at 50% 0%, var(--atmosphere), transparent 55%);
 }
-html:not(.dark) .chat-shell-embed {
+.chat-shell-embed[data-embed-palette='light'] {
+  color-scheme: light;
   --bg-primary: #eaf2f3;
   --bg-surface: #f7fbfc;
   --bg-surface-hover: #dfecef;
@@ -129,55 +152,154 @@ html:not(.dark) .chat-shell-embed {
   --text-secondary: #3b575f;
   --text-muted: #56727a;
   --accent: #2c747e;
+  --accent-halo: rgb(120 184 192 / 28%);
   --focus: #276c76;
   --send-top: #6eb3bc;
   --send-bottom: #387982;
   --send-ink: #ffffff;
-  --code-bg: #eff6f7;
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgb(120 184 192 / 14%), transparent 60%);
+  --code-bg: #eef5f6;
+  --code-text: #0f2328;
+  --code-inline-bg: #dfecef;
+  --code-inline-text: #0f2328;
+  --code-inline-border: rgb(54 114 124 / 24%);
+  --user-avatar-bg: #2c747e;
+  --user-avatar-ink: #ffffff;
+  --frame-bg: rgb(245 250 251 / 90%);
+  --frame-glow-top: rgb(120 184 192 / 14%);
+  --frame-glow-bottom: rgb(120 184 192 / 8%);
+  --frame-edge-top: rgb(255 255 255 / 95%);
+  --frame-edge-bottom: rgb(54 114 124 / 10%);
+}
+.chat-shell-embed[data-embed-palette='green'] {
+  color-scheme: dark;
+  --bg-primary: #020805;
+  --bg-surface: #07150d;
+  --bg-surface-hover: #0e2418;
+  --bg-glass: rgb(6 20 12 / 64%);
+  --bg-glass-strong: rgb(4 14 8 / 95%);
+  --border-glass: rgb(44 212 126 / 20%);
+  --border-glass-hover: rgb(44 212 126 / 46%);
+  --divider-glass: rgb(44 212 126 / 13%);
+  --highlight: rgb(162 242 198 / 12%);
+  --reflection: rgb(44 212 126 / 9%);
+  --atmosphere: rgb(25 232 121 / 6%);
+  --shadow: rgb(0 8 4 / 54%);
+  --text-primary: #e6f4ec;
+  --text-secondary: #a2bab0;
+  --text-muted: #769182;
+  --accent: #2cd47e;
+  --accent-halo: rgb(44 212 126 / 24%);
+  --focus: #42e08f;
+  --send-top: #5de09a;
+  --send-bottom: #1e9e5c;
+  --send-ink: #03140a;
+  --code-bg: #05110a;
+  --code-text: #d7f0e2;
+  --code-inline-bg: #0a2013;
+  --code-inline-text: #d7f0e2;
+  --code-inline-border: rgb(44 212 126 / 26%);
+  --user-avatar-bg: #154229;
+  --user-avatar-ink: #e6f4ec;
+  --frame-bg: rgb(3 12 7 / 94%);
+  --frame-glow-top: rgb(44 212 126 / 7%);
+  --frame-glow-bottom: rgb(44 212 126 / 4%);
+  --frame-edge-top: rgb(162 242 198 / 14%);
+  --frame-edge-bottom: rgb(44 212 126 / 7%);
+}
+.chat-shell-embed[data-embed-palette='red'] {
+  color-scheme: dark;
+  --bg-primary: #060304;
+  --bg-surface: #14080a;
+  --bg-surface-hover: #210e12;
+  --bg-glass: rgb(18 7 10 / 66%);
+  --bg-glass-strong: rgb(12 5 7 / 96%);
+  --border-glass: rgb(224 60 74 / 22%);
+  --border-glass-hover: rgb(232 82 95 / 48%);
+  --divider-glass: rgb(224 60 74 / 13%);
+  --highlight: rgb(255 186 194 / 11%);
+  --reflection: rgb(220 42 58 / 9%);
+  --atmosphere: rgb(220 31 44 / 7%);
+  --shadow: rgb(10 2 4 / 58%);
+  --text-primary: #f4ecee;
+  --text-secondary: #ba9fa4;
+  --text-muted: #8a6f75;
+  --accent: #e03e4c;
+  --accent-halo: rgb(224 62 76 / 24%);
+  --focus: #ed5a67;
+  --send-top: #ec606c;
+  --send-bottom: #a81f2b;
+  --send-ink: #ffffff;
+  --code-bg: #110507;
+  --code-text: #f2dfe2;
+  --code-inline-bg: #220b10;
+  --code-inline-text: #f2dfe2;
+  --code-inline-border: rgb(224 60 74 / 28%);
+  --user-avatar-bg: #4a131a;
+  --user-avatar-ink: #ffffff;
+  --frame-bg: rgb(10 4 6 / 95%);
+  --frame-glow-top: rgb(224 62 76 / 7%);
+  --frame-glow-bottom: rgb(224 62 76 / 4%);
+  --frame-edge-top: rgb(255 186 194 / 13%);
+  --frame-edge-bottom: rgb(224 62 76 / 8%);
+}
+.chat-shell-embed[data-embed-palette='times'] {
+  color-scheme: light;
+  --bg-primary: #f4efe4;
+  --bg-surface: #ebe4d5;
+  --bg-surface-hover: #e2d9c6;
+  --bg-glass: rgb(249 244 233 / 82%);
+  --bg-glass-strong: rgb(246 240 227 / 97%);
+  --border-glass: rgb(38 35 31 / 20%);
+  --border-glass-hover: rgb(38 35 31 / 46%);
+  --divider-glass: rgb(38 35 31 / 13%);
+  --highlight: rgb(255 251 242 / 86%);
+  --reflection: rgb(90 80 65 / 7%);
+  --atmosphere: rgb(90 80 65 / 8%);
+  --shadow: rgb(42 36 26 / 9%);
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a443b;
+  --text-muted: #696154;
+  --accent: #26231f;
+  --accent-halo: rgb(74 68 59 / 20%);
+  --focus: #1a1a1a;
+  --send-top: #3c3731;
+  --send-bottom: #1e1b18;
+  --send-ink: #f4efe4;
+  --code-bg: #e7dfd0;
+  --code-text: #1a1a1a;
+  --code-inline-bg: #e5dccb;
+  --code-inline-text: #1a1a1a;
+  --code-inline-border: rgb(38 35 31 / 22%);
+  --user-avatar-bg: #26231f;
+  --user-avatar-ink: #f4efe4;
+  --frame-bg: rgb(247 242 231 / 94%);
+  --frame-glow-top: rgb(90 80 65 / 7%);
+  --frame-glow-bottom: rgb(90 80 65 / 5%);
+  --frame-edge-top: rgb(255 252 246 / 92%);
+  --frame-edge-bottom: rgb(38 35 31 / 12%);
 }
 .embed-glass-frame {
   border-radius: clamp(18px, 2.2vw, 26px);
-  background-color: rgb(6 15 19 / 94%);
+  background-color: var(--frame-bg);
   background-image:
-    radial-gradient(ellipse 75% 42% at 50% 0%, rgb(120 184 192 / 7%), transparent 65%),
-    radial-gradient(ellipse 65% 40% at 50% 100%, rgb(120 184 192 / 4%), transparent 70%);
+    radial-gradient(ellipse 75% 42% at 50% 0%, var(--frame-glow-top), transparent 65%),
+    radial-gradient(ellipse 65% 40% at 50% 100%, var(--frame-glow-bottom), transparent 70%);
   border: 1px solid var(--border-glass);
   box-shadow:
-    inset 0 1px 0 rgb(188 235 240 / 15%),
-    inset 0 -1px 0 rgb(120 184 192 / 7%),
-    inset 1px 0 0 rgb(120 184 192 / 5%),
-    inset -1px 0 0 rgb(120 184 192 / 5%),
-    0 20px 50px rgb(0 7 10 / 55%);
-}
-html:not(.dark) .embed-glass-frame {
-  background-color: rgb(245 250 251 / 90%);
-  background-image:
-    radial-gradient(ellipse 75% 42% at 50% 0%, rgb(120 184 192 / 14%), transparent 65%),
-    radial-gradient(ellipse 65% 40% at 50% 100%, rgb(120 184 192 / 8%), transparent 70%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 95%),
-    inset 0 -1px 0 rgb(54 114 124 / 10%),
-    0 18px 42px rgb(24 58 64 / 9%);
+    inset 0 1px 0 var(--frame-edge-top),
+    inset 0 -1px 0 var(--frame-edge-bottom),
+    0 20px 50px var(--shadow);
 }
 .chat-shell-embed .glass-panel,
 .chat-shell-embed .glass-card,
 .chat-shell-embed .glass-composer {
   background-image:
     radial-gradient(ellipse at 86% 120%, var(--reflection), transparent 46%),
-    linear-gradient(160deg, rgb(186 232 238 / 5%), transparent 34%, transparent 78%, var(--reflection));
+    linear-gradient(160deg, var(--highlight), transparent 36%, transparent 78%, var(--reflection));
   box-shadow:
     inset 0 1px 0 var(--highlight),
-    inset 0 -1px 0 rgb(120 184 192 / 5%),
+    inset 0 -1px 0 var(--divider-glass),
     0 6px 20px var(--shadow);
-}
-html:not(.dark) .chat-shell-embed .glass-panel,
-html:not(.dark) .chat-shell-embed .glass-card,
-html:not(.dark) .chat-shell-embed .glass-composer {
-  background-image:
-    radial-gradient(ellipse at 86% 120%, rgb(120 184 192 / 10%), transparent 48%),
-    linear-gradient(160deg, rgb(255 255 255 / 72%), transparent 45%);
 }
 .chat-shell-embed .composer-wrap {
   width: min(94%, 52rem);
@@ -186,7 +308,7 @@ html:not(.dark) .chat-shell-embed .glass-composer {
 .chat-shell-embed .glass-composer {
   padding: 11px clamp(14px, 2vw, 22px) 9px;
   border-radius: 22px;
-  border-color: rgb(120 184 192 / 22%);
+  border-color: var(--border-glass);
 }
 .chat-shell-embed .glass-composer:focus-within {
   border-color: var(--focus);
@@ -195,7 +317,7 @@ html:not(.dark) .chat-shell-embed .glass-composer {
 .chat-shell-embed .composer-action {
   width: 36px;
   height: 36px;
-  border-color: rgb(154 214 221 / 38%);
+  border-color: var(--border-glass-hover);
 }
 .chat-shell-embed .composer-action:hover:not(:disabled) {
   filter: brightness(1.07);
@@ -229,22 +351,19 @@ html:not(.dark) .chat-shell-embed .glass-composer {
   position: absolute;
   inset: -16px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgb(120 184 192 / 24%), transparent 68%);
+  background: radial-gradient(circle, var(--accent-halo), transparent 68%);
   pointer-events: none;
-}
-html:not(.dark) .embed-logo-wrap::before {
-  background: radial-gradient(circle, rgb(120 184 192 / 28%), transparent 68%);
 }
 .embed-logo-img {
   position: relative;
   height: clamp(46px, 8.2dvh, 72px);
   width: auto;
-  filter: drop-shadow(0 0 14px rgb(120 184 192 / 22%));
+  filter: drop-shadow(0 0 14px var(--accent-halo));
 }
 .embed-suggestion {
   padding: clamp(11px, 1.6vh, 15px) clamp(14px, 1.8vw, 18px);
   border-radius: 16px;
-  border-color: rgb(120 184 192 / 19%);
+  border-color: var(--border-glass);
 }
 .embed-suggestion:hover {
   border-color: var(--border-glass-hover);
@@ -252,7 +371,7 @@ html:not(.dark) .embed-logo-wrap::before {
 }
 .embed-control-pill {
   background-color: var(--bg-glass);
-  border: 1px solid rgb(120 184 192 / 22%);
+  border: 1px solid var(--border-glass);
   color: var(--text-secondary);
   box-shadow: inset 0 1px 0 var(--highlight);
   transition: background-color 160ms, border-color 160ms, color 160ms;

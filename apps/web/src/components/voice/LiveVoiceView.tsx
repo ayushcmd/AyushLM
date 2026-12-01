@@ -251,7 +251,9 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
   onRequestVoiceStart,
 }) => {
   const logoRef = useRef<HTMLImageElement>(null);
-  const { animatedBackground } = useTheme();
+  const { animatedBackground, embedPalette } = useTheme();
+  const particlePalette =
+    embedPalette === 'dark' || embedPalette === 'light' ? 'cyan' : embedPalette;
   const fallbackVoice = useLiveVoice({ embedded: true, deferStatusFetch: true });
   const voice = voiceController ?? fallbackVoice;
 
@@ -418,7 +420,7 @@ const EmbeddedInlineLiveVoiceView: React.FC<LiveVoiceViewProps> = ({
       style={{ position: 'relative', isolation: 'isolate' }}
     >
       {animatedBackground && (
-        <AmbientParticles anchorRef={logoRef} palette="cyan" density="sparse" />
+        <AmbientParticles anchorRef={logoRef} palette={particlePalette} density="sparse" />
       )}
       <div className="embed-welcome-content" style={{ position: 'relative', zIndex: 1 }}>
         <div className="flex flex-col items-center space-y-2">

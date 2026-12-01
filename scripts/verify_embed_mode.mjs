@@ -132,8 +132,19 @@ async function setupApiRoutes(page, requestedUrls) {
   });
 }
 
+const ALL_PORTFOLIO_THEMES = [
+  ['dark', 'dark'],
+  ['light', 'light'],
+  ['neural', 'green'],
+  ['matrix', 'red'],
+  ['times', 'times'],
+  ['doom', 'green'],
+  ['batman', 'red'],
+];
+
 async function run() {
   await mkdir('plan-docs/screenshots/embed', { recursive: true });
+  await mkdir('plan-docs/screenshots/embed/themes', { recursive: true });
   await mkdir('plan-docs/evaluation', { recursive: true });
 
   const viteServer = await preview({
@@ -345,6 +356,68 @@ async function run() {
 
     await frame.getByRole('button', { name: 'End voice session' }).click();
     await page.close();
+
+    // 3. Verify all 7 portfolio themes across desktop (1200x800) & mobile (390x760) + live postMessage switching
+    const themeResults = [];
+    for (const [themeId, expectedPalette] of ALL_PORTFOLIO_THEMES) {
+      for (const [vpLabel, width, height] of [
+        ['desktop', 1200, 800],
+        ['mobile', 390, 760],
+      ]) {
+        const themePage = await context.newPage();
+        await themePage.setViewportSize({ width, height });
+        const themeErrors = [];
+        themePage.on('pageerror', (err) => themeErrors.push(err.message));
+
+        await setupVoiceWsMock(themePage);
+        await setupApiRoutes(themePage);
+        await themePage.goto(`${PARENT_ORIGIN}/?theme=${themeId}&w=${width}&h=${height}`, {
+          waitUntil: 'networkidle',
+        });
+
+        const tFrame = themePage.frameLocator('#ayushlm-frame');
+        await tFrame.getByRole('button', { name: 'Continue with Text' }).click();
+        await tFrame.getByText('Tap to start voice').waitFor();
+
+        const iframeHandle = await themePage.locator('#ayushlm-frame').elementHandle();
+        const childDoc = await iframeHandle.contentFrame();
+        const themeMetrics = await childDoc.evaluate(() => {
+          const shell = document.querySelector('.chat-shell-embed');
+          const style = shell ? getComputedStyle(shell) : null;
+          return {
+            palette: document.documentElement.getAttribute('data-embed-palette'),
+            bgPrimary: style?.getPropertyValue('--bg-primary').trim(),
+            accent: style?.getPropertyValue('--accent').trim(),
+            computedBg: shell ? getComputedStyle(shell).backgroundColor : '',
+            overflow: document.documentElement.scrollWidth > window.innerWidth,
+            hasNavbar: Boolean(document.querySelector('header')),
+          };
+        });
+
+        if (
+          themeMetrics.palette !== expectedPalette ||
+          themeMetrics.overflow ||
+          themeMetrics.hasNavbar ||
+          themeErrors.length > 0
+        ) {
+          throw new Error(
+            `Theme check failed for ${themeId} (${vpLabel}): ${JSON.stringify({ themeMetrics, themeErrors })}`
+          );
+        }
+
+        // Explicitly ensure Times is cream newspaper (not plain white)
+        if (themeId === 'times' && themeMetrics.computedBg === 'rgb(255, 255, 255)') {
+          throw new Error(`Times theme rendered plain white instead of cream newspaper`);
+        }
+
+        const shotPath = `plan-docs/screenshots/embed/themes/${themeId}-${vpLabel}.png`;
+        await themePage.screenshot({ path: shotPath });
+        summary.screenshots.push(shotPath);
+        themeResults.push({ themeId, vpLabel, ...themeMetrics });
+        await themePage.close();
+      }
+    }
+    summary.portfolioThemesVerified = themeResults;
 
     if (errors.length > 0) {
       throw new Error(`Page errors during embed harness: ${errors.join('; ')}`);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ChatProvider, useChat } from './context/ChatContext';
 import { RouterProvider, useRouter } from './router/Router';
@@ -37,6 +37,7 @@ import { StudioSettings } from './components/studio/StudioSettings';
 
 const MainAppContent: React.FC = () => {
   const { path, params, isEmbedded } = useRouter();
+  const { embedPalette } = useTheme();
   const { messages, isStreaming, loadConversation, sendMessage, stopGeneration, newChat } = useChat();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -144,7 +145,10 @@ const MainAppContent: React.FC = () => {
     const hasMessages = messages.length > 0 || isStreaming;
 
     return (
-      <div className="chat-shell chat-shell-embed flex h-screen h-[100dvh] w-full overflow-hidden">
+      <div
+        className="chat-shell chat-shell-embed flex h-screen h-[100dvh] w-full overflow-hidden"
+        data-embed-palette={embedPalette}
+      >
         <div className="embed-glass-frame flex-1 flex flex-col min-w-0 min-h-0 h-full relative overflow-hidden">
           <EmbedGlassBackground />
 
