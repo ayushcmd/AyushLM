@@ -1,3 +1,28 @@
+# Session handoff — Advanced Intelligence, Three-Provider Orchestration & Streaming Markdown Upgrade, 2026-12-01
+
+**THREE-PROVIDER INTELLIGENCE & MARKDOWN UPGRADE VERIFIED — READY FOR OWNER PR REVIEW**
+
+Branch `feat/advanced-intelligence-engine`, branched from `origin/main` (`bd9a43e`).
+
+Completed:
+1. **Three-Provider Text Architecture (+ Unchanged Live Voice):**
+   - Configured Google Gemini (`gemini-3.8-flash` primary for general conversation & reasoning, public KB sharing disabled by default), Groq Cloud (`openai/gpt-oss-120b` primary for owner-approved public personal knowledge synthesis & analysis), and Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash` via native `[ai] binding = "AI"` as independent fallback with ZDR/no-training and public KB disabled by default). Kept `gemini-3.8-live` voice unchanged.
+   - Added `apps/gateway/migrations/0005_three_provider_quotas.sql` (`neurons_used`, provider enable/public-knowledge toggles, `workers_ai_daily_neuron_limit`), verified idempotently on local D1, plus `estimateWorkersAiNeurons` (`5.5/1K` input, `36.364/1K` output) enforcing a 10% headroom safety cap (`9,000` / `10,000` free neurons/day) and optimistic TPM pre-reservation with post-stream usage reconciliation.
+2. **Intelligence, Retrieval & Streaming Guardrail Fixes:**
+   - Added `personal_evaluation`, `secondaryIntents`, `requestedCount`, `requestedFormat: 'table'`, `asksProjectSelectionOrRanking`, `isPlatformArchitectureQuestion`, and `mentionsAyushInHumor` in `intent.ts`; filtered evaluative/formatting/Hinglish tokens in `normalizer.ts`.
+   - Bypassed full 13-project inventory dumps on counted, ranked, comparative, or humorous project queries; scoped `missingAllUngroundedMarkers` so multi-part queries still surface verified records; stripped editorial caveats (`confirm the canonical name`); preserved cross-language multi-turn history; added `[Platform Identity & Architecture Fact]`; removed trailing `.trim()` inside `stripUngroundedBirthplaceClaims()` so SSE prefix flushes preserve heading newlines; added pre-stream deterministic D1 fallback when external TPM quota is transiently exhausted on `ROUTE_C_GROUNDED_RAG`.
+3. **Frontend Markdown, Adaptive Layout & 3-Provider Studio UI:**
+   - Added zero-dependency XSS-safe `apps/web/src/utils/markdown.tsx` (headings, nested ordered/unordered lists, GFM tables with `<br />` cell rendering and horizontal scroll wrappers, blockquotes, horizontal rules, safe `http/https/mailto` links, Copy-enabled streaming code blocks).
+   - Updated `MessageItem.tsx`, `MessageList.tsx`, `index.css` (preserving all 7 Adaptive Glass `/embed` themes plus mobile clearance below the floating New Chat button), and `StudioSystem.tsx` (3-provider cards, neuron meter, latency, remaining capacity, privacy controls).
+4. **Evaluation, Tests, Docs & CI/CD Alignment:**
+   - Updated `scripts/cicd_policy.py` and `scripts/cicd.py` for `[ai]` bindings and `routing_mode: 'auto'`; ran `tests/test_cicd.py` (`32/32` Python OK).
+   - Ran live 21-question + unseen paraphrase local gateway evaluation (`before-after-21q-comparison.json`, `21/21` HTTP 200) and Playwright desktop (`1280x800`) + mobile `/embed?theme=light` (`390x844`) visual checks (`upgraded-desktop-markdown-table.png`).
+   - Authored ADR-028, Report 54 (`54-advanced-intelligence-and-three-provider-upgrade-report.md`), and `study-lm/37-three-provider-orchestration-and-workers-ai/`.
+
+Exact next action: Owner reviews the PR (`feat/advanced-intelligence-engine` -> `main`), checks CI status, merges manually, applies remote D1 migration `0005_three_provider_quotas.sql`, and verifies production `GEMINI_API_KEY` / Cloudflare Workers AI binding behavior after merge. Do not automatically merge, deploy, or publish a release.
+
+---
+
 # Session handoff — Adaptive Glass Embedded Experience, 2026-12-01
 
 **ADAPTIVE GLASS EMBEDDED INTERFACE VERIFIED — READY FOR OWNER REVIEW**

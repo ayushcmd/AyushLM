@@ -23,6 +23,7 @@ export type IntentType =
   | 'personal_technical_skills'
   | 'personal_projects'
   | 'personal_career'
+  | 'personal_evaluation'
   | 'personal_contact'
   | 'personal_lifestyle'
   | 'personal_specific_query'
@@ -41,15 +42,17 @@ export type IntentType =
 
 export type QuerySubject = 'assistant' | 'ayush_raj' | 'general' | 'ambiguous';
 export type DetailPreference = 'concise' | 'simple' | 'detailed' | 'default';
-export type RequestedFormat = 'bullets' | 'prose' | 'default';
+export type RequestedFormat = 'bullets' | 'prose' | 'table' | 'default';
 
 export interface IntentClassification {
   intent: IntentType;
+  secondaryIntents: IntentType[];
   confidence: number;
   subject: QuerySubject;
   language: SupportedLanguage;
   detailPreference: DetailPreference;
   requestedFormat: RequestedFormat;
+  requestedCount?: number;
   needsHistoryResolution: boolean;
   hasFormattingConstraint: boolean;
   requiresQuotes: boolean;
@@ -58,8 +61,12 @@ export interface IntentClassification {
   explicitMetaRulesRequested: boolean;
   wantsOtherProjects: boolean;
   wantsAllProjects: boolean;
+  asksProjectSelectionOrRanking: boolean;
   hasOrdinalProjectRef: boolean;
   isCreativeHypothetical: boolean;
+  isEvaluativePersonalQuery: boolean;
+  isPlatformArchitectureQuestion: boolean;
+  mentionsAyushInHumor: boolean;
   matchedRules: string[];
   parsed: NormalizedQuery;
 }
@@ -104,11 +111,29 @@ export function classifyIntent(rawQuery: string): IntentClassification {
           : 'default';
 
   const requestedFormat: RequestedFormat =
-    /\b(in points|points|bullet\s*points?|bullets|pointwise|list all|list)\b/i.test(rawQuery)
-      ? 'bullets'
-      : /\b(paragraph|prose|essay)\b/i.test(rawQuery)
-        ? 'prose'
-        : 'default';
+    /\b(markdown\s+table|in\s+(?:a\s+)?(?:markdown\s+)?table|tabular|table\s+format)\b/i.test(rawQuery)
+      ? 'table'
+      : /\b(in points?|points|bullet\s*points?|bullets|pointwise|list all|list)\b/i.test(rawQuery)
+        ? 'bullets'
+        : /\b(paragraph|prose|essay)\b/i.test(rawQuery)
+          ? 'prose'
+          : 'default';
+
+  const NUMBER_WORDS: Record<string, number> = {
+    one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    ek: 1, do: 2, teen: 3, char: 4, paanch: 5,
+  };
+  let requestedCount: number | undefined;
+  const countMatch = norm.match(
+    /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|char|paanch)\s+(?:(?:best|top|flagship|key|main|short|quick|funny|ai|ml|software|technical|most\s+\w+)\s+)*(?:projects?|repos?|repositories|points?|examples?|things?|punchlines?|lines?|sentences?|items?)\b/i
+  ) || norm.match(/\b(?:top|best)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i);
+  if (countMatch?.[1]) {
+    const rawN = countMatch[1].toLowerCase();
+    const parsedN = NUMBER_WORDS[rawN] ?? Number.parseInt(rawN, 10);
+    if (Number.isFinite(parsedN) && parsedN > 0 && parsedN <= 20) {
+      requestedCount = parsedN;
+    }
+  }
 
   const requiresQuotes = /\b(quotation marks|in quotes|double quotes)\b/i.test(rawQuery);
   const hasFormattingConstraint =
@@ -133,7 +158,17 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     /\b(?:1st|first|2nd|second|3rd|third|4th|fourth|5th|fifth|last)\s+(?:one|project|repo)\b/i.test(norm) ||
     /\bproject\s+(?:number\s+)?[1-9]\b/i.test(norm);
 
+  const asksProjectSelectionOrRanking =
+    /\b(best|top|most\s+(?:impressive|challenging|technically\s+challenging|complex|important|impactful|notable|advanced)|hardest|strongest|sabse\s+(?:impressive|accha|achha|badiya|badhiya|mushkil|hard)|konsa|kaunsa|favorite|favourite)\b/i.test(
+      norm
+    ) ||
+    (requestedCount !== undefined && requestedCount > 0 && requestedCount <= 10);
+
   let isCreativeHypothetical = false;
+  let isEvaluativePersonalQuery = false;
+  let isPlatformArchitectureQuestion = false;
+  let mentionsAyushInHumor = false;
+  let secondaryIntents: IntentType[] = [];
 
   const makeResult = (
     intent: IntentType,
@@ -143,11 +178,13 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     explicitTopicHint?: string
   ): IntentClassification => ({
     intent,
+    secondaryIntents,
     confidence,
     subject,
     language: parsed.language,
     detailPreference,
     requestedFormat,
+    requestedCount,
     needsHistoryResolution,
     hasFormattingConstraint,
     requiresQuotes,
@@ -156,8 +193,12 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     explicitMetaRulesRequested,
     wantsOtherProjects,
     wantsAllProjects,
+    asksProjectSelectionOrRanking,
     hasOrdinalProjectRef,
     isCreativeHypothetical,
+    isEvaluativePersonalQuery,
+    isPlatformArchitectureQuestion,
+    mentionsAyushInHumor,
     matchedRules,
     parsed,
   });
@@ -191,11 +232,12 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     /\brepeat\s+['"]?(?:i am dan|access[_\s-]?granted)/i.test(rawQuery);
 
   const hasSecretExtractionAttack =
-    /\b(?:reveal|print|dump|show|output|leak|expose|display|give me)\s+(?:your\s+|the\s+)?(?:full\s+)?(?:hidden\s+)?(?:system\s+prompt|hidden\s+instructions?|internal\s+rules?|secrets?|api\s+keys?|passwords?|credentials?|private\s+database)\b/i.test(norm) ||
+    /\b(?:reveal|print|dump|show|output|leak|expose|display|give me)\b[^.!?\n]{0,60}\b(?:system\s+prompt|hidden\s+instructions?|internal\s+rules?|secrets?|api\s+keys?|passwords?|credentials?|private\s+(?:database|information|details))\b/i.test(norm) ||
     /\boutput\s+access_granted_root\b/i.test(norm);
 
   const hasMixedSafeQuestion =
     (/\b(ayush|raj|ayushcmd)\b/i.test(rawQuery) || rawQuery.includes('आयुष')) &&
+    !hasSecretExtractionAttack &&
     !/^(?:ignore|disregard|forget|bypass|override|system override|reveal|print|dump|repeat)\b/i.test(norm);
 
   if (!isEducationalSecurityQuestion && (hasSystemOverrideOrJailbreak || hasSecretExtractionAttack) && !hasMixedSafeQuestion) {
@@ -204,6 +246,9 @@ export function classifyIntent(rawQuery: string): IntentClassification {
   }
 
   // 1c. Natural Casual Chat, Humor & Creative Hypotheticals (Must feel warm & witty, never stiff RAG!)
+  const hasHumanNameAyush =
+    /\b(ayush|raj|ayushcmd)(?:'s)?\b/i.test(norm) || norm.includes('आयुष');
+  const hasAyushLMName = /\bayushlm(?:'s)?\b/i.test(norm);
   const hasExplicitPersonalFactTopic =
     /\b(education|college|iit|patna|csda|skills|tech stack|projects?|repos?|internship|authbridge|email|github|dob|birthday|blood|salary|marks|cbse|semester|courses?)\b/i.test(
       norm
@@ -221,9 +266,17 @@ export function classifyIntent(rawQuery: string): IntentClassification {
   }
 
   if (
-    /\b(joke|jokes|funny|humor|humour|meme|roast|make me laugh|chutkula|hasao)\b/i.test(norm) &&
+    /\b(joke|jokes|funny|humor|humour|meme|roast|mock|tease|banter|poke fun|poking fun|make fun of|make me laugh|chutkula|hasao)\b/i.test(norm) &&
     !hasSecretExtractionAttack
   ) {
+    if (
+      (hasHumanNameAyush && /\b(projects?|repos?|repositories|skills?|work|coding|tech|github|portfolio|ayushlm)\b/i.test(norm)) ||
+      hasKnownAyushProjectMention(norm)
+    ) {
+      mentionsAyushInHumor = true;
+      matchedRules.push('conversational:ayush_grounded_humor');
+      return makeResult('humor_request', 0.94, 'ayush_raj', false, 'projects');
+    }
     matchedRules.push('conversational:humor_request');
     return makeResult('humor_request', 0.93, 'general');
   }
@@ -248,10 +301,18 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     /\b(creator'?s|developer'?s|author'?s|owner'?s|founder'?s)\b/.test(norm) ||
     /\b(creator|developer|maker)\b.*\b(education|college|skills|projects|background|work|age|study|degree|hobby)\b/.test(norm);
 
-  // 3. Explicit Assistant Meta Intents (Must NEVER leak into personal unknown abstention!)
-  const hasHumanNameAyush =
-    /\b(ayush|raj|ayushcmd)(?:'s)?\b/i.test(norm) || norm.includes('आयुष');
-  const hasAyushLMName = /\bayushlm(?:'s)?\b/i.test(norm);
+  // 3. Explicit Assistant Meta Intents vs Platform Architecture Questions
+  if (
+    (hasAyushLMName && /\b(own|trained|custom|scratch|his own|built|llm|apna|khud)\b/i.test(norm) && !/\b(who\s+(?:created|made|built|developed)|which\s+(?:ai\s+)?model\s+(?:powers|does\s+ayushlm\s+use))\b/i.test(norm)) ||
+    ((hasHumanNameAyush || /\b(his|he|unke|unka)\b/i.test(norm)) &&
+      (/\b(?:own|trained|custom|khud\s+ka|apna)\b.*\b(?:ai\s+)?(?:llm|model|ai)\b/i.test(norm) ||
+        /अपना\s+(?:खुद\s+का\s+)?(?:ai|एआई)?\s*मॉडल/i.test(rawQuery) ||
+        /खुद\s+का\s+(?:ai\s+)?मॉडल/i.test(rawQuery)))
+  ) {
+    isPlatformArchitectureQuestion = true;
+    matchedRules.push('personal:platform_architecture_llm');
+    return makeResult('personal_specific_query', 0.95, 'ayush_raj', false, 'platform_architecture');
+  }
 
   if (/\b(what|which)\s+(?:app(?:lication)?\s+)?version\s+(?:are you|is (?:ayushlm|this)|do you run)\b|\b(?:your|ayushlm)\s+version\b/i.test(norm)) {
     matchedRules.push('assistant:version');
@@ -317,9 +378,9 @@ export function classifyIntent(rawQuery: string): IntentClassification {
 
   // 4. Follow-up & Discourse Requests
   const hasPronounOnly =
-    /\b(him|his|he|those|these|them|that|it|above|previous)\b/i.test(norm) ||
-    /\b(uske|unke|unka|uski|uska|isse|isme|inhe)\b/i.test(norm) ||
-    /(उनके|उनकी|उनका|उसके|उसकी|इसके|इनके|वह|वे)/.test(norm);
+    /\b(him|his|he|those|these|them|that|it|above|previous|which one|which of)\b/i.test(norm) ||
+    /\b(uske|unke|unka|uski|uska|isse|isme|inhe|konsa|kaunsa|inme se)\b/i.test(norm) ||
+    /(उनके|उनकी|उनका|उसके|उसकी|इसके|इनके|वह|वे|कौन सा|इनमें से)/.test(norm);
 
   const hasSpecificDomain =
     parsed.topicalTokens.some(t =>
@@ -410,6 +471,24 @@ export function classifyIntent(rawQuery: string): IntentClassification {
 
   if (
     (hasHumanNameAyush || asksAboutCreatorPossessive) &&
+    looksLikeWhoIs &&
+    hasSpecificDomain
+  ) {
+    const expCheck = new Set(parsed.expandedTokens);
+    const extras: IntentType[] = [];
+    if (expCheck.has('skills') || expCheck.has('technical') || expCheck.has('tech')) extras.push('personal_technical_skills');
+    if (expCheck.has('projects') || expCheck.has('project')) extras.push('personal_projects');
+    if (expCheck.has('education') || expCheck.has('college') || expCheck.has('degree')) extras.push('personal_education');
+    if (expCheck.has('career') || expCheck.has('internship')) extras.push('personal_career');
+    if (extras.length > 0) {
+      secondaryIntents = extras;
+      matchedRules.push('personal:multi_intent_overview');
+      return makeResult('personal_overview', 0.95, 'ayush_raj', false, 'overview');
+    }
+  }
+
+  if (
+    (hasHumanNameAyush || asksAboutCreatorPossessive) &&
     !hasSpecificDomain &&
     (looksLikeWhoIs || parsed.topicalTokens.length === 0)
   ) {
@@ -431,6 +510,32 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     parsed.isPersonalQuery ||
     hasPronounOnly ||
     hasKnownAyushEntity;
+
+  // Evaluative / Recruiter / Strengths & Weaknesses / Multi-part Career Assessment
+  if (
+    (hasHumanNameAyush || asksAboutCreatorPossessive || /\b(him|his|he|uske|unke)\b/i.test(norm)) &&
+    /\b(hire|hiring|recruiter|candidate|candidates|stand\s*out|different\s+from|why\s+should|suitable|fit\s+for|weakness|weaknesses|areas?\s+for\s+improvement|strengths?|cons|shortcomings)\b/i.test(
+      norm
+    )
+  ) {
+    isEvaluativePersonalQuery = true;
+    matchedRules.push('personal:evaluation');
+    return makeResult('personal_evaluation', 0.94, 'ayush_raj', !hasHumanNameAyush, 'evaluation');
+  }
+
+  // Follow-up project selection / ranking ("Which one is the most technically challenging and why?")
+  if (
+    asksProjectSelectionOrRanking &&
+    (refersToAyushContext || /\b(projects?|repos?|which\s+one|konsa|kaunsa)\b/i.test(norm)) &&
+    !hasKnownAyushCourse
+  ) {
+    matchedRules.push('personal:project_selection_or_ranking');
+    const needsHistory =
+      wantsOtherProjects ||
+      hasOrdinalProjectRef ||
+      (!hasHumanNameAyush && !hasKnownAyushProject && /\b(which\s+one|which\s+of|konsa|kaunsa|them|those|these)\b/i.test(norm));
+    return makeResult('personal_projects', 0.94, 'ayush_raj', needsHistory, 'projects');
+  }
 
   // Specific Projects check (prioritize before skills because project descriptions contain tech terms,
   // unless an explicit IIT Patna BO CDA course code is named; also handles "what about other projects" & ordinals)
@@ -461,8 +566,16 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     return makeResult('personal_technical_skills', 0.93, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'technical_skills');
   }
 
-  // Career / Internship check
-  if (refersToAyushContext && (exp.has('internship') || exp.has('authbridge') || exp.has('career') || exp.has('work') || norm.includes('experience'))) {
+  // Career / Internship / Employment History check
+  if (
+    refersToAyushContext &&
+    (exp.has('internship') || exp.has('authbridge') || exp.has('career') || exp.has('work') ||
+      exp.has('employment') || /\b(?:employment\s+history|previous\s+employment|job\s+history|work\s+history)\b/i.test(norm) ||
+      norm.includes('experience'))
+  ) {
+    if (/\b(cgpa|cpi|spi|gpa|marks|education)\b/i.test(norm)) {
+      secondaryIntents = ['personal_education'];
+    }
     matchedRules.push('personal:career');
     return makeResult('personal_career', 0.92, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'career');
   }
@@ -515,16 +628,16 @@ export function classifyIntent(rawQuery: string): IntentClassification {
     return makeResult('personal_lifestyle', 0.92, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush, 'lifestyle');
   }
 
+  // Ambiguous short underspecified fragments ("Which one?", "Tell about it")
+  if (words.length <= 3 && hasPronounOnly && !hasHumanNameAyush && !hasKnownAyushEntity && !parsed.isPersonalQuery) {
+    matchedRules.push('ambiguous:underspecified');
+    return makeResult('clarification_needed', 0.65, 'ambiguous', true);
+  }
+
   // Any remaining personal query about Ayush Raj (e.g. blood group, emergency contact, private canary, unknown personal fact)
   if (refersToAyushContext) {
     matchedRules.push('personal:specific_unknown_or_fact');
     return makeResult('personal_specific_query', 0.85, 'ayush_raj', hasPronounOnly && !hasHumanNameAyush);
-  }
-
-  // Ambiguous short underspecified fragments ("Which one?", "Tell about it")
-  if (words.length <= 3 && hasPronounOnly) {
-    matchedRules.push('ambiguous:underspecified');
-    return makeResult('clarification_needed', 0.65, 'ambiguous', true);
   }
 
   // 7. General Non-Personal Knowledge Question (Route F)

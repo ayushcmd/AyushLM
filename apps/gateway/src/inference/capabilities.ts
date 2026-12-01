@@ -41,4 +41,6 @@ export interface ProviderMetadata {
   healthStatus: ProviderHealthState;
   rateLimits: ProviderRateLimits;
   costPolicy: ProviderCostPolicy;
+  neuronBudgetDaily?: number;
+  publicKnowledgeApproved?: boolean;
 }

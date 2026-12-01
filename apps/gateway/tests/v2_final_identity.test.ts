@@ -18,6 +18,6 @@ describe('V2 assistant identity',()=>{
  it('describes provider roles only for model questions',()=>{
   expect(classifyIntent('Which AI models power you?').intent).toBe('assistant_model');
   const answer=getDeterministicAssistantResponse('assistant_model');
-  for(const term of ['Groq GPT-OSS 20B','120B','Gemini 3.1 Flash-Lite','Gemini 3.8 Live','OpenRouter'])expect(answer).toContain(term);
+  for(const term of ['Gemini 3.8 Flash','Groq GPT-OSS 120B','Cloudflare Workers AI GLM 4.7 Flash','Gemini 3.8 Live','ayushlm-v1'])expect(answer).toContain(term);
  });
 });

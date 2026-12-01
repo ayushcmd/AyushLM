@@ -88,16 +88,28 @@ export interface TelemetryOverview {
   success_rate: number;
 }
 
-export type RoutingMode = 'auto' | 'prefer_qwen' | 'prefer_groq' | 'local_only' | 'groq_only';
+export type RoutingMode = 'auto' | 'prefer_gemini' | 'prefer_qwen' | 'prefer_groq' | 'local_only' | 'groq_only';
 
 export interface ProviderMetadataView {
   last_success_at?: number | null;
-  day_usage?: {dayKey: string; requests: number; totalTokens: number} | null;
+  last_latency_ms?: number | null;
+  day_usage?: {
+    dayKey: string;
+    requests: number;
+    totalTokens: number;
+    neuronsUsed?: number;
+  } | null;
+  remaining_capacity?: {
+    requests: number | null;
+    tokens: number | null;
+    neurons: number | null;
+  } | null;
   configured?: boolean;
   eligibility_reason?: string;
   last_error_category?: string;
   availability_checked?: boolean;
   public_knowledge_allowed?: boolean;
+  private_data_allowed?: boolean;
   providerId: string;
   displayName: string;
   isExternal?: boolean;
@@ -131,6 +143,14 @@ export interface InferenceDashboardData {
     groq_configured: boolean;
     groq_key_status: 'configured' | 'not_configured';
     ollama_enabled?: boolean;
+    gemini_enabled?: boolean;
+    gemini_model?: string;
+    gemini_allow_public_knowledge?: boolean;
+    workers_ai_enabled?: boolean;
+    workers_ai_configured?: boolean;
+    workers_ai_model?: string;
+    workers_ai_allow_public_knowledge?: boolean;
+    workers_ai_daily_neuron_limit?: number;
     groq_model: string;
     groq_advanced_model: string;
     groq_limits: { rpm: number; rpd: number; tpm: number; tpd: number };

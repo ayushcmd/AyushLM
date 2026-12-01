@@ -28,6 +28,10 @@ export const StudioSystem: React.FC = () => {
   const [fallbackEnabled, setFallbackEnabled] = useState(true);
   const [groqEnabled, setGroqEnabled] = useState(true);
   const [allowPublicExternal, setAllowPublicExternal] = useState(false);
+  const [geminiEnabled, setGeminiEnabled] = useState(true);
+  const [geminiAllowPublic, setGeminiAllowPublic] = useState(false);
+  const [workersAiEnabled, setWorkersAiEnabled] = useState(true);
+  const [workersAiAllowPublic, setWorkersAiAllowPublic] = useState(false);
 
   const loadAll = async () => {
     setLoading(true);
@@ -43,6 +47,10 @@ export const StudioSystem: React.FC = () => {
       setFallbackEnabled(infData.settings.fallback_enabled);
       setGroqEnabled(infData.settings.groq_enabled);
       setAllowPublicExternal(infData.settings.allow_public_knowledge_external);
+      setGeminiEnabled(infData.settings.gemini_enabled ?? true);
+      setGeminiAllowPublic(infData.settings.gemini_allow_public_knowledge ?? false);
+      setWorkersAiEnabled(infData.settings.workers_ai_enabled ?? true);
+      setWorkersAiAllowPublic(infData.settings.workers_ai_allow_public_knowledge ?? false);
     } catch (err: any) {
       setErrorMsg(err?.message || 'Unable to load inference controls.');
     } finally {
@@ -64,6 +72,10 @@ export const StudioSystem: React.FC = () => {
         fallback_enabled: fallbackEnabled,
         groq_enabled: groqEnabled,
         allow_public_knowledge_external: allowPublicExternal,
+        gemini_enabled: geminiEnabled,
+        gemini_allow_public_knowledge: geminiAllowPublic,
+        workers_ai_enabled: workersAiEnabled,
+        workers_ai_allow_public_knowledge: workersAiAllowPublic,
       });
       await loadAll();
       setSaveMessage('Inference routing and privacy settings saved.');
@@ -79,6 +91,10 @@ export const StudioSystem: React.FC = () => {
   const groqLimits = inferenceData?.settings.groq_limits || { rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000 };
   const groqUsage = inferenceData?.usage.groqDayUsage;
   const telemetry = inferenceData?.usage.telemetrySummary;
+  const workersAiProvider = inferenceData?.providers.find((p) => p.providerId === 'workers_ai');
+  const workersAiLimit = inferenceData?.settings.workers_ai_daily_neuron_limit || 10000;
+  const workersAiSafeCap = Math.floor(workersAiLimit * 0.9);
+  const workersAiNeurons = workersAiProvider?.day_usage?.neuronsUsed ?? 0;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
@@ -142,18 +158,19 @@ export const StudioSystem: React.FC = () => {
               onChange={(e) => setRoutingMode(e.target.value as RoutingMode)}
               className="w-full rounded-xl bg-[var(--bg-primary)] border border-[var(--border-glass)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-neutral-400"
             >
-              <option value="groq_only">Groq-Only Cloud Production (GPT-OSS 20B / 120B)</option>
-              <option value="prefer_groq">Prefer Groq GPT-OSS (General &amp; Approved Public)</option>
-              <option value="auto">Auto (Deterministic Fast-Path + Privacy-Safe Hybrid)</option>
+              <option value="auto">Auto (3-Provider Hybrid: Gemini 3.8 Flash + Groq 120B + GLM 4.7 Flash)</option>
+              <option value="prefer_gemini">Prefer Gemini 3.8 Flash (General Intelligence &amp; Fallback Chain)</option>
+              <option value="prefer_groq">Prefer Groq GPT-OSS 120B (Personal Knowledge &amp; Reasoning)</option>
+              <option value="groq_only">Groq-Only Cloud Production (GPT-OSS 120B)</option>
               {ollamaEnabled && <option value="prefer_qwen">Prefer Local Qwen3 (Legacy Dev)</option>}
               {ollamaEnabled && <option value="local_only">Local-Only Strict Mode (Legacy Dev)</option>}
             </select>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Deterministic rules and Cloudflare D1 answer verified identity, project inventory, and private lookups in &lt;25ms. Groq GPT-OSS handles general chat and approved public RAG; private generative synthesis is disabled when no local runtime is active.
+              General conversation routes to Gemini 3.8 Flash; personal synthesis and recruiter analysis route to Groq GPT-OSS 120B; Cloudflare Workers AI GLM 4.7 Flash serves as independent fallback within free-tier quotas.
             </p>
           </div>
 
-          <div className="space-y-3 pt-1">
+          <div className="space-y-2.5 pt-1">
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
@@ -166,7 +183,7 @@ export const StudioSystem: React.FC = () => {
                   Enable Bounded Automatic Fallback
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Uses eligible configured providers before the first visible token, within the per-turn call budget.
+                  Switches eligible providers on 429/500/503/timeout before visible streaming begins.
                 </span>
               </div>
             </label>
@@ -180,13 +197,45 @@ export const StudioSystem: React.FC = () => {
               />
               <div>
                 <span className="font-medium text-[var(--text-primary)] block">
-                  Enable Groq Remote Provider ({inferenceData?.settings.groq_model || 'openai/gpt-oss-20b'})
+                  Enable Groq ({inferenceData?.settings.groq_model || 'openai/gpt-oss-120b'})
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
                   Uses encrypted env binding via Wrangler Secrets (production) or <code className="text-neutral-300">.dev.vars</code> (local).
                 </span>
               </div>
             </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="flex items-start gap-2 cursor-pointer p-2 rounded-lg border border-[var(--border-glass)]">
+                <input
+                  type="checkbox"
+                  checked={geminiEnabled}
+                  onChange={(e) => setGeminiEnabled(e.target.checked)}
+                  className="mt-0.5 rounded border-neutral-600 bg-neutral-900"
+                />
+                <div>
+                  <span className="font-medium text-[var(--text-primary)] block">
+                    Gemini ({inferenceData?.settings.gemini_model || 'gemini-3.8-flash'})
+                  </span>
+                  <span className="text-[10px] text-[var(--text-muted)]">General conversation &amp; reasoning</span>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-2 cursor-pointer p-2 rounded-lg border border-[var(--border-glass)]">
+                <input
+                  type="checkbox"
+                  checked={workersAiEnabled}
+                  onChange={(e) => setWorkersAiEnabled(e.target.checked)}
+                  className="mt-0.5 rounded border-neutral-600 bg-neutral-900"
+                />
+                <div>
+                  <span className="font-medium text-[var(--text-primary)] block">
+                    Workers AI ({inferenceData?.settings.workers_ai_model || '@cf/zai-org/glm-4.7-flash'})
+                  </span>
+                  <span className="text-[10px] text-[var(--text-muted)]">Native env.AI independent fallback</span>
+                </div>
+              </label>
+            </div>
 
             <label className="flex items-start gap-2.5 cursor-pointer p-2.5 rounded-xl bg-amber-950/20 border border-amber-800/40">
               <input
@@ -197,20 +246,46 @@ export const StudioSystem: React.FC = () => {
               />
               <div>
                 <span className="font-medium text-amber-300 block">
-                  Allow Public Knowledge Excerpts on Groq (Explicit Opt-In)
+                  Allow Public Knowledge Excerpts on Groq (Owner Approved)
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Disabled by default. Verify your Groq Console Data Controls / ZDR settings before sending public portfolio excerpts externally. Private records remain permanently blocked.
+                  Private records remain permanently blocked from all external providers.
                 </span>
               </div>
             </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="flex items-start gap-2 cursor-pointer p-2 rounded-lg bg-amber-950/15 border border-amber-800/30">
+                <input
+                  type="checkbox"
+                  checked={geminiAllowPublic}
+                  onChange={(e) => setGeminiAllowPublic(e.target.checked)}
+                  className="mt-0.5 rounded border-amber-600 bg-neutral-900"
+                />
+                <span className="text-[10px] text-[var(--text-secondary)]">
+                  Gemini Public Excerpts (Off by default)
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2 cursor-pointer p-2 rounded-lg bg-amber-950/15 border border-amber-800/30">
+                <input
+                  type="checkbox"
+                  checked={workersAiAllowPublic}
+                  onChange={(e) => setWorkersAiAllowPublic(e.target.checked)}
+                  className="mt-0.5 rounded border-amber-600 bg-neutral-900"
+                />
+                <span className="text-[10px] text-[var(--text-secondary)]">
+                  Workers AI Public Excerpts (Off by default)
+                </span>
+              </label>
+            </div>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-glass)]">
           <div className="text-[11px] text-[var(--text-muted)]">
             {inferenceData?.settings.local_dev_vars_hint ||
-              'Set GROQ_API_KEY in apps/gateway/.dev.vars to activate live remote Groq inference.'}
+              'Set GROQ_API_KEY and GEMINI_API_KEY in apps/gateway/.dev.vars; Workers AI binds natively via env.AI.'}
           </div>
           <Button size="sm" variant="primary" onClick={handleSaveSettings} disabled={saving || loading}>
             {saving ? 'Saving...' : 'Save Inference Settings'}
@@ -221,20 +296,22 @@ export const StudioSystem: React.FC = () => {
       {/* Live Quota & Telemetry Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass-card p-4 space-y-1">
-          <span className="text-[11px] text-[var(--text-muted)]">Groq Daily Requests</span>
+          <span className="text-[11px] text-[var(--text-muted)]">Groq Daily Reqs / Tokens</span>
           <div className="text-lg font-bold font-mono text-[var(--text-primary)]">
             {groqUsage ? `${groqUsage.requests} / ${Math.floor(groqLimits.rpd * 0.9)}` : '0 / 900'}
           </div>
-          <span className="text-[10px] text-[var(--text-muted)]">10% safety headroom</span>
+          <span className="text-[10px] text-[var(--text-muted)]">
+            {groqUsage ? `${groqUsage.totalTokens.toLocaleString()} tokens used (10% headroom)` : '10% safety headroom'}
+          </span>
         </div>
 
         <div className="glass-card p-4 space-y-1">
-          <span className="text-[11px] text-[var(--text-muted)]">Groq Daily Tokens</span>
+          <span className="text-[11px] text-[var(--text-muted)]">Workers AI Neurons Today</span>
           <div className="text-lg font-bold font-mono text-[var(--text-primary)]">
-            {groqUsage ? `${groqUsage.totalTokens.toLocaleString()}` : '0'}
+            {workersAiNeurons.toFixed(1)} / {workersAiSafeCap.toLocaleString()}
           </div>
           <span className="text-[10px] text-[var(--text-muted)]">
-            Safe cap: {Math.floor(groqLimits.tpd * 0.9).toLocaleString()} / day
+            Free limit {workersAiLimit.toLocaleString()} neurons/day (UTC 00:00 reset)
           </span>
         </div>
 
@@ -283,7 +360,8 @@ export const StudioSystem: React.FC = () => {
                 {p.configured === undefined ? '' : p.configured ? 'Configured · ' : 'Unconfigured · '}
                 {p.eligibility_reason && <span>{p.eligibility_reason.replaceAll('_', ' ')} · </span>}
                 {p.last_error_category && <span>Recent error {p.last_error_category} · </span>}
-                {p.enabled ? 'Enabled' : 'Disabled'} · {p.providerId === 'groq' ? 'Approved knowledge policy' : 'General conversation only'}
+                {p.enabled ? 'Enabled' : 'Disabled'} ·{' '}
+                {p.public_knowledge_allowed ? 'Public knowledge approved' : 'General conversation only (public KB locked)'}
               </p>
               <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
                 <span className="text-[var(--text-muted)]">Privacy Class:</span>
@@ -295,6 +373,22 @@ export const StudioSystem: React.FC = () => {
                 <span className="text-[var(--text-muted)]">Default Model:</span>
                 <span className="font-mono text-[var(--text-primary)]">{p.defaultModel}</span>
               </div>
+              <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+                <span className="text-[var(--text-muted)]">Observed Latency:</span>
+                <span className="font-mono text-[var(--text-primary)]">
+                  {p.last_latency_ms != null ? `${p.last_latency_ms} ms` : 'Awaiting call'}
+                </span>
+              </div>
+              {p.remaining_capacity && (
+                <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
+                  <span className="text-[var(--text-muted)]">Remaining Safe Capacity:</span>
+                  <span className="font-mono text-emerald-400">
+                    {p.remaining_capacity.neurons !== null
+                      ? `${p.remaining_capacity.neurons} neurons`
+                      : `${p.remaining_capacity.requests ?? '—'} req / ${p.remaining_capacity.tokens?.toLocaleString() ?? '—'} tok`}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
                 <span className="text-[var(--text-muted)]">Capabilities:</span>
                 <span className="font-mono text-emerald-400">
@@ -331,7 +425,7 @@ export const StudioSystem: React.FC = () => {
             <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
               <Cpu size={16} /> Unified Inference Specification
             </h2>
-            <Badge variant="success">Groq Cloud</Badge>
+            <Badge variant="success">3-Provider Free Tier</Badge>
           </div>
 
           <div className="space-y-2 text-xs">
@@ -340,14 +434,14 @@ export const StudioSystem: React.FC = () => {
               <span className="font-mono text-[var(--text-primary)]">ayushlm-v1</span>
             </div>
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
-              <span className="text-[var(--text-muted)]">Primary / Advanced:</span>
-              <span className="font-mono text-[var(--text-primary)]">
-                {inferenceData?.settings.groq_model || 'openai/gpt-oss-20b'} / {inferenceData?.settings.groq_advanced_model || 'openai/gpt-oss-120b'}
+              <span className="text-[var(--text-muted)]">General / Personal / Fallback:</span>
+              <span className="font-mono text-[var(--text-primary)] text-right">
+                {inferenceData?.settings.gemini_model || 'gemini-3.8-flash'} · {inferenceData?.settings.groq_model || 'openai/gpt-oss-120b'} · {inferenceData?.settings.workers_ai_model || '@cf/zai-org/glm-4.7-flash'}
               </span>
             </div>
             <div className="flex justify-between py-1 border-b border-[var(--border-glass)]">
-              <span className="text-[var(--text-muted)]">Context / Self-Hosted:</span>
-              <span className="font-mono text-emerald-400">131,072 tokens • Qwen3 retired from active production</span>
+              <span className="text-[var(--text-muted)]">Infrastructure Cost Target:</span>
+              <span className="font-mono text-emerald-400">₹0/mo free-tier with atomic D1 headroom</span>
             </div>
             <div className="flex justify-between py-1">
               <span className="text-[var(--text-muted)]">Private Data Guarantee:</span>

@@ -12,13 +12,20 @@ EXPECTED_VARS = {
     "DEFAULT_VISIBILITY": "private",
     "OLLAMA_ENABLED": "false",
     "GROQ_ENABLED": "true",
+    "GROQ_MODEL": "openai/gpt-oss-120b",
+    "GROQ_ADVANCED_MODEL": "openai/gpt-oss-120b",
     "GROQ_ALLOW_PRIVATE_DATA": "false",
     "GEMINI_ENABLED": "true",
-    "GEMINI_MODEL": "gemini-3.1-flash-lite",
+    "GEMINI_MODEL": "gemini-3.8-flash",
     "GEMINI_FREE_TIER_VERIFIED": "true",
     "GEMINI_ALLOW_PUBLIC_KNOWLEDGE": "false",
     "GEMINI_ALLOW_PRIVATE_DATA": "false",
-    "INFERENCE_ROUTING": "prefer_groq",
+    "WORKERS_AI_ENABLED": "true",
+    "WORKERS_AI_MODEL": "@cf/zai-org/glm-4.7-flash",
+    "WORKERS_AI_ALLOW_PUBLIC_KNOWLEDGE": "false",
+    "WORKERS_AI_ALLOW_PRIVATE_DATA": "false",
+    "WORKERS_AI_DAILY_NEURON_LIMIT": "10000",
+    "INFERENCE_ROUTING": "auto",
     "INFERENCE_FALLBACK": "true",
     "INFERENCE_COLLABORATION": "false",
     "OPENROUTER_ENABLED": "false",
@@ -53,6 +60,8 @@ def validate_configuration(root: Path) -> None:
     databases = production.get("d1_databases", [])
     if len(databases) != 1 or databases[0].get("binding") != "DB" or databases[0].get("database_name") != "ayushlm-production" or databases[0].get("database_id") != "a6242e92-afa1-4255-9e71-4b3f56e404c5":
         raise ValueError("Production D1 identity drift")
+    if production.get("ai") != {"binding": "AI"}:
+        raise ValueError("Production Workers AI binding drift")
     if pages.get("name") != "ayushlm" or pages.get("pages_build_output_dir") != "dist":
         raise ValueError("Pages project or output directory drift")
     if pages.get("services") != [{"binding": "AYUSHLM_API", "service": "ayushlm-api"}]:

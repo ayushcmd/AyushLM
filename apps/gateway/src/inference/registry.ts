@@ -15,6 +15,7 @@ interface CircuitBreakerState {
  */
 export class ProviderRegistry {
   private lastSuccess = new Map<string, number>();
+  private lastLatencyMs = new Map<string, number>();
   private providers = new Map<string, InferenceProvider>();
   private circuitState = new Map<string, CircuitBreakerState>();
 
@@ -44,9 +45,12 @@ export class ProviderRegistry {
     return state.openUntilMs > nowMs;
   }
 
-  markSuccess(providerId: string): void {
+  markSuccess(providerId: string, latencyMs?: number): void {
     this.circuitState.delete(providerId);
     this.lastSuccess.set(providerId, Date.now());
+    if (latencyMs !== undefined && Number.isFinite(latencyMs)) {
+      this.lastLatencyMs.set(providerId, Math.max(0, Math.round(latencyMs)));
+    }
   }
 
   markFailure(
@@ -93,6 +97,10 @@ export class ProviderRegistry {
 
   getLastSuccessAt(providerId: string): number | undefined {
     return this.lastSuccess.get(providerId);
+  }
+
+  getLastLatencyMs(providerId: string): number | undefined {
+    return this.lastLatencyMs.get(providerId);
   }
 
   getLastErrorCategory(providerId: string): string | undefined {

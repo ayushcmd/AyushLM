@@ -124,7 +124,10 @@ function getClarificationMessage(language: SupportedLanguage): string {
 function chooseGroqModelForQuery(classification: IntentClassification, config: ResolvedInferenceConfig): string {
   const isDeepReasoningOrCoding =
     classification.detailPreference === 'detailed' ||
-    /\b(architecture|compare|comparison|algorithm|system design|debug|optimize|refactor|theorem|proof)\b/i.test(
+    classification.intent === 'personal_evaluation' ||
+    classification.asksProjectSelectionOrRanking ||
+    classification.secondaryIntents.length > 0 ||
+    /\b(architecture|compare|comparison|algorithm|system design|debug|optimize|refactor|theorem|proof|hire|best|impressive|challenging)\b/i.test(
       classification.parsed.normalized
     );
   return isDeepReasoningOrCoding ? config.groqAdvancedModel : config.groqModel;
@@ -159,6 +162,24 @@ function selectMultiProviderExecutionTargets(params: {
     overrides,
   });
 
+  const geminiCfg = config.additionalProviders?.gemini;
+  const geminiModel = geminiCfg?.model || 'gemini-3.8-flash';
+  const geminiOpts = selectAdaptiveInferenceOptions({
+    providerId: 'gemini',
+    modelId: geminiModel,
+    classification,
+    overrides,
+  });
+
+  const workersAiCfg = config.workersAi;
+  const workersAiModel = workersAiCfg?.model || '@cf/zai-org/glm-4.7-flash';
+  const workersAiOpts = selectAdaptiveInferenceOptions({
+    providerId: 'workers_ai',
+    modelId: workersAiModel,
+    classification,
+    overrides,
+  });
+
   const ollamaTarget = (reason: string): ExecutionTarget => ({
     providerId: 'ollama',
     modelId: config.ollamaModel,
@@ -173,6 +194,20 @@ function selectMultiProviderExecutionTargets(params: {
     routingReason: reason,
   });
 
+  const geminiTarget = (reason: string): ExecutionTarget => ({
+    providerId: 'gemini',
+    modelId: geminiModel,
+    options: geminiOpts,
+    routingReason: reason,
+  });
+
+  const workersAiTarget = (reason: string): ExecutionTarget => ({
+    providerId: 'workers_ai',
+    modelId: workersAiModel,
+    options: workersAiOpts,
+    routingReason: reason,
+  });
+
   const privacyDecision = evaluateProviderPrivacyPolicy('groq', privacyContext, config);
   const groqRegisteredAndEnabled = registry
     ? registry.isProviderEligible('groq', 'text_generation')
@@ -184,6 +219,28 @@ function selectMultiProviderExecutionTargets(params: {
     config.groqEnabled &&
     config.groqConfigured &&
     privacyDecision.allowed;
+
+  const geminiPrivacy = evaluateProviderPrivacyPolicy('gemini', privacyContext, config);
+  const geminiRegisteredAndEnabled = registry
+    ? registry.isProviderEligible('gemini', 'text_generation')
+    : Boolean(geminiCfg?.enabled && geminiCfg?.eligible);
+  const geminiAllowed =
+    config.routingMode !== 'local_only' &&
+    config.routingMode !== 'groq_only' &&
+    geminiRegisteredAndEnabled &&
+    Boolean(geminiCfg?.enabled) &&
+    geminiPrivacy.allowed;
+
+  const workersAiPrivacy = evaluateProviderPrivacyPolicy('workers_ai', privacyContext, config);
+  const workersAiRegisteredAndEnabled = registry
+    ? registry.isProviderEligible('workers_ai', 'text_generation')
+    : Boolean(workersAiCfg?.enabled && workersAiCfg?.eligible);
+  const workersAiAllowed =
+    config.routingMode !== 'local_only' &&
+    config.routingMode !== 'groq_only' &&
+    workersAiRegisteredAndEnabled &&
+    Boolean(workersAiCfg?.enabled) &&
+    workersAiPrivacy.allowed;
 
   const ollamaAvailable =
     config.ollamaEnabled && (registry ? registry.isProviderEligible('ollama', 'text_generation') : true);
@@ -222,43 +279,54 @@ function selectMultiProviderExecutionTargets(params: {
     };
   }
 
-  // Production Groq-only mode (no Ollama runtime registered or enabled)
-  if (!config.ollamaEnabled) {
+  // Context-aware three-provider routing (Section 3):
+  // - General conversation & general reasoning -> Gemini 3.8 Flash primary -> Groq 120B -> Workers AI GLM 4.7 Flash
+  // - Personal knowledge, recruiter evaluation, project analysis -> Groq GPT-OSS 120B primary -> approved fallbacks
+  const preferGeminiPrimary =
+    privacyContext.isGeneralConversation &&
+    (config.routingMode === 'auto' || config.routingMode === 'prefer_gemini');
+
+  const orderedAllowed: Array<{ target: ExecutionTarget; id: string }> = [];
+  if (preferGeminiPrimary) {
+    if (geminiAllowed) orderedAllowed.push({ id: 'gemini', target: geminiTarget(`general_conversation_gemini_${geminiModel}`) });
+    if (groqAllowed) orderedAllowed.push({ id: 'groq', target: groqTarget(`general_conversation_groq_${groqModel}`) });
+    if (workersAiAllowed) orderedAllowed.push({ id: 'workers_ai', target: workersAiTarget(`fallback_workers_ai_${workersAiModel}`) });
+  } else {
     if (groqAllowed) {
       const reason = privacyContext.isGeneralConversation
         ? `general_conversation_groq_${groqModel}`
         : `approved_public_rag_groq_${groqModel}`;
-      return {
-        primaryTarget: groqTarget(reason),
-        fallbackTarget: groqAlternateFallback,
-        routingReason: reason,
-      };
+      orderedAllowed.push({ id: 'groq', target: groqTarget(reason) });
     }
+    if (workersAiAllowed) {
+      orderedAllowed.push({ id: 'workers_ai', target: workersAiTarget(`fallback_workers_ai_${workersAiModel}`) });
+    }
+    if (geminiAllowed) {
+      orderedAllowed.push({ id: 'gemini', target: geminiTarget(`fallback_gemini_${geminiModel}`) });
+    }
+  }
 
-    // Should be intercepted cleanly by deterministic policy handler before provider dispatch
+  if (orderedAllowed.length > 0 && (!config.ollamaEnabled || config.routingMode !== 'auto' || privacyContext.isGeneralConversation || Boolean(preferGroqForComplexity) || groqAllowed)) {
+    const primary = orderedAllowed[0].target;
+    let fallback: ExecutionTarget | undefined = config.fallbackEnabled ? orderedAllowed[1]?.target : undefined;
+    if (!fallback && config.fallbackEnabled) {
+      if (primary.providerId === 'groq' && ollamaAvailable) {
+        fallback = ollamaTarget('fallback_from_groq_to_ollama');
+      } else if (primary.providerId === 'groq' && groqAlternateFallback) {
+        fallback = groqAlternateFallback;
+      }
+    }
     return {
-      primaryTarget: groqTarget('groq_only_policy_blocked'),
-      routingReason: !privacyDecision.allowed ? `blocked_${privacyDecision.reason}` : 'groq_unavailable',
+      primaryTarget: primary,
+      fallbackTarget: fallback,
+      routingReason: primary.routingReason,
     };
   }
 
-  // 'auto' or 'prefer_groq' when Ollama is also enabled in development
-  const shouldUseGroqPrimary =
-    groqAllowed &&
-    (config.routingMode === 'prefer_groq' ||
-      config.routingMode === 'groq_only' ||
-      privacyContext.isGeneralConversation ||
-      Boolean(preferGroqForComplexity));
-
-  if (shouldUseGroqPrimary) {
-    const reason = privacyContext.isGeneralConversation
-      ? `general_conversation_groq_${groqModel}`
-      : `approved_public_rag_groq_${groqModel}`;
+  if (!config.ollamaEnabled) {
     return {
-      primaryTarget: groqTarget(reason),
-      fallbackTarget:
-        config.fallbackEnabled && ollamaAvailable ? ollamaTarget('fallback_from_groq_to_ollama') : groqAlternateFallback,
-      routingReason: reason,
+      primaryTarget: groqTarget('groq_only_policy_blocked'),
+      routingReason: !privacyDecision.allowed ? `blocked_${privacyDecision.reason}` : 'external_providers_unavailable',
     };
   }
 
@@ -270,7 +338,6 @@ function selectMultiProviderExecutionTargets(params: {
 
   return {
     primaryTarget: ollamaTarget(localReason),
-    // Never fall back to Groq when privacy policy rejected external execution!
     fallbackTarget:
       config.fallbackEnabled && groqAllowed ? groqTarget('fallback_from_ollama_to_groq') : undefined,
     routingReason: localReason,
@@ -390,9 +457,13 @@ export async function planHybridResponse(params: {
   // Dynamic Project Catalog Loading & Conversation Entity Tracking (used for zero-hardcoding project routing)
   const shouldLoadProjects =
     resolvedIntent === 'personal_projects' ||
+    resolvedIntent === 'personal_evaluation' ||
     resolvedIntent === 'general_non_personal' ||
     resolvedIntent === 'followup_elaborate' ||
     resolvedIntent === 'followup_comparison' ||
+    classification.mentionsAyushInHumor ||
+    classification.isPlatformArchitectureQuestion ||
+    classification.secondaryIntents.length > 0 ||
     classification.wantsOtherProjects ||
     classification.hasOrdinalProjectRef;
 
@@ -580,6 +651,11 @@ export async function planHybridResponse(params: {
     if (
       (directNamedProjects.length === 0 || classification.wantsOtherProjects || classification.wantsAllProjects) &&
       !asksArchitectureOrDeepDive &&
+      !classification.asksProjectSelectionOrRanking &&
+      classification.requestedCount === undefined &&
+      !/\b(why|best|top|impressive|challenging|hardest|strongest|compare|difference|differ|konsa|kaunsa|sabse)\b/i.test(
+        classification.parsed.normalized
+      ) &&
       classification.detailPreference !== 'simple'
     ) {
       const dynamicProjects = buildDynamicProjectsAnswer({
@@ -636,17 +712,25 @@ export async function planHybridResponse(params: {
   // Authorized SQL-Filtered Knowledge Retrieval
   const engine = new RetrievalEngine(db);
   const hasExplicitSemester = /\bsemester\s+(?:i{1,3}|iv|vi{0,3}|[1-8])\b/i.test(retrievalQuery);
+  const isMultiFacetSynthesis =
+    resolvedIntent === 'personal_evaluation' ||
+    classification.secondaryIntents.length > 0 ||
+    classification.asksProjectSelectionOrRanking ||
+    classification.mentionsAyushInHumor ||
+    classification.isPlatformArchitectureQuestion;
   const retrievalLimit =
-    resolvedIntent === 'personal_technical_skills' ||
-    resolvedIntent === 'followup_simplify' ||
-    (resolvedIntent === 'followup_summarize' && rewritePlan.resolvedTopic === 'technical_skills') ||
-    (resolvedIntent === 'followup_comparison' && hasKnownAyushProjectMention(retrievalQuery.toLowerCase())) ||
-    (resolvedIntent === 'personal_education' && hasExplicitSemester) ||
-    ordinalProjectTarget
-      ? 1
-      : resolvedIntent === 'personal_projects'
-        ? 4
-        : 3;
+    isMultiFacetSynthesis
+      ? 8
+      : resolvedIntent === 'personal_technical_skills' ||
+        resolvedIntent === 'followup_simplify' ||
+        (resolvedIntent === 'followup_summarize' && rewritePlan.resolvedTopic === 'technical_skills') ||
+        (resolvedIntent === 'followup_comparison' && hasKnownAyushProjectMention(retrievalQuery.toLowerCase())) ||
+        (resolvedIntent === 'personal_education' && hasExplicitSemester) ||
+        ordinalProjectTarget
+        ? 1
+        : resolvedIntent === 'personal_projects'
+          ? 5
+          : 4;
 
   const retrievalResults = await engine.retrieve({
     query: retrievalQuery,
@@ -657,11 +741,49 @@ export async function planHybridResponse(params: {
     explicitSchoolMarksRequested: classification.explicitSchoolMarksRequested,
   });
 
-  const isPersonalSubject = resolvedSubject === 'ayush_raj' || classification.parsed.isPersonalQuery;
+  // Ensure analytical project selection, evaluation, and project-based humor always have flagship project evidence
+  if (
+    projectCatalog.length > 0 &&
+    (classification.asksProjectSelectionOrRanking ||
+      resolvedIntent === 'personal_evaluation' ||
+      classification.mentionsAyushInHumor ||
+      (resolvedIntent === 'personal_projects' && retrievalResults.length < 3))
+  ) {
+    const existingIds = new Set(retrievalResults.map((r) => r.record.id));
+    const flagshipExtras = projectCatalog
+      .filter((p) => p.tier === 'flagship' && !existingIds.has(p.id))
+      .slice(0, classification.mentionsAyushInHumor ? 5 : 4);
+    for (const p of flagshipExtras) {
+      retrievalResults.push({
+        record: {
+          id: p.id,
+          source_id: 'technical_profile',
+          heading_path: p.headingPath,
+          title: p.title,
+          content: p.content,
+          category: 'technical',
+          visibility: 'public',
+          language: 'en',
+          content_hash: p.id,
+          version: 1,
+          status: 'active',
+          metadata: {},
+          tags: [],
+          aliases: [],
+        },
+        score: 40,
+        match_reasons: ['Flagship catalog context supplement'],
+      });
+    }
+  }
+
+  const isPersonalSubject =
+    !classification.isPlatformArchitectureQuestion &&
+    (resolvedSubject === 'ayush_raj' || classification.parsed.isPersonalQuery);
   const scopeAttr = allowedVisibility.includes('private') ? 'private' : 'public';
 
   const contextPayload = buildRetrievalContext(originalQuery, retrievalResults, {
-    maxTokens: resolvedIntent === 'personal_projects' ? 950 : 850,
+    maxTokens: isMultiFacetSynthesis || resolvedIntent === 'personal_projects' ? 1150 : 850,
     isPersonalSubject,
     visibilityScope: scopeAttr,
   });
@@ -765,13 +887,26 @@ export async function planHybridResponse(params: {
   // If Ollama is disabled and external Groq synthesis is blocked (private records or unapproved external policy) or unavailable,
   // NEVER call localhost Ollama or leak private knowledge to Groq—serve direct D1 verified summary + transparent notice instead.
   const groqPolicyCheck = evaluateProviderPrivacyPolicy('groq', privacyContext, effectiveConfig);
+  const geminiPolicyCheck = evaluateProviderPrivacyPolicy('gemini', privacyContext, effectiveConfig);
+  const workersAiPolicyCheck = evaluateProviderPrivacyPolicy('workers_ai', privacyContext, effectiveConfig);
+
   const canUseGroqNow =
     effectiveConfig.groqEnabled &&
     effectiveConfig.groqConfigured &&
     effectiveConfig.routingMode !== 'local_only' &&
     groqPolicyCheck.allowed;
+  const canUseGeminiNow =
+    Boolean(effectiveConfig.additionalProviders?.gemini?.enabled) &&
+    effectiveConfig.routingMode !== 'local_only' &&
+    effectiveConfig.routingMode !== 'groq_only' &&
+    geminiPolicyCheck.allowed;
+  const canUseWorkersAiNow =
+    Boolean(effectiveConfig.workersAi?.enabled) &&
+    effectiveConfig.routingMode !== 'local_only' &&
+    effectiveConfig.routingMode !== 'groq_only' &&
+    workersAiPolicyCheck.allowed;
 
-  if (!effectiveConfig.ollamaEnabled && !canUseGroqNow) {
+  if (!effectiveConfig.ollamaEnabled && !canUseGroqNow && !canUseGeminiNow && !canUseWorkersAiNow) {
     const bulletLines = contextPayload.results
       .slice(0, 3)
       .map((r) => `- **${r.record.title}** (${r.record.heading_path}): ${r.record.content.trim().slice(0, 420)}`);

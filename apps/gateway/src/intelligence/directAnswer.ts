@@ -67,16 +67,30 @@ export function tryBuildDirectVerifiedAnswer(
 
   // Let Route C (LLM) handle explanation, simplification, summary, comparison, or detailed synthesis
   // Exception: D1-backed Hindi overview avoids 0.6B Devanagari word-salad, and D1-backed Hinglish/portfolio project list preserves clean 3rd-person formatting
-  const allowHindiOverviewDirect = intent === 'personal_overview' && language === 'hi';
+  const allowHindiOverviewDirect =
+    intent === 'personal_overview' &&
+    language === 'hi' &&
+    classification.secondaryIntents.length === 0;
   const isSpecificProjectDetail =
     intent === 'personal_projects' &&
     (hasKnownAyushProjectMention(norm) || ['dollar', 'hegemony', 'atmos', 'crime', 'banking', 'doomsday', 'chess'].some(p => norm.includes(p)));
-  const allowProjectsListDirect = intent === 'personal_projects' && !isSpecificProjectDetail && !/\b(compare|difference|why|architecture)\b/i.test(norm);
+  const allowProjectsListDirect =
+    intent === 'personal_projects' &&
+    !isSpecificProjectDetail &&
+    !classification.asksProjectSelectionOrRanking &&
+    !classification.requestedCount &&
+    !/\b(compare|difference|why|architecture|best|top|impressive|challenging|hardest|strongest|konsa|kaunsa|sabse)\b/i.test(norm);
 
   if (
+    classification.secondaryIntents.length > 0 ||
+    classification.isEvaluativePersonalQuery ||
+    classification.isPlatformArchitectureQuestion ||
+    classification.asksProjectSelectionOrRanking ||
+    classification.requestedCount !== undefined ||
+    classification.requestedFormat === 'table' ||
     classification.detailPreference === 'simple' ||
     classification.detailPreference === 'detailed' ||
-    ['followup_simplify', 'followup_summarize', 'followup_comparison', 'followup_elaborate'].includes(intent) ||
+    ['followup_simplify', 'followup_summarize', 'followup_comparison', 'followup_elaborate', 'personal_evaluation'].includes(intent) ||
     (intent === 'personal_overview' && !allowHindiOverviewDirect) ||
     (!allowProjectsListDirect && /\b(why|explain|how did|describe philosophy|compare|summarize|summarise)\b/i.test(norm))
   ) {

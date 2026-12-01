@@ -92,3 +92,15 @@ The superseded Gemini 3.8 Flash capacity issue is avoided by the owner-approved 
 OpenRouter remains disabled. Particle 1 generation/streaming returned HTTP 404 under strict policy, citing account Free model training policy. Free Gemma 4 26B via Google AI Studio returned HTTP 429. Published downstream policies and zero pricing do not establish an eligible operational route or downstream authorization. No restrictions were relaxed.
 
 The six-question assistant-scored comparison showed no quality gain and higher latency. Optional collaboration stays off locally. Two quota-blocked follow-up attempts are preserved alongside a successful supplemental pair. Generic self-contained technical intent, empty-note general prompting, explicit Hindi and final synthesis reasoning-budget issues found in live testing were corrected. The conservative payload privacy detector can still reject benign ambiguous text. Availability observations are per registry instance, not a persistent health history. See v2-phase1-acceptance-report.md for evidence and scope.
+
+---
+
+## 5. Three-Provider Intelligence & Live API Observations — 2026-12-01
+
+### ISSUE-013: Transient Google Gemini `gemini-3.8-flash` High-Demand HTTP `503 UNAVAILABLE`
+- **Observed Behavior:** `GET /v1beta/models/gemini-3.8-flash` succeeded (`HTTP 200`, `1,048,576` input / `65,536` output), while live chat requests to `gemini-3.8-flash` intermittently returned `HTTP 503 UNAVAILABLE` (*"This model is currently experiencing high demand"*).
+- **Mitigation & Status:** Verified automatic pre-stream failover onto `openai/gpt-oss-120b` (Groq) and `@cf/zai-org/glm-4.7-flash` (Cloudflare Workers AI) without user-visible error or duplicate streams. No code defects; upstream transient capacity monitored via Studio health/error telemetry.
+
+### ISSUE-014: Groq Free Tier `8,000 TPM` Burst Headroom & D1 Pre-Stream Fallback
+- **Observed Behavior:** Under rapid sequential multi-turn RAG bursts (`> 7,200` tokens within a single 60-second UTC window), Groq's local D1 token headroom gate blocks additional Groq calls until the next minute bucket opens.
+- **Mitigation & Status:** Tuned retrieved RAG context budgets (`850–1,150` tokens), conservative pre-reservation estimates (`min(maxTokens, 650)` + exact post-stream reconciliation), and added pre-stream deterministic D1 fallback in `routes/chat.ts` so `ROUTE_C_GROUNDED_RAG` queries return verified factual summaries instead of failing empty.

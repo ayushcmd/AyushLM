@@ -19,12 +19,17 @@ export const adminInferenceRouter = new Hono<{ Bindings: Env }>();
 adminInferenceRouter.use('*', requireOwner());
 
 const UpdateSettingsSchema = z.object({
-  routing_mode: z.enum(['auto', 'prefer_qwen', 'prefer_groq', 'local_only', 'groq_only']).optional(),
+  routing_mode: z.enum(['auto', 'prefer_gemini', 'prefer_qwen', 'prefer_groq', 'local_only', 'groq_only']).optional(),
   fallback_enabled: z.boolean().optional(),
   allow_public_knowledge_external: z.boolean().optional(),
   allow_private_external: z.boolean().optional(),
   groq_enabled: z.boolean().optional(),
   ollama_enabled: z.boolean().optional(),
+  gemini_enabled: z.boolean().optional(),
+  gemini_allow_public_knowledge: z.boolean().optional(),
+  workers_ai_enabled: z.boolean().optional(),
+  workers_ai_allow_public_knowledge: z.boolean().optional(),
+  workers_ai_daily_neuron_limit: z.number().int().min(100).max(10000).optional(),
   groq_model: z.string().regex(/^[a-zA-Z0-9/_.-]{3,64}$/).optional(),
   groq_advanced_model: z.string().regex(/^[a-zA-Z0-9/_.-]{3,64}$/).optional(),
   groq_rpm_limit: z.number().int().min(1).max(1000).optional(),
@@ -71,23 +76,69 @@ adminInferenceRouter.get('/', async (c) => {
       groq_configured: config.groqConfigured,
       groq_key_status: config.groqConfigured ? 'configured' : 'not_configured',
       ollama_enabled: config.ollamaEnabled,
+      gemini_enabled: Boolean(config.additionalProviders?.gemini?.enabled),
+      gemini_model: config.additionalProviders?.gemini?.model || 'gemini-3.8-flash',
+      gemini_allow_public_knowledge: Boolean(config.additionalProviders?.gemini?.allowPublicKnowledge),
+      workers_ai_enabled: Boolean(config.workersAi?.enabled),
+      workers_ai_configured: Boolean(config.workersAi?.configured),
+      workers_ai_model: config.workersAi?.model || '@cf/zai-org/glm-4.7-flash',
+      workers_ai_allow_public_knowledge: Boolean(config.workersAi?.allowPublicKnowledge),
+      workers_ai_daily_neuron_limit: config.workersAi?.dailyNeuronLimit || 10000,
       groq_model: config.groqModel,
       groq_advanced_model: config.groqAdvancedModel,
       groq_limits: config.groqLimits,
       ollama_model: config.ollamaModel,
       // Never return raw secret or endpoint credentials
-      local_dev_vars_hint: 'Configure GROQ_API_KEY in apps/gateway/.dev.vars (local) or Wrangler Secrets (production).',
+      local_dev_vars_hint: 'Configure GROQ_API_KEY and GEMINI_API_KEY in apps/gateway/.dev.vars (local) or Wrangler Secrets (production); Workers AI uses native env.AI binding.',
     },
     providers: providers.map(provider => {
       const additional = config.additionalProviders?.[provider.providerId as 'gemini' | 'openrouter'];
-      return { ...provider, configured: additional?.configured ?? (provider.providerId === 'groq' ? config.groqConfigured : true),
-        eligibility_reason: additional?.eligibilityReason,
-        public_knowledge_allowed: provider.providerId === 'groq' && config.allowPublicKnowledgeExternal,
+      const isWorkersAi = provider.providerId === 'workers_ai';
+      const usage = providerUsage.get(provider.providerId) || null;
+      const effectiveRpd = provider.rateLimits ? Math.max(1, Math.floor(provider.rateLimits.rpd * 0.9)) : null;
+      const effectiveTpd = provider.rateLimits ? Math.max(100, Math.floor(provider.rateLimits.tpd * 0.9)) : null;
+      const effectiveNeurons = isWorkersAi && config.workersAi ? Math.max(10, Math.floor(config.workersAi.dailyNeuronLimit * 0.9)) : null;
+      const publicAllowed =
+        provider.providerId === 'groq'
+          ? config.allowPublicKnowledgeExternal
+          : provider.providerId === 'gemini'
+            ? Boolean(additional?.allowPublicKnowledge)
+            : isWorkersAi
+              ? Boolean(config.workersAi?.allowPublicKnowledge)
+              : false;
+      const configured =
+        additional?.configured ??
+        (isWorkersAi
+          ? Boolean(config.workersAi?.configured)
+          : provider.providerId === 'groq'
+            ? config.groqConfigured
+            : true);
+      const eligibilityReason =
+        additional?.eligibilityReason ?? (isWorkersAi ? config.workersAi?.eligibilityReason : undefined);
+      return {
+        ...provider,
+        configured,
+        eligibility_reason: eligibilityReason,
+        public_knowledge_allowed: publicAllowed,
         private_data_allowed: false,
         last_error_category: registry.getLastErrorCategory(provider.providerId),
-        availability_checked: provider.providerId === 'groq' || Boolean(registry.getLastSuccessAt(provider.providerId)),
+        availability_checked:
+          provider.providerId === 'groq' ||
+          isWorkersAi ||
+          Boolean(registry.getLastSuccessAt(provider.providerId)),
         last_success_at: registry.getLastSuccessAt(provider.providerId) || null,
-        day_usage: providerUsage.get(provider.providerId) || null,
+        last_latency_ms: registry.getLastLatencyMs(provider.providerId) ?? null,
+        day_usage: usage,
+        remaining_capacity: usage
+          ? {
+              requests: effectiveRpd !== null ? Math.max(0, effectiveRpd - usage.requests) : null,
+              tokens: effectiveTpd !== null ? Math.max(0, effectiveTpd - usage.totalTokens) : null,
+              neurons:
+                effectiveNeurons !== null && usage.neuronsUsed !== undefined
+                  ? Math.max(0, Math.round((effectiveNeurons - usage.neuronsUsed) * 100) / 100)
+                  : null,
+            }
+          : null,
       };
     }),
     usage: dashboard,
@@ -172,6 +223,13 @@ adminInferenceRouter.put('/settings', async (c) => {
       groq_enabled: updatedConfig.groqEnabled,
       groq_configured: updatedConfig.groqConfigured,
       ollama_enabled: updatedConfig.ollamaEnabled,
+      gemini_enabled: Boolean(updatedConfig.additionalProviders?.gemini?.enabled),
+      gemini_model: updatedConfig.additionalProviders?.gemini?.model || 'gemini-3.8-flash',
+      gemini_allow_public_knowledge: Boolean(updatedConfig.additionalProviders?.gemini?.allowPublicKnowledge),
+      workers_ai_enabled: Boolean(updatedConfig.workersAi?.enabled),
+      workers_ai_model: updatedConfig.workersAi?.model || '@cf/zai-org/glm-4.7-flash',
+      workers_ai_allow_public_knowledge: Boolean(updatedConfig.workersAi?.allowPublicKnowledge),
+      workers_ai_daily_neuron_limit: updatedConfig.workersAi?.dailyNeuronLimit || 10000,
       groq_model: updatedConfig.groqModel,
       groq_advanced_model: updatedConfig.groqAdvancedModel,
       groq_limits: updatedConfig.groqLimits,

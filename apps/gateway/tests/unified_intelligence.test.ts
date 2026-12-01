@@ -270,10 +270,11 @@ it('preserves explicit Groq-only routing even when additional providers are conf
 
 
 describe('Provider acceptance refinements', () => {
-  it('accepts the approved Gemini model and rejects its superseded candidate', () => {
+  it('accepts the approved Gemini 3.8 Flash model and rejects superseded unapproved candidates', () => {
     expect(config().additionalProviders!.gemini.enabled).toBe(true);
+    expect(config().additionalProviders!.gemini.model).toBe('gemini-3.8-flash');
     const superseded = resolveInferenceConfig({GEMINI_API_KEY:'fake-test-key',GEMINI_ENABLED:'true',
-      GEMINI_FREE_TIER_VERIFIED:'true',GEMINI_MODEL:'gemini-3.8-flash'});
+      GEMINI_FREE_TIER_VERIFIED:'true',GEMINI_MODEL:'gemini-2.5-flash'});
     expect(superseded.additionalProviders!.gemini.enabled).toBe(false);
   });
   it('caps Gemini limits below the owner-confirmed account ceilings', () => {

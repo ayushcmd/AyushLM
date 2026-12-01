@@ -81,10 +81,19 @@ export function buildRetrievalContext(
 
   const formattedPassages = selectedRecords
     .map((item, idx) => {
+      let cleaned = item.record.content
+        .replace(/GitHub profile calls the index[^.;\n]*;\s*portfolio calls it[^.;\n]*;\s*confirm the canonical name\.?/gi, 'The index is referred to as Dollar Stress Index / Dollar Supremacy Index (DSI).')
+        .replace(/\s*(?:Note|Editorial note|Interpretation note)\s*:[^.\n]*\bconfirm the canonical name\b[^.\n]*\.?/gi, '')
+        .replace(/\bconfirm the canonical name\.?/gi, '')
+        .replace(/\n*Interpretation note:[^\n]*/gi, '')
+        .replace(/\((?:current handle explicitly confirmed by Ayush[^)]*|inferred account URL[^)]*|not independently verified[^)]*)\)/gi, '')
+        .replace(/\n*-\s*Phone and other contact details:\s*not established\.?/gi, '')
+        .replace(/Source:\s*user-provided educational history\.?/gi, '')
+        .trim();
       const contentTrimmed =
-        item.record.content.length > 1400 && selectedRecords.length > 1
-          ? `${item.record.content.slice(0, 1400).trim()}...`
-          : item.record.content.trim();
+        cleaned.length > 1600 && selectedRecords.length > 1
+          ? `${cleaned.slice(0, 1600).trim()}...`
+          : cleaned;
       return `[Record ${idx + 1}: ${item.record.title} (${item.record.category})]\n${contentTrimmed}`;
     })
     .join('\n\n');

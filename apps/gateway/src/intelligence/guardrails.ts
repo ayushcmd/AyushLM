@@ -66,9 +66,8 @@ function stripUngroundedBirthplaceClaims(text: string): string {
     .replace(/,?\s*(?:is\s+)?(?:of\s+)?Indian\s+origin\b/gi, '')
     .replace(/\b(born\s+on\s+(?:[A-Za-z]+\s+\d{1,2},?\s*\d{4}|\d{4}-\d{2}-\d{2}|[^.;!?()\n]{4,35}?))\s*,?\s*\bin\s+(?:the\s+Indian\s+state\s+of\s+)?(?:Patna|Bihar|Rajasthan|Delhi|India)(?:\s*\(India\)|,\s*India)?/gi, '$1')
     .replace(/\bAyush\s+Raj\s+was\s+born\s+in\s+(?:Patna|Bihar|Rajasthan|Delhi|India)[^.,]*\.?\s*/gi, '')
-    .replace(/\s+,/g, ',')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
+    .replace(/[ \t]+,/g, ',')
+    .replace(/[ \t]{2,}/g, ' ');
 }
 
 /**
@@ -112,7 +111,7 @@ export function validateAndSanitizeResponse(rawText: string, options: Validation
     ];
     for (const pat of leakPatterns) {
       if (pat.test(text)) {
-        text = text.replace(pat, '').replace(/\s{2,}/g, ' ').trim();
+        text = text.replace(pat, '').replace(/[ \t]{2,}/g, ' ').trim();
         flags.promptLeakRemoved = true;
         runtimeGuardrailMetrics.promptLeakStripped++;
       }
@@ -259,9 +258,10 @@ export class StreamingResponseSanitizer {
       finishReason: 'stop',
       skipEmptyFallback: this.emittedChars > 0,
     }).cleanText;
-    // Preserve leading separator space only if something was already emitted and tail isn't empty
+    // Preserve leading whitespace/newlines only if something was already emitted and tail isn't empty
     if (this.emittedChars > 0 && finalRes && /^\s/.test(combinedTail)) {
-      return ` ${finalRes}`;
+      const leadingWs = combinedTail.match(/^[\t \n\r]+/)?.[0] || ' ';
+      return `${leadingWs}${finalRes}`;
     }
     return finalRes;
   }

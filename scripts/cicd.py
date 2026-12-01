@@ -217,7 +217,7 @@ def smoke(expected_worker: str | None = None, expected_pages: str | None = None,
             admin_status, _ = get("/api/v1/admin/inference")
             voice_status, voice = get("/api/v1/voice/status")
             assert home_status == 200 and health_status == 200 and health.get("status") == "healthy" and health.get("project") == "AyushLM Gateway V2.0.0"
-            assert models_status == 200 and any(model.get("id") == "ayushlm-v1" and model.get("routing_mode") == "prefer_groq" for model in models.get("data", []))
+            assert models_status == 200 and any(model.get("id") == "ayushlm-v1" and model.get("routing_mode") in ("auto", "prefer_groq") for model in models.get("data", []))
             assert login_status == 401 and admin_status == 401
             assert voice_status == 200 and voice.get("enabled") is True and voice.get("eligible") is True and voice.get("model") == "gemini-3.8-live" and voice.get("public_knowledge_allowed") is True
             if expected_worker and worker_version() != expected_worker:

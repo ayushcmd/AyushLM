@@ -5,7 +5,7 @@ export const APPLICATION_IDENTITY = {
   creatorHandle: 'ayushcmd',
   role: 'Personal AI assistant representing Ayush Raj',
   primarySubject: 'Ayush Raj',
-  foundationModel: 'Groq GPT-OSS 20B / 120B primary; Gemini 3.1 Flash-Lite eligible text fallback; Gemini 3.8 Live voice; OpenRouter deferred',
+  foundationModel: 'Gemini 3.8 Flash (general intelligence), Groq GPT-OSS 120B (personal knowledge & reasoning), Cloudflare Workers AI GLM 4.7 Flash (fallback), and Gemini 3.8 Live (voice)',
   modelIdentifier: 'ayushlm-v1',
 } as const;
 
@@ -75,9 +75,9 @@ export function getDeterministicAssistantResponse(
       hinglish: `${APPLICATION_IDENTITY.name} ka version ${APPLICATION_IDENTITY.version} hai.`,
     },
     assistant_model: {
-      en: `${APPLICATION_IDENTITY.name} uses Groq GPT-OSS 20B as the primary text model and GPT-OSS 120B for advanced requests. Eligible general text requests can fall back to Gemini 3.1 Flash-Lite. AyushLM Live uses Gemini 3.8 Live for voice. OpenRouter is deferred, and optional multi-model collaboration is off by default. The developer API keeps the identifier \`${APPLICATION_IDENTITY.modelIdentifier}\`.`,
-      hi: `${APPLICATION_IDENTITY.name} में सामान्य टेक्स्ट के लिए Groq GPT-OSS 20B और उन्नत अनुरोधों के लिए 120B उपयोग होता है। योग्य सामान्य अनुरोध Gemini 3.1 Flash-Lite पर फ़ॉलबैक कर सकते हैं। AyushLM Live आवाज़ के लिए Gemini 3.8 Live उपयोग करता है। OpenRouter अभी स्थगित है और सहयोग डिफ़ॉल्ट रूप से बंद है।`,
-      hinglish: `${APPLICATION_IDENTITY.name} text ke liye Groq GPT-OSS 20B primary aur advanced requests ke liye 120B use karta hai. Eligible general text requests Gemini 3.1 Flash-Lite par fallback kar sakti hain. AyushLM Live voice ke liye Gemini 3.8 Live use karta hai. OpenRouter deferred hai aur collaboration default se off hai.`,
+      en: `${APPLICATION_IDENTITY.name} uses a three-provider text intelligence architecture: Google Gemini 3.8 Flash for general conversation and reasoning, Groq GPT-OSS 120B for verified personal knowledge synthesis and professional analysis, and Cloudflare Workers AI GLM 4.7 Flash as an independent fallback. AyushLM Live uses Gemini 3.8 Live for native voice. The developer API keeps the canonical identifier \`${APPLICATION_IDENTITY.modelIdentifier}\`.`,
+      hi: `${APPLICATION_IDENTITY.name} तीन-प्रोवाइडर टेक्स्ट आर्किटेक्चर पर चलता है: सामान्य बातचीत और तर्क के लिए Google Gemini 3.8 Flash, आयुष राज की सत्यापित जानकारी और विश्लेषण के लिए Groq GPT-OSS 120B, और स्वतंत्र फ़ॉलबैक के लिए Cloudflare Workers AI GLM 4.7 Flash। AyushLM Live आवाज़ के लिए Gemini 3.8 Live का उपयोग करता है।`,
+      hinglish: `${APPLICATION_IDENTITY.name} three-provider text architecture use karta hai: general conversation aur reasoning ke liye Google Gemini 3.8 Flash, Ayush Raj ke verified knowledge synthesis ke liye Groq GPT-OSS 120B, aur independent fallback ke liye Cloudflare Workers AI GLM 4.7 Flash. AyushLM Live voice ke liye Gemini 3.8 Live use karta hai.`,
     },
   };
 

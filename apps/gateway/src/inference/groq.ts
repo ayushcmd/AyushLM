@@ -125,7 +125,7 @@ export function buildGroqRequestPayload(
     stream,
     temperature: options?.temperature !== undefined ? Math.min(Math.max(options.temperature, 0), 2) : 0.4,
     top_p: options?.top_p !== undefined ? Math.min(Math.max(options.top_p, 0), 1) : 0.95,
-    max_completion_tokens: options?.maxTokens ? Math.min(options.maxTokens, 4096) : 768,
+    max_completion_tokens: options?.maxTokens ? Math.min(options.maxTokens, 4096) : 1024,
   };
 
   if (stream) {
@@ -165,7 +165,7 @@ export class GroqInferenceProvider implements InferenceProvider {
     this.apiKey = config.apiKey?.trim() || undefined;
     this.endpointUrl = config.endpointUrl || DEFAULT_GROQ_ENDPOINT;
     this.modelsUrl = config.modelsUrl || DEFAULT_GROQ_MODELS_ENDPOINT;
-    this.defaultModel = config.defaultModel || 'openai/gpt-oss-20b';
+    this.defaultModel = config.defaultModel || 'openai/gpt-oss-120b';
     this.advancedModel = config.advancedModel || 'openai/gpt-oss-120b';
     this.enabled = config.enabled ?? Boolean(this.apiKey);
     this.timeoutMs = config.timeoutMs || 22000;

@@ -410,3 +410,16 @@ Feature availability and activation are distinct. Bounded collaboration remains 
 ## V2 final correction — 2026-11-30
 
 A fixed-height flex child needs `min-height: 0` and an explicit scroll container to keep controls reachable in short viewports. A sticky voice control bar preserves navigation while the stage scrolls. Focus styling on the rounded composer container avoids a rectangular textarea outline while maintaining keyboard visibility. Deterministic identity and generative prompts must share current product naming, while the stable API model identifier stays independent of release version.
+
+---
+
+## Entry 2026-12-01 — Three-Provider Intelligence, Workers AI Neuron Quotas & Streaming Markdown UI
+
+1. **Three-Provider Free-Tier Specialization (`gemini-3.8-flash`, `openai/gpt-oss-120b`, `@cf/zai-org/glm-4.7-flash`):**
+   - Separated general reasoning (`gemini-3.8-flash`), owner-approved personal knowledge synthesis (`openai/gpt-oss-120b`), and independent edge fallback (`@cf/zai-org/glm-4.7-flash` via native `[ai] binding = "AI"`), leaving `gemini-3.8-live` voice unchanged.
+   - Converted Cloudflare's token pricing (`$0.0605 / 1M` in, `$0.40 / 1M` out against `\$0.011 / 1,000` neurons) into atomic D1 neuron accounting (`5.5` input / `36.364` output neurons per 1K tokens) capped at `9,000 / 10,000` free neurons/day (`0005_three_provider_quotas.sql`).
+2. **TPM Budgeting & Pre-Stream Resilience:**
+   - Learned how reasoning models spend `max_completion_tokens` on hidden reasoning tokens (requiring `1500–2400` output headroom to prevent mid-sentence truncation) while decoupling optimistic D1 TPM pre-reservation (`<= 650` output tokens + post-stream reconciliation) and D1 factual fallback so rapid multi-turn sessions remain responsive under Groq's `8,000 TPM` free-tier limit.
+3. **SSE Heading-Newline Preservation & XSS-Safe Streaming Markdown:**
+   - Discovered and fixed `.trim()` inside `stripUngroundedBirthplaceClaims()` erasing `\n` boundaries immediately following Markdown headings in `StreamingResponseSanitizer`.
+   - Built zero-dependency `MarkdownMessage` (`apps/web/src/utils/markdown.tsx`) handling GFM tables, `<br />` cell breaks, nested lists, unclosed streaming code fences, and protocol-validated links across all 7 Adaptive Glass `/embed` themes and mobile layouts (`study-lm/37-three-provider-orchestration-and-workers-ai/`).

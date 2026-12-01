@@ -15,10 +15,11 @@ export class ExternalTextProvider implements InferenceProvider {
       enabled: this.config.enabled && this.config.eligible, executionMode: 'remote',
       streamingSupported: true, privacyClassification: 'external_restricted',
       contextLimitTokens: this.name === 'gemini' ? 1048576 : 1000000,
-      maxOutputTokens: 2048, timeoutMs: 20000,
+      maxOutputTokens: 4096, timeoutMs: 25000,
       healthStatus: !this.config.configured ? 'unconfigured' : this.config.enabled ? 'healthy' : 'disabled',
       rateLimits: this.config.limits,
       costPolicy: { tier: 'external_free_tier', paidUsageEnabled: false, budgetSafetyMarginPct: 10 },
+      publicKnowledgeApproved: Boolean(this.config.allowPublicKnowledge),
     };
   }
 
@@ -49,9 +50,14 @@ export class ExternalTextProvider implements InferenceProvider {
         : 'https://openrouter.ai/api/v1/chat/completions';
       const body: Record<string, unknown> = {
         model: this.config.model, messages, stream,
-        max_tokens: Math.min(options.maxTokens || 768, 2048),
-        temperature: options.temperature ?? .3,
+        max_tokens: Math.min(options.maxTokens || 1400, 4096),
+        temperature: options.temperature ?? .4,
       };
+      if (this.name === 'gemini') {
+        const effort = options.reasoningEffort;
+        // Gemini 3.8 Flash supports low, medium, high (minimal returns an error)
+        body.reasoning_effort = effort === 'high' || effort === 'medium' || effort === 'low' ? effort : 'low';
+      }
       if (stream) body.stream_options = { include_usage: true };
       if (this.name === 'openrouter') {
         body.provider = { only: this.config.allowedProviders, allow_fallbacks: false,
@@ -70,7 +76,8 @@ export class ExternalTextProvider implements InferenceProvider {
       }
       const normalize = (data: any, streaming: boolean): StreamChunk => {
         if (data.error) throw this.error('server_error');
-        if (data.model && data.model !== this.config.model) throw this.error('model_unavailable');
+        const returnedModel = typeof data.model === 'string' ? data.model.replace(/^models\//, '') : '';
+        if (returnedModel && returnedModel !== this.config.model) throw this.error('model_unavailable');
         const choice = data.choices?.[0];
         const content = streaming ? choice?.delta?.content : choice?.message?.content;
         if (content !== undefined && content !== null && typeof content !== 'string') throw this.error('empty_response');
